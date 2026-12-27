@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# The one command for every lab. Run it on a Linux machine that you can throw away.
+set -uo pipefail
+ROOT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export ROOT LAB_HOME=${LAB_HOME:-$HOME/.osa-labs}
+export PATH=$LAB_HOME/bin:$PATH KUBECONFIG=$LAB_HOME/kubeconfig REG=localhost:5001
+usage() { cat <<'U'
+lab install          download the tools and images, each checked against its pinned checksum (about 1.8 GB)
+lab up SP-059        build the cluster, the shared platform and the pattern
+lab test             run the pattern's tests and write results.json
+lab bench            run the CIS Kubernetes Benchmark
+lab rebuild          throw the cluster and its keys away, build it again from code, and try the old credentials
+lab status           what is running
+lab down             delete the cluster and its keys. The downloads stay
+U
+}
+current() { cat "$LAB_HOME/current" 2>/dev/null || { echo "No lab is up. Start one with: lab up SP-059" >&2; exit 1; }; }
+case ${1:-} in
+  install) exec bash "$ROOT/base/install.sh" ;;
+  up) P=${2:-SP-059}; [ -d "$ROOT/labs/$P" ] || { echo "There is no lab for $P yet. Labs: $(ls "$ROOT/labs" | tr '\n' ' ')"; exit 1; }
+      [ -x "$LAB_HOME/bin/kind" ] || { echo "Run lab install first."; exit 1; }
+      mkdir -p "$LAB_HOME"; echo "$P" > "$LAB_HOME/current"; bash "$ROOT/base/up.sh" && LAB=$ROOT/labs/$P bash "$ROOT/labs/$P/up.sh" ;;
+  test) P=$(current) || exit 1; exec python3 "$ROOT/labs/$P/tests.py" ;;
+  bench) current >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
+  rebuild) current >/dev/null || exit 1; exec bash "$ROOT/base/rebuild.sh" ;;
+  status) echo "lab: $(current)"; kubectl get nodes --no-headers | awk '{print $1,$2,$5}'; kubectl get pods -A --no-headers | awk '{s[$4]++} END {for (k in s) print s[k],"pods",k}' ;;
+  down) kind delete cluster --name osa -q; docker rm -f osa-registry osa-events >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/evidence/audit"; rm -f "$LAB_HOME/evidence/rebuild.json"; rm -rf "$LAB_HOME/keys" "$LAB_HOME/control" "$LAB_HOME/kubeconfig" "$LAB_HOME/current"; echo "down" ;;
+  *) usage ;;
+esac

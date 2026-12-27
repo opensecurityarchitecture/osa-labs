@@ -1,0 +1,12 @@
+# Two teams, and the platform's own entrance. Pod Security is set for the whole cluster; the labels repeat it where a reader looks.
+apiVersion: v1
+kind: Namespace
+metadata: {name: team-shop, labels: {osa.lab/team: shop, istio-injection: enabled, pod-security.kubernetes.io/enforce: restricted}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: team-records, labels: {osa.lab/team: records, istio-injection: enabled, osa.lab/sensitive: "true", pod-security.kubernetes.io/enforce: restricted}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: ingress, labels: {osa.lab/platform: "true", pod-security.kubernetes.io/enforce: restricted}}

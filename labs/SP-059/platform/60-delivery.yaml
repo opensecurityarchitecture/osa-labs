@@ -1,0 +1,20 @@
+# Flux takes each team's files from the registry and applies them as that team's own deployer.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata: {name: app, namespace: team-shop}
+spec: {interval: 1m, insecure: true, url: "oci://osa-registry:5000/deploy/shop", ref: {tag: latest}}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata: {name: app, namespace: team-shop}
+spec: {interval: 30s, prune: true, serviceAccountName: deployer, targetNamespace: team-shop, sourceRef: {kind: OCIRepository, name: app}, path: ./}
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata: {name: app, namespace: team-records}
+spec: {interval: 1m, insecure: true, url: "oci://osa-registry:5000/deploy/records", ref: {tag: latest}}
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata: {name: app, namespace: team-records}
+spec: {interval: 30s, prune: true, serviceAccountName: deployer, targetNamespace: team-records, sourceRef: {kind: OCIRepository, name: app}, path: ./}

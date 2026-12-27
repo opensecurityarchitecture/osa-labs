@@ -1,0 +1,136 @@
+# The records team: a service that other teams may call, and the database that only it may reach.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: records, namespace: team-records}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: db, namespace: team-records}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: db-start, namespace: team-records}
+data:
+  start.sql: |
+    create table customer (id int primary key, name text);
+    insert into customer select n, 'Made-up customer ' || n from generate_series(1, 25) n;
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: records, namespace: team-records}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: records}}
+  template:
+    metadata: {labels: {app: records}}
+    spec:
+      serviceAccountName: records
+      automountServiceAccountToken: false
+      nodeSelector: {node-restriction.kubernetes.io/pool: sensitive}
+      tolerations: [{key: pool, operator: Equal, value: sensitive, effect: NoSchedule}]
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: app
+          image: osa-registry:5000/lab/app:1.0
+          env: [{name: ROLE, value: records}, {name: DB_HOST, value: db.team-records.svc.cluster.local}]
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 5}
+          resources: {requests: {cpu: 20m, memory: 48Mi}, limits: {cpu: 200m, memory: 128Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts: [{name: password, mountPath: /run/secrets/db, readOnly: true}]
+      volumes: [{name: password, secret: {secretName: db-password, defaultMode: 0440}}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: db, namespace: team-records}
+spec:
+  serviceName: db
+  replicas: 1
+  selector: {matchLabels: {app: db}}
+  template:
+    metadata: {labels: {app: db}}
+    spec:
+      serviceAccountName: db
+      automountServiceAccountToken: false
+      nodeSelector: {node-restriction.kubernetes.io/pool: sensitive}
+      tolerations: [{key: pool, operator: Equal, value: sensitive, effect: NoSchedule}]
+      securityContext: {runAsNonRoot: true, runAsUser: 70, runAsGroup: 70, fsGroup: 70, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: db
+          image: osa-registry:5000/lab/postgres:18
+          env:
+            - {name: POSTGRES_USER, value: records}
+            - {name: POSTGRES_DB, value: records}
+            - {name: POSTGRES_PASSWORD_FILE, value: /run/secrets/db/password}
+            - {name: POSTGRES_HOST_AUTH_METHOD, value: scram-sha-256}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pg}
+          ports: [{name: tcp-pg, containerPort: 5432}]
+          readinessProbe: {exec: {command: [pg_isready, -U, records]}, periodSeconds: 5}
+          resources: {requests: {cpu: 50m, memory: 96Mi}, limits: {cpu: 500m, memory: 256Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: run, mountPath: /var/run/postgresql}
+            - {name: tmp, mountPath: /tmp}
+            - {name: password, mountPath: /run/secrets/db, readOnly: true}
+            - {name: start, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - {name: run, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+        - {name: password, secret: {secretName: db-password, defaultMode: 0440}}
+        - {name: start, configMap: {name: db-start}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: records, namespace: team-records}
+spec: {selector: {app: records}, ports: [{name: http, port: 8080, targetPort: http}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db, namespace: team-records}
+spec: {clusterIP: None, selector: {app: db}, ports: [{name: tcp-pg, port: 5432, targetPort: tcp-pg}]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: records, namespace: team-records}
+spec:
+  podSelector: {matchLabels: {app: records}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: team-shop}}, podSelector: {matchLabels: {app: orders}}}]
+      ports: [{protocol: TCP, port: 8080}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: db}}}]
+      ports: [{protocol: TCP, port: 5432}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: db, namespace: team-records}
+spec:
+  podSelector: {matchLabels: {app: db}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: records}}}]
+      ports: [{protocol: TCP, port: 5432}]
+  egress: []
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: records, namespace: team-records}
+spec:
+  selector: {matchLabels: {app: records}}
+  action: ALLOW
+  rules: [{from: [{source: {principals: ["cluster.local/ns/team-shop/sa/orders"]}}], to: [{operation: {ports: ["8080"]}}]}]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: db, namespace: team-records}
+spec:
+  selector: {matchLabels: {app: db}}
+  action: ALLOW
+  rules: [{from: [{source: {principals: ["cluster.local/ns/team-records/sa/records"]}}], to: [{operation: {ports: ["5432"]}}]}]

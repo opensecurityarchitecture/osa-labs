@@ -1,0 +1,13 @@
+# checksum, file, address. The first seven match the publisher's own checksum file. The rest have none published: these were recorded on 27 December 2026.
+aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+ce77dd448bc306a1dee7b5913fa805b2dd1d6039340b8032b17be1b1c0c79f4d kubectl https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubectl
+c227513cc33f90c84c303d50642eee987c3a9081a1a07ed8a989625503abc9e1 istioctl.tar.gz https://github.com/istio/istio/releases/download/1.32.2/istioctl-1.32.2-linux-amd64.tar.gz
+51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe cosign https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64
+bb8d4e122bbd22224ecbbd519e0ef65d74e2468410f4293ad56926d1db769544 flux.tar.gz https://github.com/fluxcd/flux2/releases/download/v2.10.2/flux_2.10.2_linux_amd64.tar.gz
+6cdba6e4a191beca209270b4ff8d4f49405a865532b648f29c3b97ab110567ff kube-bench.tar.gz https://github.com/aquasecurity/kube-bench/releases/download/v0.17.0/kube-bench_0.17.0_linux_amd64.tar.gz
+c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 trivy.tar.gz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+1a6d8419b11971372971fdbc22682b684ebfb7cf1c39591662d1b6ca736c41df kube-linter.tar.gz https://github.com/stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux.tar.gz
+3368e62807b949438842e31f46c9b6df741731b4c755d0a622dd062b2cb20495 calico.yaml https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/calico.yaml
+a93cbe980ce77142f6a5b2c0fdee72a2aaa7b1d0434116d2adbed1909dc9483e kyverno.yaml https://github.com/kyverno/kyverno/releases/download/v1.20.0/install.yaml
+cf9ea2a1d53aec68bacc6cc47985cdd8143b6fb217ef6e6944693555acb67f54 gateway-api.yaml https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
+fdfa8ba9ca3c6c4b3d71c44146bcaa46e3f9246cd7853326877f1cddc0f92851 istio-key.pub https://istio.io/misc/istio-key-v2.pub

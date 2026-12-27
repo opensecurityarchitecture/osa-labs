@@ -1,0 +1,68 @@
+# Istio leaves out one setting that Pod Security's strictest level asks for, so its own entrance would be refused without this.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: entrance-settings, namespace: ingress}
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          securityContext: {seccompProfile: {type: RuntimeDefault}}
+---
+# The single way in from outside: TLS ends here, and only the teams' namespaces may attach a route.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: entrance
+  namespace: ingress
+  annotations: {networking.istio.io/service-type: NodePort}
+spec:
+  gatewayClassName: istio
+  infrastructure: {parametersRef: {group: "", kind: ConfigMap, name: entrance-settings}}
+  listeners:
+    - name: https
+      port: 443
+      protocol: HTTPS
+      hostname: "*.lab.test"
+      tls: {mode: Terminate, certificateRefs: [{name: entrance-cert}]}
+      allowedRoutes: {namespaces: {from: Selector, selector: {matchExpressions: [{key: osa.lab/team, operator: Exists}]}}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny, namespace: ingress}
+spec: {podSelector: {}, policyTypes: [Ingress, Egress]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: entrance, namespace: ingress}
+spec:
+  podSelector: {matchLabels: {gateway.networking.k8s.io/gateway-name: entrance}}
+  policyTypes: [Ingress, Egress]
+  ingress: [{ports: [{protocol: TCP, port: 443}]}]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {osa.lab/team: shop}}, podSelector: {matchLabels: {app: web}}}]
+      ports: [{protocol: TCP, port: 8080}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: istio-system}}}]
+      ports: [{protocol: TCP, port: 15012}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+---
+# A burst from outside is held back: 20 requests, then 10 a second for each entrance pod.
+apiVersion: networking.istio.io/v1alpha3
+kind: EnvoyFilter
+metadata: {name: rate-limit, namespace: ingress}
+spec:
+  workloadSelector: {labels: {gateway.networking.k8s.io/gateway-name: entrance}}
+  configPatches:
+    - applyTo: HTTP_FILTER
+      match: {context: GATEWAY, listener: {filterChain: {filter: {name: envoy.filters.network.http_connection_manager}}}}
+      patch:
+        operation: INSERT_BEFORE
+        value:
+          name: envoy.filters.http.local_ratelimit
+          typed_config:
+            "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+            stat_prefix: entrance
+            token_bucket: {max_tokens: 20, tokens_per_fill: 10, fill_interval: 1s}
+            filter_enabled: {default_value: {numerator: 100, denominator: HUNDRED}}
+            filter_enforced: {default_value: {numerator: 100, denominator: HUNDRED}}

@@ -1,0 +1,1039 @@
+{
+  "about": "How a lab simulates each kind of part that OSA's patterns share. The ids are those of part-types.json in osa-data. `mark` is `real` when the lab runs working software of that kind, `stand-in` when a small service or a software copy answers in its place, and `exercise` when people play it through at a table. `with` names what we suggest, `runs` says what the lab does with it, and `not_shown` says what the result leaves open. A first pass of 27 December 2026: a product with `tried_in` runs in that lab, and the others are suggestions.",
+  "checked": "2026-12-27",
+  "products": {
+    "keycloak": {
+      "name": "Keycloak",
+      "source": "https://github.com/keycloak/keycloak",
+      "licence": "Apache-2.0"
+    },
+    "openldap": {
+      "name": "OpenLDAP",
+      "source": "https://github.com/openldap/openldap",
+      "licence": "OLDAP-2.8"
+    },
+    "openbao": {
+      "name": "OpenBao",
+      "source": "https://github.com/openbao/openbao",
+      "licence": "MPL-2.0"
+    },
+    "istio": {
+      "name": "Istio",
+      "source": "https://github.com/istio/istio",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "coraza": {
+      "name": "Coraza with the OWASP Core Rule Set",
+      "source": "https://github.com/corazawaf/coraza",
+      "licence": "Apache-2.0"
+    },
+    "opa": {
+      "name": "Open Policy Agent",
+      "source": "https://github.com/open-policy-agent/opa",
+      "licence": "Apache-2.0"
+    },
+    "gitea": {
+      "name": "Gitea",
+      "source": "https://github.com/go-gitea/gitea",
+      "licence": "MIT"
+    },
+    "registry": {
+      "name": "Distribution registry",
+      "source": "https://github.com/distribution/distribution",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "flux": {
+      "name": "Flux",
+      "source": "https://github.com/fluxcd/flux2",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "falco": {
+      "name": "Falco",
+      "source": "https://github.com/falcosecurity/falco",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "wazuh": {
+      "name": "Wazuh",
+      "source": "https://github.com/wazuh/wazuh",
+      "licence": "AGPL-3.0 for the engine, GPL-2.0 for the rest"
+    },
+    "suricata": {
+      "name": "Suricata",
+      "source": "https://github.com/OISF/suricata",
+      "licence": "GPL-2.0"
+    },
+    "calico": {
+      "name": "Calico",
+      "source": "https://github.com/projectcalico/calico",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "warpgate": {
+      "name": "Warpgate",
+      "source": "https://github.com/warp-tech/warpgate",
+      "licence": "Apache-2.0"
+    },
+    "headscale": {
+      "name": "Headscale",
+      "source": "https://github.com/juanfont/headscale",
+      "licence": "BSD-3-Clause"
+    },
+    "kind": {
+      "name": "Kubernetes in kind",
+      "source": "https://github.com/kubernetes-sigs/kind",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "playwright": {
+      "name": "Playwright",
+      "source": "https://github.com/microsoft/playwright",
+      "licence": "Apache-2.0"
+    },
+    "fleet": {
+      "name": "Fleet",
+      "source": "https://github.com/fleetdm/fleet",
+      "licence": "MIT, apart from its ee folders"
+    },
+    "step-ca": {
+      "name": "step-ca",
+      "source": "https://github.com/smallstep/certificates",
+      "licence": "Apache-2.0"
+    },
+    "swtpm": {
+      "name": "swtpm",
+      "source": "https://github.com/stefanberger/swtpm",
+      "licence": "BSD-3-Clause"
+    },
+    "softhsm": {
+      "name": "SoftHSM",
+      "source": "https://github.com/softhsm/SoftHSMv2",
+      "licence": "BSD-2-Clause"
+    },
+    "seaweedfs": {
+      "name": "SeaweedFS",
+      "source": "https://github.com/seaweedfs/seaweedfs",
+      "licence": "Apache-2.0"
+    },
+    "restic": {
+      "name": "restic",
+      "source": "https://github.com/restic/restic",
+      "licence": "BSD-2-Clause"
+    },
+    "victorialogs": {
+      "name": "VictoriaLogs",
+      "source": "https://github.com/VictoriaMetrics/VictoriaLogs",
+      "licence": "Apache-2.0"
+    },
+    "llama-cpp": {
+      "name": "llama.cpp",
+      "source": "https://github.com/ggml-org/llama.cpp",
+      "licence": "MIT"
+    },
+    "agent-router": {
+      "name": "Agent Router",
+      "source": "https://github.com/theagentrouter/agent-router",
+      "licence": "Apache-2.0"
+    },
+    "pgvector": {
+      "name": "pgvector",
+      "source": "https://github.com/pgvector/pgvector",
+      "licence": "PostgreSQL"
+    },
+    "postgresql": {
+      "name": "PostgreSQL",
+      "source": "https://github.com/postgres/postgres",
+      "licence": "PostgreSQL",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "coredns": {
+      "name": "CoreDNS",
+      "source": "https://github.com/coredns/coredns",
+      "licence": "Apache-2.0"
+    },
+    "unbound": {
+      "name": "Unbound",
+      "source": "https://github.com/NLnetLabs/unbound",
+      "licence": "BSD-3-Clause"
+    },
+    "rspamd": {
+      "name": "Rspamd",
+      "source": "https://github.com/rspamd/rspamd",
+      "licence": "Apache-2.0"
+    },
+    "stalwart": {
+      "name": "Stalwart",
+      "source": "https://github.com/stalwartlabs/stalwart",
+      "licence": "AGPL-3.0, apart from its paid features"
+    },
+    "clamav": {
+      "name": "ClamAV",
+      "source": "https://github.com/Cisco-Talos/clamav",
+      "licence": "GPL-2.0"
+    },
+    "gvisor": {
+      "name": "gVisor",
+      "source": "https://github.com/gvisor/gvisor",
+      "licence": "Apache-2.0"
+    },
+    "nats": {
+      "name": "NATS",
+      "source": "https://github.com/nats-io/nats-server",
+      "licence": "Apache-2.0"
+    },
+    "sftpgo": {
+      "name": "SFTPGo",
+      "source": "https://github.com/drakkan/sftpgo",
+      "licence": "AGPL-3.0"
+    },
+    "otel-collector": {
+      "name": "OpenTelemetry Collector",
+      "source": "https://github.com/open-telemetry/opentelemetry-collector",
+      "licence": "Apache-2.0"
+    },
+    "blackbox-exporter": {
+      "name": "Blackbox exporter",
+      "source": "https://github.com/prometheus/blackbox_exporter",
+      "licence": "Apache-2.0"
+    },
+    "trivy": {
+      "name": "Trivy",
+      "source": "https://github.com/aquasecurity/trivy",
+      "licence": "Apache-2.0"
+    },
+    "openssl": {
+      "name": "OpenSSL",
+      "source": "https://github.com/openssl/openssl",
+      "licence": "Apache-2.0"
+    },
+    "cosign": {
+      "name": "Cosign",
+      "source": "https://github.com/sigstore/cosign",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "freeradius": {
+      "name": "FreeRADIUS",
+      "source": "https://github.com/FreeRADIUS/freeradius-server",
+      "licence": "GPL-2.0"
+    },
+    "defectdojo": {
+      "name": "DefectDojo",
+      "source": "https://github.com/DefectDojo/django-DefectDojo",
+      "licence": "BSD-3-Clause"
+    },
+    "juice-shop": {
+      "name": "OWASP Juice Shop",
+      "source": "https://github.com/juice-shop/juice-shop",
+      "licence": "MIT"
+    },
+    "nftables": {
+      "name": "nftables",
+      "licence": "part of Linux"
+    },
+    "conntrack": {
+      "name": "conntrack",
+      "licence": "part of Linux",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "docker": {
+      "name": "Docker",
+      "licence": "the lab's own base",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "lab-app": {
+      "name": "Our demo service",
+      "licence": "this repository",
+      "tried_in": [
+        "SP-059"
+      ]
+    },
+    "lab-register": {
+      "name": "Our register",
+      "licence": "this repository, to be written"
+    },
+    "lab-outsider": {
+      "name": "Our outside party",
+      "licence": "this repository, to be written"
+    },
+    "lab-agent": {
+      "name": "Our small agent",
+      "licence": "this repository, to be written"
+    }
+  },
+  "types": {
+    "access-gateway": {
+      "mark": "real",
+      "with": [
+        "istio",
+        "opa"
+      ],
+      "runs": "Asks for a decision on every connection"
+    },
+    "access-network": {
+      "mark": "stand-in",
+      "with": [
+        "freeradius"
+      ],
+      "runs": "A sign-in to the network on virtual cables",
+      "not_shown": "Real switches and Wi-Fi"
+    },
+    "access-policy": {
+      "mark": "real",
+      "with": [
+        "opa"
+      ],
+      "runs": "The rules as code, with tests of their own"
+    },
+    "access-tokens": {
+      "mark": "real",
+      "with": [
+        "keycloak"
+      ],
+      "runs": "Tokens with a scope and an end"
+    },
+    "action-register": {
+      "mark": "stand-in",
+      "with": [
+        "lab-register"
+      ],
+      "runs": "The same register, with owners and due dates",
+      "not_shown": "Whether people act"
+    },
+    "administration-gateway": {
+      "mark": "real",
+      "with": [
+        "warpgate"
+      ],
+      "runs": "One way in for administrators, with each session recorded"
+    },
+    "ai-agent": {
+      "mark": "real",
+      "with": [
+        "llama-cpp",
+        "lab-agent"
+      ],
+      "runs": "A small agent with a few tools",
+      "not_shown": "How a larger model behaves"
+    },
+    "ai-assistant": {
+      "mark": "real",
+      "with": [
+        "llama-cpp",
+        "lab-agent"
+      ],
+      "runs": "Answers questions with a small model",
+      "not_shown": "How a larger model behaves"
+    },
+    "ai-model": {
+      "mark": "real",
+      "with": [
+        "llama-cpp"
+      ],
+      "runs": "A small open model on the machine itself",
+      "not_shown": "How a larger model behaves"
+    },
+    "ai-model-gateway": {
+      "mark": "real",
+      "with": [
+        "agent-router"
+      ],
+      "runs": "One route to the models, with limits and a record"
+    },
+    "ai-model-provider": {
+      "mark": "stand-in",
+      "with": [
+        "llama-cpp"
+      ],
+      "runs": "A small model behind an outside address",
+      "not_shown": "A real provider's terms and limits"
+    },
+    "ai-model-store": {
+      "mark": "real",
+      "with": [
+        "registry",
+        "cosign"
+      ],
+      "runs": "Models kept as signed files"
+    },
+    "alert-queue": {
+      "mark": "stand-in",
+      "with": [
+        "lab-register"
+      ],
+      "runs": "The same register, with an owner for each alert",
+      "not_shown": "How a team works a queue"
+    },
+    "api-gateway": {
+      "mark": "real",
+      "with": [
+        "istio"
+      ],
+      "runs": "Checks tokens, forms and limits"
+    },
+    "api-service": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app"
+      ],
+      "runs": "A small API that checks each caller",
+      "not_shown": "How your own API decides"
+    },
+    "app-store": {
+      "mark": "stand-in",
+      "with": [
+        "gitea"
+      ],
+      "runs": "A package registry in place of a store",
+      "not_shown": "Apple's and Google's review"
+    },
+    "artifact-store": {
+      "mark": "real",
+      "with": [
+        "registry",
+        "cosign"
+      ],
+      "runs": "Signed images, fetched by digest"
+    },
+    "backup-store": {
+      "mark": "real",
+      "with": [
+        "restic",
+        "seaweedfs"
+      ],
+      "runs": "Copies that production can't change, and a timed restore",
+      "not_shown": "Restore times at full size"
+    },
+    "balance-check": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app"
+      ],
+      "runs": "Adds up two separate records and compares them",
+      "not_shown": "Your own books"
+    },
+    "browser": {
+      "mark": "real",
+      "with": [
+        "playwright"
+      ],
+      "runs": "A real browser that a script drives"
+    },
+    "build-pipeline": {
+      "mark": "real",
+      "with": [
+        "gitea",
+        "cosign"
+      ],
+      "runs": "Tests, builds, signs and releases a change"
+    },
+    "business-application": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app"
+      ],
+      "runs": "A small service with made-up records and a rule for who sees which",
+      "not_shown": "How your own application decides"
+    },
+    "case-system": {
+      "mark": "stand-in",
+      "with": [
+        "lab-register"
+      ],
+      "runs": "The same register, with facts, decisions and tasks",
+      "not_shown": "How a team works a case"
+    },
+    "certificate-authority": {
+      "mark": "real",
+      "with": [
+        "step-ca"
+      ],
+      "runs": "Issues short-lived certificates",
+      "not_shown": "An offline root and its ceremony"
+    },
+    "compute-platform": {
+      "mark": "real",
+      "with": [
+        "kind"
+      ],
+      "runs": "A cluster built from code",
+      "not_shown": "A cloud provider's side of the platform"
+    },
+    "connected-app": {
+      "mark": "stand-in",
+      "with": [
+        "keycloak",
+        "lab-outsider"
+      ],
+      "runs": "A made-up app that holds a user's grant",
+      "not_shown": "A real supplier's app"
+    },
+    "continuity-plan": {
+      "mark": "exercise",
+      "with": [],
+      "runs": "Played at a table with the people it names"
+    },
+    "cryptographic-library": {
+      "mark": "real",
+      "with": [
+        "openssl"
+      ],
+      "runs": "Encrypts, decrypts and signs"
+    },
+    "data-service": {
+      "mark": "real",
+      "with": [
+        "postgresql",
+        "lab-app"
+      ],
+      "runs": "A service in front of a database, with an account for each caller"
+    },
+    "ddos-protection": {
+      "mark": "stand-in",
+      "with": [
+        "istio"
+      ],
+      "runs": "Limits on requests at the entrance",
+      "not_shown": "A flood of real size"
+    },
+    "device-management": {
+      "mark": "real",
+      "with": [
+        "fleet"
+      ],
+      "runs": "Enrols Linux machines and checks their settings",
+      "not_shown": "Phones, Windows and macOS"
+    },
+    "device-security-chip": {
+      "mark": "stand-in",
+      "with": [
+        "swtpm"
+      ],
+      "runs": "A TPM made in software",
+      "not_shown": "That the key can't leave the hardware"
+    },
+    "directory": {
+      "mark": "real",
+      "with": [
+        "openldap"
+      ],
+      "runs": "Accounts, owners and groups",
+      "not_shown": "Active Directory"
+    },
+    "dns-resolver": {
+      "mark": "real",
+      "with": [
+        "unbound"
+      ],
+      "runs": "Looks names up, with a block list"
+    },
+    "dns-service": {
+      "mark": "real",
+      "with": [
+        "coredns"
+      ],
+      "runs": "Publishes the lab's own names",
+      "not_shown": "Your registrar and its account"
+    },
+    "document-search": {
+      "mark": "real",
+      "with": [
+        "postgresql",
+        "pgvector"
+      ],
+      "runs": "Finds passages among those the person may read"
+    },
+    "domain-registrar": {
+      "mark": "stand-in",
+      "with": [
+        "lab-register"
+      ],
+      "runs": "The same register, with locks and expiry dates",
+      "not_shown": "A real registrar's checks on a caller"
+    },
+    "edge-service": {
+      "mark": "real",
+      "with": [
+        "istio"
+      ],
+      "runs": "Ends the encrypted connection and passes requests on",
+      "not_shown": "A worldwide network of edge sites"
+    },
+    "egress-proxy": {
+      "mark": "real",
+      "with": [
+        "istio"
+      ],
+      "runs": "One way out, to the hosts on its list"
+    },
+    "emergency-channel": {
+      "mark": "exercise",
+      "with": [],
+      "runs": "Played at a table: who calls whom, and on what"
+    },
+    "endpoint-detection": {
+      "mark": "real",
+      "with": [
+        "falco"
+      ],
+      "runs": "Watches processes and files on Linux",
+      "not_shown": "Windows and macOS"
+    },
+    "enrolment-service": {
+      "mark": "real",
+      "with": [
+        "step-ca"
+      ],
+      "runs": "Checks a new device and gives it a certificate"
+    },
+    "evidence-store": {
+      "mark": "real",
+      "with": [
+        "seaweedfs"
+      ],
+      "runs": "A bucket with retention that no one can shorten"
+    },
+    "file-inspection": {
+      "mark": "stand-in",
+      "with": [
+        "clamav",
+        "lab-app"
+      ],
+      "runs": "Checks type and content before a file goes on",
+      "not_shown": "A vendor's file cleaning"
+    },
+    "file-store": {
+      "mark": "real",
+      "with": [
+        "seaweedfs"
+      ],
+      "runs": "Buckets with rules for who may open what"
+    },
+    "file-transfer-service": {
+      "mark": "real",
+      "with": [
+        "sftpgo"
+      ],
+      "runs": "Sends and receives files with made-up partners"
+    },
+    "findings-register": {
+      "mark": "real",
+      "with": [
+        "defectdojo"
+      ],
+      "runs": "Joins findings from several scanners",
+      "not_shown": "Whether people act"
+    },
+    "hardware-security-module": {
+      "mark": "stand-in",
+      "with": [
+        "softhsm"
+      ],
+      "runs": "The same interface, in software",
+      "not_shown": "Tamper resistance and speed"
+    },
+    "host-firewall": {
+      "mark": "real",
+      "with": [
+        "nftables"
+      ],
+      "runs": "Rules on one machine"
+    },
+    "hr-system": {
+      "mark": "stand-in",
+      "with": [
+        "lab-register"
+      ],
+      "runs": "The same register, with joiners, movers and leavers",
+      "not_shown": "A real HR product"
+    },
+    "inventory": {
+      "mark": "stand-in",
+      "with": [
+        "lab-register"
+      ],
+      "runs": "One small register that keeps items with an owner and a date",
+      "not_shown": "Whether a real list is complete"
+    },
+    "isolation-controls": {
+      "mark": "real",
+      "with": [
+        "calico",
+        "conntrack"
+      ],
+      "runs": "Cuts a workload off, open connections included",
+      "not_shown": "Devices and vendor tools"
+    },
+    "key-management-service": {
+      "mark": "real",
+      "with": [
+        "openbao"
+      ],
+      "runs": "Wraps and unwraps the keys that encrypt data",
+      "not_shown": "Keys held in a cloud provider's hardware"
+    },
+    "legacy-system": {
+      "mark": "stand-in",
+      "with": [
+        "lab-outsider"
+      ],
+      "runs": "A service that speaks only an old protocol",
+      "not_shown": "Your own old system"
+    },
+    "log-store": {
+      "mark": "real",
+      "with": [
+        "victorialogs",
+        "seaweedfs"
+      ],
+      "runs": "A log database, with a second copy in a bucket that refuses changes"
+    },
+    "mail-gateway": {
+      "mark": "real",
+      "with": [
+        "rspamd"
+      ],
+      "runs": "Checks made-up mail on its way in",
+      "not_shown": "Reputation built on real traffic"
+    },
+    "mail-system": {
+      "mark": "real",
+      "with": [
+        "stalwart"
+      ],
+      "runs": "Mailboxes for the test users"
+    },
+    "malware-scanner": {
+      "mark": "real",
+      "with": [
+        "clamav"
+      ],
+      "runs": "Finds a harmless test file",
+      "not_shown": "How much new malware it catches"
+    },
+    "managed-systems": {
+      "mark": "real",
+      "with": [
+        "kind"
+      ],
+      "runs": "A group of containers and machines",
+      "not_shown": "Windows and vendor appliances"
+    },
+    "masked-copies": {
+      "mark": "real",
+      "with": [
+        "postgresql"
+      ],
+      "runs": "Copies with the identifying fields replaced",
+      "not_shown": "Whether real data can be traced back"
+    },
+    "message-queue": {
+      "mark": "real",
+      "with": [
+        "nats"
+      ],
+      "runs": "Holds messages until a system reads them"
+    },
+    "mobile-app": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app"
+      ],
+      "runs": "A script that makes the app's API calls",
+      "not_shown": "The app on a phone"
+    },
+    "network-firewall": {
+      "mark": "real",
+      "with": [
+        "calico",
+        "nftables"
+      ],
+      "runs": "Rules between networks that refuse by default",
+      "not_shown": "A vendor's firewall"
+    },
+    "network-sensor": {
+      "mark": "real",
+      "with": [
+        "suricata"
+      ],
+      "runs": "Watches a copy of the traffic",
+      "not_shown": "Wireless"
+    },
+    "outside-check": {
+      "mark": "real",
+      "with": [
+        "blackbox-exporter"
+      ],
+      "runs": "Tries a service from another network",
+      "not_shown": "The view from another country"
+    },
+    "outside-content": {
+      "mark": "stand-in",
+      "with": [
+        "lab-outsider"
+      ],
+      "runs": "Pages and files, some with planted attacks",
+      "not_shown": "Attacks nobody has written yet"
+    },
+    "outside-network": {
+      "mark": "stand-in",
+      "with": [
+        "docker"
+      ],
+      "runs": "A separate network with no route in",
+      "not_shown": "The internet"
+    },
+    "partner-sign-in": {
+      "mark": "real",
+      "with": [
+        "keycloak"
+      ],
+      "runs": "A second sign-in service that vouches for its own users"
+    },
+    "partner-system": {
+      "mark": "stand-in",
+      "with": [
+        "lab-outsider"
+      ],
+      "runs": "A service on another network, run by a made-up partner",
+      "not_shown": "How the partner really behaves"
+    },
+    "payment-provider": {
+      "mark": "stand-in",
+      "with": [
+        "lab-outsider"
+      ],
+      "runs": "Answers yes, no, late or twice",
+      "not_shown": "A real provider's rules"
+    },
+    "personal-area": {
+      "mark": "stand-in",
+      "with": [],
+      "runs": "Waits for an Android emulator, which needs a larger machine",
+      "not_shown": "A maker's own phone"
+    },
+    "policy-decision-point": {
+      "mark": "real",
+      "with": [
+        "opa"
+      ],
+      "runs": "Decides each request, and records why"
+    },
+    "remote-access-gateway": {
+      "mark": "real",
+      "with": [
+        "headscale"
+      ],
+      "runs": "A private network that a user joins after signing in"
+    },
+    "response-automation": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app"
+      ],
+      "runs": "A script that takes the few actions it is allowed",
+      "not_shown": "A vendor's product"
+    },
+    "sandbox": {
+      "mark": "real",
+      "with": [
+        "gvisor"
+      ],
+      "runs": "Runs one task apart from the machine's kernel"
+    },
+    "secrets-store": {
+      "mark": "real",
+      "with": [
+        "openbao"
+      ],
+      "runs": "Gives a secret to one identity and records the read"
+    },
+    "security-monitoring": {
+      "mark": "real",
+      "with": [
+        "wazuh"
+      ],
+      "runs": "Events, rules and alerts",
+      "not_shown": "Whether anyone reads the alerts"
+    },
+    "shared-packages": {
+      "mark": "real",
+      "with": [
+        "gitea"
+      ],
+      "runs": "A package registry with pinned versions"
+    },
+    "sign-in-service": {
+      "mark": "real",
+      "with": [
+        "keycloak"
+      ],
+      "runs": "Sign-in with a test user for each role"
+    },
+    "signing-keys": {
+      "mark": "real",
+      "with": [
+        "cosign",
+        "openbao"
+      ],
+      "runs": "Keys made for the lab"
+    },
+    "signing-service": {
+      "mark": "real",
+      "with": [
+        "openbao"
+      ],
+      "runs": "Signs once the checks have passed"
+    },
+    "source-repository": {
+      "mark": "real",
+      "with": [
+        "gitea"
+      ],
+      "runs": "Protected branches and a second person's review"
+    },
+    "standby-environment": {
+      "mark": "real",
+      "with": [
+        "kind"
+      ],
+      "runs": "A second cluster that takes over",
+      "not_shown": "Distance, and the loss of a real site"
+    },
+    "supplier-service": {
+      "mark": "stand-in",
+      "with": [
+        "lab-outsider"
+      ],
+      "runs": "A service on another network, run by a made-up supplier",
+      "not_shown": "How the supplier really behaves"
+    },
+    "supplier-updates": {
+      "mark": "stand-in",
+      "with": [
+        "lab-outsider",
+        "cosign"
+      ],
+      "runs": "Signed and wrongly signed updates from a made-up supplier",
+      "not_shown": "How the supplier really builds"
+    },
+    "telemetry-collector": {
+      "mark": "real",
+      "with": [
+        "otel-collector"
+      ],
+      "runs": "Receives records, removes fields and passes them on"
+    },
+    "test-environment": {
+      "mark": "real",
+      "with": [
+        "kind"
+      ],
+      "runs": "A second copy of the lab"
+    },
+    "testers-platform": {
+      "mark": "stand-in",
+      "with": [
+        "docker"
+      ],
+      "runs": "A container at a listed address, with each command recorded"
+    },
+    "token-service": {
+      "mark": "real",
+      "with": [
+        "keycloak"
+      ],
+      "runs": "Issues, exchanges and revokes tokens"
+    },
+    "update-service": {
+      "mark": "real",
+      "with": [
+        "flux"
+      ],
+      "runs": "Tested updates, applied from the registry"
+    },
+    "user-device": {
+      "mark": "stand-in",
+      "with": [
+        "playwright"
+      ],
+      "runs": "A container with a browser, signed in as one test user",
+      "not_shown": "A lost or stolen device"
+    },
+    "vulnerability-scanner": {
+      "mark": "real",
+      "with": [
+        "trivy"
+      ],
+      "runs": "Scans images and settings"
+    },
+    "wallet": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app"
+      ],
+      "runs": "A small wallet with test keys",
+      "not_shown": "A certified wallet"
+    },
+    "web-application": {
+      "mark": "stand-in",
+      "with": [
+        "lab-app",
+        "juice-shop"
+      ],
+      "runs": "A small web page, and a weak one for the exercises",
+      "not_shown": "How your own application behaves"
+    },
+    "web-application-firewall": {
+      "mark": "real",
+      "with": [
+        "coraza"
+      ],
+      "runs": "The OWASP rules in front of the web page"
+    },
+    "work-area": {
+      "mark": "stand-in",
+      "with": [],
+      "runs": "Waits for an Android emulator, which needs a larger machine",
+      "not_shown": "A maker's own phone"
+    },
+    "workload": {
+      "mark": "real",
+      "with": [
+        "kind"
+      ],
+      "runs": "A container with its own identity"
+    },
+    "workload-identity-issuer": {
+      "mark": "real",
+      "with": [
+        "kind"
+      ],
+      "runs": "Short-lived tokens for one audience",
+      "not_shown": "A cloud provider's roles"
+    }
+  }
+}

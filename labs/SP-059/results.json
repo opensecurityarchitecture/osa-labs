@@ -1,0 +1,315 @@
+{
+  "pattern": "SP-059",
+  "when": "2026-12-27",
+  "kubernetes": "v1.36.4",
+  "passed": 37,
+  "checks": 37,
+  "complete": true,
+  "steps": [
+    {
+      "id": "build",
+      "step": "Build a hardened platform",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "API server and etcd from the VM's network address",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "API server and etcd from a team's pod",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "etcd without a client certificate, on the machines' own network",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "anonymous call to the API server",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "step": "Separate each team's workloads",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "web calls the records team's service",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a shop developer reads the records team's secrets",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "step": "Change an application",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a change by hand is restored and reported",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "step": "Request the deployment",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the shop's deployer creates a workload in team-records",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "admit",
+      "step": "Reject unsafe workloads",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "privileged pod",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "pod that mounts the machine's files",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "unsigned image",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "unsigned image in a start-up container",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "pod with no limits",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "unsigned image in the default namespace",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "step": "Encrypt the cluster database",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "read a secret straight from etcd",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "place",
+      "step": "Place workloads by sensitivity",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "ordinary workload asks for the sensitive machine",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the workload grants itself the exception: it names the taint",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the workload grants itself the exception: it accepts every taint",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the workload grants itself the exception: it names the machine",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "step": "Admit outside requests",
+      "tested": "in part",
+      "waits": "The injection test needs a web application firewall",
+      "checks": [
+        {
+          "test": "a page through the entrance, web, orders, records and database",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a burst of 120 requests",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "plain HTTP on the TLS port",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "talk",
+      "step": "Call another service",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "orders reaches past the records service to its database",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a caller outside the network allow-list",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a caller with a certificate, whose identity isn't on the list",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a caller with no certificate",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "step": "Fetch a secret",
+      "tested": "in part",
+      "waits": "The exchange for a cloud role, and the wait for a token to expire",
+      "checks": [
+        {
+          "test": "a valid token asks for another team's secret",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a token bound to a pod that is gone",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "step": "Send events and alerts",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a shell in a container raises an alert outside the cluster",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "step": "Check the cluster's settings",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a new cluster-admin binding shows in the next check",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "renew",
+      "step": "Upgrade and replace machines",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "version and age of every machine",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate the compromised workload",
+      "tested": "in part",
+      "waits": "A copy of memory and disk",
+      "checks": [
+        {
+          "test": "a deny-all policy by itself leaves the allowed traffic open, so it isn't enough",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "labels removed and open connections cut: a new request and an open session",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a clean copy takes over",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild the cluster from code",
+      "tested": "in part",
+      "waits": "Restoring a data volume. Run lab rebuild before lab test to try the rest",
+      "checks": [
+        {
+          "test": "the same workloads and rules came back from code",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a service token from the old cluster is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the old administrator certificate is refused",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

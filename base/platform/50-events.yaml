@@ -1,0 +1,36 @@
+# Falco watches every machine and sends what it sees out of the cluster at once.
+apiVersion: v1
+kind: Namespace
+metadata: {name: falco, labels: {osa.lab/platform: "true"}}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: falco, namespace: falco}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: falco, namespace: falco}
+spec:
+  selector: {matchLabels: {app: falco}}
+  template:
+    metadata: {labels: {app: falco}}
+    spec:
+      serviceAccountName: falco
+      automountServiceAccountToken: false
+      tolerations: [{operator: Exists}]
+      containers:
+        - name: falco
+          image: docker.io/falcosecurity/falco:0.45.2
+          args: [/usr/bin/falco, -o, engine.kind=modern_ebpf, -o, json_output=true, -o, http_output.enabled=true, -o, "http_output.url=http://osa-events:8080/"]
+          env: [{name: HOST_ROOT, value: /host}, {name: FALCO_HOSTNAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}]
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {memory: 768Mi}}
+          securityContext: {privileged: true}
+          volumeMounts:
+            - {name: proc, mountPath: /host/proc, readOnly: true}
+            - {name: etc, mountPath: /host/etc, readOnly: true}
+            - {name: run, mountPath: /host/run/containerd}
+      volumes:
+        - {name: proc, hostPath: {path: /proc}}
+        - {name: etc, hostPath: {path: /etc}}
+        - {name: run, hostPath: {path: /run/containerd}}

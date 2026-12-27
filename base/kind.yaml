@@ -1,0 +1,49 @@
+# Three machines: the control plane, one for ordinary workloads and one kept for sensitive ones.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: osa
+networking:
+  apiServerAddress: 127.0.0.1
+  apiServerPort: 6443
+  disableDefaultCNI: true
+  podSubnet: 10.244.0.0/16
+  serviceSubnet: 10.96.0.0/16
+nodes:
+  - role: control-plane
+    extraMounts:
+      - {hostPath: LABDIR/control, containerPath: /etc/osa-lab, readOnly: true}
+      - {hostPath: LABDIR/evidence/audit, containerPath: /var/log/osa-audit}
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            - {name: authentication-config, value: /etc/osa-lab/authentication.yaml}
+            - {name: admission-control-config-file, value: /etc/osa-lab/admission.yaml}
+            - {name: enable-admission-plugins, value: NodeRestriction}
+            - {name: encryption-provider-config, value: /etc/osa-lab/encryption.yaml}
+            - {name: audit-policy-file, value: /etc/osa-lab/audit.yaml}
+            - {name: audit-log-path, value: /var/log/osa-audit/audit.log}
+            - {name: audit-log-maxage, value: "30"}
+            - {name: audit-log-maxbackup, value: "10"}
+            - {name: audit-log-maxsize, value: "100"}
+            - {name: profiling, value: "false"}
+          extraVolumes:
+            - {name: osa-lab, hostPath: /etc/osa-lab, mountPath: /etc/osa-lab, readOnly: true, pathType: Directory}
+            - {name: osa-audit, hostPath: /var/log/osa-audit, mountPath: /var/log/osa-audit, readOnly: false, pathType: Directory}
+        controllerManager:
+          extraArgs:
+            - {name: profiling, value: "false"}
+        scheduler:
+          extraArgs:
+            - {name: profiling, value: "false"}
+  - role: worker
+    labels: {pool: ordinary}
+  - role: worker
+    labels: {pool: sensitive}
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          taints:
+            - {key: pool, value: sensitive, effect: NoSchedule}
