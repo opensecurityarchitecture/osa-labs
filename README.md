@@ -2,11 +2,23 @@
 
 Working labs for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). A lab builds a pattern from code on one Linux machine, then tests the pattern's steps one by one.
 
-**Use a machine that you can throw away.** The labs hold made-up services and data, with simple keys. Everything listens on the machine itself. Keep it that way.
+## Use a virtual machine
+
+We recommend a virtual machine (VM) that you can throw away, and that's how we test every lab. `lab install` adds Docker and changes a few kernel settings, and some labs watch the kernel for attacks, so give a lab a machine of its own.
+
+The labs hold made-up services and data, with simple keys. Everything listens on the machine itself. Keep it that way: close the VM to the internet, and keep it away from your own systems.
+
+Our test machine is a VM with Ubuntu 24.04 on x86-64, 8 virtual CPUs and 16 GB of memory. SP-059, the largest lab so far, uses about 4 GB of that memory and 30 GB of disk, so a smaller VM may do.
+
+## Containers first
+
+Inside the VM everything we can put in a container runs in one. A lab starts fast, leaves little behind, and can be built again from nothing in minutes.
+
+Each pattern gets the smallest setup that can show its steps. For some patterns that will be one Docker Compose file. SP-059 is about a container platform, so its lab builds a Kubernetes cluster, and the cluster's three machines are containers too. A part that needs a kernel or hardware of its own gets a stand-in, and `parts.json` says so.
 
 ## Try one
 
-You need Ubuntu 24.04 on an x86-64 machine, an account with sudo, about 16 GB of memory and 30 GB of free disk. That's the size we tested on; a smaller machine may do.
+You need the VM above and an account on it with sudo.
 
 ```
 ./lab install        # about 1.8 GB, each file and image checked against its pinned checksum
@@ -33,9 +45,12 @@ You need Ubuntu 24.04 on an x86-64 machine, an account with sudo, about 16 GB of
 
 ## How the tests work
 
+Before we publish a result we build the lab on the VM, run every check, destroy the lab, build it again from the code and run every check again. We publish a run when all its checks pass.
+
 - Each test carries the name of the pattern's step it tries.
 - A test that expects a refusal has a control: the same probe where it should work.
 - A probe counts only an answer from the far end.
+- A step that the lab can show only in part says what is still to test.
 
 ## Licence
 
