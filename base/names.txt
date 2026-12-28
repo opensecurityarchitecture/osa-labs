@@ -1,14 +1,18 @@
 # The lab's names and fixed addresses: zone, last number, name. Every lab uses the same ones.
+outside 30  public.lab.test
 dmz     10  shop.lab.test
+dmz     20  intake.lab.test
 dmz     30  www.lab.test
 dmz     31  payments.lab.test
 shared  10  keys.lab.test
 shared  20  identity.lab.test
 shared  30  critical.lab.test
+shared  40  code.lab.test
 data    10  db.lab.test
 data    20  records.lab.test
 apps    10  cluster.lab.test
 apps    20  orders.lab.test
+apps    30  till.lab.test
 apps    40  gateway.lab.test
 old     10  controller.lab.test
 security 20 oversight.lab.test

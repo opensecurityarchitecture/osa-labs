@@ -1,0 +1,282 @@
+{
+  "pattern": "SP-058",
+  "when": "2026-12-28",
+  "gitea": "28.5.0",
+  "gitea runner": "6.2.1",
+  "cosign": "3.1.7",
+  "openbao": "2.7.4",
+  "spire": "1.17.0",
+  "passed": 33,
+  "checks": 33,
+  "complete": true,
+  "steps": [
+    {
+      "id": "rules",
+      "step": "Set rules for outside software",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a package published today is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "one with a licence that the rules leave out is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "one that its authors no longer support is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the architect can propose a new rule, and can't put it in force alone",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "step": "Fetch a package",
+      "tested": "in part",
+      "waits": "A real malware scanner. This one knows a single harmless test line",
+      "checks": [
+        {
+          "test": "a public package with the name of an internal one is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a file that isn't the one the index describes is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a package in which the scanner finds malware is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a package that runs code when it is installed is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a developer's computer can't fetch from the public index itself",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "step": "Check a supplier's update",
+      "tested": "in part",
+      "waits": "A rollout in stages",
+      "checks": [
+        {
+          "test": "an update with one file altered stays out",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "step": "Submit code for review",
+      "tested": "in part",
+      "waits": "Signed commits",
+      "checks": [
+        {
+          "test": "a push straight to the main branch is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is a merge without a review",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and an approval of your own change",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "step": "Install approved packages",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a build with the right lock file installs from our own registry",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one altered checksum in the lock file stops the build before the package goes in",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "clean",
+      "step": "Build on a clean machine",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a file that one build leaves is gone in the next, and so is its secret",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a build can't read the token that lets a machine join the build service",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a build reaches the code server, and neither the key service nor the internet",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "step": "Sign the release",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a build can't publish anything itself",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the last release's provenance has a valid signature and names the source commit",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "its parts list has one too, and names the package inside",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve the release",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a release that nobody approved doesn't run",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the approval of the person who wrote the change doesn't count",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "admit",
+      "step": "Verify, then run the release",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an unsigned release is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "one from another builder is refused, although its signature is good",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is one from another repository",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "step": "Match new flaws to releases",
+      "tested": "in part",
+      "waits": "Today's real advisories. The lab reads a made-up one",
+      "checks": [
+        {
+          "test": "naming a component gives every release that has it, in seconds",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "today's advisory leads to the same releases",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report unusual behaviour",
+      "tested": "not tested",
+      "waits": "A sensor on the running system. SP-059's lab has one",
+      "checks": []
+    },
+    {
+      "id": "block",
+      "step": "Block the component",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a build that needs a blocked component fails",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody can bring it in again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "there is a list of every install of it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild on clean machines",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the token of the old build machines no longer lets a machine join",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a new release from the new machines verifies",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""
+The command at each desk. It signs in with your own certificate.
+
+    release fetch greeting 1.4.0        ask for a package from outside. The rules decide
+    release update till-printer 2.3     ask for a supplier's update
+    release propose "why" file=text     write a change to the price list and ask for a review. @file reads the text from a file
+    release propose "why" greeting==1.4.0    the same, for the lock file: this version, with the checksum that our registry has
+    release review last                 approve somebody else's change, and let it in
+    release wait                        wait until the last change is built and signed
+    release list                        the releases, who signed them and who approved them
+    release approve 1.3                 approve a release that somebody else wrote. `last` is the newest one
+    release run 1.3                     ask the till to run a release
+    release contains greeting [1.4.0]   which releases have this component
+    release flaws                       hold today's advisories against every release
+    release block greeting 1.4.0 "why"  block a component, and list every install of it
+"""
+
+import base64
+import json
+import re
+import sys
+import time
+import urllib.parse
+
+from common import API, CODE, Caller, Refused, plain
+
+me = Caller("/me.pem", "/me-key.pem")
+REPO, RELEASES = "shop/price-list", CODE + "api/packages/shop/generic/price-list/"
+INTAKE, TILL = "https://intake.lab.test:8443/", "https://till.lab.test:8443/"
+
+
+def number(version):
+    return [int(x) if x.isdigit() else 0 for x in version.split(".")]
+
+
+def versions():
+    return sorted({v for n, v in me.packages("shop") if n == "price-list"}, key=number)
+
+
+def file(version, name):
+    try:
+        return me.send(f"{RELEASES}{version}/{name}")
+    except Refused as error:
+        if error.code == 404:
+            return None
+        raise
+
+
+def commit_of(version):
+    signed = file(version, "provenance.sig.json")
+    if not signed:
+        raise SystemExit(f"release {version} has no signature yet")
+    made = json.loads(base64.b64decode(json.loads(signed)["dsseEnvelope"]["payload"]))["predicate"]
+    return made["buildDefinition"]["resolvedDependencies"][0]["digest"]["gitCommit"]
+
+
+def newest(version):
+    if version != "last":
+        return version
+    if not (made := versions()):
+        raise SystemExit("no release is signed yet. `release wait` waits for one")
+    return made[-1]
+
+
+def parts():
+    """Every signed release with the components in its parts list."""
+    for version in versions():
+        listed = file(version, "sbom.json")
+        if listed:
+            yield version, [(c["name"].lower().replace("_", "-"), c.get("version", "")) for c in json.loads(listed).get("components", []) if c.get("purl", "").startswith("pkg:pypi/")]
+
+
+def fetch(kind, name, version):
+    got = me.ask(INTAKE, "POST", {"kind": kind, "name": name, "version": version})
+    print(f"{got['answer']}: {name} {version}" + (f", {got['why']}" if "why" in got else f", sha256 {got['sha256'][:16]}"))
+    return got["answer"] == "approved"
+
+
+def propose(why, *changes):
+    branch = f"change-{time.time_ns()}"
+    files = [{"operation": "create", "path": f"changes/{branch}.md", "content": base64.b64encode(f"{why}\n".encode()).decode()}]
+    for change in changes:
+        if pin := re.fullmatch(r"([a-z0-9-]+)==([0-9.]+)", change):
+            change = f"requirements.lock={change} --hash=sha256:{me.ask(f'{API}packages/approved/pypi/{pin[1]}/{pin[2]}/files')[0]['sha256']}\n"
+        path, text = change.split("=", 1)
+        text = open(text[1:]).read() if text.startswith("@") else text.replace("\\n", "\n")
+        try:
+            there = me.ask(f"{API}repos/{REPO}/contents/{urllib.parse.quote(path)}?ref=main")["sha"]
+        except Refused:
+            there = None
+        files.append({"operation": "update" if there else "create", "path": path, "content": base64.b64encode(text.encode()).decode(), **({"sha": there} if there else {})})
+    me.ask(f"{API}repos/{REPO}/contents", "POST", {"branch": "main", "new_branch": branch, "message": why, "files": files})
+    print(f"change {me.ask(f'{API}repos/{REPO}/pulls', 'POST', {'title': why, 'head': branch, 'base': 'main'})['number']} is waiting for a review: {why}")
+
+
+def review(which):
+    if which == "last":
+        waiting = me.ask(f"{API}repos/{REPO}/pulls?state=open&sort=recentupdate&limit=1")
+        if not waiting:
+            raise SystemExit("no change is waiting")
+        which = waiting[0]["number"]
+    pull = me.ask(f"{API}repos/{REPO}/pulls/{which}")
+    me.ask(f"{API}repos/{REPO}/pulls/{which}/reviews", "POST", {"event": "APPROVED", "commit_id": pull["head"]["sha"], "body": ""})
+    for _ in range(20):  # the code server may still be looking for conflicts
+        try:
+            me.ask(f"{API}repos/{REPO}/pulls/{which}/merge", "POST", {"Do": "merge", "head_commit_id": pull["head"]["sha"]})
+            break
+        except Refused as error:
+            if error.code != 405 or "try again" not in error.text.lower():
+                raise
+            time.sleep(0.5)
+    print(f"change {which} by {pull['user']['login']} is in: {pull['title']}. The build starts now")
+
+
+def wait():
+    """Follows the last change on the main branch: its build, and then the signer."""
+    for _ in range(90):
+        run = next(iter(me.ask(f"{API}repos/{REPO}/actions/runs?event=push&branch=main&limit=1")["workflow_runs"]), None)
+        if run and run["status"] == "completed":
+            version = f"1.{run['run_number']}"
+            if run["conclusion"] != "success":
+                raise SystemExit(f"the build of {run['display_title']!r} failed, so there is no release {version}")
+            if file(version, "provenance.sig.json"):
+                print(f"release {version} is built and signed")
+                return
+        time.sleep(1)
+    raise SystemExit("nothing was signed in 90 seconds. Look at: docker logs osa-sp-058-signer-1")
+
+
+def approve(version):
+    version = newest(version)
+    commit, title = commit_of(version), f"Release {version}"
+    there = [i["number"] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50") if i["title"] == title]
+    issue = there[0] if there else me.ask(f"{API}repos/shop/releases/issues", "POST", {"title": title, "body": f"Built from commit {commit}"})["number"]
+    me.ask(f"{API}repos/shop/releases/issues/{issue}/comments", "POST", {"body": f"approve {commit}"})
+    print(f"your approval of release {version} is written down. The till decides whether it counts")
+
+
+def run(version):
+    got = json.loads(me.send(TILL, "POST", newest(version).encode()))
+    print(f"{got['answer']}: release {got['release']}" + (f", {got['why']}" if "why" in got else f", approved by {got['approved_by']}. It says: {got['says']}"))
+
+
+def listing():
+    said = {i["title"]: [c["user"]["login"] for c in me.ask(f"{API}repos/shop/releases/issues/{i['number']}/comments")] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50")}
+    for version in versions():
+        print(f"{version:<6} {'signed' if file(version, 'provenance.sig.json') else 'not signed':<11} approved by: {', '.join(said.get(f'Release {version}', [])) or 'nobody'}")
+
+
+def contains(name, version=None):
+    start, found, looked = time.time(), [], 0
+    for release, listed in parts():
+        looked += 1
+        found += [f"release {release} has {n} {v}" for n, v in listed if n == name and version in (None, v)]
+    print("\n".join(found) or f"no release has {name} {version or ''}".strip())
+    print(f"{looked} parts lists read in {time.time() - start:.1f} s")
+    return found
+
+
+def flaws():
+    for flaw in me.ask(INTAKE + "advisories"):
+        print(f"{flaw['id']}: {flaw['component']} {', '.join(flaw['versions'])}{', under attack now' if flaw['exploited'] else ''}")
+        for version in flaw["versions"]:
+            contains(flaw["component"], version)
+
+
+def block(name, version, why="blocked"):
+    """The checksum goes on the list that the intake reads, and the package leaves the registry."""
+    row = next((f for f in me.ask(f"{API}packages/approved/pypi/{name}/{version}/files")), None)
+    if not row:
+        raise SystemExit("the registry doesn't have it")
+    at = me.ask(f"{API}repos/security/rules/contents/denied.json?ref=main")
+    denied = json.loads(base64.b64decode(at["content"]))
+    denied[row["sha256"]] = f"{name} {version}: {plain(why)}"
+    me.ask(f"{API}repos/security/rules/contents/denied.json", "PUT", {"branch": "main", "sha": at["sha"], "message": f"Block {name} {version}", "content": base64.b64encode((json.dumps(denied, indent=2) + "\n").encode()).decode()})
+    me.send(f"{API}packages/approved/pypi/{name}/{version}", "DELETE")
+    print(f"{name} {version} is blocked, by its checksum {row['sha256'][:16]}")
+    contains(name, version)
+
+
+COMMANDS = {"fetch": lambda n, v: fetch("package", n, v), "update": lambda n, v: fetch("update", n, v), "propose": propose, "review": review, "wait": wait, "list": listing, "approve": approve,
+            "run": run, "contains": contains, "flaws": flaws, "block": block}
+if __name__ == "__main__":
+    if sys.argv[1:2] == [] or sys.argv[1] not in COMMANDS:
+        sys.exit(__doc__.strip())
+    try:
+        COMMANDS[sys.argv[1]](*sys.argv[2:])
+    except Refused as error:
+        try:
+            reason = json.loads(error.text)["message"]
+        except (ValueError, KeyError, TypeError):
+            reason = error.text
+        sys.exit(f"refused: {error.code} {plain(reason)[:240]}")
+    except TypeError:
+        sys.exit(__doc__.strip())

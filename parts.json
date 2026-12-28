@@ -18,6 +18,7 @@
       "licence": "MPL-2.0",
       "tried_in": [
         "SP-057",
+        "SP-058",
         "SP-071"
       ]
     },
@@ -27,6 +28,7 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-057",
+        "SP-058",
         "SP-071"
       ]
     },
@@ -53,6 +55,7 @@
       "source": "https://github.com/go-gitea/gitea",
       "licence": "MIT",
       "tried_in": [
+        "SP-058",
         "SP-071"
       ]
     },
@@ -236,7 +239,10 @@
     "trivy": {
       "name": "Trivy",
       "source": "https://github.com/aquasecurity/trivy",
-      "licence": "Apache-2.0"
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-058"
+      ]
     },
     "openssl": {
       "name": "OpenSSL",
@@ -248,6 +254,7 @@
       "source": "https://github.com/sigstore/cosign",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-058",
         "SP-059"
       ]
     },

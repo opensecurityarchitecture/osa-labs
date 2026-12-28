@@ -4,6 +4,7 @@
 #   keys        the key service's own tool, signed in with that person's certificate. AREA picks another area of the key service
 #   custodian   the same tool with one part of the opening key, in /part, and nobody signed in
 #   critical    a critical workstation, with an account of its own and the command that asks for a critical action
+#   supply      a desk with the command that asks for packages, reviews changes and approves releases
 #   crypto      a desk with OpenSSL 3.5 and the command that moves the lab to new cryptography. Each person sees only their own part of it
 #   app         a container among the applications that no team has registered
 set -euo pipefail
@@ -23,6 +24,8 @@ case $DESK in
   custodian) exec "${AT[@]}" "${ADMIN[@]}" -v "$KEYS/custodians/$PART:/part:ro" "$BAO" -c 'exec "$@"' sh "$@" ;;
   critical) H=$LAB_HOME/sp-071/holders
     exec "${AT[@]}" --network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$H/$WHO.pem:/me.pem:ro" -v "$H/$WHO-key.pem:/me-key.pem:ro" osa-critical:lab "$@" ;;
+  supply) Z=osa-users; [ "$WHO" != omar ] || Z=osa-security
+    exec "${AT[@]}" --network "$Z" -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" osa-supply:lab "$@" ;;
   crypto) L=$LAB_HOME/sp-040 E=$LAB_HOME/evidence/sp-040; Z=none; M=(-v "$L/conf:/conf:ro" -v "$L/served/trust.pem:/served/trust.pem:ro" -v "$E/inventory:/inventory")
     case $WHO in
       mei) Z=osa-admin; M=(-v "$L/conf:/conf" -v "$L/served:/served" -v "$L/trust:/trust" -v "$L/data:/data:ro" -v "$E/inventory:/inventory") ;;

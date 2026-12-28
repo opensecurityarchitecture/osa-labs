@@ -1,0 +1,112 @@
+# SP-058 Software Supply Chain: one way in for software from outside, builds on clean machines, a signer apart from them, and a till that checks.
+name: osa-sp-058
+x-safe: &safe
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+x-program: &program
+  <<: *safe
+  image: osa-supply:lab
+  tmpfs: ["/tmp:mode=1777,exec", "/run/id:uid=${LAB_UID},mode=0700"]
+services:
+  public:
+    <<: *safe
+    image: "${LAB_PYTHON}"
+    command: [python, -u, /server.py]
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: ["./public/server.py:/server.py:ro", "${LAB_HOME}/sp-058/public:/keys:ro", "${LAB_HOME}/sp-058/supplier:/supplier:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.30}}
+  intake:
+    <<: *program
+    command: [python, -u, /intake.py]
+    labels: {osa.lab/service: intake}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/sp-058/supplier.pub:/lab/supplier.pub:ro
+      - ${LAB_HOME}/sp-058/intake:/keys:ro
+      - ${LAB_HOME}/evidence/sp-058:/evidence
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.20"}}
+  code:
+    image: gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__security__REVERSE_PROXY_TRUSTED_PROXIES: 127.0.0.0/8
+      GITEA__security__DISABLE_WEBHOOKS: "true"
+      GITEA__server__HTTP_ADDR: 127.0.0.1             # only the door, which shares this address, can speak to it
+      GITEA__server__ROOT_URL: https://code.lab.test:8443/
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__server__START_SSH_SERVER: "false"
+      GITEA__server__OFFLINE_MODE: "true"
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__service__REQUIRE_SIGNIN_VIEW: "true"
+      GITEA__service__ENABLE_REVERSE_PROXY_AUTHENTICATION: "true"
+      GITEA__service__ENABLE_REVERSE_PROXY_AUTHENTICATION_API: "true"
+      GITEA__service__ENABLE_PASSWORD_SIGNIN_FORM: "false"
+      GITEA__service__ENABLE_PASSKEY_AUTHENTICATION: "false"
+      GITEA__actions__ENABLED: "true"
+      GITEA__packages__ENABLED: "true"
+      GITEA__log__LEVEL: Warn
+      GITEA_RUNNER_REGISTRATION_TOKEN_FILE: /join/registration
+    volumes: ["code:/var/lib/gitea", "settings:/etc/gitea", "${LAB_HOME}/network/hosts:/etc/hosts:ro", "${LAB_HOME}/sp-058/join/code:/join:ro"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.40"}}
+  door:
+    <<: *safe
+    image: "${LAB_NGINX}"
+    entrypoint: [nginx, -c, /lab/door.conf, -g, "daemon off;"]
+    network_mode: service:code
+    depends_on: [code]
+    volumes: ["./plane/door.conf:/lab/door.conf:ro", "${LAB_HOME}/sp-058/door:/keys:ro", "${LAB_HOME}/evidence/sp-058/door:/door"]
+    tmpfs: ["/tmp:mode=1777"]
+  builder:
+    image: osa-builder:lab
+    restart: always                                  # it stops after each job, and Docker starts it again with empty folders
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN]                 # root joins the build service, and then becomes somebody without any right
+    tmpfs: ["/tmp:mode=1777,exec", "/work:mode=0755,exec"]
+    volumes:
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/sp-058/join/ca.pem:/etc/ssl/certs/ca-certificates.crt:ro
+      - ${LAB_HOME}/sp-058/join/builder:/token:ro
+    networks: [build]
+  signer:
+    <<: *program
+    command: [python, -u, /signer.py]
+    labels: {osa.lab/service: release-signer}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/evidence/sp-058:/evidence
+    networks: [shared]
+  till:
+    <<: *program
+    command: [python, -u, /till.py]
+    labels: {osa.lab/service: till}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/sp-058/release.pub:/lab/release.pub:ro
+      - ${LAB_HOME}/sp-058/till:/keys:ro
+      - ${LAB_HOME}/sp-058/state:/state
+      - ${LAB_HOME}/evidence/sp-058:/evidence
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.30"}}
+volumes:
+  code:
+  settings:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  outside: {name: osa-outside, external: true}
+  dmz: {name: osa-dmz, external: true}
+  shared: {name: osa-shared, external: true}
+  apps: {name: osa-apps, external: true}
+  build: {name: osa-build, external: true}
