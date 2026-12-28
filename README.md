@@ -8,7 +8,7 @@ We recommend a virtual machine (VM) that you can throw away, and that's how we t
 
 The labs hold made-up services and data, with simple keys. Everything listens on the machine itself. Keep it that way: close the VM to the internet, and keep it away from your own systems.
 
-Our test machine is a VM with Ubuntu 24.04 on x86-64, 8 virtual CPUs and 16 GB of memory. SP-059, the largest lab so far, uses about 4 GB of that memory and 30 GB of disk, so a smaller VM may do.
+Our test machine is a VM with Ubuntu 24.04 on x86-64, 8 virtual CPUs and 16 GB of memory. SP-059, the largest lab so far, uses about 4 GB of that memory and asks for 30 GB of free disk, so a smaller VM may do.
 
 ## Containers first
 
