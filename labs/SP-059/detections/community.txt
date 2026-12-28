@@ -1,0 +1,17 @@
+# Rules from https://github.com/SigmaHQ/sigma, under the Detection Rule License 1.1. Each file names its author.
+# Tried on 28 December 2026 against 35 ordinary minutes of this lab, 20,790 records. The rules below stayed silent.
+# Left out: "admission controller modification" fired 438 times on Kyverno and "sidecar injection" 210 times on Flux. Making them
+# quiet is a good first exercise. "hostPath mount" and "privileged container" need fields that this audit log doesn't carry,
+# and "potential enumeration activity" waits for a correction (SigmaHQ pull request 6763).
+# "New service account created" also fires each time a machine of the cluster renews a token, about once an hour, so it is out too.
+commit 7e5653f48a85fd2e12f79f2ead7451776e49dce0
+16b32058877f1900682a995f9f87da565e112e438574dcbe7576e68e1158be0a rules/application/kubernetes/audit/kubernetes_audit_cronjob_modification.yml
+e558bd57e1c71954eb951e30b1f3fc4cd2e5fe3f8d1007d610f30a31e0808080 rules/application/kubernetes/audit/kubernetes_audit_deployment_deleted.yml
+1b0927f69907a82eae0356d0d1f269abbf636cfa1d5e6c1334ea926c19e4fe47 rules/application/kubernetes/audit/kubernetes_audit_events_deleted.yml
+a8c4d01b9fe0a82455d5153e900c6349500f1b7cae7352630aad0852f8ba4646 rules/application/kubernetes/audit/kubernetes_audit_exec_into_container.yml
+ffca915cb3017f82c8595e0d361e296a4a0c5fba69f53b0341c0cc77c962d8a6 rules/application/kubernetes/audit/kubernetes_audit_pod_in_system_namespace.yml
+ae1b5e896a966aeb3368613ef6c5cd5d178a09b494e600f169ca9edb6fe9b733 rules/application/kubernetes/audit/kubernetes_audit_rbac_permisions_listing.yml
+cb79221c6c77fbe7e5b1c15f583b41bb85c3cc8e6680faa55f6fa57a95e7a905 rules/application/kubernetes/audit/kubernetes_audit_rolebinding_modification.yml
+d17df1b9bf165761b2abc9fc690b46e2037eef663c59d719ed9739e3771d1688 rules/application/kubernetes/audit/kubernetes_audit_secrets_enumeration.yml
+6e57696889dcf4c15bee8fe25ad6bddaa0df963e73dd8614b8903c514655bdb0 rules/application/kubernetes/audit/kubernetes_audit_secrets_modified_or_deleted.yml
+fe09135f27743353243978ff7f5b40dd9d6e8b53173529e523d5f6c58dfa6104 rules/application/kubernetes/audit/kubernetes_audit_unauthorized_unauthenticated_actions.yml

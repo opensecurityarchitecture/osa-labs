@@ -1,0 +1,8 @@
+{
+  "ana": {"name": "Ana", "role": "Developer", "about": "Works in the shop team"},
+  "ravi": {"name": "Ravi", "role": "Developer", "about": "Works in the records team"},
+  "mei": {"name": "Mei", "role": "Platform Engineer", "about": "Builds and runs the platform that the teams share"},
+  "omar": {"name": "Omar", "role": "Security Operations", "about": "Watches the records and responds to an attack"},
+  "kit": {"name": "Kit", "role": "Penetration Tester", "about": "Attacks the lab with permission, and reports what worked"},
+  "lea": {"name": "Lea", "role": "Customer", "about": "Buys from the shop, from outside"}
+}

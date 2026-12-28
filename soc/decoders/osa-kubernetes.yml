@@ -1,0 +1,35 @@
+# The cluster's audit log: who asked the API for what, and the answer.
+name: decoder/osa-kubernetes/0
+enabled: true
+parents: [decoder/osa-root/0]
+metadata: {title: Kubernetes audit record, author: OSA labs, description: Reads one record of the Kubernetes audit log., module: osa-kubernetes}
+check: string_eq($_j.apiVersion, 'audit.k8s.io/v1') AND exists($_j.auditID)
+normalize:
+  - map:
+      - event.kind: event
+      - event.dataset: kubernetes.audit
+      - event.category: array_append(api)
+      - event.id: $_j.auditID
+      - event.action: $_j.verb
+      - user.name: $_j.user.username
+      - url.path: $_j.requestURI
+      - http.response.status_code: $_j.responseStatus.code
+  - check: exists($_j.objectRef.resource)
+    map:
+      - orchestrator.resource.type: $_j.objectRef.resource
+  - check: exists($_j.objectRef.subresource)
+    map:
+      - event.reason: $_j.objectRef.subresource
+  - check: exists($_j.objectRef.namespace)
+    map:
+      - orchestrator.namespace: $_j.objectRef.namespace
+  - check: exists($_j.objectRef.name)
+    map:
+      - orchestrator.resource.name: $_j.objectRef.name
+  # Wazuh has no field of its own for the API group, so the group goes here in place of the version.
+  - check: exists($_j.objectRef.apiGroup)
+    map:
+      - orchestrator.api_version: $_j.objectRef.apiGroup
+  - check: exists($_j.userAgent)
+    map:
+      - user_agent.original: $_j.userAgent

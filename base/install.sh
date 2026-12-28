@@ -3,7 +3,7 @@
 set -uo pipefail
 D=$LAB_HOME/dl; B=$LAB_HOME/bin; mkdir -p "$D" "$B"; bad=0
 if ! command -v docker >/dev/null; then
-  sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker.io >/dev/null || exit 1
+  sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker.io docker-compose-v2 >/dev/null || exit 1
   sudo usermod -aG docker "$USER"; echo "Docker is installed. Sign in again so that your account can use it, then run lab install once more."; exit 0
 fi
 printf 'fs.inotify.max_user_watches = 524288\nfs.inotify.max_user_instances = 512\n' | sudo tee /etc/sysctl.d/90-osa-labs.conf >/dev/null; sudo sysctl -q --system >/dev/null 2>&1

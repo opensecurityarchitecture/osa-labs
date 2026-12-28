@@ -1,0 +1,52 @@
+"""Tries a lab's detections.
+
+python3 check.py <folder> [name]          runs each attack and times how long the finding takes
+python3 check.py <folder> --quiet 600     an ordinary day of 600 seconds, which should give no findings
+"""
+import collections, glob, json, os, subprocess, sys, time
+
+from load import call, read
+
+LIMIT = 300  # a finding within five minutes
+
+
+def found(title, since):
+    got = call("POST", "wazuh-findings-v5-*/_search?ignore_unavailable=true", {"size": 0, "query": {"bool": {"filter": [
+        {"range": {"@timestamp": {"gte": since}}}, {"match_phrase": {"wazuh.rule.title": title}}]}}})
+    return got["hits"]["total"]["value"]
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def quiet(folder, seconds):
+    since = now()
+    subprocess.run(["bash", f"{folder}/normal.sh", seconds])
+    time.sleep(90)  # the last records need a batch and a run of the detectors
+    got = call("POST", "wazuh-findings-v5-*/_search?ignore_unavailable=true", {"size": 10000, "_source": ["wazuh.rule.title"], "query": {"range": {"@timestamp": {"gte": since}}}})
+    seen = collections.Counter(hit["_source"]["wazuh"]["rule"]["title"] for hit in got["hits"]["hits"])
+    ours = {read(path)["title"] for path in glob.glob(f"{folder}/*/rule.yml")}
+    for title in sorted(ours | set(seen)):
+        print(f"{seen[title]} findings in {seconds} ordinary seconds  {title}")
+    sys.exit(bool(seen))
+
+
+def main(folder, only=""):
+    waiting, since = {}, now()
+    for path in sorted(glob.glob(f"{folder}/*{only}*/attack.sh")):
+        title = read(os.path.join(os.path.dirname(path), "rule.yml"))["title"]
+        subprocess.run(["bash", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        waiting[title] = time.time()
+    while waiting and time.time() - min(waiting.values()) < LIMIT:
+        for title in [t for t in waiting if found(t, since)]:
+            print(f"found after {time.time() - waiting.pop(title):3.0f} s  {title}", flush=True)
+        time.sleep(2)
+    for title in waiting:
+        print(f"not found in {LIMIT} s  {title}")
+    sys.exit(bool(waiting))
+
+
+if sys.argv[2:3] == ["--quiet"]:
+    quiet(sys.argv[1], sys.argv[3])
+main(*sys.argv[1:])

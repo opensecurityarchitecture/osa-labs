@@ -1,0 +1,22 @@
+title: Workload asks for a secret and is refused
+id: 7a0c1e52-9b7e-4b0f-8f55-1d7f1b0a5902
+status: experimental
+description: The account of a workload asked the cluster for a secret that it has no right to. Our workloads never ask, so one request is enough.
+author: OSA labs
+tags:
+  - attack.credential-access
+  - attack.t1552.007
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    objectRef.resource: secrets
+    responseStatus.code: 403
+    user.username|startswith:
+      - 'system:serviceaccount:team-shop:'
+      - 'system:serviceaccount:team-records:'
+  condition: selection
+falsepositives:
+  - A new version of a workload that needs a secret and lacks the permission
+level: high

@@ -11,7 +11,7 @@ docker build -q -t "$REG/lab/app:1.0" "$LAB/app" >/dev/null 2>&1 || { echo "the 
 docker tag postgres:18-alpine "$REG/lab/postgres:18"; docker tag nginx:stable-alpine "$REG/lab/unsigned:1.0"
 for i in app:1.0 postgres:18 unsigned:1.0; do push $i; done
 for i in app:1.0 postgres:18; do sign $i; done   # unsigned:1.0 stays unsigned: the tests try to run it
-for f in 10-namespaces 20-team-shop 20-team-records; do put apply -f "$LAB/platform/$f.yaml"; done
+for f in 10-namespaces 15-people 20-team-shop 20-team-records; do put apply -f "$LAB/platform/$f.yaml"; done
 openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=*.lab.test" -addext "subjectAltName=DNS:*.lab.test" -keyout "$K/entrance.key" -out "$K/entrance.crt" 2>/dev/null
 kubectl -n ingress create secret tls entrance-cert --cert="$K/entrance.crt" --key="$K/entrance.key" >/dev/null
 kubectl -n team-records create secret generic db-password --from-literal=password="$(openssl rand -hex 16)" >/dev/null
@@ -20,4 +20,4 @@ for t in shop records; do flux push artifact "oci://$REG/deploy/$t:latest" --pat
 put apply -f "$LAB/platform/60-delivery.yaml"
 for ns in ingress team-shop team-records; do for _ in $(seq 60); do kubectl -n $ns get deploy -o name 2>/dev/null | grep -q . && break; sleep 2; done; kubectl -n $ns wait --for=condition=Available deploy --all --timeout=120s >/dev/null || { echo "$ns isn't ready"; exit 1; }; done
 kubectl -n team-records wait --for=condition=Ready pod/db-0 --timeout=90s >/dev/null || { echo "the database isn't ready"; exit 1; }
-echo "SP-059 ready after $(( $(date +%s)-t0 )) s more. Next: lab test"
+echo "SP-059 ready after $(( $(date +%s)-t0 )) s more."

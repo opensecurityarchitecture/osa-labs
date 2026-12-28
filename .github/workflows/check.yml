@@ -1,0 +1,23 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Scripts and READMEs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every README is written from its lab's data
+        run: ./lab readme --check
+      - name: The scripts have no known faults
+        run: find . -name '*.sh' -print0 | xargs -0 shellcheck -S warning lab

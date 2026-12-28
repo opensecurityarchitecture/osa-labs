@@ -67,7 +67,10 @@
     "wazuh": {
       "name": "Wazuh",
       "source": "https://github.com/wazuh/wazuh",
-      "licence": "AGPL-3.0 for the engine, GPL-2.0 for the rest"
+      "licence": "AGPL-3.0 for the engine, GPL-2.0 for the rest",
+      "tried_in": [
+        "SP-059"
+      ]
     },
     "suricata": {
       "name": "Suricata",

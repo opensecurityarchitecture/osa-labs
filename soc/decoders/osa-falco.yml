@@ -1,0 +1,29 @@
+# Falco: what programs do on each machine of the lab.
+name: decoder/osa-falco/0
+enabled: true
+parents: [decoder/osa-root/0]
+metadata: {title: Falco event, author: OSA labs, description: Reads one Falco event., module: osa-falco}
+check: exists($_j.output_fields) AND exists($_j.rule)
+normalize:
+  - map:
+      - event.kind: event
+      - event.dataset: falco
+      - event.category: array_append(process)
+      - event.type: array_append(info)
+      - observer.product: Falco
+      - rule.name: $_j.rule
+      - message: $_j.output
+      - host.hostname: $_j.hostname
+      - log.level: $_j.priority
+  - check: exists($_j.output_fields.k8s\.ns\.name)
+    map:
+      - orchestrator.namespace: $_j.output_fields.k8s\.ns\.name
+  - check: exists($_j.output_fields.k8s\.pod\.name)
+    map:
+      - orchestrator.resource.name: $_j.output_fields.k8s\.pod\.name
+  - check: exists($_j.output_fields.proc\.cmdline)
+    map:
+      - process.command_line: $_j.output_fields.proc\.cmdline
+  - check: exists($_j.output_fields.proc\.name)
+    map:
+      - process.name: $_j.output_fields.proc\.name
