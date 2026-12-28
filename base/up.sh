@@ -6,7 +6,13 @@ C=$LAB_HOME/control; K=$LAB_HOME/keys; mkdir -p "$C" "$K" "$LAB_HOME"/evidence/{
 put() { local out; for _ in $(seq 20); do out=$(kubectl "$@" 2>&1) && return 0; echo "$out" | grep -qE "AlreadyExists" && ! echo "$out" | grep -E "^Error|^error" | grep -qv "AlreadyExists" && return 0; sleep 3; done; echo "$out" | grep -iE "error|invalid|denied" | cut -c1-300; echo "stopped: kubectl $* did not go in" >&2; exit 1; }
 load() { for n in $(kind get nodes --name osa); do docker save --platform linux/amd64 "$1" | docker exec -i "$n" ctr -n k8s.io images import - >/dev/null 2>&1 || echo "could not load $1 on $n"; done; }
 cp "$ROOT"/base/control/*.yaml "$C/"
-# The key that encrypts the cluster's database is made here and stays on this machine.
+# With SP-057 beside it, the cluster's database key is wrapped by the key service. Otherwise it is made here and stays on this machine.
+KEYED=; ! grep -qx SP-057 "$LAB_HOME/current" || KEYED=1
+if [ -n "$KEYED" ]; then
+  H=$ROOT/services/keys/cluster; mkdir -p "$C/kms"; tar -xzf "$LAB_HOME/dl/kms.tar.gz" -C "$C/kms" vault-kubernetes-kms || exit 1
+  cp "$LAB_HOME/keys-service/certs/ca.pem" "$LAB_HOME"/keys-service/machines/cluster{,-key}.pem "$H/containerd.conf" "$C/kms/" && cp "$H/encryption.yaml" "$C/" || exit 1
+  sed "s/LABNET/$LAB_NET/g" "$H/osa-kms.service" > "$C/kms/osa-kms.service"
+fi
 [ -f "$C/encryption.yaml" ] || cat > "$C/encryption.yaml" <<E
 apiVersion: apiserver.config.k8s.io/v1
 kind: EncryptionConfiguration
@@ -19,8 +25,10 @@ E
 chmod 600 "$C/encryption.yaml"
 # A machine that joins reads the page "cluster-info" before it has an identity. Open that page for the join, and close it afterwards.
 sed -i 's#conditions: \[#conditions: [{path: /api/v1/namespaces/kube-public/configmaps/cluster-info}, #' "$C/authentication.yaml"
-sed "s#LABDIR#$LAB_HOME#g" "$ROOT/base/kind.yaml" > "$LAB_HOME/kind.yaml"
-kind create cluster --config "$LAB_HOME/kind.yaml" --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" -q || { echo "the cluster didn't start"; exit 1; }
+sed "s#LABDIR#$LAB_HOME#g${KEYED:+;s/^#keys//};/^#keys/d" "$ROOT/base/kind.yaml" > "$LAB_HOME/kind.yaml"
+python3 "$ROOT/base/network.py" join "$(basename "$LAB")" & JOIN=$!
+out=$(kind create cluster --config "$LAB_HOME/kind.yaml" --image kindest/node:v1.36.4 --kubeconfig "$KUBECONFIG" 2>&1) || { echo "the cluster didn't start: $(echo "$out" | grep ERROR | head -2)"; exit 1; }
+wait "$JOIN" || exit 1
 cat "$ROOT/base/control/authentication.yaml" > "$C/authentication.yaml"
 docker exec osa-control-plane sh -c 'crictl stop $(crictl ps -q --name kube-apiserver) >/dev/null'
 for _ in $(seq 40); do sleep 2; kubectl get --raw /readyz >/dev/null 2>&1 && break; done
@@ -30,6 +38,7 @@ docker run -d --restart=always --name osa-events --network kind --user "$(id -u)
 for n in $(kind get nodes --name osa); do docker exec "$n" sh -c 'mkdir -p /etc/containerd/certs.d/osa-registry:5000 && printf "server = \"http://osa-registry:5000\"\n[host.\"http://osa-registry:5000\"]\n  capabilities = [\"pull\",\"resolve\"]\n" > /etc/containerd/certs.d/osa-registry:5000/hosts.toml'; done
 for i in $(grep -E 'calico|kyverno|istio/|fluxcd|falco' "$ROOT/base/images.txt" | cut -d@ -f1); do load "$i" & [ "$(jobs -r | wc -l)" -ge 4 ] && wait -n; done; wait
 put apply -f "$LAB_HOME/dl/calico.yaml"
+kubectl -n kube-system set env daemonset/calico-node IP_AUTODETECTION_METHOD=kubernetes-internal-ip >/dev/null   # the machines have a second address, on the lab network
 kubectl label node osa-worker2 node-restriction.kubernetes.io/pool=sensitive --overwrite >/dev/null
 kubectl wait --for=condition=Ready nodes --all --timeout=150s >/dev/null || { echo "the machines aren't ready"; exit 1; }
 echo "cluster ready after $(( $(date +%s)-t0 )) s"

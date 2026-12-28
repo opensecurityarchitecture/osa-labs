@@ -1,0 +1,61 @@
+{
+  "labs": "SP-059 with SP-057",
+  "when": "2026-12-28",
+  "passed": 9,
+  "checks": [
+    {
+      "step": "The key stays in the key service",
+      "test": "the cluster's machine can use the key and can't read it",
+      "pass": true,
+      "control": true
+    },
+    {
+      "step": "The key stays in the key service",
+      "test": "nor can it reach the identity service's signing keys",
+      "pass": true,
+      "control": true
+    },
+    {
+      "step": "The key stays in the key service",
+      "test": "the machine's settings hold no key for the database",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "The key service records its use",
+      "test": "each time the cluster starts, the key service writes down that it unwrapped the key",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "The key service goes down",
+      "test": "a cluster that is running carries on",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "The key service goes down",
+      "test": "and so do the services in it",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "The key service goes down",
+      "test": "after its next restart the cluster can read no secret",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "The key service goes down",
+      "test": "a key service that has started and isn't open yet changes nothing",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "The key service goes down",
+      "test": "when two custodians have opened it, the cluster reads its secrets again",
+      "pass": true,
+      "control": null
+    }
+  ]
+}

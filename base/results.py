@@ -37,10 +37,23 @@ def finish(lab, steps, versions, begun):
     result = {"pattern": lab.name, "when": time.strftime("%Y-%m-%d", time.gmtime()), **versions, "passed": good, "checks": len(OUT), "complete": good == len(OUT) and not strays, "steps": listed}
     for path in (LAB / "evidence" / f"results-{lab.name}.json", lab / "results.json"):
         path.write_text(json.dumps(result, indent=2) + "\n")
-    for r in OUT:
-        control = "" if r["control"] is None else " (its control worked)" if r["control"] else " (ITS CONTROL FAILED)"
-        print("pass" if r["pass"] else "FAIL", "|", r["step"], "|", r["test"] + control, "" if r["pass"] else "| " + r["got"])
+    say()
     by = {t: sum(s["tested"] == t for s in listed) for t in ("in full", "in part")}
     print(f"{good} of {len(OUT)} checks pass. Steps tested: {by['in full']} in full, {by['in part']} in part, of {len(steps)}. {round(time.time() - begun)} s")
     print("slowest:", ", ".join(f"{name} {s} s" for name, s in sorted(TOOK.items(), key=lambda x: -x[1])[:5]))
     return 0 if result["complete"] else 1
+
+
+def finish_pair(folder, begun):
+    """What two labs show together: labs/<lab>/with/<other>/results.json, beside the steps that each shows alone."""
+    good, pair = sum(r["pass"] for r in OUT), f"{folder.parents[1].name} with {folder.name}"
+    (folder / "results.json").write_text(json.dumps({"labs": pair, "when": time.strftime("%Y-%m-%d", time.gmtime()), "passed": good, "checks": [{k: r[k] for k in ("step", "test", "pass", "control")} for r in OUT]}, indent=2) + "\n")
+    say()
+    print(f"{good} of {len(OUT)} checks pass for {pair}. {round(time.time() - begun)} s")
+    return 0 if good == len(OUT) else 1
+
+
+def say():
+    for r in OUT:
+        control = "" if r["control"] is None else " (its control worked)" if r["control"] else " (ITS CONTROL FAILED)"
+        print("pass" if r["pass"] else "FAIL", "|", r["step"], "|", r["test"] + control, "" if r["pass"] else "| " + r["got"])

@@ -16,6 +16,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=*.lab.test" -addex
 kubectl -n ingress create secret tls entrance-cert --cert="$K/entrance.crt" --key="$K/entrance.key" >/dev/null
 kubectl -n team-records create secret generic db-password --from-literal=password="$(openssl rand -hex 16)" >/dev/null
 put apply -f "$LAB/platform/40-entrance.yaml"
+put -n ingress patch service entrance-istio -p '{"spec":{"ports":[{"port":443,"nodePort":30443}]}}'   # the port that the lab network opens to the outside
 for t in shop records; do flux push artifact "oci://$REG/deploy/$t:latest" --path "$LAB/teams/$t" --source osa-labs --revision "lab@sha1:$(cat "$LAB/teams/$t"/* | sha1sum | cut -d' ' -f1)" --insecure-registry 2>&1 | grep -E "✗|error"; done
 put apply -f "$LAB/platform/60-delivery.yaml"
 for ns in ingress team-shop team-records; do for _ in $(seq 60); do kubectl -n $ns get deploy -o name 2>/dev/null | grep -q . && break; sleep 2; done; kubectl -n $ns wait --for=condition=Available deploy --all --timeout=120s >/dev/null || { echo "$ns isn't ready"; exit 1; }; done

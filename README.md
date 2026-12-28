@@ -34,6 +34,21 @@ SP-057 is the small one: about 350 MB to download, and up in half a minute. SP-0
 
 Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside the lab, harmless attacks to run, and detection rules to write and improve. It downloads about 1.5 GB more and needs a VM with 16 GB of memory.
 
+`./lab kali` opens a Kali Linux workstation on the outside of the lab network, with a dozen of Kali's tools. It reaches what the lab opens to the outside, and has no way to the internet or to the VM. The first run downloads about 200 MB.
+
+`./lab kali --desktop` gives the same workstation a desktop with Firefox, about 175 MB more. Its screen is a file on the VM that only your account can open, so no port opens for it. The command prints the SSH line that brings the screen to your own computer, and the address for your VNC viewer.
+
+## Put labs together
+
+Name two labs and they share one network, one set of people and each other's services:
+
+```
+./lab install SP-057 SP-059
+./lab up SP-057 SP-059
+```
+
+SP-059's cluster then keeps the key of its database in SP-057's key service. `./lab test` runs the checks of both labs, and then those that only the two together can show, such as what the cluster does while the key service is down.
+
 ## What is here
 
 - `base/` holds the cluster and the tools that every lab shares.
@@ -45,6 +60,7 @@ Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside
 - `about.json` in each lab says what it builds and what it needs. The pattern's page shows it.
 - `uses.txt` names the labs that a lab stands on. `lab up` starts those first.
 - `guide.json` in each lab names its people, the ways in and first things to try. `people.json` holds the cast that all labs share.
+- `with/` in a lab holds what it adds when another lab is up beside it, and the tests for that.
 - `./lab readme` writes each lab's README from these files, so they all read alike. A check on GitHub fails when one is out of step.
 
 [Pattern Labs](https://www.opensecurityarchitecture.org/foundations/pattern-labs/) explains how to read the results and how we make a lab.
@@ -53,6 +69,7 @@ Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside
 
 | Lab | Pattern | Steps tested | Last run |
 | --- | --- | --- | --- |
+| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 of 16 in full | 2026-12-28 |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 of 13 in full | 2026-12-28 |
 | [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 of 15 in full | 2026-12-28 |
 | [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 of 16 in full | 2026-12-28 |
@@ -75,10 +92,12 @@ Every lab uses the same zones, taken from [SP-016 DMZ Module](https://www.opense
 | Users | 10.77.70.0/24 | Staff computers |
 | Card systems | 10.77.80.0/24 | Card data |
 | Recovery | 10.77.90.0/24 | The backup vault |
+| Build machines | 10.77.100.0/24 | Machines that run other people's code |
+| Old systems | 10.77.110.0/24 | Systems that can't be updated. Only their gateway may reach them |
 
-One firewall stands between the zones, at `.1` in each. A lab lists the connections it needs in `connections.json`, each with a reason, and everything else is closed. A zone has no way out to the internet. `LAB_NET=10.99 ./lab up SP-057` moves the whole network when 10.77 clashes with one of yours.
+One firewall stands between the zones, at `.1` in each. A lab lists the connections it needs in `connections.json`, each with a reason, and everything else is closed. Ping follows the same list between the server zones, and is dropped from outside and from the users' zone, as in many organisations. A zone has no way out to the internet. `LAB_NET=10.99 ./lab up SP-057` moves the whole network when 10.77 clashes with one of yours.
 
-SP-059's cluster still has a network of its own. It joins this one next.
+SP-059's cluster stands in the Applications zone. Its pods and services keep networks of their own, 10.78.0.0/16 and 10.79.0.0/16.
 
 ## How the tests work
 

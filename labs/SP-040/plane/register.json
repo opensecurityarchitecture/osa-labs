@@ -1,0 +1,8 @@
+{
+  "www": {"owner": "ana", "holds": "Customer sessions", "secret_until": 2036, "exposed": true, "months_to_move": 1, "move_by": "2027-01-31"},
+  "payments": {"owner": "ravi", "holds": "Payment details in transit", "secret_until": 2037, "exposed": true, "months_to_move": 2, "move_by": "2027-01-31"},
+  "gateway": {"owner": "mei", "holds": "Commands to the controller", "secret_until": 2028, "exposed": false, "months_to_move": 2, "move_by": "2027-03-31"},
+  "controller": {"owner": "mei", "holds": "Commands to the controller", "secret_until": 2028, "exposed": false, "months_to_move": 48, "move_by": "2030-12-31"},
+  "backups": {"owner": "ana", "holds": "Customer records", "secret_until": 2051, "exposed": false, "months_to_move": 3, "move_by": "2027-03-31"},
+  "releases": {"owner": "ana", "holds": "Software for the till", "secret_until": 2027, "exposed": true, "months_to_move": 2, "move_by": "2027-03-31"}
+}

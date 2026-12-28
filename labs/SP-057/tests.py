@@ -131,7 +131,7 @@ def prove():
     record(step, "a container that claims to be the orders service, from another image, gets none", "no identity issued" in got, got, known)
     with tempfile.TemporaryDirectory() as folder:
         # A machine of our own making: the right name, signed by an authority that the issuer doesn't know
-        run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-days", "1", "-subj", "/CN=vm-1", "-addext", "keyUsage=critical,digitalSignature",
+        run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-384", "-nodes", "-days", "1", "-subj", "/CN=vm-1", "-addext", "keyUsage=critical,digitalSignature",
             "-keyout", f"{folder}/machine-key.pem", "-out", f"{folder}/machine.pem")
         run("cp", str(LAB / "identity/machine/root.pem"), folder)
         agent = run("docker", "inspect", "-f", "{{.Config.Image}}", "osa-identity-agent-1")
@@ -196,7 +196,7 @@ def check():
     logged = [c for c in since(CALLS, at) if c["caller"] == "spiffe://lab.test/records" and c["result"] == 403]
     record(step, "a caller with a good identity that isn't on the list is refused and logged", other.startswith("403") and logged, other, known)
     with tempfile.TemporaryDirectory() as folder:
-        run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-days", "1", "-subj", "/CN=orders.lab.test", "-addext", "subjectAltName=URI:spiffe://lab.test/orders",
+        run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-384", "-nodes", "-days", "1", "-subj", "/CN=orders.lab.test", "-addext", "subjectAltName=URI:spiffe://lab.test/orders",
             "-keyout", f"{folder}/svid.0.key", "-out", f"{folder}/svid.0.pem")
         Path(folder, "bundle.0.pem").write_text((LAB / "keys-service/certs/identity-root.pem").read_text())
         run("chmod", "-R", "a+rX", folder)

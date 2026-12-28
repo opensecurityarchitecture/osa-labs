@@ -13,6 +13,7 @@ import time
 
 LAB = os.environ.get("LAB_HOME", os.path.expanduser("~/.osa-labs"))
 HERE = os.path.dirname(os.path.abspath(__file__))
+JOINED = os.path.isdir(f"{LAB}/control/kms")  # SP-057's key service holds the key of the cluster's database
 os.environ["PATH"] = f"{LAB}/bin:" + os.environ["PATH"]
 APP = "osa-registry:5000/lab/app:1.0"
 UNSIGNED = "osa-registry:5000/lab/unsigned:1.0"
@@ -198,7 +199,8 @@ def etcd_encrypted():
         return "".join(chr(c) for c in r.stdout[:60] if 32 <= c < 127)
 
     secret, plain = raw("/registry/secrets/team-records/db-password"), raw("/registry/namespaces/team-records")
-    record("Encrypt the cluster database", "read a secret straight from etcd", secret.startswith("k8s:enc:secretbox"), secret[:34], "team-records" in plain)
+    kept = "k8s:enc:kms:v2:keys" if JOINED else "k8s:enc:secretbox"
+    record("Encrypt the cluster database", "read a secret straight from etcd", secret.startswith(kept), secret[:34], "team-records" in plain)
 
 
 def placement():

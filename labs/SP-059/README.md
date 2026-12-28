@@ -37,6 +37,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | Way in | Address | What it is |
 | --- | --- | --- |
 | The shop | `https://shop.lab.test:<port>/` | The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team |
+| The internet | `https://shop.lab.test:30443/` | Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance |
 | The cluster | `https://127.0.0.1:6443` | The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key |
 | The registry | `localhost:5001` | Holds the signed images, and the releases that Flux brings into the cluster. No password |
 | The virtual SOC | `https://localhost:8443` | The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password |
@@ -54,6 +55,15 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as mei scale deploy web --replicas=5` | It works, and Flux puts the old number back within a minute. The virtual SOC finds the change |
 | `./lab as mei set image deploy/web app=osa-registry:5000/lab/unsigned:1.0` | A refusal, even for the administrator: every image needs a signature |
 | `./lab as kit -n team-records get secrets` | A refusal. The virtual SOC finds the attempt |
+| `./lab kali nmap -Pn -n -p 22,443,2379,6443,10250,30443 shop.lab.test` | One open port, the shop's entrance. The first run makes the workstation, which takes a few minutes |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Outside | `shop.lab.test` | 30443 | Customers, and whoever attacks from the internet, reach the shop's entrance |
 
 ## Attacks and detections
 
@@ -65,6 +75,18 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | Command run in a container through the cluster | The cluster's audit log | `command-in-a-container` |
 | Workload asks for a secret and is refused | The cluster's audit log | `secret-refused` |
 | Shell opened in a running workload | Falco's events | `shell-in-a-workload` |
+
+## Together with SP-057
+
+`./lab up SP-057 SP-059` puts both on one network. The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM.
+
+The last run was on 2026-12-28: 9 of 9 checks passed.
+
+| What it shows | How |
+| --- | --- |
+| The key stays in the key service | The cluster's machine can use the key and can't read it. Nor can it reach the identity service's signing keys. The machine's settings hold no key for the database |
+| The key service records its use | Each time the cluster starts, the key service writes down that it unwrapped the key |
+| The key service goes down | A cluster that is running carries on. And so do the services in it. After its next restart the cluster can read no secret. A key service that has started and isn't open yet changes nothing. When two custodians have opened it, the cluster reads its secrets again |
 
 ## What is tested
 
@@ -93,4 +115,4 @@ The last run was on 2026-12-28: 37 of 37 checks passed.
 - Kubernetes adds network policies together. A deny-all policy isolates nothing while another policy allows the traffic. The test for "Isolate the compromised workload" shows it, and then shows what works: remove the labels that the allow policies match, and cut the connections already open.
 - All three machines share one kernel, because they are containers. Falco therefore reports each event three times.
 - Kubernetes merges repeated events and drops some of them. On a cluster that has run for a day, look for Flux's repairs in the log of its controller, as the test does.
-- The key for the cluster's database is a file on the machine. A production cluster would use a key service.
+- The key for the cluster's database is a file on the machine. `./lab up SP-057 SP-059` keeps it in a key service instead.

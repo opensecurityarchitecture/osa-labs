@@ -32,7 +32,7 @@ def run(*args, stdin=None):
 
 
 def addresses(lab):
-    if (ROOT / "labs" / lab / "connections.json").exists():
+    if not (ROOT / "labs" / lab / "nodes.json").exists():
         return {"lab": str(HOME)}
     ip = run("kubectl", "get", "node", "osa-worker", "-o", 'jsonpath={.status.addresses[?(@.type=="InternalIP")].address}')
     port = run("kubectl", "-n", "ingress", "get", "svc", "entrance-istio", "-o", "jsonpath={.spec.ports[?(@.port==443)].nodePort}")
@@ -87,7 +87,7 @@ def logins(guide):
         save(p, {"token": token})
     for p in (p for p in guide["people"] if "group" in p):
         who, key = p["who"], folder / f"{p['who']}.key"
-        run("openssl", "genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256", "-out", str(key))
+        run("openssl", "genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-384", "-out", str(key))
         key.chmod(0o600)
         request = run("openssl", "req", "-new", "-key", str(key), "-subj", f"/O={p['group']}/CN={who}")
         body = {"apiVersion": "certificates.k8s.io/v1", "kind": "CertificateSigningRequest", "metadata": {"name": f"person-{who}"},
@@ -121,12 +121,16 @@ def check(lab, guide):
 
 
 ZONES = {"outside": "Outside", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
-         "users": "Users", "cards": "Card systems", "recovery": "Recovery"}
+         "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems"}
 WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log"}
 
 
 def table(head, rows):
     return "\n".join(["| " + " | ".join(cell.replace("|", "\\|") for cell in r) + " |" for r in [head, ["---"] * len(head), *rows]])
+
+
+def sentence(text):
+    return text[0].upper() + text[1:]
 
 
 def page(folder):
@@ -161,11 +165,17 @@ def page(folder):
     if (folder / "connections.json").exists():
         parts += ["## The network",
                   "The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.",
-                  table(["From", "To", "Port", "Why"], [[ZONES[c["from"]], f"`{c['to']}`" if "to" in c else "Nothing", str(c.get("port", "")), c["why"]] for c in read("connections.json")])]
+                  table(["From", "To", "Port", "Why"], [[f"`{c['host']}`" if "host" in c else ZONES[c["from"]], f"`{c['to']}`" if "to" in c else "Nothing", str(c.get("port", "")), c["why"]] for c in read("connections.json")])]
     if soc:
         parts += ["## Attacks and detections",
                   f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.",
                   table(["The rule finds", "It watches", "In `detections/`"], soc)]
+    for pair in sorted(folder.glob("with/*/results.json")):
+        other, both = pair.parent.name, json.loads(pair.read_text())
+        steps = list(dict.fromkeys(c["step"] for c in both["checks"]))
+        parts += [f"## Together with {other}", f"`./lab up {other} {lab}` puts both on one network. {json.loads((pair.parent / 'about.json').read_text())['builds']}",
+                  f"The last run was on {both['when']}: {both['passed']} of {len(both['checks'])} checks passed.",
+                  table(["What it shows", "How"], [[s, ". ".join(sentence(c["test"]) for c in both["checks"] if c["step"] == s)] for s in steps])]
     parts += ["## What is tested",
               f"The last run was on {last['when']}: {last['passed']} of {last['checks']} checks passed.",
               table(["Step of the pattern", "Tested", "Still to test"], [[s["step"], s["tested"], s["waits"]] for s in last["steps"]])]

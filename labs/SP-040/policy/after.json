@@ -1,0 +1,9 @@
+{
+  "about": "Hybrid key exchange first with X25519 as the fallback, an ML-DSA chain beside one on P-384, and two signatures on each release",
+  "groups": {"prefer": ["X25519MLKEM768"], "allow": ["X25519"]},
+  "chains": ["new", "old"],
+  "old_chain": "P-384",
+  "data_keys": "ML-KEM-768",
+  "signatures": ["ECDSA-P384", "ML-DSA-65"],
+  "hybrid_only": ["payments", "gateway"]
+}

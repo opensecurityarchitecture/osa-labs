@@ -1,0 +1,307 @@
+{
+  "pattern": "SP-040",
+  "when": "2026-12-28",
+  "openssl": "3.5",
+  "nginx": "1.30",
+  "passed": 34,
+  "checks": 34,
+  "complete": true,
+  "steps": [
+    {
+      "id": "find",
+      "step": "Find where cryptography is used",
+      "tested": "in part",
+      "waits": "Source code and SSH, which a scan of the network doesn't show",
+      "checks": [
+        {
+          "test": "the scan finds the old key exchange, the old certificates and the old wrapping",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and the controller, which nobody can scan, from the calls it got",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "policy-set",
+      "step": "Set the approved algorithms",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "one command moves every server, and none of them restarts",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a client that offers every group, and sends a key for X25519 only, still ends up with the hybrid one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a developer, an analyst and an architect can't put a policy in force",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "connect",
+      "step": "Agree a hybrid session key",
+      "tested": "in part",
+      "waits": "A browser. The clients here are OpenSSL and curl",
+      "checks": [
+        {
+          "test": "a new client agrees X25519MLKEM768, and the server's certificate checks out",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an old client still gets the public page",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "so does curl with hybrid key exchange only",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "renew",
+      "step": "Replace P-256 public chains",
+      "tested": "in part",
+      "waits": "A public certificate authority. The lab has one of its own",
+      "checks": [
+        {
+          "test": "no certificate in use has a key on P-256, at any level",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rank",
+      "step": "Decide what to move next",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every system has an owner, a date and the year until which its data stays secret",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the exposed service with the longest secrets comes first",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "step": "Ask suppliers for dates",
+      "tested": "not tested",
+      "waits": "A conversation with each supplier",
+      "checks": []
+    },
+    {
+      "id": "route",
+      "step": "Single route to old systems",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "nobody reaches the controller from outside",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody reaches the controller from admin",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody reaches the controller from apps",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody reaches the controller from security",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the gateway answers with hybrid key exchange, and passes the call on",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate systems that can't move",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a laptop in the controller's own segment gets no answer without a device certificate",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and security operations hear about it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "step": "Upgrade the key hardware",
+      "tested": "not tested",
+      "waits": "Key hardware. The lab's keys are files",
+      "checks": []
+    },
+    {
+      "id": "wrap",
+      "step": "Re-encrypt the data keys",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every backup's key is wrapped with ML-KEM, older ones included",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the data itself didn't change, and it can be read",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the old wrapping key is gone",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "new-ca",
+      "step": "Add post-quantum certificates",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the new chain is ML-DSA at each level",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and the old authority signed none of it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "sign-code",
+      "step": "Add a post-quantum signature",
+      "tested": "in part",
+      "waits": "Signing keys inside key hardware",
+      "checks": [
+        {
+          "test": "a release has two valid signatures, one of them ML-DSA",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "verify",
+      "step": "Install only verified software",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a package without its post-quantum signature is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is an altered one",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and one that is older than what is installed",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each refusal is an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report classical sessions",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a client that offers only X25519 is refused where the policy asks for hybrid",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and security operations hear about it, with its address",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the log says how many sessions were classical",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "judge",
+      "step": "Check a reported break",
+      "tested": "in part",
+      "waits": "An exercise with people: somebody brings a false claim, and the team decides that day",
+      "checks": [
+        {
+          "test": "the systems that depend on a named algorithm are known in seconds, with their owners",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "replace",
+      "step": "Replace the exposed keys",
+      "tested": "in part",
+      "waits": "Clients that refuse a revoked certificate",
+      "checks": [
+        {
+          "test": "a new authority and a new certificate on every server, inside a minute",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and clients that trust the root notice nothing",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

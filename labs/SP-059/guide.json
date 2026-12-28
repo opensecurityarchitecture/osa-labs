@@ -10,6 +10,7 @@
   ],
   "entryPoints": [
     {"name": "The shop", "at": "https://shop.lab.test:{port}/", "how": "curl --resolve shop.lab.test:{port}:{ip} --cacert {lab}/keys/entrance.crt https://shop.lab.test:{port}/", "about": "The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team"},
+    {"name": "The internet", "at": "https://shop.lab.test:30443/", "how": "./lab kali curl -sk https://shop.lab.test:30443/", "about": "Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance"},
     {"name": "The cluster", "at": "https://127.0.0.1:6443", "how": "./lab as ana get pods", "about": "The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key"},
     {"name": "The registry", "at": "localhost:5001", "how": "curl localhost:5001/v2/_catalog", "about": "Holds the signed images, and the releases that Flux brings into the cluster. No password"},
     {"name": "The virtual SOC", "at": "https://localhost:8443", "how": "grep ADMIN {lab}/soc/credentials/indexer.env", "about": "The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password"},
@@ -23,12 +24,13 @@
     {"title": "Change your service by hand as Ana", "run": "./lab as ana scale deploy web --replicas=5", "sees": "Forbidden", "expect": "A refusal. A change goes through Git"},
     {"title": "Change it by hand as Mei", "run": "./lab as mei scale deploy web --replicas=5", "sees": "scaled", "expect": "It works, and Flux puts the old number back within a minute. The virtual SOC finds the change"},
     {"title": "Switch the shop to an unsigned image as Mei", "run": "./lab as mei set image deploy/web app=osa-registry:5000/lab/unsigned:1.0", "sees": "needs the signature", "expect": "A refusal, even for the administrator: every image needs a signature"},
-    {"title": "Ask for the records team's secrets as Kit", "run": "./lab as kit -n team-records get secrets", "sees": "Forbidden", "expect": "A refusal. The virtual SOC finds the attempt"}
+    {"title": "Ask for the records team's secrets as Kit", "run": "./lab as kit -n team-records get secrets", "sees": "Forbidden", "expect": "A refusal. The virtual SOC finds the attempt"},
+    {"title": "Scan the lab from outside as Kit", "run": "./lab kali nmap -Pn -n -p 22,443,2379,6443,10250,30443 shop.lab.test", "sees": "30443/tcp open", "expect": "One open port, the shop's entrance. The first run makes the workstation, which takes a few minutes"}
   ],
   "notes": [
     "Kubernetes adds network policies together. A deny-all policy isolates nothing while another policy allows the traffic. The test for \"Isolate the compromised workload\" shows it, and then shows what works: remove the labels that the allow policies match, and cut the connections already open.",
     "All three machines share one kernel, because they are containers. Falco therefore reports each event three times.",
     "Kubernetes merges repeated events and drops some of them. On a cluster that has run for a day, look for Flux's repairs in the log of its controller, as the test does.",
-    "The key for the cluster's database is a file on the machine. A production cluster would use a key service."
+    "The key for the cluster's database is a file on the machine. `./lab up SP-057 SP-059` keeps it in a key service instead."
   ]
 }

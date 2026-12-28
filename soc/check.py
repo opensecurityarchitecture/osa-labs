@@ -16,12 +16,26 @@ def found(title, since):
     return got["hits"]["total"]["value"]
 
 
+def listening():
+    """New rules take a minute or two to start. An attack before that goes unseen, so wait for the first fresh record."""
+    start = time.time()
+    while time.time() - start < LIMIT:
+        got = call("POST", "wazuh-events-v5-*/_search?ignore_unavailable=true", {"size": 0, "query": {"bool": {"filter": [
+            {"range": {"@timestamp": {"gte": "now-60s"}}}, {"match_phrase": {"wazuh.space.name": "custom"}}]}}})
+        if got["hits"]["total"]["value"]:
+            return
+        if time.time() - start < 2:
+            print("waiting for the SOC to read the lab's records", flush=True)
+        time.sleep(2)
+    sys.exit(f"The SOC has read none of the lab's records in {LIMIT} s. ./lab soc loads its rules again.")
+
+
 def now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def quiet(folder, seconds):
-    since = now()
+    listening(); since = now()
     subprocess.run(["bash", f"{folder}/normal.sh", seconds])
     time.sleep(90)  # the last records need a batch and a run of the detectors
     got = call("POST", "wazuh-findings-v5-*/_search?ignore_unavailable=true", {"size": 10000, "_source": ["wazuh.rule.title"], "query": {"range": {"@timestamp": {"gte": since}}}})
@@ -33,7 +47,7 @@ def quiet(folder, seconds):
 
 
 def main(folder, only=""):
-    waiting, since = {}, now()
+    listening(); waiting, since = {}, now()
     for path in sorted(glob.glob(f"{folder}/*{only}*/attack.sh")):
         title = read(os.path.join(os.path.dirname(path), "rule.yml"))["title"]
         subprocess.run(["bash", path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)

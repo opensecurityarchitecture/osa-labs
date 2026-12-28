@@ -1,0 +1,9 @@
+{
+  "about": "Where many organisations are today: classical key exchange, and certificates on P-256",
+  "groups": {"prefer": [], "allow": ["X25519", "prime256v1"]},
+  "chains": ["old"],
+  "old_chain": "P-256",
+  "data_keys": "ECDH-P256",
+  "signatures": ["ECDSA-P384"],
+  "hybrid_only": []
+}

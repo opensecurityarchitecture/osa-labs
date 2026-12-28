@@ -158,7 +158,7 @@ def identities():
     with tempfile.TemporaryDirectory() as folder:
         for name in ("mei", "mei-critical"):
             key, asked, made = (f"{folder}/{name}{end}" for end in ("-key.pem", ".csr", ".pem"))
-            run("openssl", "req", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", key, "-out", asked, "-subj", f"/O=OSA labs/CN={name}")
+            run("openssl", "req", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-384", "-nodes", "-keyout", key, "-out", asked, "-subj", f"/O=OSA labs/CN={name}")
             run("openssl", "x509", "-req", "-in", asked, "-CA", f"{ca}.pem", "-CAkey", f"{ca}-key.pem", "-days", "1", "-out", made)
         for end in ("", "-key"):  # the critical account's own certificate, for comparison
             Path(f"{folder}/own{end}.pem").write_bytes((LAB / f"sp-071/holders/mei-critical{end}.pem").read_bytes())

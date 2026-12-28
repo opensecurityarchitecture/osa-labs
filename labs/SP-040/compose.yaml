@@ -1,0 +1,49 @@
+# SP-040 Post-Quantum Cryptography: two services in migration, an old system behind an encryption gateway, and a desk that runs the change.
+name: osa-sp-040
+x-server: &server
+  image: "${LAB_NGINX}"
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  cap_add: [NET_BIND_SERVICE]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  sysctls: ["net.ipv4.ip_unprivileged_port_start=0"]
+  entrypoint: [sh, /serve.sh]
+  tmpfs: ["/tmp:mode=1777"]
+services:
+  www:
+    <<: *server
+    environment: {NAME: www}
+    volumes: ["./plane/serve.sh:/serve.sh:ro", "${LAB_HOME}/sp-040/conf:/conf:ro", "${LAB_HOME}/sp-040/served:/served:ro", "${LAB_HOME}/evidence/sp-040/logs:/logs"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.30"}}
+  payments:
+    <<: *server
+    environment: {NAME: payments}
+    volumes: ["./plane/serve.sh:/serve.sh:ro", "${LAB_HOME}/sp-040/conf:/conf:ro", "${LAB_HOME}/sp-040/served:/served:ro", "${LAB_HOME}/evidence/sp-040/logs:/logs"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.31"}}
+  gateway:
+    <<: *server
+    environment: {NAME: gateway}
+    volumes: ["./plane/serve.sh:/serve.sh:ro", "${LAB_HOME}/sp-040/conf:/conf:ro", "${LAB_HOME}/sp-040/served:/served:ro", "${LAB_HOME}/evidence/sp-040/logs:/logs", "${LAB_HOME}/network/hosts:/etc/hosts:ro"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.40"}}
+  controller:                                        # the old system: TLS 1.2, RSA and P-256, and nobody can change it
+    <<: *server
+    environment: {NAME: controller}
+    volumes: ["./plane/serve.sh:/serve.sh:ro", "./plane/controller.conf:/conf/controller.conf:ro", "${LAB_HOME}/sp-040/old-system:/served/controller:ro", "${LAB_HOME}/evidence/sp-040/logs:/logs"]
+    networks: {old: {ipv4_address: "${LAB_NET}.110.10"}}
+  watch:
+    image: "${LAB_PYTHON}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    command: [python, -u, /watch.py]
+    volumes: ["./plane/watch.py:/watch.py:ro", "${LAB_HOME}/evidence/sp-040/logs:/logs:ro", "${LAB_HOME}/evidence/sp-040/inventory:/inventory"]
+    networks: [security]
+networks:
+  dmz: {name: osa-dmz, external: true}
+  apps: {name: osa-apps, external: true}
+  old: {name: osa-old, external: true}
+  security: {name: osa-security, external: true}

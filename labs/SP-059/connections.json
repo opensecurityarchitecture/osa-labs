@@ -1,0 +1,3 @@
+[
+  {"from": "outside", "to": "shop.lab.test", "port": 30443, "why": "Customers, and whoever attacks from the internet, reach the shop's entrance"}
+]

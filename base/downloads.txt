@@ -1,4 +1,4 @@
-# checksum, file, address. The first seven match the publisher's own checksum file. The rest have none published: these were recorded on 27 December 2026.
+# checksum, file, address. The first seven and the helper for the key service match the publisher's own checksum file. The rest have none published: these were recorded on 27 December 2026.
 aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
 ce77dd448bc306a1dee7b5913fa805b2dd1d6039340b8032b17be1b1c0c79f4d kubectl https://dl.k8s.io/release/v1.36.8/bin/linux/amd64/kubectl
 c227513cc33f90c84c303d50642eee987c3a9081a1a07ed8a989625503abc9e1 istioctl.tar.gz https://github.com/istio/istio/releases/download/1.32.2/istioctl-1.32.2-linux-amd64.tar.gz
@@ -11,3 +11,4 @@ c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 trivy.tar.gz ht
 a93cbe980ce77142f6a5b2c0fdee72a2aaa7b1d0434116d2adbed1909dc9483e kyverno.yaml https://github.com/kyverno/kyverno/releases/download/v1.20.0/install.yaml
 cf9ea2a1d53aec68bacc6cc47985cdd8143b6fb217ef6e6944693555acb67f54 gateway-api.yaml https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml
 fdfa8ba9ca3c6c4b3d71c44146bcaa46e3f9246cd7853326877f1cddc0f92851 istio-key.pub https://istio.io/misc/istio-key-v2.pub
+1fd3a895d3e9af4228ea6ccb6b106d21c46e0860335043936e06013e7a06298c kms.tar.gz https://github.com/FalcoSuessgott/vault-kubernetes-kms/releases/download/v1.4.0/vault-kubernetes-kms_Linux_x86_64.tar.gz
