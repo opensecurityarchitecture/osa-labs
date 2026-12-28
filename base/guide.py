@@ -22,6 +22,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import flow
+import play
 from network import NAMES, NET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,10 +80,12 @@ def show(lab, guide):
     print(f"\nMore: labs/{lab}/README.md, and ./lab help for every command\n")
 
 
-def logins(guide):
+def logins(guide, stolen=False):
     folder = HOME / "people"
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     cluster = json.loads(run("kubectl", "config", "view", "--raw", "-o", "json"))["clusters"][0]
+    # Each person works from a desk on the lab network, where the cluster has another address. Its certificate carries the machine's own name
+    cluster["cluster"] |= {"server": "https://cluster.lab.test:6443", "tls-server-name": "osa-control-plane"}
 
     def save(p, user):
         who, out = p["who"], folder / f"{p['who']}.kubeconfig"
@@ -95,6 +99,8 @@ def logins(guide):
         if token.count(".") != 2:
             sys.exit(f"no key for {p['who']}: {token[:200]}")
         save(p, {"token": token})
+    if stolen:   # a new round of a scenario: only that key again
+        return
     for p in (p for p in guide["people"] if "group" in p):
         who, key = p["who"], folder / f"{p['who']}.key"
         run("openssl", "genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-384", "-out", str(key))
@@ -176,7 +182,7 @@ def calls(folder, own):
     found = {}
     for file in sorted(folder.rglob("*")):
         inside = file.relative_to(folder).parts
-        if not file.is_file() or file.name in TEXTS or file.suffix == ".pyc" or inside[0] in ("detections", "with"):
+        if not file.is_file() or file.name in TEXTS or file.suffix == ".pyc" or inside[0] in ("detections", "with", "scenarios"):
             continue
         for name, port in re.findall(r"\b([a-z0-9-]+\.lab\.test):(\d+)", file.read_text(errors="ignore")):
             for lab in own.get(name, ()):
@@ -276,6 +282,17 @@ def page(folder):
         parts += ["## Attacks and detections",
                   f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.",
                   table(["The rule finds", "It watches", "In `detections/`"], soc)]
+    for scene in sorted(folder.glob("scenarios/*/attack.json")):
+        name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("attack", "defence")}
+        parts += [f"## Scenario: {name}", f"{sides['attack']['description']} {sides['defence']['description']}",
+                  f"`./lab play {name}` plays both sides at once, with the virtual SOC up. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.",
+                  f"Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/{name}/attack.json) and [`defence.json`](scenarios/{name}/defence.json). [`attack-flow.json`](scenarios/{name}/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/)."]
+        for side, book in sides.items():
+            steps = [(s, f"`{play.target(book, s)}`" + (f", {at}" if (at := play.where(book, s)) != play.target(book, s) else "")) for _, s in play.order(book) if s["type"] == "action"]
+            parts += [table([f"Step of the {side}", "Who, and where", "Why", "Known as" if side == "attack" else "Step of the pattern"],
+                            [[s["name"], at, s["description"], ", ".join(f"[{r['external_id']}]({r['url']}) {r['description']}" for r in s["external_references"] if r["name"] == "MITRE ATT&CK") if side == "attack"
+                              else ", ".join(dict.fromkeys(r["description"] for r in s["external_references"] if r["name"].startswith("OSA")))] for s, at in steps]),
+                      f"How the {side} can end:", "\n".join(f"- {s['name']}. {s['description']}" for _, s in play.order(book) if s["type"] == "end")]
     for pair in sorted(folder.glob("with/*/results.json")):
         other, both = pair.parent.name, json.loads(pair.read_text())
         steps = list(dict.fromkeys(c["step"] for c in both["checks"]))
@@ -292,6 +309,8 @@ def page(folder):
 
 def readme(check_only):
     folders, stale = sorted(p.parent for p in (ROOT / "labs").glob("*/guide.json")), []
+    if bare := [f.name for f in folders if not (f / "nodes.json").exists() and not (f / "tools.txt").exists()]:
+        sys.exit(f"without a tools.txt, the install fetches everything that a cluster needs: {', '.join(bare)}")
     rows = []
     for f in folders:
         title, last = json.loads((f / "guide.json").read_text())["title"], json.loads((f / "results.json").read_text())
@@ -305,7 +324,8 @@ def readme(check_only):
         listed, n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], listed, flags=re.S)
         if n != 1:
             sys.exit(f"README.md has no place for: {place}")
-    for path, text in [(ROOT / "README.md", listed)] + [(f / "README.md", page(f)) for f in folders]:
+    flows = [(p.with_name("attack-flow.json"), flow.flow(json.loads(p.read_text()))) for f in folders for p in sorted(f.glob("scenarios/*/attack.json"))]
+    for path, text in [(ROOT / "README.md", listed)] + [(f / "README.md", page(f)) for f in folders] + flows:
         if not path.exists() or path.read_text() != text:
             stale.append(str(path.relative_to(ROOT)))
             if not check_only:
@@ -322,4 +342,4 @@ if __name__ == "__main__":
         sys.exit(ran_together(sys.argv[2:]))
     lab = sys.argv[2]
     guide = json.loads((ROOT / "labs" / lab / "guide.json").read_text())
-    sys.exit({"show": lambda: show(lab, guide), "logins": lambda: logins(guide), "check": lambda: check(lab, guide), "desk": lambda: desk(guide, sys.argv[3])}[what]())
+    sys.exit({"show": lambda: show(lab, guide), "logins": lambda: logins(guide), "stolen": lambda: logins(guide, True), "check": lambda: check(lab, guide), "desk": lambda: desk(guide, sys.argv[3])}[what]())

@@ -168,7 +168,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.50.60` | `emergency.lab.test` | SP-037 | The workstation beside the safe, for emergency accounts |
 | `10.77.30.10` | `db.lab.test` | SP-057 | PostgreSQL: the records |
 | `10.77.30.20` | `records.lab.test` | SP-057 | The records service, over mutual TLS |
-| `10.77.20.10` | `cluster.lab.test` | SP-059 | The worker node of SP-059's cluster |
+| `10.77.20.10` | `cluster.lab.test` | SP-059 | The control plane of SP-059's cluster, with its API |
 | `10.77.20.20` | `orders.lab.test` | SP-057 | The orders service, over mutual TLS |
 | `10.77.20.30` | `till.lab.test` | SP-058 | The till, which verifies a release before it runs it |
 | `10.77.20.40` | `gateway.lab.test` | SP-040 | TLS in front of the old controller (nginx) |
@@ -184,6 +184,44 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.60.50` | `identity-watch.lab.test` | SP-010 | The program that reads the sign-in records and raises alerts |
 
 <!-- end -->
+
+## Scenarios
+
+A scenario is an attack and its defence on one lab. Each side is a playbook in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the OASIS standard for security playbooks: steps with a command, a desk, and what comes next when the command works and when it fails. So the end that a playbook reaches is the result of the round.
+
+```
+./lab up SP-059 --with soc
+./lab play                                 # the scenarios of the labs that are up
+./lab play stolen-key                      # both sides at once
+./lab play stolen-key attack               # the attack runs, and you defend
+./lab play stolen-key defence --by-hand    # that side's steps, for a person or an AI agent to take
+```
+
+| | |
+| --- | --- |
+| `scenarios/<name>/attack.json`, `defence.json` | The two playbooks. Each step names its ATT&CK technique, the Sigma rule that should find it, or the pattern's step that it tries |
+| `scenarios/<name>/attack-flow.json` | The attack in [Attack Flow](https://center-for-threat-informed-defense.github.io/attack-flow/), which `./lab readme` makes from `attack.json` |
+| `scenarios/<name>/stage.sh` | Sets the lab up for a round |
+| `~/.osa-labs/evidence/plays.jsonl` | Every step of every round, with its time and its exit code. What each command printed is in `plays/` beside it |
+
+A step goes the same way as the words of an invited player, below, with the same limits.
+
+`./lab play stolen-key defence --soarca <address>` prints the playbook for [SOARCA](https://github.com/COSSAS/SOARCA), an open-source runner. It signs in over SSH at each desk, with a key that you invite: put the private keys in SOARCA's key folder as `omar`, `mei` and `lea`. SOARCA 1.2.0 ends a run at the first step that fails, so give it the defence, and let `./lab play stolen-key attack` play the other side. We ran it that way on 28 December 2026, and all eight steps passed.
+
+## Several people in one lab
+
+```
+./lab invite omar "ssh-ed25519 AAAA... sam"   # Sam's public key opens Omar's desk
+./lab invite                                  # who is invited, and to which desk
+./lab invite --end sam                        # ends the invitation and closes what Sam has open
+```
+
+Sam then runs `ssh osa@your-vm`, or one command: `ssh osa@your-vm kubectl get pods`. At Kit's desk, `kali` and `breach` lead to the workstation and to the breached service. At Omar's, `alerts` reads the virtual SOC.
+
+- The key opens that one desk, which is a container with 512 MB of memory, one CPU and 256 processes. SSH refuses tunnels, agents and other commands for it.
+- `evidence/players.jsonl` has every sign-in, with the player's name and the first command.
+- `./lab invite --end all` ends every invitation and closes every open desk, including those that a scenario is using. `./lab down` does the same.
+- One lab holds one set of evidence. Give each team a VM of its own.
 
 ## How the tests work
 
@@ -207,6 +245,7 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 | `labs/SP-NNN/connections.json` | The connections that it opens, each with a reason |
 | `labs/SP-NNN/workloads.json` | The programs that get an identity, each with an owner and a purpose |
 | `labs/SP-NNN/with/SP-MMM/` | What the two add to each other, and the checks for it |
+| `labs/SP-NNN/scenarios/` | An attack and its defence, as playbooks |
 | `labs/SP-NNN/about.json`, `guide.json` | What it builds and needs, and its people, entry points and exercises |
 | `labs/SP-NNN/results.json` | The last run: date, versions and every check |
 | `together.json` | Runs in which several labs passed all their checks side by side |

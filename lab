@@ -23,6 +23,7 @@ Use
   IN=SP-058 ./lab as ravi    with several labs up, the desk that person has in the lab you name, or in a lab that it stands on
   kali                       open the penetration tester's workstation, outside the lab. Add a command to run just that
   kali --desktop             the same workstation with a desktop and a browser, seen through your own SSH connection
+  invite ana "ssh-ed25519 …"  let somebody else sit at one desk, with their own SSH key. No name lists them, and --end takes one back
   network                    the connections between the lab's zones, and how often each was used
 
 Test
@@ -35,6 +36,10 @@ Attack and detect
   soc                        start the virtual SOC beside the lab, or load its rules again after a change
   detect [name]              run the lab's attacks and time how long the virtual SOC takes to find each one
   detect --quiet 600         ten minutes of ordinary work, which should set nothing off
+  play                       the scenarios: an attack and its defence, as playbooks in CACAO 2.0
+  play stolen-key            both sides at once. Name one side to play the other yourself, or add --by-hand to read its steps
+  breach                     a shell inside the service that the attacker broke into
+  alerts                     the virtual SOC's alerts of the last 15 minutes
 
 Write a lab
   readme                     write each lab's README from its data files. Add --check to compare only
@@ -90,13 +95,35 @@ case ${1:-} in
   guide) if [ "${2:-}" = "--check" ]; then each python3 "$ROOT/base/guide.py" check; else each python3 "$ROOT/base/guide.py" show; fi ;;
   as) all=$(desks) || exit 1
       for p in $all; do
-        ! containers "$p" || ! for_cluster "${3:-}" || continue   # Mei and Kit have a desk in both kinds of lab
+        W=${WANT:-${3:-none}}
+        ! containers "$p" || ! for_cluster "$W" || continue   # Mei and Kit have a desk in both kinds of lab
         [ -z "${IN:-}" ] || within "$IN" | grep -x "$p" >/dev/null || continue
         D=$(python3 "$ROOT/base/guide.py" desk "$p" "${2:-}") || continue
-        [ -z "${ON[${3:-none}]:-}" ] || [[ " ${ON[$3]} " == *" ${D%%[!a-z]*} "* ]] || continue
+        [ -z "${ON[$W]:-}" ] || [[ " ${ON[$W]} " == *" ${D%%[!a-z]*} "* ]] || continue
         if containers "$p"; then exec bash "$ROOT/base/desk.sh" "$ROOT/labs/$p" "${@:2}"; else exec bash "$ROOT/base/as.sh" "$ROOT/labs/$p" "${@:2}"; fi
       done
       echo "Say who. ./lab guide lists the people." >&2; exit 1 ;;
+  invite) exec python3 "$ROOT/base/invite.py" "${@:2}" ;;
+  guest) # what an invited key runs, and all it runs. The words after the address arrive in SSH_ORIGINAL_COMMAND and are for the desk, never for this machine
+      C=${SSH_ORIGINAL_COMMAND:-}; unset IN
+      python3 "$ROOT/base/invite.py" --note "$3" "$2" "$C"   # who sat where, and what they started. The scoreboard reads it
+      export DESK_OPTIONS="--label osa.lab/player=$3 -e PLAYER=$3 --hostname $3 --memory 512m --pids-limit 256 --cpus 1"
+      if [[ $C =~ ^(SP-[0-9]{3})(\ |$) ]]; then export IN=${BASH_REMATCH[1]}; C=${C#"$IN"}; C=${C# }; fi
+      if [ "$2" = kit ] && [[ $C =~ ^kali(\ |$) ]]; then C=${C#kali}; C=${C# }; [ -n "$C" ] || exec bash "$ROOT/base/kali.sh"; exec bash "$ROOT/base/kali.sh" sh -c "$C"; fi
+      if [ "$2" = kit ] && [[ $C =~ ^breach(\ |$) ]]; then C=${C#breach}; C=${C# }; exec "$ROOT/lab" breach ${C:+"$C"}; fi
+      if [ "$2" = omar ] && [[ $C =~ ^alerts(\ |$) ]]; then exec python3 "$ROOT/soc/alerts.py" --line "$C"; fi
+      [ -n "$C" ] || exec "$ROOT/lab" as "$2"
+      export WANT=${C%% *}; ! for_cluster "$WANT" || C="kubectl ${C#kubectl }"
+      exec "$ROOT/lab" as "$2" sh -c "$C" ;;
+  breach) # what an attacker starts with: a shell inside the workload that breach.txt names. It stays with that pod when somebody isolates it
+      P=$(cluster) || exit 1; read -r NS APP < "$ROOT/labs/$P/breach.txt" || exit 1
+      POD=$(kubectl -n "$NS" get pods -l osa.lab/quarantine=true -o name | head -1)
+      [ -n "$POD" ] || POD=$(kubectl -n "$NS" get pods -l "app=$APP" --field-selector=status.phase=Running -o name | head -1)
+      [ -n "$POD" ] || { echo "the breached pod is gone" >&2; exit 1; }
+      [ $# -gt 1 ] || exec kubectl -n "$NS" exec -it "$POD" -- sh
+      exec kubectl -n "$NS" exec "$POD" -- sh -c "${*:2}" ;;
+  alerts) watched >/dev/null || exit 1; exec python3 "$ROOT/soc/alerts.py" "${@:2}" ;;
+  play) exec python3 "$ROOT/base/play.py" "${@:2}" ;;
   network) exec python3 "$ROOT/base/network.py" show ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
@@ -120,6 +147,7 @@ case ${1:-} in
         sudo rm -rf "$LAB_HOME/network" "$LAB_HOME/keys-service" "$LAB_HOME/identity" "$LAB_HOME/sign-in" "$LAB_HOME"/sp-* "$LAB_HOME/evidence/keys" "$LAB_HOME/evidence/sign-in" "$LAB_HOME"/evidence/sp-*
       fi
       [ -n "${KEEP_SOC:-}" ] || [ ! -d "$LAB_HOME/soc" ] || { SOC=$LAB_HOME/soc docker compose -f "$ROOT/soc/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/soc"; }
+      [ -n "${KEEP_SOC:-}" ] || ! grep -q " osa-lab:" ~/.ssh/authorized_keys 2>/dev/null || python3 "$ROOT/base/invite.py" --end all
       rm -f "$LAB_HOME/current"; echo "down" ;;
   ""|help|-h|--help) usage ;;
   *) echo "There is no command \"$1\"." >&2; usage >&2; exit 1 ;;

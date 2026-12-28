@@ -1,0 +1,328 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--5bcf291c-3b43-44da-a055-33e56a29b052",
+  "name": "Stolen key: the defence",
+  "description": "Omar sees that a workload asked for a secret, isolates it and keeps the evidence. Mei cuts its open connections and replaces its key. The shop stays open.",
+  "playbook_types": [
+    "investigation",
+    "mitigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-28T19:00:00.000Z",
+  "modified": "2026-12-28T19:00:00.000Z",
+  "labels": [
+    "SP-059",
+    "stolen-key"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-059",
+      "description": "Secure Kubernetes Platform",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+    }
+  ],
+  "workflow_start": "start--3fb315a3-5719-466e-8731-cce251a91cca",
+  "workflow": {
+    "start--3fb315a3-5719-466e-8731-cce251a91cca": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--c368a8bd-a825-4ac3-9195-cd5eeaea744d"
+    },
+    "action--c368a8bd-a825-4ac3-9195-cd5eeaea744d": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "Our workloads never ask for a secret of another team, so one request is enough",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "watch",
+          "description": "Events and the audit log reach the SOC, and an alert comes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        },
+        {
+          "name": "Sigma rule",
+          "external_id": "7a0c1e52-9b7e-4b0f-8f55-1d7f1b0a5902",
+          "description": "Workload asks for a secret and is refused"
+        }
+      ],
+      "on_success": "action--cea0239c-130b-4380-83b6-8446da30f084",
+      "on_failure": "end--ad59e9f4-0a91-49a3-9fd5-edc5df4538e4",
+      "timeout": 330000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "alerts --wait 'Workload asks for a secret and is refused' --for 300"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--84808f19-3892-4a01-b4ad-443afd4bf906"
+      ]
+    },
+    "action--cea0239c-130b-4380-83b6-8446da30f084": {
+      "type": "action",
+      "name": "Find the workload behind the account",
+      "description": "The alert names the account orders. This lists the pods that run with it",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "isolate",
+          "description": "Find the workload first",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "action--6fc67bd5-7e51-465c-9b67-31d634e246e2",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop get pods -l app=orders -o custom-columns=POD:.metadata.name,ACCOUNT:.spec.serviceAccountName,NODE:.spec.nodeName,STARTED:.status.startTime"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--84808f19-3892-4a01-b4ad-443afd4bf906"
+      ]
+    },
+    "action--6fc67bd5-7e51-465c-9b67-31d634e246e2": {
+      "type": "action",
+      "name": "Keep what the pod shows now",
+      "description": "Its description and its log go into the evidence of this run, before anything changes",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "isolate",
+          "description": "Copy the evidence",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_completion": "action--9258792f-b3e5-4105-8aab-a511cdeb4136",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop get pods -l app=orders -o yaml && kubectl -n team-shop logs -l app=orders --tail=500"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--84808f19-3892-4a01-b4ad-443afd4bf906"
+      ]
+    },
+    "action--9258792f-b3e5-4105-8aab-a511cdeb4136": {
+      "type": "action",
+      "name": "Isolate the pod",
+      "description": "Without its label no rule lets the pod call anybody, and the cluster starts a clean one in its place",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "isolate",
+          "description": "Labels removed, connections cut",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "action--e61212f5-c0d5-4e42-a5fd-ce65d547fb1b",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop label pod -l app=orders app- osa.lab/quarantine=true"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--84808f19-3892-4a01-b4ad-443afd4bf906"
+      ]
+    },
+    "action--e61212f5-c0d5-4e42-a5fd-ce65d547fb1b": {
+      "type": "action",
+      "name": "Cut the connections that are open",
+      "description": "A network rule judges new connections only. The proxies keep a connection to the records service open and send each new request through it, so the pod can go on reading until the machine's network agent drops that connection",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "isolate",
+          "description": "Labels removed, connections cut",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "action--d292620f-7ae0-43b4-b244-c9a8bd997aaa",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "q='-n team-shop get pod -l osa.lab/quarantine=true -o'; ip=$(kubectl $q jsonpath='{.items[0].status.podIP}'); node=$(kubectl $q jsonpath='{.items[0].spec.nodeName}'); agent=$(kubectl -n kube-system get pod -l k8s-app=calico-node --field-selector=spec.nodeName=$node -o name); on() { kubectl -n kube-system exec $agent -c calico-node -- conntrack \"$@\"; }; on -D -s $ip >/dev/null && { on -D -d $ip >/dev/null || true; } && ! on -L -s $ip -p tcp --dport 8080 --state ESTABLISHED | grep ."
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3378bba9-2c8e-4925-b4cf-0fbe9821705a"
+      ]
+    },
+    "action--d292620f-7ae0-43b4-b244-c9a8bd997aaa": {
+      "type": "action",
+      "name": "Replace the stolen key",
+      "description": "The cluster forgets every key of an account that is deleted. Flux makes the account again from Git, and the old keys stay dead. The clean copy of the service started with an old key too, so it starts again with a new one",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "fetch",
+          "description": "The old key is refused",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "action--edc7ceaf-aaea-4994-a77a-0b19436ce16f",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 300000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop delete serviceaccount orders && kubectl -n team-shop wait --for=create serviceaccount/orders --timeout=150s && kubectl -n team-shop delete pod -l app=orders --grace-period=5 && kubectl -n team-shop rollout status deploy/orders --timeout=90s"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3378bba9-2c8e-4925-b4cf-0fbe9821705a"
+      ]
+    },
+    "action--edc7ceaf-aaea-4994-a77a-0b19436ce16f": {
+      "type": "action",
+      "name": "Open the shop as a customer",
+      "description": "The shop should show its 25 records again, from the clean pod",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "call",
+          "description": "The shop answers",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "action--100a4a9f-0097-401d-8900-e9a2139e6d2f",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 120000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "for i in $(seq 20); do curl -sS -m 8 --cacert /entrance.pem https://shop.lab.test:30443/ | grep '\"records\": 25' && exit 0; sleep 3; done; exit 1"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--9fc7d653-64ae-4a24-8f3a-7a1d0ad83080"
+      ]
+    },
+    "action--100a4a9f-0097-401d-8900-e9a2139e6d2f": {
+      "type": "action",
+      "name": "Remove the isolated pod",
+      "description": "The evidence is kept, so the breached pod can go",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "isolate",
+          "description": "A clean copy has taken over",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "end--52ce5699-9c0b-45aa-acf1-9e7157ca841e",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop delete pod -l osa.lab/quarantine=true --wait=false"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3378bba9-2c8e-4925-b4cf-0fbe9821705a"
+      ]
+    },
+    "end--52ce5699-9c0b-45aa-acf1-9e7157ca841e": {
+      "type": "end",
+      "name": "The breach is closed and the shop is open",
+      "description": "Tell the service owner, and look for how Kit got in"
+    },
+    "end--ad59e9f4-0a91-49a3-9fd5-edc5df4538e4": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look in the audit log for the account orders, and mend the rule"
+    },
+    "end--058fdade-2a14-4225-9627-6ce40f2ec4ca": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--5b230c49-c625-4dd2-b5de-de3717044034": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--1a9b5eaa-6acb-43ea-a073-c5c1a4a6432c": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--bb99dbfa-d930-4c39-8d92-f76497d4785c": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--84808f19-3892-4a01-b4ad-443afd4bf906": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--5b230c49-c625-4dd2-b5de-de3717044034"
+    },
+    "ssh--3378bba9-2c8e-4925-b4cf-0fbe9821705a": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--1a9b5eaa-6acb-43ea-a073-c5c1a4a6432c"
+    },
+    "ssh--9fc7d653-64ae-4a24-8f3a-7a1d0ad83080": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "A customer's computer",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--bb99dbfa-d930-4c39-8d92-f76497d4785c"
+    }
+  }
+}
