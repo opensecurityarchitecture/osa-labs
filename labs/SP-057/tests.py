@@ -231,11 +231,11 @@ def change():
 
 
 def report():
-    step, at = "Report unusual use", CALLS.stat().st_size
-    workload("orders", *CALL, "GET", "/records")
+    step, at, new = "Report unusual use", CALLS.stat().st_size, f"{os.environ.get('LAB_NET', '10.77')}.20.99"
+    workload("orders", *CALL, "GET", "/records", more=["--ip", new])
     seen = {c["source"] for c in since(CALLS, at) if c["caller"].endswith("/orders")}
     usual = run("docker", "inspect", "-f", '{{(index .NetworkSettings.Networks "osa-apps").IPAddress}}', "osa-sp-057-orders-1")
-    record(step, "a use of the orders identity from a new address is in the log, with the identity and the address", len(seen - {usual}) == 1, f"usual {usual}, new {sorted(seen - {usual})}")
+    record(step, "a use of the orders identity from a new address is in the log, with the identity and the address", new in seen and new != usual, f"usual {usual}, seen {sorted(seen)}")
 
 
 def sweep():
