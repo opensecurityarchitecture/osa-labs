@@ -1,3 +1,6 @@
 [
+  {"from": "users", "to": "cluster.lab.test", "port": 6443, "why": "The teams ask the cluster's API, each person with an account of their own"},
+  {"from": "admin", "to": "cluster.lab.test", "port": 6443, "why": "The platform team runs the cluster through the same API"},
+  {"from": "security", "to": "cluster.lab.test", "port": 6443, "why": "Security operations look at the workloads, and isolate one"},
   {"from": "outside", "to": "shop.lab.test", "port": 30443, "why": "Customers, and whoever attacks from the internet, reach the shop's entrance"}
 ]

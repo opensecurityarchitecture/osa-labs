@@ -7,7 +7,8 @@ docker network inspect osa-outside >/dev/null 2>&1 || { echo "None of the labs t
 made() { docker image inspect "$1" >/dev/null 2>&1 || echo "$2" >&2; docker build -q -t "$1" "${@:3}" >/dev/null 2>&1 || { echo "it couldn't be made. See why with: docker build ${*: -1}" >&2; exit 1; }; }   # quick when nothing changed
 made osa-kali:lab "making the workstation, about 200 MB the first time" "$ROOT/base/kali"
 mkdir -p "$LAB_HOME/kali"
-BOX=(--hostname outside --network osa-outside -u "$LAB_UID:$LAB_GID" -e HOME=/home/kit --cap-drop ALL --security-opt no-new-privileges:true
+read -ra BOX <<<"${DESK_OPTIONS:---hostname outside}"
+BOX+=(--network osa-outside -u "$LAB_UID:$LAB_GID" -e HOME=/home/kit --cap-drop ALL --security-opt no-new-privileges:true
   -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$LAB_HOME/kali:/home/kit" -w /home/kit)
 if [ "${1:-}" = --desktop ]; then
   docker rm -f osa-kali-desktop >/dev/null 2>&1 || true

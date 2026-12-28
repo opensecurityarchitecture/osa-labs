@@ -21,7 +21,7 @@ admin    40  broker.lab.test        OpenSSH: the jump host that records each ses
 admin    60  emergency.lab.test     The workstation beside the safe, for emergency accounts
 data     10  db.lab.test            PostgreSQL: the records
 data     20  records.lab.test       The records service, over mutual TLS
-apps     10  cluster.lab.test       The worker node of SP-059's cluster
+apps     10  cluster.lab.test       The control plane of SP-059's cluster, with its API
 apps     20  orders.lab.test        The orders service, over mutual TLS
 apps     30  till.lab.test          The till, which verifies a release before it runs it
 apps     40  gateway.lab.test       TLS in front of the old controller (nginx)

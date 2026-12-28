@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
-# Signs in as one of the lab's people. With a command it runs kubectl as that person, and without one it opens a shell.
-LAB=$1 WHO=${2:-}; shift 2 2>/dev/null
-if [ "$WHO" = lea ] && [ -f "$LAB/customer.sh" ]; then exec bash "$LAB/customer.sh" "$@"; fi
-[ -n "$WHO" ] && [ -f "$LAB_HOME/people/$WHO.kubeconfig" ] || { echo "Say who: $(cd "$LAB_HOME/people" 2>/dev/null && ls ./*.kubeconfig | sed 's#./##; s#.kubeconfig##' | tr '\n' ' ')lea" >&2; exit 1; }
-export KUBECONFIG=$LAB_HOME/people/$WHO.kubeconfig
-[ $# -eq 0 ] || exec kubectl "$@"
-echo "You are $WHO. Try: kubectl get pods. Leave with: exit"
-exec bash --rcfile <(echo "PS1='$WHO@lab \\$ '") -i
+# Signs in as one of the people of a lab with a cluster, from the zone where that person works. The desk is a container with kubectl and that person's account.
+# With a command it runs kubectl with it, and without one it opens a shell.
+set -euo pipefail
+WHO=$2; shift 2
+read -ra AT <<<"${DESK_OPTIONS:-}"
+AT=(docker run --rm -i --init "${AT[@]}" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -w /tmp -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
+if [ "$WHO" = lea ]; then   # a customer has a browser and no account here
+  [ $# -gt 0 ] || set -- curl -sS -m 8 --cacert /entrance.pem https://shop.lab.test:30443/
+  exec "${AT[@]}" --network osa-outside -v "$LAB_HOME/keys/entrance.crt:/entrance.pem:ro" --entrypoint "" "$LAB_NGINX" "$@"
+fi
+FILE=$LAB_HOME/people/$WHO.kubeconfig
+[ -f "$FILE" ] || { echo "$WHO has no desk in this lab" >&2; exit 1; }
+case $WHO in mei) ZONE=osa-admin ;; omar) ZONE=osa-security ;; *) ZONE=osa-users ;; esac
+if [ $# -eq 0 ]; then echo "You are $WHO. Try: kubectl get pods. Leave with: exit" >&2; set -- sh; elif [ "$1" != sh ] && [ "$1" != kubectl ]; then set -- kubectl "$@"; fi
+exec "${AT[@]}" --network "$ZONE" -e KUBECONFIG=/me -e "PS1=$WHO@lab \$ " -v "$FILE:/me:ro" -v "$LAB_HOME/bin/kubectl:/usr/local/bin/kubectl:ro" --entrypoint "" "$LAB_NGINX" "$@"

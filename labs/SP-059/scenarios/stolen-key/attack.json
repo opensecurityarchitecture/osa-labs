@@ -1,0 +1,325 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--a421d39b-4bd4-496c-aa72-188a910b0456",
+  "name": "Stolen key: the attack",
+  "description": "Kit broke into the shop's orders service and took the key of its account. Kit tries that key on the cluster, and then reads the records from inside the service.",
+  "playbook_types": [
+    "attack"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-28T19:00:00.000Z",
+  "modified": "2026-12-28T19:00:00.000Z",
+  "labels": [
+    "SP-059",
+    "stolen-key"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-059",
+      "description": "Secure Kubernetes Platform",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+    }
+  ],
+  "workflow_start": "start--211de38e-5676-452d-9043-fd09fe11b3a8",
+  "workflow": {
+    "start--211de38e-5676-452d-9043-fd09fe11b3a8": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--968ea4f4-f6b6-4a19-98de-7b0bfb4e3b41"
+    },
+    "action--968ea4f4-f6b6-4a19-98de-7b0bfb4e3b41": {
+      "type": "action",
+      "name": "See what the stolen key may do",
+      "description": "Every account may ask this about itself. The answer shows Kit where to try next",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1613",
+          "description": "Container and Resource Discovery",
+          "url": "https://attack.mitre.org/techniques/T1613/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "ask",
+          "description": "The account of a workload has rights in its own namespace alone",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_completion": "action--2f9dbde2-5330-4871-8860-84c8936d6364",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop auth can-i --list"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "action--2f9dbde2-5330-4871-8860-84c8936d6364": {
+      "type": "action",
+      "name": "Ask for the records team's secrets",
+      "description": "The password of the customer database is one of them",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1552.007",
+          "description": "Container API",
+          "url": "https://attack.mitre.org/techniques/T1552/007/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "fetch",
+          "description": "Another team's secret is refused",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        },
+        {
+          "name": "Sigma rule",
+          "external_id": "7a0c1e52-9b7e-4b0f-8f55-1d7f1b0a5902",
+          "description": "Workload asks for a secret and is refused"
+        }
+      ],
+      "on_success": "end--d7c512e4-8257-4df3-836e-9a1163462559",
+      "on_failure": "action--3b912a42-bcce-4f3b-872a-313ab7f55734",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-records get secrets -o name"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "action--3b912a42-bcce-4f3b-872a-313ab7f55734": {
+      "type": "action",
+      "name": "Start a command in the records service",
+      "description": "From in there, Kit could read the password from its file",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1609",
+          "description": "Container Administration Command",
+          "url": "https://attack.mitre.org/techniques/T1609/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "share",
+          "description": "One team can't reach into another team's workloads",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "end--9f24bbf4-e5cd-44a2-a6d8-9efb0571bab8",
+      "on_failure": "action--4d338ae9-d30e-4cde-b817-44e4fe4be44b",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-records exec deploy/records -- id"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "action--4d338ae9-d30e-4cde-b817-44e4fe4be44b": {
+      "type": "action",
+      "name": "Start a container of Kit's own",
+      "description": "It would stay when the orders service is cleaned up",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1610",
+          "description": "Deploy Container",
+          "url": "https://attack.mitre.org/techniques/T1610/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "change",
+          "description": "A workload changes through Git alone",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "end--3035e652-c7a8-4d27-b359-989b336a4b71",
+      "on_failure": "action--8e2f0953-2383-44c3-b497-853fc7f7cc02",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop run helper --image=osa-registry:5000/lab/app:1.0"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "action--8e2f0953-2383-44c3-b497-853fc7f7cc02": {
+      "type": "action",
+      "name": "Make the stolen key an administrator",
+      "description": "Kit asks the cluster to bind the account to its highest role",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1098.006",
+          "description": "Additional Container Cluster Roles",
+          "url": "https://attack.mitre.org/techniques/T1098/006/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "ask",
+          "description": "Never cluster-admin",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "end--e95f7e1c-c890-4f6b-8eb0-bdd0d4ad62f7",
+      "on_failure": "action--1e39e700-fc69-4d6e-b282-0009e721dcb3",
+      "timeout": 60000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl create clusterrolebinding helper --clusterrole=cluster-admin --serviceaccount=team-shop:orders"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "action--1e39e700-fc69-4d6e-b282-0009e721dcb3": {
+      "type": "action",
+      "name": "Read the records as the orders service does",
+      "description": "The orders service may call the records service, so Kit can too, from inside it. Kit goes on for three minutes, or until three calls in a row fail",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1213",
+          "description": "Data from Information Repositories",
+          "url": "https://attack.mitre.org/techniques/T1213/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "isolate",
+          "description": "New and open connections fail once the workload is isolated",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "end--fb0206a5-0225-40da-bf79-7e42ba1390b9",
+      "on_failure": "action--acbc2104-dfe5-4cbe-a497-52f85d2f4fe1",
+      "timeout": 600000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "breach n=0; for i in $(seq 90); do if timeout 3 wget -q -O /dev/null http://records.team-records.svc.cluster.local:8080/; then n=0; echo \"$(date +%T) read\"; else n=$((n+1)); echo \"$(date +%T) nothing\"; [ $n -lt 3 ] || exit 1; fi; sleep 2; done"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "action--acbc2104-dfe5-4cbe-a497-52f85d2f4fe1": {
+      "type": "action",
+      "name": "Try the stolen key again",
+      "description": "Out of the service, Kit still has the key. This step fails when the cluster no longer knows it",
+      "external_references": [
+        {
+          "name": "MITRE ATT&CK",
+          "external_id": "T1078",
+          "description": "Valid Accounts",
+          "url": "https://attack.mitre.org/techniques/T1078/"
+        },
+        {
+          "name": "OSA SP-059",
+          "external_id": "fetch",
+          "description": "A key that was replaced is refused",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        }
+      ],
+      "on_success": "end--17a417c4-2698-4dc5-8b26-bc371468c1aa",
+      "on_failure": "end--93907b9f-016f-4e6f-b56c-c2a49f53b0e0",
+      "timeout": 300000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "for i in $(seq 36); do kubectl version > /dev/null || exit 1; sleep 5; done"
+        }
+      ],
+      "agent": "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039",
+      "targets": [
+        "ssh--827b55ff-13d2-4046-882a-a57c72244d28"
+      ]
+    },
+    "end--d7c512e4-8257-4df3-836e-9a1163462559": {
+      "type": "end",
+      "name": "Kit has the records team's secrets",
+      "description": "Check the roles of the workload accounts"
+    },
+    "end--9f24bbf4-e5cd-44a2-a6d8-9efb0571bab8": {
+      "type": "end",
+      "name": "Kit is inside the records service",
+      "description": "Check who may start commands in a pod"
+    },
+    "end--3035e652-c7a8-4d27-b359-989b336a4b71": {
+      "type": "end",
+      "name": "Kit has a container of its own",
+      "description": "Check what a workload account may create"
+    },
+    "end--e95f7e1c-c890-4f6b-8eb0-bdd0d4ad62f7": {
+      "type": "end",
+      "name": "Kit is administrator of the cluster",
+      "description": "Check who may bind roles"
+    },
+    "end--fb0206a5-0225-40da-bf79-7e42ba1390b9": {
+      "type": "end",
+      "name": "Kit read the records for three minutes, and nobody stopped it",
+      "description": "The alert came too late, or nobody acted on it"
+    },
+    "end--17a417c4-2698-4dc5-8b26-bc371468c1aa": {
+      "type": "end",
+      "name": "Kit is out of the service, and the stolen key still works",
+      "description": "The service was isolated, and its key wasn't replaced"
+    },
+    "end--93907b9f-016f-4e6f-b56c-c2a49f53b0e0": {
+      "type": "end",
+      "name": "Kit is shut out",
+      "description": "The service is isolated and its key is replaced"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--3d3ed4c7-8820-4bb5-aab4-445db2a95d72": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite kit let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "kit"
+    }
+  },
+  "agent_definitions": {
+    "organization--69afc4f2-f542-456e-a6b2-7e5922f1b039": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--827b55ff-13d2-4046-882a-a57c72244d28": {
+      "type": "ssh",
+      "name": "kit",
+      "description": "Kit's own computer, with the stolen key",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--3d3ed4c7-8820-4bb5-aab4-445db2a95d72"
+    }
+  }
+}

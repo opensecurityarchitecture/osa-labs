@@ -63,6 +63,9 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
+| Users | `cluster.lab.test` | 6443 | The teams ask the cluster's API, each person with an account of their own |
+| Administration | `cluster.lab.test` | 6443 | The platform team runs the cluster through the same API |
+| Security | `cluster.lab.test` | 6443 | Security operations look at the workloads, and isolate one |
 | Outside | `shop.lab.test` | 30443 | Customers, and whoever attacks from the internet, reach the shop's entrance |
 
 ## Attacks and detections
@@ -75,6 +78,51 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Command run in a container through the cluster | The cluster's audit log | `command-in-a-container` |
 | Workload asks for a secret and is refused | The cluster's audit log | `secret-refused` |
 | Shell opened in a running workload | Falco's events | `shell-in-a-workload` |
+
+## Scenario: stolen-key
+
+Kit broke into the shop's orders service and took the key of its account. Kit tries that key on the cluster, and then reads the records from inside the service. Omar sees that a workload asked for a secret, isolates it and keeps the evidence. Mei cuts its open connections and replaces its key. The shop stays open.
+
+`./lab play stolen-key` plays both sides at once, with the virtual SOC up. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/stolen-key/attack.json) and [`defence.json`](scenarios/stolen-key/defence.json). [`attack-flow.json`](scenarios/stolen-key/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/).
+
+| Step of the attack | Who, and where | Why | Known as |
+| --- | --- | --- | --- |
+| See what the stolen key may do | `kit` | Every account may ask this about itself. The answer shows Kit where to try next | [T1613](https://attack.mitre.org/techniques/T1613/) Container and Resource Discovery |
+| Ask for the records team's secrets | `kit` | The password of the customer database is one of them | [T1552.007](https://attack.mitre.org/techniques/T1552/007/) Container API |
+| Start a command in the records service | `kit` | From in there, Kit could read the password from its file | [T1609](https://attack.mitre.org/techniques/T1609/) Container Administration Command |
+| Start a container of Kit's own | `kit` | It would stay when the orders service is cleaned up | [T1610](https://attack.mitre.org/techniques/T1610/) Deploy Container |
+| Make the stolen key an administrator | `kit` | Kit asks the cluster to bind the account to its highest role | [T1098.006](https://attack.mitre.org/techniques/T1098/006/) Additional Container Cluster Roles |
+| Read the records as the orders service does | `kit`, the breached service | The orders service may call the records service, so Kit can too, from inside it. Kit goes on for three minutes, or until three calls in a row fail | [T1213](https://attack.mitre.org/techniques/T1213/) Data from Information Repositories |
+| Try the stolen key again | `kit` | Out of the service, Kit still has the key. This step fails when the cluster no longer knows it | [T1078](https://attack.mitre.org/techniques/T1078/) Valid Accounts |
+
+How the attack can end:
+
+- Kit has the records team's secrets. Check the roles of the workload accounts
+- Kit is inside the records service. Check who may start commands in a pod
+- Kit has a container of its own. Check what a workload account may create
+- Kit is administrator of the cluster. Check who may bind roles
+- Kit read the records for three minutes, and nobody stopped it. The alert came too late, or nobody acted on it
+- Kit is out of the service, and the stolen key still works. The service was isolated, and its key wasn't replaced
+- Kit is shut out. The service is isolated and its key is replaced
+
+| Step of the defence | Who, and where | Why | Step of the pattern |
+| --- | --- | --- | --- |
+| Wait for the alert | `omar`, the virtual SOC | Our workloads never ask for a secret of another team, so one request is enough | Events and the audit log reach the SOC, and an alert comes |
+| Find the workload behind the account | `omar` | The alert names the account orders. This lists the pods that run with it | Find the workload first |
+| Keep what the pod shows now | `omar` | Its description and its log go into the evidence of this run, before anything changes | Copy the evidence |
+| Isolate the pod | `omar` | Without its label no rule lets the pod call anybody, and the cluster starts a clean one in its place | Labels removed, connections cut |
+| Cut the connections that are open | `mei` | A network rule judges new connections only. The proxies keep a connection to the records service open and send each new request through it, so the pod can go on reading until the machine's network agent drops that connection | Labels removed, connections cut |
+| Replace the stolen key | `mei` | The cluster forgets every key of an account that is deleted. Flux makes the account again from Git, and the old keys stay dead. The clean copy of the service started with an old key too, so it starts again with a new one | The old key is refused |
+| Open the shop as a customer | `lea` | The shop should show its 25 records again, from the clean pod | The shop answers |
+| Remove the isolated pod | `mei` | The evidence is kept, so the breached pod can go | A clean copy has taken over |
+
+How the defence can end:
+
+- No alert came. Look in the audit log for the account orders, and mend the rule
+- Call the service owner. A step failed, so people decide what comes next
+- The breach is closed and the shop is open. Tell the service owner, and look for how Kit got in
 
 ## Together with SP-057
 

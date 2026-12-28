@@ -13,7 +13,8 @@
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
 read -r DESK PART <<<"$(python3 "$ROOT/base/guide.py" desk "$(basename "$LAB")" "$WHO")"
-AT=(docker run --rm -i --init -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
+read -ra AT <<<"${DESK_OPTIONS:-}"   # for somebody who was invited: a name, and limits
+AT=(docker run --rm -i --init "${AT[@]}" -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
 [ $# -gt 0 ] || { echo "You are $WHO. Leave with: exit" >&2; set -- sh; }
 BAO=$(sed -n 's/^ *image: //p' "$ROOT/services/keys/compose.yaml")
 ADMIN=(--network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -e HOME=/tmp -e BAO_ADDR=https://keys.lab.test:8200 -e BAO_CACERT=/ca.pem -v "$KEYS/certs/ca.pem:/ca.pem:ro" --entrypoint sh)
