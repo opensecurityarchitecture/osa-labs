@@ -53,7 +53,8 @@ case ${1:-} in
       for p in "$@"; do bash "$ROOT/base/install.sh" "$p"; r=$?; [ $r != 3 ] || exit 0; [ $r = 0 ] || exit 1; done ;;   # 3: Docker is new here, and wants a new sign-in first
   up) shift; SOC=; LABS=(); NETWORKED=(); while [ $# -gt 0 ]; do if [ "$1 ${2:-}" = "--with soc" ]; then SOC=1; shift 2; else LABS+=("$1"); shift; fi; done
       [ ${#LABS[@]} -gt 0 ] || { echo "Say which lab: $(cd "$ROOT/labs" && echo *)"; exit 1; }
-      ALL=(); for p in "${LABS[@]}"; do for q in $(cat "$ROOT/labs/$p/uses.txt" 2>/dev/null) "$p"; do [[ " ${ALL[*]} " == *" $q "* ]] || ALL+=("$q"); done; done; LABS=("${ALL[@]}")
+      mapfile -t LABS < <(printf '%s\n' "${LABS[@]}" | sort -u)   # by number, whatever order they were named in
+      ALL=(); for p in "${LABS[@]}"; do for q in $(cut -d" " -f1 "$ROOT/labs/$p/uses.txt" 2>/dev/null) "$p"; do [[ " ${ALL[*]} " == *" $q "* ]] || ALL+=("$q"); done; done; LABS=("${ALL[@]}")
       for p in "${LABS[@]}"; do
         [ -d "$ROOT/labs/$p" ] || { echo "There is no lab for $p yet. Labs: $(cd "$ROOT/labs" && echo *)"; exit 1; }
         NETWORKED+=("$p"); if containers "$p"; then T=trivy; else T=kind; fi
@@ -87,7 +88,7 @@ case ${1:-} in
   network) exec python3 "$ROOT/base/network.py" show ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
-  test) if [ -n "${2:-}" ]; then run_tests "$2"; else each run_tests; fi ;;
+  test) if [ -n "${2:-}" ]; then run_tests "$2"; else mapfile -t UP < <(labs); each run_tests && python3 "$ROOT/base/guide.py" together "${UP[@]}"; fi ;;
   soc) P=$(watched) || exit 1; exec bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" ;;
   detect) P=$(watched) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
   bench) cluster >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;

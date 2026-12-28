@@ -1,1 +1,1 @@
-SP-057
+SP-057 OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store

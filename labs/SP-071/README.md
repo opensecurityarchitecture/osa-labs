@@ -17,9 +17,13 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 ./lab down
 ```
 
-## Builds on
+## Requires
 
-This lab stands on [SP-057 Workload Identity and Secrets](../SP-057/). `./lab up SP-071` starts both, and `./lab test` runs the tests of both.
+`./lab up SP-071` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-071` runs this lab's alone.
+
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 ## People
 

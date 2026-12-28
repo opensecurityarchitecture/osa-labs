@@ -24,7 +24,7 @@ NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
     dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110).items()}}
 NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
-    line.split() for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
+    line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
 IMAGE = next(line for line in (ROOT / "base/images.txt").read_text().splitlines() if line.startswith("python:"))
 FIREWALL = "osa-firewall"
 

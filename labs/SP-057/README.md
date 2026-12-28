@@ -17,13 +17,15 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 ./lab down
 ```
 
-## Build on it
+## Serves
 
-Each of these labs stands on this one, and `./lab up` starts both:
+These labs require this one. `./lab up` starts it for them:
 
-- [SP-037 Privileged User Management](../SP-037/): `./lab up SP-037`
-- [SP-058 Software Supply Chain](../SP-058/): `./lab up SP-058`
-- [SP-071 Critical Role Separation](../SP-071/): `./lab up SP-071`
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-037 Privileged User Management](../SP-037/) | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-058 Software Supply Chain](../SP-058/) | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-071 Critical Role Separation](../SP-071/) | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 ## People
 

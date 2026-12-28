@@ -1,25 +1,25 @@
-# The lab's names and fixed addresses: zone, last number, name. Every lab uses the same ones.
-outside 30  public.lab.test
-dmz     10  shop.lab.test
-dmz     20  intake.lab.test
-dmz     30  www.lab.test
-dmz     31  payments.lab.test
-shared  10  keys.lab.test
-shared  20  identity.lab.test
-shared  30  critical.lab.test
-shared  40  code.lab.test
-shared  50  directory.lab.test
-shared  60  access.lab.test
-admin   40  broker.lab.test
-admin   60  emergency.lab.test
-data    10  db.lab.test
-data    20  records.lab.test
-apps    10  cluster.lab.test
-apps    20  orders.lab.test
-apps    30  till.lab.test
-apps    40  gateway.lab.test
-apps    50  server-1.lab.test
-users   50  laptop-1.lab.test
-old     10  controller.lab.test
-security 20 oversight.lab.test
-security 40 recordings.lab.test
+# The lab's names and fixed addresses: zone, last number, name, and what answers there. Every lab uses the same ones, and the README lists them.
+outside  30  public.lab.test        A package registry on the internet, with good and bad packages (nginx)
+dmz      10  shop.lab.test          Istio's entrance to the cluster
+dmz      20  intake.lab.test        The way in for packages: checksum, scan and approval
+dmz      30  www.lab.test           The public site (nginx)
+dmz      31  payments.lab.test      An interface for partners, with post-quantum key exchange only (nginx)
+shared   10  keys.lab.test          OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate
+shared   20  identity.lab.test      SPIRE server and agent: X.509 identities for workloads
+shared   30  critical.lab.test      Gitea and the workflow for critical actions
+shared   40  code.lab.test          Gitea: repositories, runners, and the package registry for releases
+shared   50  directory.lab.test     A tier 0 system, reached over SSH
+shared   60  access.lab.test        The service that takes requests for access
+admin    40  broker.lab.test        OpenSSH: the jump host that records each session
+admin    60  emergency.lab.test     The workstation beside the safe, for emergency accounts
+data     10  db.lab.test            PostgreSQL: the records
+data     20  records.lab.test       The records service, over mutual TLS
+apps     10  cluster.lab.test       The worker node of SP-059's cluster
+apps     20  orders.lab.test        The orders service, over mutual TLS
+apps     30  till.lab.test          The till, which verifies a release before it runs it
+apps     40  gateway.lab.test       TLS in front of the old controller (nginx)
+apps     50  server-1.lab.test      A tier 1 system, reached over SSH
+users    50  laptop-1.lab.test      A tier 2 system, reached over SSH
+old      10  controller.lab.test    An old controller that speaks RSA only
+security 20  oversight.lab.test     The program that compares rights with what was approved
+security 40  recordings.lab.test    The store for session recordings
