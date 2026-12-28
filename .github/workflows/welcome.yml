@@ -1,0 +1,54 @@
+name: Welcome
+
+# Greets a person who opens their first issue or their first pull request here.
+# pull_request_target lets it comment on a pull request from a fork. The job
+# checks out no code, so nothing from the pull request runs.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  welcome:
+    name: Welcome a new contributor
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+      github.event.issue.author_association || github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      WHO: ${{ github.event.sender.login }}
+      NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      IS_PULL: ${{ github.event_name == 'pull_request_target' }}
+      FOR_AN_ISSUE: |
+        and welcome to the OSA pattern labs. Thank you for opening your first issue here.
+
+        One of the team will reply in this thread. These details help us:
+
+        - The lab, such as SP-059, and the command you ran.
+        - What you expected, and the last lines of what you saw.
+        - Your VM's system, CPUs and memory.
+      FOR_A_PULL_REQUEST: |
+        and welcome to the OSA pattern labs. Thank you for your first pull request.
+
+        One of the team will review your change here and try it on a clean VM. Tell us how you tested it. A new detection comes with its rule and a harmless attack that sets it off. A new check says what to try and the result to expect.
+
+        [Pattern Labs](https://www.opensecurityarchitecture.org/foundations/pattern-labs/) explains how the labs are made.
+    steps:
+      - name: Greet, if this is the person's first
+        shell: bash
+        run: |
+          earlier=$(gh api --paginate "repos/$REPO/issues?creator=$WHO&state=all&per_page=100" \
+            --jq ".[] | select(.number < $NUMBER and (.pull_request != null) == $IS_PULL) | .number" | wc -l)
+          if [ "$earlier" -gt 0 ]; then echo "$WHO has been here before"; exit 0; fi
+          if [ "$IS_PULL" = true ]; then text=$FOR_A_PULL_REQUEST; else text=$FOR_AN_ISSUE; fi
+          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="Hello @$WHO, $text" --silent
