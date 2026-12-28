@@ -8,6 +8,7 @@ What is in a lab, from its guide.json and the cast in people.json.
     guide.py check     run every example and compare the answer
     guide.py readme    write every lab's README and the list of labs in the main one (needs no lab)
     guide.py readme --check    fail if one of them is out of step
+    guide.py together SP-..    write down in together.json that these labs passed all their checks side by side
 
 A lab's README is written from four things, so all of them read alike: about.json (what it builds and needs),
 guide.json (people, ways in, first things to try, notes), detections/ and results.json. Edit those, then run lab readme.
@@ -21,9 +22,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from network import NAMES, NET
+
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 CAST = json.loads((ROOT / "people.json").read_text())
+NAMES = {n: (zone, address.replace(NET, "10.77", 1)) for n, (zone, address) in NAMES.items()}
 
 
 def run(*args, stdin=None):
@@ -133,6 +137,100 @@ def sentence(text):
     return text[0].upper() + text[1:]
 
 
+LABS = sorted(p.parent for p in (ROOT / "labs").glob("*/guide.json"))
+TEXTS = {"README.md", "guide.json", "about.json", "results.json", "connections.json", "tests.py", "workloads.json", "uses.txt"}   # these describe or test. The other files are what a lab does
+
+
+def needs_labs(folder):
+    """uses.txt: the labs that have to run first, each with what this one takes from it."""
+    file = folder / "uses.txt"
+    return dict(line.split(" ", 1) for line in file.read_text().splitlines()) if file.exists() else {}
+
+
+def addresses_of(folder):
+    """The names on the lab network that a lab or a shared service answers to, from its Compose file or its list of machines."""
+    text = (folder / "compose.yaml").read_text() if (folder / "compose.yaml").exists() else ""
+    machines = json.loads((folder / "nodes.json").read_text()).values() if (folder / "nodes.json").exists() else ()
+    return {name for name, (_, address) in NAMES.items() if re.search(re.escape(address) + r"(?!\d)", text.replace("${LAB_NET}", "10.77"))} | set(machines)
+
+
+def owners():
+    """Which lab runs what. A shared service belongs to the lab that starts it."""
+    own = {}
+    for f in LABS:
+        started = re.findall(r"services/([a-z-]+)/up\.sh", (f / "up.sh").read_text())
+        for place in [f, *(ROOT / "services" / s for s in started)]:
+            for name in addresses_of(place):
+                own.setdefault(name, []).append(f.name)
+    return own
+
+
+def calls(folder, own):
+    """What a lab's own code calls on another lab: the endpoints, and the identities that it registers."""
+    found = {}
+    for file in sorted(folder.rglob("*")):
+        inside = file.relative_to(folder).parts
+        if not file.is_file() or file.name in TEXTS or file.suffix == ".pyc" or inside[0] in ("detections", "with"):
+            continue
+        for name, port in re.findall(r"\b([a-z0-9-]+\.lab\.test):(\d+)", file.read_text(errors="ignore")):
+            for lab in own.get(name, ()):
+                if folder.name not in own[name]:
+                    found.setdefault(lab, {}).setdefault(f"`{name}:{port}`")
+    if (folder / "workloads.json").exists() and folder.name not in own["identity.lab.test"]:
+        programs = json.loads((folder / "workloads.json").read_text())
+        found.setdefault(own["identity.lab.test"][0], {}).setdefault("SPIFFE identities for " + ", ".join(f"`{p}`" for p in programs))
+    return found
+
+
+def ran_together(labs):
+    """After a run of several labs in which every check passed. The matrix shows it."""
+    if len(labs) < 2:
+        return 0
+    file, last = ROOT / "together.json", [json.loads((HOME / f"evidence/results-{lab}.json").read_text()) for lab in labs]
+    runs = [r for r in json.loads(file.read_text()) if not set(r["labs"]) <= set(labs)] if file.exists() else []
+    runs.append({"labs": sorted(labs), "when": max(r["when"] for r in last), "passed": sum(r["passed"] for r in last), "checks": sum(r["checks"] for r in last)})
+    file.write_text("[\n" + ",\n".join("  " + json.dumps(r) for r in runs) + "\n]\n")
+    print(f"{runs[-1]['passed']} of {runs[-1]['checks']} checks pass with {len(labs)} labs side by side")
+    return 0
+
+
+def together():
+    """How the labs combine: the matrix, and each interface between two of them. It stops when what a lab says and what its code does differ."""
+    own, wrong = owners(), []
+    wrong += [f"{name} is claimed by {' and '.join(labs)}" for name, labs in own.items() if len(labs) > 1]
+    rows, how, ran = [], [], json.loads((ROOT / "together.json").read_text()) if (ROOT / "together.json").exists() else []
+    beside = {(a, b) for r in ran for a in r["labs"] for b in r["labs"]}
+    for f in LABS:
+        says, does = needs_labs(f), calls(f, own)
+        pairs = {p.parent.name: json.loads(p.read_text()) for p in f.glob("with/*/results.json")}
+        wrong += [f"{f.name} calls {', '.join(does[x])} of {x}, and uses.txt doesn't name {x}" for x in does if x not in says]
+        wrong += [f"{f.name} names {x} in uses.txt, and its code calls nothing there" for x in says if x not in does]
+        last = json.loads((f / "results.json").read_text())
+        for x, why in says.items():
+            how.append([f"[{f.name}](labs/{f.name}/)", x, "requires", ", ".join(does.get(x, ())), why, f"{last['passed']} of {last['checks']}, {last['when']}"])
+        for x, both in pairs.items():
+            wires = [f"`{c['to']}:{c['port']}`" for c in json.loads((f / "with" / x / "connections.json").read_text()) if "to" in c]
+            how.append([f"[{f.name}](labs/{f.name}/)", x, "extends", ", ".join(dict.fromkeys(wires)), json.loads((f / "with" / x / "about.json").read_text())["builds"], f"{both['passed']} of {len(both['checks'])}, {both['when']}"])
+        row = [f"[{f.name}](labs/{f.name}/)"]
+        for g in LABS:
+            pair = pairs.get(g.name) or (json.loads(p.read_text()) if (p := g / "with" / f.name / "results.json").exists() else None)
+            row.append("" if f == g else "requires" if g.name in says else "serves" if f.name in needs_labs(g) else f"+{len(pair['checks'])} checks" if pair
+                       else "one at a time" if (f / "nodes.json").exists() and (g / "nodes.json").exists() else "runs beside" if (f.name, g.name) in beside else "not run")
+        rows.append(row)
+    if wrong:
+        sys.exit("the labs and their code differ:\n  " + "\n  ".join(wrong))
+    return table(["", *(f.name for f in LABS)], rows) + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "What it does there", "Checks passed, last run"], how)
+
+
+def network_names():
+    own = owners()
+    for f in LABS:   # an address that a desk borrows for a moment
+        for c in json.loads((f / "connections.json").read_text()) if (f / "connections.json").exists() else ():
+            own.setdefault(c.get("host"), [f.name])
+    about = {line.split()[2]: line.split(None, 3)[3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#")}
+    return table(["Address", "Name", "Lab", "What answers"], [[f"`{address}`", f"`{name}`", ", ".join(own.get(name, [])), sentence(about[name])] for name, (_, address) in NAMES.items()])
+
+
 def page(folder):
     """The README of one lab."""
     lab, read = folder.name, lambda name: json.loads((folder / name).read_text())
@@ -142,8 +240,8 @@ def page(folder):
     field = lambda text, name: re.search(rf"^\s*{name}: *(.+)$", text, re.M)[1].strip("'\"")
     soc = [[field(r.read_text(), "title"), WATCHES[field(r.read_text(), "product")], f"`{r.parent.name}`"] for r in rules]
     needs = about["needs"]
-    under = (folder / "uses.txt").read_text().split() if (folder / "uses.txt").exists() else []
-    over = [p.parent.name for p in sorted(folder.parent.glob("*/uses.txt")) if lab in p.read_text().split()]
+    under = needs_labs(folder)
+    over = [p.name for p in LABS if lab in needs_labs(p)]
     named = lambda labs: " and ".join(f"[{n} {json.loads((folder.parent / n / 'guide.json').read_text())['title']}](../{n}/)" for n in labs)
     parts = [
         f"<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->\n# {lab} {guide['title']}",
@@ -151,8 +249,10 @@ def page(folder):
         "## Start",
         f"You need a VM that you can throw away, with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first download is about {needs['download']}.",
         f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
-        *(["## Builds on", f"This lab stands on {named(under)}. `./lab up {lab}` starts both, and `./lab test` runs the tests of both."] if under else []),
-        *(["## Build on it", "Each of these labs stands on this one, and `./lab up` starts both:", "\n".join(f"- {named([p])}: `./lab up {p}`" for p in over)] if over else []),
+        *(["## Requires", f"`./lab up {lab}` starts {' and '.join(under)} first, and `./lab test` runs the checks of {'both' if len(under) == 1 else 'all'}. `./lab test {lab}` runs this lab's alone.",
+           table(["Lab", "Interface", "What it does there"], [[named([x]), ", ".join(calls(folder, owners()).get(x, ())), why] for x, why in under.items()])] if under else []),
+        *(["## Serves", "These labs require this one. `./lab up` starts it for them:",
+           table(["Lab", "Interface", "What it does there"], [[named([p]), ", ".join(calls(folder.parent / p, owners()).get(lab, ())), needs_labs(folder.parent / p)[lab]] for p in over])] if over else []),
         "## People",
         "The people are made up. Sign in as one of them to see the lab with their rights.",
         table(["Person", "Role", "Sign in", "What they can do"], [[CAST[p["who"]]["name"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),
@@ -190,11 +290,15 @@ def readme(check_only):
     for f in folders:
         title, last = json.loads((f / "guide.json").read_text())["title"], json.loads((f / "results.json").read_text())
         full = sum(s["tested"] == "in full" for s in last["steps"])
-        rows.append([f"[{f.name}](labs/{f.name}/)", f"[{title}](https://www.opensecurityarchitecture.org/patterns/{f.name.lower()}/)", f"{full} of {len(last['steps'])} in full", last["when"]])
+        part, needs = sum(s["tested"] == "in part" for s in last["steps"]), json.loads((f / "about.json").read_text())["needs"]
+        rows.append([f"[{f.name}](labs/{f.name}/)", f"[{title}](https://www.opensecurityarchitecture.org/patterns/{f.name.lower()}/)", f"{full} in full, {part} in part, of {len(last['steps'])}", f"{last['passed']} of {last['checks']}", last["when"],
+                     needs["memory"], needs["disk"], needs["download"]])
     main = (ROOT / "README.md").read_text()
-    listed, n = re.subn(r"(<!-- labs -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + table(["Lab", "Pattern", "Steps tested", "Last run"], rows) + "\n\n" + m[2], main, flags=re.S)
-    if n != 1:
-        sys.exit("README.md has no place for the list of labs")
+    listed = main
+    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "Memory", "Disk", "Download"], rows)), ("together", together()), ("names", network_names())):
+        listed, n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], listed, flags=re.S)
+        if n != 1:
+            sys.exit(f"README.md has no place for: {place}")
     for path, text in [(ROOT / "README.md", listed)] + [(f / "README.md", page(f)) for f in folders]:
         if not path.exists() or path.read_text() != text:
             stale.append(str(path.relative_to(ROOT)))
@@ -208,6 +312,8 @@ if __name__ == "__main__":
     what = sys.argv[1]
     if what == "readme":
         sys.exit(readme("--check" in sys.argv))
+    if what == "together":
+        sys.exit(ran_together(sys.argv[2:]))
     lab = sys.argv[2]
     guide = json.loads((ROOT / "labs" / lab / "guide.json").read_text())
     sys.exit({"show": lambda: show(lab, guide), "logins": lambda: logins(guide), "check": lambda: check(lab, guide), "desk": lambda: desk(guide, sys.argv[3])}[what]())

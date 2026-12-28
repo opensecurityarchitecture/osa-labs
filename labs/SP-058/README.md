@@ -17,9 +17,13 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 ./lab down
 ```
 
-## Builds on
+## Requires
 
-This lab stands on [SP-057 Workload Identity and Secrets](../SP-057/). `./lab up SP-058` starts both, and `./lab test` runs the tests of both.
+`./lab up SP-058` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-058` runs this lab's alone.
+
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 
 ## People
 

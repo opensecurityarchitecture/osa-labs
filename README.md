@@ -1,86 +1,111 @@
 # OSA labs
 
-Working labs for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). A lab builds a pattern from code on one Linux machine, then tests the pattern's steps one by one.
+Reference builds and tests for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). Each lab builds one pattern from code on a single Linux VM and runs the test that the pattern gives for each of its steps. Labs share one network, one set of people and one set of services, so several of them make a larger environment.
 
-## Use a virtual machine
-
-We recommend a virtual machine (VM) that you can throw away, and that's how we test every lab. `lab install` adds Docker and changes a few kernel settings, and some labs watch the kernel for attacks, so give a lab a machine of its own.
-
-The labs hold made-up services and data, with simple keys. Everything listens on the machine itself. Keep it that way: close the VM to the internet, and keep it away from your own systems.
-
-Our test machine is a VM with Ubuntu 24.04 on x86-64, 8 virtual CPUs and 16 GB of memory. SP-059, the largest lab so far, uses about 4 GB of that memory and asks for 30 GB of free disk, so a smaller VM may do.
-
-## Containers first
-
-Inside the VM everything we can put in a container runs in one. A lab starts fast, leaves little behind, and can be built again from nothing in minutes.
-
-Each pattern gets the smallest setup that can show its steps. For many patterns that is a few containers from a Docker Compose file, such as SP-057. SP-059 is about a container platform, so its lab builds a Kubernetes cluster, and the cluster's three machines are containers too. A part that needs a kernel or hardware of its own gets a stand-in, and `parts.json` says so.
-
-## Try one
-
-You need the VM above and an account on it with sudo.
-
-```
-./lab install SP-057   # what this lab needs, each file and image checked against its pinned checksum
-./lab up SP-057
-./lab guide            # the people in the lab, the ways in, and what to try first
-./lab test
-./lab down
-```
-
-`./lab help` lists every command.
-
-SP-057 is the small one: about 350 MB to download, and up in half a minute. SP-059 builds a cluster and downloads about 1.8 GB.
-
-Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside the lab, harmless attacks to run, and detection rules to write and improve. It downloads about 1.5 GB more and needs a VM with 16 GB of memory.
-
-`./lab kali` opens a Kali Linux workstation on the outside of the lab network, with a dozen of Kali's tools. It reaches what the lab opens to the outside, and has no way to the internet or to the VM. The first run downloads about 200 MB.
-
-`./lab kali --desktop` gives the same workstation a desktop with Firefox, about 175 MB more. Its screen is a file on the VM that only your account can open, so no port opens for it. The command prints the SSH line that brings the screen to your own computer, and the address for your VNC viewer.
-
-## Put labs together
-
-Name two labs and they share one network, one set of people and each other's services:
-
-```
-./lab install SP-057 SP-059
-./lab up SP-057 SP-059
-```
-
-SP-059's cluster then keeps the key of its database in SP-057's key service. `./lab test` runs the checks of both labs, and then those that only the two together can show, such as what the cluster does while the key service is down.
-
-## What is here
-
-- `base/` holds the cluster and the tools that every lab shares.
-- `soc/` holds the virtual SOC, which plugs into a lab.
-- `services/` holds what several labs share: the key service and the identity service.
-- `labs/` has a folder for each pattern, named by the pattern's number.
-- `parts.json` says how a lab simulates each kind of part that the patterns share: with real software, with a stand-in, or as an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers.
-- `results.json` in each lab is the last run: the date, the versions, and whether each step was tested in full, in part or not at all.
-- `about.json` in each lab says what it builds and what it needs. The pattern's page shows it.
-- `uses.txt` names the labs that a lab stands on. `lab up` starts those first.
-- `guide.json` in each lab names its people, the ways in and first things to try. `people.json` holds the cast that all labs share.
-- `with/` in a lab holds what it adds when another lab is up beside it, and the tests for that.
-- `./lab readme` writes each lab's README from these files, so they all read alike. A check on GitHub fails when one is out of step.
-
-[Pattern Labs](https://www.opensecurityarchitecture.org/foundations/pattern-labs/) explains how to read the results and how we make a lab.
+## Labs
 
 <!-- labs -->
 
-| Lab | Pattern | Steps tested | Last run |
-| --- | --- | --- | --- |
-| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 of 16 in full | 2026-12-28 |
-| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 of 16 in full | 2026-12-28 |
-| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 of 13 in full | 2026-12-28 |
-| [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 of 13 in full | 2026-12-28 |
-| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 of 15 in full | 2026-12-28 |
-| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 of 16 in full | 2026-12-28 |
+| Lab | Pattern | Steps tested | Checks passed | Last run | Memory | Disk | Download |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 51 of 51 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
+| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-28 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
+| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-28 | 4 GB | 5 GB | 350 MB |
+| [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
+| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-28 | 16 GB | 30 GB | 1.8 GB |
+| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-28 | 4 GB | 6 GB | 450 MB |
 
 <!-- end -->
 
+"In full" means that every part of the step's test ran against real software. "In part" means that the lab's README names what is still to test. `results.json` in each lab has every check.
+
+## Requirements
+
+| | |
+| --- | --- |
+| Machine | A VM that you can throw away, and an account on it with sudo. We test every lab this way |
+| System | Ubuntu 24.04 LTS on x86-64 |
+| Size | The table above has the memory and disk for each lab. We test on 8 virtual CPUs and 16 GB of memory |
+| Outbound | HTTPS to GitHub, `dl.k8s.io`, `istio.io`, the container registries, PyPI and Alpine's package mirror, for `install` and the first `up` |
+| Inbound | SSH for you. Keep every other port closed: the labs hold simple keys and services with known weaknesses |
+
+`./lab install` changes the VM itself in three ways: it installs `docker.io` and `docker-compose-v2` from Ubuntu's packages, adds your account to the `docker` group, and raises two inotify limits in `/etc/sysctl.d/90-osa-labs.conf`. Everything else a lab makes is in containers and in `~/.osa-labs`, and `./lab down` removes it.
+
+## Quick start
+
+```
+./lab install SP-057   # tools and images, each checked against its pinned SHA-256
+./lab up SP-057        # build, half a minute
+./lab guide            # people, entry points, first things to try
+./lab test             # every check, written to labs/SP-057/results.json
+./lab down             # remove the lab and its keys. The downloads stay
+```
+
+`./lab help` lists every command. Two options add tools beside any lab that has something for them:
+
+| Command | Adds | Download |
+| --- | --- | --- |
+| `./lab up SP-059 --with soc` | [The virtual SOC](soc/): Wazuh with our detection rules, and attacks to run with `./lab detect`. Needs 8 GB of memory more | 1.5 GB |
+| `./lab kali` | A Kali Linux workstation in the Outside zone, with a dozen of its tools and no way to the internet or the VM | 200 MB |
+| `./lab kali --desktop` | The same workstation with a desktop and Firefox, over VNC on a Unix socket that only your SSH account can open | 175 MB |
+
+## Combine labs
+
+`./lab up` takes any number of labs:
+
+```
+./lab install SP-058 SP-059
+./lab up SP-058 SP-059     # starts SP-057, SP-058 and SP-059, in that order
+./lab test                 # for each lab its own checks, then those of its pairs
+./lab test SP-058          # the checks of one lab
+IN=SP-058 ./lab as ravi    # when a person has a desk in several labs, pick the lab
+```
+
+`up` works out the set in four steps, whatever order you name the labs in:
+
+1. It sorts them by number, and puts the labs that `uses.txt` names in front of the lab that requires them.
+2. It creates the zones that the set needs, and loads one nftables ruleset: the sum of every `connections.json` in the set. A connection that no lab lists is dropped.
+3. It starts the labs of containers, then the one that builds a cluster. Each has fixed addresses, so a lab finds another by name.
+4. Where a lab has a folder `with/<other>` and the other is in the set, it applies that folder's configuration and connections as well.
+
+The matrix reads from the row to the column: SP-058 requires SP-057, and SP-057 serves SP-058.
+
+<!-- together -->
+
+|  | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
+| --- | --- | --- | --- | --- | --- | --- |
+| [SP-037](labs/SP-037/) |  | not run | requires | not run | not run | not run |
+| [SP-040](labs/SP-040/) | not run |  | not run | not run | not run | not run |
+| [SP-057](labs/SP-057/) | serves | not run |  | serves | +9 checks | serves |
+| [SP-058](labs/SP-058/) | not run | not run | requires |  | not run | not run |
+| [SP-059](labs/SP-059/) | not run | not run | +9 checks | not run |  | not run |
+| [SP-071](labs/SP-071/) | not run | not run | requires | not run | not run |  |
+
+### Interfaces between labs
+
+| Lab | With | How | Interface | What it does there | Checks passed, last run |
+| --- | --- | --- | --- | --- | --- |
+| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store | 51 of 51, 2026-12-28 |
+| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till | 33 of 33, 2026-12-28 |
+| [SP-059](labs/SP-059/) | SP-057 | extends | `keys.lab.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. | 9 of 9, 2026-12-28 |
+| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone | 36 of 36, 2026-12-28 |
+
+<!-- end -->
+
+| In the matrix | Meaning |
+| --- | --- |
+| requires | The row's lab calls services that the column's lab runs. `up` starts the column's lab by itself |
+| serves | The same relation from the other side |
+| +N checks | Each lab runs alone. Together, one uses the other's service, and N checks cover what only the pair can show |
+| runs beside | They call nothing of each other's. Both passed all their checks while they were up together on one network, in a run that `together.json` records |
+| not run | They call nothing of each other's, and no recorded run had both up. Their addresses are checked for clashes. `./lab test` with both up adds the run |
+| one at a time | Both build a Kubernetes cluster, and a VM holds one |
+
+`./lab readme` derives both tables from `uses.txt`, `with/`, `together.json`, `connections.json`, `workloads.json`, the Compose files and the endpoints that each lab's code calls. It stops, and the check on GitHub fails, when a lab calls a service that its `uses.txt` leaves out, names a lab that it never calls, or claims an address that another lab has.
+
 ## The lab network
 
-Every lab uses the same zones, taken from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/), [SP-017 Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) and [SP-026 PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/). The third number of an address says the zone.
+The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/), [SP-017 Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) and [SP-026 PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/). Each is a Docker network named `osa-<zone>`, and the third octet says which.
 
 | Zone | Subnet | What is there |
 | --- | --- | --- |
@@ -97,18 +122,76 @@ Every lab uses the same zones, taken from [SP-016 DMZ Module](https://www.opense
 | Build machines | 10.77.100.0/24 | Machines that run other people's code |
 | Old systems | 10.77.110.0/24 | Systems that can't be updated. Only their gateway may reach them |
 
-One firewall stands between the zones, at `.1` in each. A lab lists the connections it needs in `connections.json`, each with a reason, and everything else is closed. Ping follows the same list between the server zones, and is dropped from outside and from the users' zone, as in many organisations. A zone has no way out to the internet. `LAB_NET=10.99 ./lab up SP-057` moves the whole network when 10.77 clashes with one of yours.
+The container `osa-firewall` has `.1` in every zone and routes between them, with a default policy of drop. Replies to an accepted connection pass. ICMP echo follows the same list between server zones, and is dropped from Outside and Users. No zone has a route to the internet or to the VM. Traffic inside a zone doesn't cross the firewall. `./lab network` prints each accepted connection with its packet count.
 
-SP-059's cluster stands in the Applications zone. Its pods and services keep networks of their own, 10.78.0.0/16 and 10.79.0.0/16.
+`LAB_NET=10.99 ./lab up SP-057` moves 10.77.0.0/16 when it clashes with a network of yours. SP-059's pods and services have networks of their own, 10.78.0.0/16 and 10.79.0.0/16, behind the worker node.
+
+### Names and addresses
+
+Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
+
+<!-- names -->
+
+| Address | Name | Lab | What answers |
+| --- | --- | --- | --- |
+| `203.0.113.30` | `public.lab.test` | SP-058 | A package registry on the internet, with good and bad packages (nginx) |
+| `10.77.10.10` | `shop.lab.test` | SP-059 | Istio's entrance to the cluster |
+| `10.77.10.20` | `intake.lab.test` | SP-058 | The way in for packages: checksum, scan and approval |
+| `10.77.10.30` | `www.lab.test` | SP-040 | The public site (nginx) |
+| `10.77.10.31` | `payments.lab.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
+| `10.77.40.10` | `keys.lab.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
+| `10.77.40.20` | `identity.lab.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
+| `10.77.40.30` | `critical.lab.test` | SP-071 | Gitea and the workflow for critical actions |
+| `10.77.40.40` | `code.lab.test` | SP-058 | Gitea: repositories, runners, and the package registry for releases |
+| `10.77.40.50` | `directory.lab.test` | SP-037 | A tier 0 system, reached over SSH |
+| `10.77.40.60` | `access.lab.test` | SP-037 | The service that takes requests for access |
+| `10.77.50.40` | `broker.lab.test` | SP-037 | OpenSSH: the jump host that records each session |
+| `10.77.50.60` | `emergency.lab.test` | SP-037 | The workstation beside the safe, for emergency accounts |
+| `10.77.30.10` | `db.lab.test` | SP-057 | PostgreSQL: the records |
+| `10.77.30.20` | `records.lab.test` | SP-057 | The records service, over mutual TLS |
+| `10.77.20.10` | `cluster.lab.test` | SP-059 | The worker node of SP-059's cluster |
+| `10.77.20.20` | `orders.lab.test` | SP-057 | The orders service, over mutual TLS |
+| `10.77.20.30` | `till.lab.test` | SP-058 | The till, which verifies a release before it runs it |
+| `10.77.20.40` | `gateway.lab.test` | SP-040 | TLS in front of the old controller (nginx) |
+| `10.77.20.50` | `server-1.lab.test` | SP-037 | A tier 1 system, reached over SSH |
+| `10.77.70.50` | `laptop-1.lab.test` | SP-037 | A tier 2 system, reached over SSH |
+| `10.77.110.10` | `controller.lab.test` | SP-040 | An old controller that speaks RSA only |
+| `10.77.60.20` | `oversight.lab.test` | SP-071 | The program that compares rights with what was approved |
+| `10.77.60.40` | `recordings.lab.test` | SP-037 | The store for session recordings |
+
+<!-- end -->
 
 ## How the tests work
 
-Before we publish a result we build the lab on the VM, run every check, destroy the lab, build it again from the code and run every check again. We publish a run when all its checks pass.
+A result is published after two runs, each from nothing: build, test, destroy, build again from the code, test again. Every check has to pass in both.
 
-- Each test carries the name of the pattern's step it tries.
-- A test that expects a refusal has a control: the same probe where it should work.
-- A probe counts only an answer from the far end.
-- A step that the lab can show only in part says what is still to test.
+- A check carries the name of the pattern's step that it tries.
+- A check that expects a refusal has a control: the same request from a caller who may make it. If the control fails, so does the check.
+- A refusal counts when the far end or the firewall gave it. A tool that didn't start is a failure.
+- A step that the lab can show only in part says in `results.json` what waits.
+
+## Files
+
+| Path | Holds |
+| --- | --- |
+| `lab` | The command, in bash and Python 3 as Ubuntu ships them |
+| `base/` | The network, the desks, the cluster, and the pinned downloads: `images.txt` by digest, `downloads.txt` by SHA-256 |
+| `services/` | What several labs share: the key service (OpenBao) and the identity service (SPIRE) |
+| `soc/` | The virtual SOC, which plugs into a lab |
+| `labs/SP-NNN/` | One lab: `up.sh`, `compose.yaml` or the cluster's manifests, its programs, and `tests.py` |
+| `labs/SP-NNN/uses.txt` | The labs that it requires, one a line, with what it takes from each |
+| `labs/SP-NNN/connections.json` | The connections that it opens, each with a reason |
+| `labs/SP-NNN/workloads.json` | The programs that get an identity, each with an owner and a purpose |
+| `labs/SP-NNN/with/SP-MMM/` | What the two add to each other, and the checks for it |
+| `labs/SP-NNN/about.json`, `guide.json` | What it builds and needs, and its people, entry points and exercises |
+| `labs/SP-NNN/results.json` | The last run: date, versions and every check |
+| `together.json` | Runs in which several labs passed all their checks side by side |
+| `people.json` | The cast that all labs share |
+| `parts.json` | For each kind of part in the patterns: the real software that a lab runs for it, a stand-in, or an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers |
+
+`./lab readme` writes each lab's README, and the tables on this page, from these files. A check on GitHub fails when one is out of step.
+
+[Pattern Labs](https://www.opensecurityarchitecture.org/foundations/pattern-labs/) explains how to read the results and how we make a lab.
 
 ## Licence
 
