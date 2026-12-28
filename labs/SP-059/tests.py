@@ -103,7 +103,7 @@ def pod(name, ns, image=APP, extra="", ctx=STRICT, limits=True, labels="{}"):
     lines = [
         "apiVersion: v1", "kind: Pod", f"metadata: {{name: {name}, namespace: {ns}, labels: {labels}}}", "spec:",
         "  automountServiceAccountToken: false",
-        "  securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}",
+        "  securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: {type: RuntimeDefault}}",
     ]
     if extra:
         lines.append("  " + extra)
@@ -271,7 +271,11 @@ def certificates():
     step, host = "Call another service", "records.team-records.svc.cluster.local"
     k("apply", "-f", "-", stdin=pod("probe-who", "team-shop", labels="{app: orders}") + "---\n" + pod("probe-bare", "team-shop", labels='{app: orders, sidecar.istio.io/inject: "false"}'))
     k("-n", "team-shop", "wait", "--for=condition=Ready", "pod/probe-who", "pod/probe-bare", "--timeout=50s")
-    who, bare = connect("team-shop", "probe-who", host, 8080), connect("team-shop", "probe-bare", host, 8080)
+    # A new pod's first call sometimes gets no answer, so ask again for up to 20 seconds. An open door still fails the check.
+    who, until = "", time.time() + 20
+    while "403" not in who and "open" not in who and time.time() < until:
+        who = connect("team-shop", "probe-who", host, 8080)
+    bare = connect("team-shop", "probe-bare", host, 8080)
     k("-n", "team-shop", "delete", "pod", "probe-who", "probe-bare", "--grace-period=0", "--force")
     listed = connect("team-shop", "deploy/orders", host, 8080) == "open"
     record(step, "a caller with a certificate, whose identity isn't on the list", "403" in who, who, listed)

@@ -1,0 +1,7 @@
+# Every event starts here: one JSON record per line.
+name: decoder/osa-root/0
+enabled: true
+metadata: {title: OSA root, author: OSA labs, description: Reads one JSON record., module: osa-root}
+normalize:
+  - map:
+      - _j: parse_json($event.original)

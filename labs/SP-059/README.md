@@ -1,8 +1,92 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
 # SP-059 Container Platform
 
-The lab builds [the pattern](https://www.opensecurityarchitecture.org/patterns/sp-059/) with two made-up teams. The shop team runs a web page and an orders service. The records team runs a service with a database, on machines set aside for sensitive work. The orders service may read records, and nothing else may.
+A Kubernetes cluster of three machines with two made-up teams: a shop, and a records service that only the shop's orders service may read.
 
-`results.json` says which steps were tested, and what the others wait for.
+It builds [SP-059 Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) with Kubernetes, Calico, Istio, Kyverno, Flux, Falco, cosign and PostgreSQL.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 16 GB of memory and 30 GB of free disk. The first download is about 1.8 GB.
+
+```
+./lab install
+./lab up SP-059            # or: ./lab up SP-059 --with soc
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Ana | Developer | `./lab as ana` | See the shop team's workloads and logs. Changes go through Git |
+| Ravi | Developer | `./lab as ravi` | See the records team's workloads and logs. Changes go through Git |
+| Mei | Platform Engineer | `./lab as mei` | Do anything in the cluster, as its administrator |
+| Omar | Security Operations | `./lab as omar` | See every team's workloads, and change a pod's labels to isolate it |
+| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit holds a stolen key of the shop's orders service, and sees how far it goes |
+| Lea | Customer | `./lab as lea` | Open the shop's page |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The shop | `https://shop.lab.test:<port>/` | The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team |
+| The cluster | `https://127.0.0.1:6443` | The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key |
+| The registry | `localhost:5001` | Holds the signed images, and the releases that Flux brings into the cluster. No password |
+| The virtual SOC | `https://localhost:8443` | The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password |
+| Falco's events | `~/.osa-labs/evidence/events/falco.jsonl` | What programs do inside the containers |
+| The audit log | `~/.osa-labs/evidence/audit/audit.log` | Who asked the cluster for what |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `./lab as lea` | A page with 25 records, so the whole chain works |
+| `./lab as ana get pods` | The shop's pods |
+| `./lab as ana -n team-records get pods` | A refusal. Each team sees its own workloads |
+| `./lab as ana scale deploy web --replicas=5` | A refusal. A change goes through Git |
+| `./lab as mei scale deploy web --replicas=5` | It works, and Flux puts the old number back within a minute. The virtual SOC finds the change |
+| `./lab as mei set image deploy/web app=osa-registry:5000/lab/unsigned:1.0` | A refusal, even for the administrator: every image needs a signature |
+| `./lab as kit -n team-records get secrets` | A refusal. The virtual SOC finds the attempt |
+
+## Attacks and detections
+
+`./lab up SP-059 --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.
+
+| The rule finds | It watches | In `detections/` |
+| --- | --- | --- |
+| Workload changed by hand | The cluster's audit log | `change-outside-git` |
+| Command run in a container through the cluster | The cluster's audit log | `command-in-a-container` |
+| Workload asks for a secret and is refused | The cluster's audit log | `secret-refused` |
+| Shell opened in a running workload | Falco's events | `shell-in-a-workload` |
+
+## What is tested
+
+The last run was on 2026-12-28: 37 of 37 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| Build a hardened platform | in full |  |
+| Separate each team's workloads | in full |  |
+| Change an application | in full |  |
+| Request the deployment | in full |  |
+| Reject unsafe workloads | in full |  |
+| Encrypt the cluster database | in full |  |
+| Place workloads by sensitivity | in full |  |
+| Admit outside requests | in part | Blocking an injection attack, which needs a web application firewall |
+| Call another service | in full |  |
+| Fetch a secret | in part | The exchange for a cloud role, and a token that expires |
+| Send events and alerts | in full |  |
+| Check the cluster's settings | in full |  |
+| Upgrade and replace machines | in full |  |
+| Isolate the compromised workload | in part | A copy of memory and disk |
+| Rebuild the cluster from code | in part | Restoring a data volume from a backup |
 
 ## Good to know
 

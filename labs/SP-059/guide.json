@@ -1,0 +1,34 @@
+{
+  "title": "Container Platform",
+  "people": [
+    {"who": "ana", "group": "shop-developers", "namespace": "team-shop", "may": "See the shop team's workloads and logs. Changes go through Git"},
+    {"who": "ravi", "group": "records-developers", "namespace": "team-records", "may": "See the records team's workloads and logs. Changes go through Git"},
+    {"who": "mei", "group": "platform-engineers", "namespace": "team-shop", "may": "Do anything in the cluster, as its administrator"},
+    {"who": "omar", "group": "security-operations", "namespace": "team-shop", "may": "See every team's workloads, and change a pod's labels to isolate it"},
+    {"who": "kit", "account": "orders", "namespace": "team-shop", "may": "Start from a breach: Kit holds a stolen key of the shop's orders service, and sees how far it goes"},
+    {"who": "lea", "may": "Open the shop's page"}
+  ],
+  "entryPoints": [
+    {"name": "The shop", "at": "https://shop.lab.test:{port}/", "how": "curl --resolve shop.lab.test:{port}:{ip} --cacert {lab}/keys/entrance.crt https://shop.lab.test:{port}/", "about": "The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team"},
+    {"name": "The cluster", "at": "https://127.0.0.1:6443", "how": "./lab as ana get pods", "about": "The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key"},
+    {"name": "The registry", "at": "localhost:5001", "how": "curl localhost:5001/v2/_catalog", "about": "Holds the signed images, and the releases that Flux brings into the cluster. No password"},
+    {"name": "The virtual SOC", "at": "https://localhost:8443", "how": "grep ADMIN {lab}/soc/credentials/indexer.env", "about": "The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password"},
+    {"name": "Falco's events", "at": "{lab}/evidence/events/falco.jsonl", "how": "tail -1 {lab}/evidence/events/falco.jsonl", "about": "What programs do inside the containers"},
+    {"name": "The audit log", "at": "{lab}/evidence/audit/audit.log", "how": "sudo tail -1 {lab}/evidence/audit/audit.log", "about": "Who asked the cluster for what"}
+  ],
+  "try": [
+    {"title": "Visit the shop as Lea", "run": "./lab as lea", "sees": "\"records\": 25", "expect": "A page with 25 records, so the whole chain works"},
+    {"title": "Look at your own team as Ana", "run": "./lab as ana get pods", "sees": "Running", "expect": "The shop's pods"},
+    {"title": "Look at another team as Ana", "run": "./lab as ana -n team-records get pods", "sees": "Forbidden", "expect": "A refusal. Each team sees its own workloads"},
+    {"title": "Change your service by hand as Ana", "run": "./lab as ana scale deploy web --replicas=5", "sees": "Forbidden", "expect": "A refusal. A change goes through Git"},
+    {"title": "Change it by hand as Mei", "run": "./lab as mei scale deploy web --replicas=5", "sees": "scaled", "expect": "It works, and Flux puts the old number back within a minute. The virtual SOC finds the change"},
+    {"title": "Switch the shop to an unsigned image as Mei", "run": "./lab as mei set image deploy/web app=osa-registry:5000/lab/unsigned:1.0", "sees": "needs the signature", "expect": "A refusal, even for the administrator: every image needs a signature"},
+    {"title": "Ask for the records team's secrets as Kit", "run": "./lab as kit -n team-records get secrets", "sees": "Forbidden", "expect": "A refusal. The virtual SOC finds the attempt"}
+  ],
+  "notes": [
+    "Kubernetes adds network policies together. A deny-all policy isolates nothing while another policy allows the traffic. The test for \"Isolate the compromised workload\" shows it, and then shows what works: remove the labels that the allow policies match, and cut the connections already open.",
+    "All three machines share one kernel, because they are containers. Falco therefore reports each event three times.",
+    "Kubernetes merges repeated events and drops some of them. On a cluster that has run for a day, look for Flux's repairs in the log of its controller, as the test does.",
+    "The key for the cluster's database is a file on the machine. A production cluster would use a key service."
+  ]
+}

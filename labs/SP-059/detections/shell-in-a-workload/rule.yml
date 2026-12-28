@@ -1,0 +1,20 @@
+title: Shell opened in a running workload
+id: 2f1d6a0e-6f0a-4c39-9a3c-3f4f0a6f5901
+status: experimental
+description: Somebody opened a terminal inside a container of the shop or the records team. Changes come from Git, so nobody needs a shell there.
+author: OSA labs
+tags:
+  - attack.execution
+  - attack.t1609
+logsource:
+  product: falco
+detection:
+  selection:
+    rule: Terminal shell in container
+    k8s.ns.name:
+      - team-shop
+      - team-records
+  condition: selection
+falsepositives:
+  - An administrator who uses the emergency account, which is logged and has a second person
+level: high

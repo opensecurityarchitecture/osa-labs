@@ -30,7 +30,7 @@ spec:
       automountServiceAccountToken: false
       nodeSelector: {node-restriction.kubernetes.io/pool: sensitive}
       tolerations: [{key: pool, operator: Equal, value: sensitive, effect: NoSchedule}]
-      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: app
           image: osa-registry:5000/lab/app:1.0

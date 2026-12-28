@@ -1,0 +1,26 @@
+title: Command run in a container through the cluster
+id: 5b8d2c64-7a1e-4f55-b0d4-2e8c6f0a5904
+status: experimental
+description: Somebody asked the cluster to run a command inside a container of the shop or the records team. The cluster records who asked and the whole command. Since Kubernetes 1.30 kubectl opens this with a "get", and earlier with a "create", so the rule leaves the verb out.
+author: OSA labs
+references:
+  - https://github.com/kubernetes/enhancements/tree/master/keps/sig-api-machinery/4006-transition-spdy-to-websockets
+tags:
+  - attack.execution
+  - attack.t1609
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    objectRef.resource: pods
+    objectRef.subresource:
+      - exec
+      - attach
+    objectRef.namespace:
+      - team-shop
+      - team-records
+  condition: selection
+falsepositives:
+  - An administrator who uses the emergency account, which is logged and has a second person
+level: high

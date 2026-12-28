@@ -1,0 +1,92 @@
+# The virtual SOC: Wazuh on one machine. After Wazuh's single-node example, with pinned images and local ports only.
+name: osa-soc
+x-limits: &limits {memlock: {soft: -1, hard: -1}, nofile: {soft: 65536, hard: 65536}}
+services:
+  indexer:
+    image: wazuh/wazuh-indexer:5.0.0@sha256:1be5e14fe24ad87935f8f7fd1b8a801ccb3829dac61ad7d2299ca508fd34d61e
+    hostname: wazuh.indexer
+    networks: {soc: {aliases: [wazuh.indexer]}}
+    ulimits: *limits
+    secrets: [{source: indexer, target: wazuh-credentials}]
+    environment:
+      - OPENSEARCH_JAVA_OPTS=-Xms${SOC_HEAP:-2g} -Xmx${SOC_HEAP:-2g}
+      - bootstrap.memory_lock=true
+      - network.host=0.0.0.0
+      - node.name=wazuh.indexer
+      - cluster.initial_cluster_manager_nodes=wazuh.indexer
+      - discovery.seed_hosts=wazuh.indexer
+      - node.max_local_storage_nodes=1
+      - plugins.security.allow_default_init_securityindex=true
+      - NODES_DN=CN=wazuh.indexer,OU=Wazuh,O=Wazuh,L=California,C=US
+    healthcheck: {test: [CMD-SHELL, "curl -fks https://localhost:9200/_plugins/_security/health | grep -q '\"status\":\"UP\"'"], interval: 10s, timeout: 10s, retries: 30}
+    ports: ["127.0.0.1:9200:9200"]
+    volumes:
+      - indexer-data:/var/lib/wazuh-indexer
+      - ${SOC}/certs/ca.pem:/usr/share/wazuh-indexer/config/certs/root-ca.pem:ro
+      - ${SOC}/certs/indexer.pem:/usr/share/wazuh-indexer/config/certs/indexer.pem:ro
+      - ${SOC}/certs/indexer-key.pem:/usr/share/wazuh-indexer/config/certs/indexer-key.pem:ro
+      - ${SOC}/certs/admin.pem:/usr/share/wazuh-indexer/config/certs/admin.pem:ro
+      - ${SOC}/certs/admin-key.pem:/usr/share/wazuh-indexer/config/certs/admin-key.pem:ro
+  manager:
+    image: wazuh/wazuh-manager:5.0.0@sha256:ae653083a01e0cd7c442e21e903e1f55184a331ef9269ecbbafee8866ad4c171
+    hostname: wazuh.manager
+    networks: {soc: {aliases: [wazuh.manager]}}
+    depends_on: {indexer: {condition: service_healthy}}
+    ulimits: *limits
+    secrets: [{source: manager, target: wazuh-credentials}]
+    environment: ["WAZUH_INDEXER_HOSTS=wazuh.indexer:9200", WAZUH_NODE_NAME=manager, WAZUH_CLUSTER_NODES=wazuh.manager, WAZUH_CLUSTER_BIND_ADDR=wazuh.manager]
+    healthcheck: {test: [CMD, /var/wazuh-manager/bin/wazuh-manager-control, status], interval: 10s, timeout: 5s, retries: 30}
+    ports: ["127.0.0.1:55000:55000"]
+    volumes:
+      - manager-api:/var/wazuh-manager/api/configuration
+      - manager-etc:/etc/wazuh-manager
+      - manager-logs:/var/wazuh-manager/logs
+      - manager-queue:/var/wazuh-manager/queue
+      - manager-groups:/var/wazuh-manager/var/multigroups
+      - manager-data:/var/wazuh-manager/data
+      - ${SOC}/certs/ca.pem:/etc/wazuh-manager/ca/root-ca.pem:ro
+      - ${SOC}/certs/ca.pem:/etc/wazuh-manager/certs/root-ca.pem:ro
+      - ${SOC}/certs/ca.pem:/etc/wazuh-manager/certs/indexer-ca.pem:ro
+      - ${SOC}/certs/remoted.pem:/etc/wazuh-manager/certs/remoted.pem:ro
+      - ${SOC}/certs/remoted-key.pem:/etc/wazuh-manager/certs/remoted-key.pem:ro
+      - ${SOC}/certs/apid.pem:/etc/wazuh-manager/certs/apid.pem:ro
+      - ${SOC}/certs/apid-key.pem:/etc/wazuh-manager/certs/apid-key.pem:ro
+  dashboard:
+    image: wazuh/wazuh-dashboard:5.0.0@sha256:8cada682eeda00c522f2926ee7e4a944db0a8e145c72d4021f251da09fea2db1
+    hostname: wazuh.dashboard
+    networks: {soc: {aliases: [wazuh.dashboard]}}
+    depends_on: {indexer: {condition: service_healthy}, manager: {condition: service_healthy}}
+    secrets: [{source: dashboard, target: wazuh-credentials}]
+    environment:
+      - SERVER_HOST=0.0.0.0
+      - OPENSEARCH_HOSTS=https://wazuh.indexer:9200
+      - WAZUH_API_URL=https://wazuh.manager
+      - SERVER_SSL_CERTIFICATE=/usr/share/wazuh-dashboard/config/certs/dashboard.pem
+      - SERVER_SSL_KEY=/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem
+      - OPENSEARCH_SSL_CERTIFICATE_AUTHORITIES=/usr/share/wazuh-dashboard/config/certs/indexer-ca.pem
+      - WAZUH_API_CA=/usr/share/wazuh-dashboard/config/certs/manager-ca.pem
+    healthcheck: {test: [CMD, curl, -f, -k, -s, -o, /dev/null, "https://localhost:443/app/login"], interval: 10s, timeout: 10s, retries: 30}
+    ports: ["127.0.0.1:8443:443"]
+    volumes:
+      - ${SOC}/certs/dashboard.pem:/usr/share/wazuh-dashboard/config/certs/dashboard.pem:ro
+      - ${SOC}/certs/dashboard-key.pem:/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem:ro
+      - ${SOC}/certs/ca.pem:/usr/share/wazuh-dashboard/config/certs/indexer-ca.pem:ro
+      - ${SOC}/certs/ca.pem:/usr/share/wazuh-dashboard/config/certs/manager-ca.pem:ro
+  collector:
+    image: wazuh/wazuh-agent:5.0.0@sha256:d87b12ff626ac3719fa6a6d3b5773fa7120788b24f76b1c3c862a9eeab1d5ef6
+    hostname: collector
+    networks: [soc]
+    depends_on: {manager: {condition: service_healthy}}
+    env_file: ["${SOC}/credentials/collector.env"]
+    environment: [WAZUH_AGENT_NAME=collector]
+    healthcheck: {test: [CMD-SHELL, "grep -q \"status='connected'\" /var/ossec/var/run/wazuh-agentd.state"], interval: 5s, timeout: 5s, retries: 40}
+    volumes:
+      - collector-etc:/var/ossec/etc
+      - ./collector.conf:/wazuh-config-mount/etc/ossec.conf:ro
+      - ${LAB_HOME}/evidence:/evidence:ro
+networks: {soc: {name: osa, external: true}}   # the network that all labs share
+secrets:
+  indexer: {file: "${SOC}/credentials/indexer.env"}
+  manager: {file: "${SOC}/credentials/manager.env"}
+  dashboard: {file: "${SOC}/credentials/dashboard.env"}
+volumes: {indexer-data: {}, manager-api: {}, manager-etc: {}, manager-logs: {}, manager-queue: {}, manager-groups: {}, manager-data: {}, collector-etc: {}}

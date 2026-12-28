@@ -1,0 +1,36 @@
+title: Workload changed by hand
+id: c41f7c0a-3f0e-4a8b-8a56-5b7d9a0a5903
+status: experimental
+description: Somebody other than Flux or the cluster itself changed what runs in the shop or the records team. Every change should come from Git, signed and reviewed.
+author: OSA labs
+tags:
+  - attack.persistence
+  - attack.t1525
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection:
+    objectRef.namespace:
+      - team-shop
+      - team-records
+    objectRef.resource:
+      - deployments
+      - statefulsets
+      - daemonsets
+      - cronjobs
+      - jobs
+    verb:
+      - create
+      - update
+      - patch
+      - delete
+  allowed:
+    user.username|startswith:
+      - 'system:serviceaccount:flux-system:'
+      - 'system:serviceaccount:kube-system:'
+      - 'system:kube-controller-manager'
+  condition: selection and not allowed
+falsepositives:
+  - An administrator who uses the emergency account, which is logged and has a second person
+level: medium

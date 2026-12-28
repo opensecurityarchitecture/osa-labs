@@ -4,13 +4,32 @@ set -uo pipefail
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export ROOT LAB_HOME=${LAB_HOME:-$HOME/.osa-labs}
 export PATH=$LAB_HOME/bin:$PATH KUBECONFIG=$LAB_HOME/kubeconfig REG=localhost:5001
 usage() { cat <<'U'
-lab install          download the tools and images, each checked against its pinned checksum (about 1.8 GB)
-lab up SP-059        build the cluster, the shared platform and the pattern
-lab test             run the pattern's tests and write results.json
-lab bench            run the CIS Kubernetes Benchmark
-lab rebuild          throw the cluster and its keys away, build it again from code, and try the old credentials
-lab status           what is running
-lab down             delete the cluster and its keys. The downloads stay
+usage: ./lab <command>
+
+Build
+  install                    download the tools and images, each checked against its pinned checksum (about 1.8 GB)
+  up SP-059                  build the lab
+  up SP-059 --with soc       build the lab with the virtual SOC beside it (8 GB of memory more)
+  status                     what is running
+  down                       delete the lab, the virtual SOC and their keys. The downloads stay
+
+Use
+  guide                      who is in the lab, how to get in, and what to try first
+  as ana                     sign in as one of its people. Add a command to run just that: as ana get pods
+
+Test
+  test                       run the pattern's tests and write results.json
+  guide --check              run every example in the guide
+  bench                      run the CIS Kubernetes Benchmark
+  rebuild                    throw the cluster and its keys away, build it again from code, and try the old credentials
+
+Attack and detect
+  soc                        start the virtual SOC beside the lab, or load its rules again after a change
+  detect [name]              run the lab's attacks and time how long the virtual SOC takes to find each one
+  detect --quiet 600         ten minutes of ordinary work, which should set nothing off
+
+Write a lab
+  readme                     write each lab's README from its data files. Add --check to compare only
 U
 }
 current() { cat "$LAB_HOME/current" 2>/dev/null || { echo "No lab is up. Start one with: lab up SP-059" >&2; exit 1; }; }
@@ -18,11 +37,21 @@ case ${1:-} in
   install) exec bash "$ROOT/base/install.sh" ;;
   up) P=${2:-SP-059}; [ -d "$ROOT/labs/$P" ] || { echo "There is no lab for $P yet. Labs: $(ls "$ROOT/labs" | tr '\n' ' ')"; exit 1; }
       [ -x "$LAB_HOME/bin/kind" ] || { echo "Run lab install first."; exit 1; }
-      mkdir -p "$LAB_HOME"; echo "$P" > "$LAB_HOME/current"; bash "$ROOT/base/up.sh" && LAB=$ROOT/labs/$P bash "$ROOT/labs/$P/up.sh" ;;
+      mkdir -p "$LAB_HOME"; echo "$P" > "$LAB_HOME/current"; bash "$ROOT/base/up.sh" && LAB=$ROOT/labs/$P bash "$ROOT/labs/$P/up.sh" || exit 1
+      python3 "$ROOT/base/guide.py" logins "$P" || exit 1
+      [ "${3:-} ${4:-}" != "--with soc" ] || bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" || exit 1
+      echo "Next: ./lab guide" ;;
+  guide) P=$(current) || exit 1; [ "${2:-}" = "--check" ] && exec python3 "$ROOT/base/guide.py" check "$P"; exec python3 "$ROOT/base/guide.py" show "$P" ;;
+  as) P=$(current) || exit 1; exec bash "$ROOT/base/as.sh" "$ROOT/labs/$P" "${@:2}" ;;
+  readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
   test) P=$(current) || exit 1; exec python3 "$ROOT/labs/$P/tests.py" ;;
+  soc) P=$(current) || exit 1; exec bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" ;;
+  detect) P=$(current) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
   bench) current >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
   rebuild) current >/dev/null || exit 1; exec bash "$ROOT/base/rebuild.sh" ;;
   status) echo "lab: $(current)"; kubectl get nodes --no-headers | awk '{print $1,$2,$5}'; kubectl get pods -A --no-headers | awk '{s[$4]++} END {for (k in s) print s[k],"pods",k}' ;;
-  down) kind delete cluster --name osa -q; docker rm -f osa-registry osa-events >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/evidence/audit"; rm -f "$LAB_HOME/evidence/rebuild.json"; rm -rf "$LAB_HOME/keys" "$LAB_HOME/control" "$LAB_HOME/kubeconfig" "$LAB_HOME/current"; echo "down" ;;
-  *) usage ;;
+  down) [ -n "${KEEP_SOC:-}" ] || [ ! -d "$LAB_HOME/soc" ] || { SOC=$LAB_HOME/soc docker compose -f "$ROOT/soc/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/soc"; }
+      kind delete cluster --name osa -q; docker rm -f osa-registry osa-events >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/evidence/audit"; rm -f "$LAB_HOME/evidence/rebuild.json"; rm -rf "$LAB_HOME/people" "$LAB_HOME/keys" "$LAB_HOME/control" "$LAB_HOME/kubeconfig" "$LAB_HOME/current"; echo "down" ;;
+  ""|help|-h|--help) usage ;;
+  *) echo "There is no command \"$1\"." >&2; usage >&2; exit 1 ;;
 esac

@@ -21,7 +21,7 @@ spec:
       serviceAccountName: web
       automountServiceAccountToken: false
       nodeSelector: {pool: ordinary}
-      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: app
           image: osa-registry:5000/lab/app:1.0
@@ -43,7 +43,7 @@ spec:
       serviceAccountName: orders
       automountServiceAccountToken: false
       nodeSelector: {pool: ordinary}
-      securityContext: {runAsNonRoot: true, runAsUser: 10001, seccompProfile: {type: RuntimeDefault}}
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: app
           image: osa-registry:5000/lab/app:1.0
