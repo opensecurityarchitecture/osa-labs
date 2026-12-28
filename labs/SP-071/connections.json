@@ -1,0 +1,7 @@
+[
+  {"from": "admin", "to": "critical.lab.test", "port": 8443, "why": "The critical administrator asks for a change, and the system's owner approves it"},
+  {"from": "shared", "to": "oversight.lab.test", "port": 8443, "why": "The workflow writes down what it is about to do before it does it"},
+  {"from": "security", "to": "keys.lab.test", "port": 8200, "why": "The oversight zone reads who holds which right"},
+  {"from": "security", "to": "critical.lab.test", "port": 8443, "why": "The oversight zone reads the register of critical roles"},
+  {"from": "users", "why": "Everyday computers. They reach neither the key service nor the workflow"}
+]

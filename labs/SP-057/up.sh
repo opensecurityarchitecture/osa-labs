@@ -18,7 +18,7 @@ if [ -n "$fresh" ]; then
 fi
 docker run --rm --network osa-admin -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$KEYS/certs:/keys/certs:ro" -v "$KEYS/people:/keys/people:ro" \
   -v "$L/first:/first" -v "$HERE/setup.py:/setup.py:ro" "$LAB_PYTHON" python /setup.py
-python3 "$HERE/register.py"
+python3 "$ROOT/services/identity/register.py" SP-057
 out=$(dc up -d 2>&1) || { echo "$out" | tail -3; exit 1; }
 for _ in $(seq 60); do docker logs --since 20s osa-sp-057-orders-1 2>&1 | grep -q "'records': 25" && { echo "the orders service reads its 25 records"; exit 0; }; sleep 1; done
 echo "the orders service gets no records: docker logs osa-sp-057-orders-1"; exit 1

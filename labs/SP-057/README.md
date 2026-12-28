@@ -17,6 +17,10 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 ./lab down
 ```
 
+## Build on it
+
+Add [SP-071 Critical Role Separation](../SP-071/) with `./lab up SP-071`.
+
 ## People
 
 The people are made up. Sign in as one of them to see the lab with their rights.
@@ -90,7 +94,7 @@ The last run was on 2026-12-28: 30 of 30 checks passed.
 
 ## Good to know
 
-- Whoever writes the rules can reach what the rules protect. Mei can't touch the root key or the signing keys, but can write a rule that lets Mei read a database password. Both commands are in the key service's log. SP-071 closes the gap: a second person approves each new rule.
+- Whoever writes the rules can reach what the rules protect. Mei can't touch the root key or the signing keys, but can write a rule that lets Mei read a database password. Both commands are in the key service's log. `./lab up SP-071` closes the gap: Mei then asks for a new rule, and the system's owner approves it.
 - A thief who copies both the certificate and the key from a service can use them from the applications zone until they run out, which takes at most five minutes. A key that can't leave its machine would stop that too.
 - The identity service recognises a container by its label and its image, so whoever may start containers can start one that passes for a service. Its agent reads Docker's socket, which is as good as root on the VM.
 - The key service comes back closed after a restart. Services go on with the password they hold, which lasts at most five minutes. Two custodians open it: `./lab as nia`, then `bao operator unseal $(cat /part)`, and the same as Sol.

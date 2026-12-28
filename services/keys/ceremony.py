@@ -64,7 +64,7 @@ if root:
     do("POST", "sys/namespaces/workloads", {})
     do("POST", "sys/mounts/database", {"type": "database"}, "workloads")
     lab = (KEYS / "certs/ca.pem").read_text()
-    for area, people in {"": {"identity.lab.test": "identity-issuer", "mei": "platform-engineer"},
+    for area, people in {"": {"identity.lab.test": "identity-issuer", "mei": "platform-engineer", "nia": "custodian", "sol": "custodian"},
                          "workloads": {"mei": "platform-engineer", "omar": "security-operations", "ravi": "developer", "ana": "developer"}}.items():
         do("POST", "sys/auth/cert", {"type": "cert"}, area)
         for rules in pathlib.Path("/policies", area or "root").glob("*.hcl"):

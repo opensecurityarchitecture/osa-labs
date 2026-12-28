@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
-sys.path[:0] = [str(TOP / "base"), str(HERE)]
+sys.path[:0] = [str(TOP / "base"), str(TOP / "services/identity")]
 from results import LAB, finish, guarded, record  # noqa: E402
 import register  # noqa: E402
 
@@ -24,7 +24,7 @@ STEPS = [
     ("ceremony", "Create the root key", "A hardware security module, and a witness or a video"),
     ("guard", "Protect the signing keys", "A FIPS 140-3 module, and a change of key on its schedule"),
     ("register", "Register each workload", ""),
-    ("grant", "Give only the access needed", "A second person's approval of each new rule, which SP-071 adds"),
+    ("grant", "Give only the access needed", "" if (LAB / "sp-071").is_dir() else "A second person's approval of each new rule, which SP-071 adds"),
     ("prove", "Prove where the workload runs", ""),
     ("issue", "Issue a short-lived credential", ""),
     ("fetch", "Fetch a stored secret", ""),
@@ -38,6 +38,7 @@ STEPS = [
 IMAGE = "osa-service:lab"
 CALLS, AUDIT = LAB / "evidence/sp-057/calls.jsonl", LAB / "evidence/keys/audit.log"
 CALL = ["python", "/service.py", "call"]
+GATED = (LAB / "sp-071").is_dir()  # with SP-071 beside this lab, no rule can be written by hand anywhere
 
 
 def run(*args, stdin=None, timeout=60):
@@ -93,7 +94,7 @@ def guard():
     rule = "path \"signing/*\" { capabilities = [\"read\", \"update\"] }"
     above, own = (vault("mei", "write", "sys/policies/acl/mine", f"policy={rule}", area=area) for area in ("", "workloads"))
     vault("mei", "delete", "sys/policies/acl/mine")
-    record(step, "the administrator can't write a rule that opens the signing keys", "permission denied" in above, above, own.startswith("Success"))
+    record(step, "the administrator can't write a rule that opens the signing keys", "permission denied" in above, above, own.startswith("Success") or GATED)
     held = run("sudo", "find", str(LAB / "identity/data"), "-type", "f")
     record(step, "the identity service keeps no signing key on its own disk", "entries.sqlite3" in held and "key" not in held.replace("keys", ""), held)
 
@@ -105,7 +106,7 @@ def registered():
     good = [n for n in running if listed.get(n, {}).get("owner") and listed[n]["purpose"] and datetime.date.fromisoformat(listed[n]["review"]) > today]
     record(step, "every running workload has an owner, a purpose and a review date to come", len(running) >= 2 and set(good) == running, f"running {sorted(running)}, in order {sorted(good)}")
     try:
-        register.register({"stray": {"purpose": "Nobody remembers", "environment": "lab"}}, today)
+        register.register("SP-057", {"stray": {"purpose": "Nobody remembers", "environment": "lab"}}, today)
         said = "registered"
     except SystemExit as error:
         said = str(error)
@@ -256,7 +257,7 @@ def cut():
     step, at, start = "Disable the compromised identity", CALLS.stat().st_size, time.time()
     before = inside("orders", *CALL, "GET", "/records")
     try:
-        register.disable("orders")
+        register.disable("SP-057", "orders")
         old = inside("orders", *CALL, "GET", "/records", "--as-is")
         took = time.time() - start
         logged = [c for c in since(CALLS, at) if c["caller"].endswith("/orders") and c["result"] == 403]
@@ -264,7 +265,7 @@ def cut():
             time.sleep(1)
         waited = time.time() - start
     finally:
-        register.register(json.loads((HERE / "workloads.json").read_text()), datetime.date.today())
+        register.register("SP-057", register.workloads_of("SP-057"), datetime.date.today())
     record(step, "the service refuses the identity it accepted a moment ago, and logs the refusal", old.startswith("403") and logged, f"{old} after {took:.0f} s", before.startswith("200"))
     record(step, "the issuer gives it no new one", "no identity issued" in new, f"{new} after {waited:.0f} s", before.startswith("200"))
     until = time.time() + 40

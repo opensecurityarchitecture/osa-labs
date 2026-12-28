@@ -2,8 +2,8 @@
 """
 The register of workloads. An identity exists only for a workload with an owner, a purpose and a review date.
 
-    register.py                   register everything in workloads.json
-    register.py disable orders    cut an identity off: no new one, no more calls, and every password it had taken back
+    register.py SP-057                   register everything in that lab's workloads.json
+    register.py SP-057 disable orders    cut an identity off: no new one, no more calls, and every password it had taken back
 """
 
 import datetime
@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-HERE, LAB = Path(__file__).resolve().parent, Path(os.environ["LAB_HOME"]) / "sp-057"
+ROOT, HOME = Path(__file__).resolve().parent.parent.parent, Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 PARENT = "spiffe://lab.test/spire/agent/x509pop/vm-1"
 
 
@@ -35,13 +35,18 @@ def write(path, data):
     new.rename(path)
 
 
-def register(workloads, today):
-    image = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", "osa-service:lab"], capture_output=True, text=True).stdout.strip()
+def workloads_of(lab):
+    return json.loads((ROOT / "labs" / lab / "workloads.json").read_text())
+
+
+def register(lab, workloads, today):
+    folder = HOME / lab.lower()
     there, register_file, access = entries(), {}, {}
     for name, w in workloads.items():
         missing = [f for f in ("owner", "purpose", "environment") if not w.get(f)]
         if missing:
             sys.exit(f"{name} gets no identity: it has no {' and no '.join(missing)}")
+        image = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", w.get("image", "osa-service:lab")], capture_output=True, text=True).stdout.strip()
         register_file[name] = {**w, "identity": f"spiffe://lab.test/{name}", "image": image, "review": str(today + datetime.timedelta(days=180))}
         for service, calls in w.get("calls", {}).items():
             access.setdefault(service, {})[f"spiffe://lab.test/{name}"] = calls
@@ -52,22 +57,24 @@ def register(workloads, today):
                             "-selector", f"docker:label:osa.lab/service:{name}", "-selector", f"docker:image_config_digest:{image}")
         if code:
             sys.exit(f"{name}: {said[:300]}")
-    write(LAB / "register.json", register_file)
-    write(LAB / "rules/access.json", access["records"])
+    write(folder / "register.json", register_file)
+    for callers in access.values():
+        write(folder / "rules/access.json", callers)
     print(f"registered: {', '.join(workloads)}")
 
 
-def disable(name):
+def disable(lab, name):
     if name in entries():
         issuer("entry", "delete", "-entryID", entries()[name])
-    rules = json.loads((LAB / "rules/access.json").read_text())
+    path = HOME / lab.lower() / "rules/access.json"
+    rules = json.loads(path.read_text())
     rules.pop(f"spiffe://lab.test/{name}", None)
-    write(LAB / "rules/access.json", rules)
+    write(path, rules)
     print(f"{name} is cut off: the issuer gives it no identity, and the records service refuses the one it holds")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["disable"]:
-        disable(sys.argv[2])
+    if sys.argv[2:3] == ["disable"]:
+        disable(sys.argv[1], sys.argv[3])
     else:
-        register(json.loads((HERE / "workloads.json").read_text()), datetime.date.today())
+        register(sys.argv[1], workloads_of(sys.argv[1]), datetime.date.today())
