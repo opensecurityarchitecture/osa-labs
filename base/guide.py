@@ -47,6 +47,11 @@ def fill(text, values):
     return re.sub(r"\{(\w+)\}", lambda m: values[m[1]], text)
 
 
+def within(lab):
+    """A lab and those it stands on."""
+    return {lab}.union(*(within(name) for name in needs_labs(ROOT / "labs" / lab)))
+
+
 def desk(guide, who):
     person = next((p for p in guide["people"] if p["who"] == who), None)
     if not person:
@@ -66,7 +71,8 @@ def show(lab, guide):
         if "soc" in e["how"] and not (HOME / "soc").is_dir():
             continue
         print(f"  {e['name']:<15} {fill(e['at'], at)}\n  {'':<15} {fill(e['how'], at)}")
-    print("\nTry these first")
+    up = (HOME / "current").read_text().split() if (HOME / "current").exists() else []
+    print("\nTry these first" + (f". Other labs are up as well, so start with: export IN={lab}" if set(up) - within(lab) else ""))
     for t in guide["try"]:
         print(f"  {t['run']}\n      {t['expect']}")
     print(f"\nMore: labs/{lab}/README.md, and ./lab help for every command\n")
@@ -110,7 +116,7 @@ def logins(guide):
 def check(lab, guide):
     wrong = 0
     for t in guide["try"]:
-        got = subprocess.run(["bash", "-c", t["run"]], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        got = subprocess.run(["bash", "-c", t["run"]], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "IN": lab})
         ok = t["sees"].lower() in (got.stdout + got.stderr).lower()
         wrong += not ok
         print("pass" if ok else "FAIL", "|", t["run"], "" if ok else "| " + (got.stdout + got.stderr).strip()[:200])
@@ -118,7 +124,7 @@ def check(lab, guide):
     for e in guide["entryPoints"]:
         if "soc" in e["how"] and not (HOME / "soc").is_dir():
             continue
-        got = subprocess.run(["bash", "-c", fill(e["how"], at) + " >/dev/null"], cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL)
+        got = subprocess.run(["bash", "-c", fill(e["how"], at) + " >/dev/null"], cwd=ROOT, capture_output=True, stdin=subprocess.DEVNULL, env={**os.environ, "IN": lab})
         wrong += got.returncode != 0
         print("FAIL" if got.returncode else "pass", "|", e["name"])
     return 1 if wrong else 0
@@ -225,7 +231,8 @@ def network_names():
     own = owners()
     for f in LABS:   # an address that a desk borrows for a moment
         for c in json.loads((f / "connections.json").read_text()) if (f / "connections.json").exists() else ():
-            own.setdefault(c.get("host"), [f.name])
+            for end in ("host", "to"):
+                own.setdefault(c.get(end), [f.name])
     about = {line.split()[2]: line.split(None, 3)[3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#")}
     return table(["Address", "Name", "Lab", "What answers"], [[f"`{address}`", f"`{name}`", ", ".join(own.get(name, [])), sentence(about[name])] for name, (_, address) in NAMES.items()])
 

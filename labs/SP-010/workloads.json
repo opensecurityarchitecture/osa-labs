@@ -1,0 +1,6 @@
+{
+  "people": {"owner": "idris", "purpose": "Turns HR records into accounts, roles and sign-in methods", "environment": "lab", "image": "osa-people:lab"},
+  "hr": {"owner": "hana", "purpose": "Keeps the record of everybody who works here", "environment": "lab", "image": "osa-people:lab"},
+  "leave": {"owner": "paul", "purpose": "Leave requests and their approval", "environment": "lab", "image": "osa-people:lab"},
+  "expenses": {"owner": "paul", "purpose": "Expense claims and their payment", "environment": "lab", "image": "osa-people:lab"}
+}

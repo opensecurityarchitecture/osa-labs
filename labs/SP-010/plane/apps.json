@@ -1,0 +1,7 @@
+{
+  "leave": {"GET /": ["staff"], "GET /mine": ["staff"], "POST /ask": ["staff"], "POST /approve": ["leave-approve"], "POST /settings": ["leave-admin"]},
+  "expenses": {"GET /": ["expenses-raise", "expenses-pay", "expenses-look"], "POST /raise": ["expenses-raise"], "POST /pay": ["expenses-pay"], "POST /settings": ["expenses-admin"]},
+  "hr": {"GET /": ["people-records"], "POST /hire": ["people-records"], "POST /move": ["people-records"], "POST /end": ["people-records"]},
+  "people": {"GET /": ["staff"], "GET /requests": ["staff"], "POST /ask": ["staff"], "POST /approve": ["approver"], "POST /reset": ["service-desk"], "POST /confirm": ["approver"], "GET /review": ["approver"],
+             "POST /remove": ["approver"], "POST /reviewed": ["approver"], "GET /register": ["approver", "identity-admin"]}
+}

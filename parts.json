@@ -5,7 +5,10 @@
     "keycloak": {
       "name": "Keycloak",
       "source": "https://github.com/keycloak/keycloak",
-      "licence": "Apache-2.0"
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-010"
+      ]
     },
     "openldap": {
       "name": "OpenLDAP",
@@ -29,6 +32,7 @@
       "source": "https://github.com/spiffe/spire",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-010",
         "SP-028",
         "SP-037",
         "SP-057",
@@ -195,6 +199,7 @@
       "source": "https://github.com/postgres/postgres",
       "licence": "PostgreSQL",
       "tried_in": [
+        "SP-010",
         "SP-057",
         "SP-059"
       ]
@@ -309,20 +314,34 @@
       "name": "Our demo service",
       "licence": "this repository",
       "tried_in": [
+        "SP-010",
         "SP-059"
       ]
     },
     "lab-register": {
       "name": "Our register",
-      "licence": "this repository, to be written"
+      "licence": "this repository",
+      "tried_in": [
+        "SP-010"
+      ]
     },
     "lab-outsider": {
       "name": "Our outside party",
-      "licence": "this repository, to be written"
+      "licence": "this repository",
+      "tried_in": [
+        "SP-010"
+      ]
     },
     "lab-agent": {
       "name": "Our small agent",
       "licence": "this repository, to be written"
+    },
+    "lab-browser": {
+      "name": "Our browser with passkeys",
+      "licence": "this repository",
+      "tried_in": [
+        "SP-010"
+      ]
     }
   },
   "types": {
@@ -581,6 +600,7 @@
     "directory": {
       "mark": "real",
       "with": [
+        "keycloak",
         "openldap"
       ],
       "runs": "Accounts, owners and groups",
@@ -850,11 +870,13 @@
       "not_shown": "The internet"
     },
     "partner-sign-in": {
-      "mark": "real",
+      "mark": "stand-in",
       "with": [
+        "lab-outsider",
         "keycloak"
       ],
-      "runs": "A second sign-in service that vouches for its own users"
+      "runs": "A firm's own sign-in service, which vouches for its people with good statements and false ones",
+      "not_shown": "Another vendor's sign-in service"
     },
     "partner-system": {
       "mark": "stand-in",
@@ -1021,9 +1043,10 @@
     "user-device": {
       "mark": "stand-in",
       "with": [
+        "lab-browser",
         "playwright"
       ],
-      "runs": "A container with a browser, signed in as one test user",
+      "runs": "A container with a browser and its passkeys, signed in as one person",
       "not_shown": "A lost or stolen device"
     },
     "vulnerability-scanner": {

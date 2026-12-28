@@ -1,0 +1,1 @@
+SP-057 SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service

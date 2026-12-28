@@ -1,0 +1,62 @@
+# The sign-in service: Keycloak holds the directory and signs people in once for every application. The door in front stands in the DMZ, and keeps the
+# administration apart.
+name: osa-sign-in
+x-part: &part
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: [sh, /lab/start.sh]
+    environment: {POSTGRES_USER: keycloak, POSTGRES_DB: keycloak, POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    volumes:
+      - data:/var/lib/postgresql
+      - ./database:/lab:ro
+      - ${LAB_HOME}/sign-in/db:/keys:ro
+    tmpfs: ["/run/tls:mode=0755"]
+    networks: {inner: {aliases: [sign-in-db.lab.test]}}
+  server:
+    <<: *part
+    image: quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
+    command: [start]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://sign-in-db.lab.test:5432/keycloak?sslmode=verify-full&sslrootcert=/keys/ca.pem&sslcert=/keys/client.pem&sslkey=/keys/client-key.der
+      KC_DB_USERNAME: keycloak
+      KC_HOSTNAME: https://login.lab.test:8443
+      KC_HOSTNAME_ADMIN: https://login.lab.test:8444
+      KC_HTTPS_CERTIFICATE_FILE: /keys/server.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /keys/server-key.pem
+      KC_TRUSTSTORE_PATHS: /keys/trust
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_CACHE: local
+      JAVA_OPTS_KC_HEAP: -Xms256m -Xmx768m
+    env_file: [{path: "${LAB_HOME}/sign-in/first.env", required: false}]   # the first account. The setup makes proper ones, deletes it and removes this file
+    user: "${LAB_UID}:0"
+    volumes:
+      - ${LAB_HOME}/sign-in/server:/keys:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    networks: {inner: {}, shared: {ipv4_address: "${LAB_NET}.40.81"}}
+  door:
+    <<: *part
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    read_only: true
+    user: "${LAB_UID}:${LAB_GID}"
+    entrypoint: [nginx, -c, /lab/door.conf, -g, daemon off;]
+    volumes:
+      - ./door.conf:/lab/door.conf:ro
+      - ${LAB_HOME}/sign-in/door:/keys:ro
+      - ${LAB_HOME}/evidence/sign-in:/evidence
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    tmpfs: ["/tmp:mode=1777"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.40"}}
+volumes:
+  data:
+networks:
+  inner: {internal: true}
+  shared: {name: osa-shared, external: true}
+  dmz: {name: osa-dmz, external: true}
