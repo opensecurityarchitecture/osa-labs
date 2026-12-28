@@ -3,6 +3,7 @@
 The lab network: one zone for each kind of system, the same in every lab, and one firewall between them.
 
     network.py up SP-057 [SP-0NN ...]   make the zones those labs use, and open the connections they list
+    network.py join SP-059             give the machines of that lab's cluster their places, while the cluster starts
     network.py show                     the open connections, and how often each was used
     network.py down                     take it all away
 
@@ -14,13 +15,14 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
-    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90).items()}}
+    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110).items()}}
 NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
     line.split() for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
 IMAGE = next(line for line in (ROOT / "base/images.txt").read_text().splitlines() if line.startswith("python:"))
@@ -71,9 +73,35 @@ def up(labs):
 
 
 def rules(wanted):
-    lines = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c]
+    lines = [f'ip saddr {NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24"} ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c.get("host", c["from"])} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c]
+    # As in many organisations, ping passes between the server zones and is dropped from outside and from the users' zone. Error messages that belong to a connection always pass
+    pairs = dict.fromkeys((c.get("host", c["from"]), NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24", c["to"]) for c in wanted if "to" in c and c["from"] not in ("outside", "users"))
+    lines += [f'ip saddr {source} ip daddr {NAMES[to][1]} icmp type echo-request counter accept comment "{who} to {to}: ping"' for who, source, to in pairs]
     return "table inet lab\ndelete table inet lab\ntable inet lab {\n chain forward {\n  type filter hook forward priority 0; policy drop;\n  ct state established,related accept\n  " + \
         "\n  ".join(lines) + '\n  counter comment "refused"\n }\n chain input { type filter hook input priority 0; policy drop; }\n}\n'
+
+
+def join(lab):
+    """nodes.json says which machine of a cluster answers to which name. The machines keep a network of their own beside this one."""
+    here = run("docker", "network", "ls", "--filter", "label=osa.lab/zone", "--format", "{{.Name}}").split()   # a lab by itself has fewer zones
+    waiting = {m: name for m, name in json.loads((ROOT / "labs" / lab / "nodes.json").read_text()).items() if f"osa-{NAMES[name][0]}" in here}
+    until = time.time() + 90
+    # kind writes each machine's settings first, and stops if a machine has a second address by then
+    while time.time() < until and not all(run("docker", "exec", m, "sh", "-c", "test -s /kind/kubeadm.conf && echo yes", fine=True) == "yes" for m in waiting):
+        time.sleep(0.1)
+    while waiting and time.time() < until:
+        for machine, name in list(waiting.items()):
+            zone, address = NAMES[name]
+            if run("docker", "inspect", "-f", "{{.State.Running}}", machine, fine=True) != "true":
+                continue
+            run("docker", "network", "connect", "--ip", address, f"osa-{zone}", machine, fine=True)
+            pid = run("docker", "inspect", "-f", "{{.State.Pid}}", machine)
+            for net in (f"{NET}.0.0/16", f"{ZONES['outside']}.0/24"):
+                run("sudo", "nsenter", "-t", pid, "-n", "ip", "route", "replace", net, "via", f"{ZONES[zone]}.1")
+            del waiting[machine]
+        time.sleep(0.25)
+    if waiting:
+        sys.exit(f"these machines didn't join the lab network: {', '.join(waiting)}")
 
 
 def show():
@@ -89,4 +117,4 @@ def down():
 
 
 if __name__ == "__main__":
-    {"up": lambda: up(sys.argv[2:]), "show": show, "down": down}[sys.argv[1]]()
+    {"up": lambda: up(sys.argv[2:]), "join": lambda: join(sys.argv[2]), "show": show, "down": down}[sys.argv[1]]()

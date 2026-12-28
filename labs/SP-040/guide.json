@@ -1,0 +1,36 @@
+{
+  "title": "Post-Quantum Cryptography and Quantum Readiness",
+  "people": [
+    {"who": "mei", "desk": "crypto", "may": "Put a policy in force, scan every system and write the inventory"},
+    {"who": "ana", "desk": "crypto", "may": "Write backups, sign releases and install them"},
+    {"who": "nia", "desk": "crypto", "may": "Replace authorities, certificates and the keys that wrap the backups' keys"},
+    {"who": "omar", "desk": "crypto", "may": "See which key exchange each session used, and what a broken algorithm would expose"},
+    {"who": "noor", "desk": "crypto", "may": "Decide what moves next, from the inventory"},
+    {"who": "kit", "desk": "crypto", "may": "Connect from outside with any algorithm, through OpenSSL"}
+  ],
+  "entryPoints": [
+    {"name": "The public site", "at": "https://www.lab.test", "how": "./lab kali curl -sk https://www.lab.test", "about": "Prefers hybrid key exchange after the move, and still answers a classical client"},
+    {"name": "Payments", "at": "https://payments.lab.test", "how": "./lab kali curl -sk https://payments.lab.test", "about": "Refuses a classical client after the move"},
+    {"name": "The two policies", "at": "labs/SP-040/policy", "how": "cat labs/SP-040/policy/after.json", "about": "The one place that names algorithms. Every server's settings are written from it"},
+    {"name": "The inventory (CBOM)", "at": "{lab}/evidence/sp-040/inventory/cbom.json", "how": "./lab as noor crypto rank", "about": "Each algorithm in use, with its system and owner, in CycloneDX's format"},
+    {"name": "The sessions", "at": "{lab}/evidence/sp-040/logs", "how": "./lab as omar crypto sessions", "about": "The key exchange that each client and server agreed"},
+    {"name": "The alerts", "at": "{lab}/evidence/sp-040/inventory/alerts.jsonl", "how": "ls {lab}/evidence/sp-040/inventory", "about": "Refused classical clients, strangers at the old system and refused releases"}
+  ],
+  "try": [
+    {"title": "See where the lab stands", "run": "./lab as mei crypto scan", "sees": "wrapped with", "expect": "Each system with its algorithms. The inventory is written from this"},
+    {"title": "Make the move", "run": "./lab as mei crypto apply after", "sees": "is in force", "expect": "New settings and certificates for every server, without a restart"},
+    {"title": "Connect as a new client, from outside", "run": "./lab kali curl -sk --curves X25519MLKEM768 https://payments.lab.test", "sees": "payments says hello", "expect": "A hybrid session"},
+    {"title": "Connect as an old client", "run": "./lab kali curl -skv --curves X25519 https://payments.lab.test", "sees": "handshake failure", "expect": "A refusal, and an alert for Omar"},
+    {"title": "Wrap the backups' keys again", "run": "./lab as nia crypto rewrap", "sees": "ML-KEM-768", "expect": "New wrapping for each key. The data stays as it is"},
+    {"title": "Decide what comes next", "run": "./lab as noor crypto rank", "sees": "controller", "expect": "The systems that still have something to move, with an owner and a date"},
+    {"title": "Ask what a broken algorithm would expose", "run": "./lab as omar crypto exposed P-256", "sees": "on P-256", "expect": "Each place that depends on it, in seconds"},
+    {"title": "Go back to the start", "run": "./lab as mei crypto apply before", "sees": "is in force", "expect": "The lab as it was, to try again"}
+  ],
+  "notes": [
+    "A list with the hybrid group first isn't enough. OpenSSL 3.5 picks among the groups that the client already sent a key for, so a client that knows both and sent a key for X25519 stays on X25519. The slash in `X25519MLKEM768/X25519`, in `crypto.py`, puts the hybrid group in a tier of its own, and the server then asks the client for it. The lab's first test run found this.",
+    "The keys of the certificate authorities, the signing keys and the key that wraps the backups' keys are files on the VM. In production they stay in key hardware that lists ML-KEM and ML-DSA on its certificate.",
+    "The command `crypto` wraps a backup's key in a short form made for this lab: ML-KEM agrees a secret, and the secret masks the key. A product uses a published format for this, with a check that nobody changed the wrapped key.",
+    "A client has to know the lab's two roots. They are in `~/.osa-labs/sp-040/served/trust.pem`. The examples with curl use `-k`, because Kit's workstation is a stranger to the lab.",
+    "The drill replaces certificates and leaves out revocation. A client that still holds an old certificate accepts it until it runs out, after 30 days."
+  ]
+}

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Installs the container runtime from Ubuntu's packages, then downloads the pinned tools and images.
 set -uo pipefail
-TOOLS=$ROOT/labs/${1:-SP-059}/tools.txt; D=$LAB_HOME/dl; B=$LAB_HOME/bin; mkdir -p "$D" "$B"; bad=0
+TOOLS=$ROOT/labs/${1:?}/tools.txt; D=$LAB_HOME/dl; B=$LAB_HOME/bin; mkdir -p "$D" "$B"; bad=0
 if ! command -v docker >/dev/null; then
   sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker.io docker-compose-v2 >/dev/null || exit 1
-  sudo usermod -aG docker "$USER"; echo "Docker is installed. Sign in again so that your account can use it, then run lab install once more."; exit 0
+  sudo usermod -aG docker "$USER"; echo "Docker is installed. Sign in again so that your account can use it, then run lab install once more."; exit 3
 fi
 printf 'fs.inotify.max_user_watches = 524288\nfs.inotify.max_user_instances = 512\n' | sudo tee /etc/sysctl.d/90-osa-labs.conf >/dev/null; sudo sysctl -q --system >/dev/null 2>&1
 # A lab on the lab network names the few tools it needs in tools.txt. Docker fetches its images, pinned the same way, when the lab starts.

@@ -1,4 +1,5 @@
 # Three machines: the control plane, one for ordinary workloads and one kept for sensitive ones.
+# The lines that start with #keys count when SP-057's key service is up beside the cluster.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: osa
@@ -6,13 +7,15 @@ networking:
   apiServerAddress: 127.0.0.1
   apiServerPort: 6443
   disableDefaultCNI: true
-  podSubnet: 10.244.0.0/16
-  serviceSubnet: 10.96.0.0/16
+  podSubnet: 10.78.0.0/16
+  serviceSubnet: 10.79.0.0/16
 nodes:
   - role: control-plane
     extraMounts:
       - {hostPath: LABDIR/control, containerPath: /etc/osa-lab, readOnly: true}
       - {hostPath: LABDIR/evidence/audit, containerPath: /var/log/osa-audit}
+#keys      - {hostPath: LABDIR/control/kms/osa-kms.service, containerPath: /etc/systemd/system/osa-kms.service, readOnly: true}
+#keys      - {hostPath: LABDIR/control/kms/containerd.conf, containerPath: /etc/systemd/system/containerd.service.d/20-osa-kms.conf, readOnly: true}
     kubeadmConfigPatches:
       - |
         kind: ClusterConfiguration
@@ -31,6 +34,7 @@ nodes:
           extraVolumes:
             - {name: osa-lab, hostPath: /etc/osa-lab, mountPath: /etc/osa-lab, readOnly: true, pathType: Directory}
             - {name: osa-audit, hostPath: /var/log/osa-audit, mountPath: /var/log/osa-audit, readOnly: false, pathType: Directory}
+#keys            - {name: osa-kms, hostPath: /run/osa-kms, mountPath: /run/osa-kms, readOnly: false, pathType: DirectoryOrCreate}
         controllerManager:
           extraArgs:
             - {name: profiling, value: "false"}

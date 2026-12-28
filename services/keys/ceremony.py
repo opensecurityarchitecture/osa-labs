@@ -57,14 +57,15 @@ if root:
         return call(method, path, body, root, area=area)
 
     do("POST", "sys/mounts/pki", {"type": "pki", "config": {"max_lease_ttl": "2160h"}})
-    made = do("POST", "pki/root/generate/internal", {"common_name": "OSA labs identity root", "key_type": "ec", "key_bits": 256, "ttl": "2160h"})["data"]
+    made = do("POST", "pki/root/generate/internal", {"common_name": "OSA labs identity root", "key_type": "ec", "key_bits": 384, "ttl": "2160h"})["data"]
     do("POST", "sys/mounts/signing", {"type": "transit"})  # the identity service's signing keys
     do("POST", "sys/mounts/transit", {"type": "transit"})  # keys that a service may use and never sees
+    do("POST", "transit/keys/cluster", {"type": "aes256-gcm96"})  # wraps the key of the cluster's database
     # Workloads get their passwords in an area of their own. Whoever writes the rules there can't reach the keys above.
     do("POST", "sys/namespaces/workloads", {})
     do("POST", "sys/mounts/database", {"type": "database"}, "workloads")
     lab = (KEYS / "certs/ca.pem").read_text()
-    for area, people in {"": {"identity.lab.test": "identity-issuer", "mei": "platform-engineer", "nia": "custodian", "sol": "custodian"},
+    for area, people in {"": {"identity.lab.test": "identity-issuer", "mei": "platform-engineer", "nia": "custodian", "sol": "custodian", "cluster": "cluster"},
                          "workloads": {"mei": "platform-engineer", "omar": "security-operations", "ravi": "developer", "ana": "developer"}}.items():
         do("POST", "sys/auth/cert", {"type": "cert"}, area)
         for rules in pathlib.Path("/policies", area or "root").glob("*.hcl"):
