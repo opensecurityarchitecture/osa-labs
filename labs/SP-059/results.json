@@ -1,6 +1,6 @@
 {
   "pattern": "SP-059",
-  "when": "2026-12-27",
+  "when": "2026-12-28",
   "kubernetes": "v1.36.4",
   "passed": 37,
   "checks": 37,
@@ -161,7 +161,7 @@
       "id": "call",
       "step": "Admit outside requests",
       "tested": "in part",
-      "waits": "The injection test needs a web application firewall",
+      "waits": "Blocking an injection attack, which needs a web application firewall",
       "checks": [
         {
           "test": "a page through the entrance, web, orders, records and database",
@@ -212,7 +212,7 @@
       "id": "fetch",
       "step": "Fetch a secret",
       "tested": "in part",
-      "waits": "The exchange for a cloud role, and the wait for a token to expire",
+      "waits": "The exchange for a cloud role, and a token that expires",
       "checks": [
         {
           "test": "a valid token asks for another team's secret",
@@ -292,7 +292,7 @@
       "id": "rebuild",
       "step": "Rebuild the cluster from code",
       "tested": "in part",
-      "waits": "Restoring a data volume. Run lab rebuild before lab test to try the rest",
+      "waits": "Restoring a data volume from a backup",
       "checks": [
         {
           "test": "the same workloads and rules came back from code",

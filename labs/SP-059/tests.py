@@ -24,10 +24,10 @@ OUT = []
 STEPS = [
     ("build", "Build a hardened platform", ""), ("share", "Separate each team's workloads", ""), ("change", "Change an application", ""),
     ("ask", "Request the deployment", ""), ("admit", "Reject unsafe workloads", ""), ("keep", "Encrypt the cluster database", ""),
-    ("place", "Place workloads by sensitivity", ""), ("call", "Admit outside requests", "The injection test needs a web application firewall"),
-    ("talk", "Call another service", ""), ("fetch", "Fetch a secret", "The exchange for a cloud role, and the wait for a token to expire"),
+    ("place", "Place workloads by sensitivity", ""), ("call", "Admit outside requests", "Blocking an injection attack, which needs a web application firewall"),
+    ("talk", "Call another service", ""), ("fetch", "Fetch a secret", "The exchange for a cloud role, and a token that expires"),
     ("watch", "Send events and alerts", ""), ("review", "Check the cluster's settings", ""), ("renew", "Upgrade and replace machines", ""),
-    ("isolate", "Isolate the compromised workload", "A copy of memory and disk"), ("rebuild", "Rebuild the cluster from code", "Restoring a data volume. Run lab rebuild before lab test to try the rest"),
+    ("isolate", "Isolate the compromised workload", "A copy of memory and disk"), ("rebuild", "Rebuild the cluster from code", "Restoring a data volume from a backup"),
 ]
 
 FETCH = """
@@ -311,10 +311,11 @@ def restored():
         spec = json.loads(k("-n", "team-shop", "get", "deploy", "web", "-o", "json"))["spec"]
         ok = spec["replicas"] == 2 and "changed.by.hand" not in json.dumps(spec)
     took = time.time() - start
-    events = json.loads(k("-n", "team-shop", "get", "events", "-o", "json"))["items"]
-    told = [e["message"] for e in events if e["involvedObject"]["kind"] == "Kustomization" and "web" in e["message"]]
+    # The controller's own log: a cluster that has run for hours merges repeated events and drops some
+    log = k("-n", "flux-system", "logs", "deploy/kustomize-controller", f"--since={int(took) + 5}s")
+    told = [line for line in log.splitlines() if '"Deployment/team-shop/web":"configured"' in line]
     by_hand = run(["sudo", "grep", "-c", "changed.by.hand", f"{LAB}/evidence/audit/audit.log"])
-    record("Change an application", "a change by hand is restored and reported", ok and told and int(by_hand) > 0, f"restored in {took:.0f} s; Flux: {told[-1:]}; audit lines {by_hand}")
+    record("Change an application", "a change by hand is restored and reported", ok and told and int(by_hand) > 0, f"restored in {took:.0f} s; Flux reported it {len(told)} times; audit lines {by_hand}")
 
 
 def alerts():

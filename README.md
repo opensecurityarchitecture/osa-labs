@@ -2,7 +2,7 @@
 
 Working labs for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). A lab builds a pattern from code on one Linux machine, then tests the pattern's steps one by one.
 
-**Use a machine that you can throw away.** The labs hold made-up services and data, and their exercises are weak on purpose. Everything listens on the machine itself. Keep it that way.
+**Use a machine that you can throw away.** The labs hold made-up services and data, with simple keys. Everything listens on the machine itself. Keep it that way.
 
 ## Try one
 
@@ -23,6 +23,9 @@ You need Ubuntu 24.04 on an x86-64 machine, an account with sudo, about 16 GB of
 - `labs/` has a folder for each pattern, named by the pattern's number.
 - `parts.json` says how a lab simulates each kind of part that the patterns share: with real software, with a stand-in, or as an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers.
 - `results.json` in each lab is the last run: the date, the versions, and whether each step was tested in full, in part or not at all.
+- `about.json` in each lab says what it builds and what it needs. The pattern's page shows it.
+
+[Pattern Labs](https://www.opensecurityarchitecture.org/foundations/pattern-labs/) explains how to read the results and how we make a lab.
 
 | Lab | Pattern |
 |---|---|

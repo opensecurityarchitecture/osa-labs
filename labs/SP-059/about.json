@@ -1,0 +1,5 @@
+{
+  "builds": "A Kubernetes cluster of three machines with two made-up teams: a shop, and a records service that only the shop's orders service may read.",
+  "software": ["Kubernetes", "Calico", "Istio", "Kyverno", "Flux", "Falco", "cosign", "PostgreSQL"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "16 GB", "disk": "30 GB", "download": "1.8 GB"}
+}
