@@ -4,6 +4,7 @@ What is in a lab, from its guide.json and the cast in people.json.
 
     guide.py show      print the people, the ways in and first things to try, with this machine's addresses
     guide.py logins    give each person a way to sign in to the cluster: a certificate, or a stolen key for the tester
+    guide.py desk      which kind of desk a person has in this lab. Fails when the lab hasn't got that person
     guide.py check     run every example and compare the answer
     guide.py readme    write every lab's README and the list of labs in the main one (needs no lab)
     guide.py readme --check    fail if one of them is out of step
@@ -30,7 +31,9 @@ def run(*args, stdin=None):
     return (out.stdout + out.stderr).strip()
 
 
-def addresses():
+def addresses(lab):
+    if (ROOT / "labs" / lab / "connections.json").exists():
+        return {"lab": str(HOME)}
     ip = run("kubectl", "get", "node", "osa-worker", "-o", 'jsonpath={.status.addresses[?(@.type=="InternalIP")].address}')
     port = run("kubectl", "-n", "ingress", "get", "svc", "entrance-istio", "-o", "jsonpath={.spec.ports[?(@.port==443)].nodePort}")
     return {"ip": ip, "port": port, "lab": str(HOME)}
@@ -40,8 +43,16 @@ def fill(text, values):
     return re.sub(r"\{(\w+)\}", lambda m: values[m[1]], text)
 
 
+def desk(guide, who):
+    person = next((p for p in guide["people"] if p["who"] == who), None)
+    if not person:
+        return 1
+    part = json.loads((HOME / "evidence/keys/ceremony.json").read_text())["custodians"].index(who) + 1 if person.get("desk") == "custodian" else ""
+    print(person.get("desk", "cluster"), part)
+
+
 def show(lab, guide):
-    at = addresses()
+    at = addresses(lab)
     print(f"\n{lab}: who is in it, how to get in, and what to try first\n\nPeople")
     for p in guide["people"]:
         c = CAST[p["who"]]
@@ -92,14 +103,14 @@ def logins(guide):
         key.unlink()
 
 
-def check(guide):
+def check(lab, guide):
     wrong = 0
     for t in guide["try"]:
         got = subprocess.run(["bash", "-c", t["run"]], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
         ok = t["sees"].lower() in (got.stdout + got.stderr).lower()
         wrong += not ok
         print("pass" if ok else "FAIL", "|", t["run"], "" if ok else "| " + (got.stdout + got.stderr).strip()[:200])
-    at = addresses()
+    at = addresses(lab)
     for e in guide["entryPoints"]:
         if "soc" in e["how"] and not (HOME / "soc").is_dir():
             continue
@@ -109,6 +120,8 @@ def check(guide):
     return 1 if wrong else 0
 
 
+ZONES = {"outside": "Outside", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
+         "users": "Users", "cards": "Card systems", "recovery": "Recovery"}
 WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log"}
 
 
@@ -130,7 +143,7 @@ def page(folder):
         f"{about['builds']}\n\nIt builds [{lab} {guide['title']}](https://www.opensecurityarchitecture.org/patterns/{lab.lower()}/) with {', '.join(about['software'][:-1])} and {about['software'][-1]}.",
         "## Start",
         f"You need a VM that you can throw away, with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first download is about {needs['download']}.",
-        f"```\n./lab install\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
+        f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
         "## People",
         "The people are made up. Sign in as one of them to see the lab with their rights.",
         table(["Person", "Role", "Sign in", "What they can do"], [[CAST[p["who"]]["name"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),
@@ -140,6 +153,10 @@ def page(folder):
         "## Try these first",
         table(["Run", "Expect"], [[f"`{t['run']}`", t["expect"]] for t in guide["try"]]),
     ]
+    if (folder / "connections.json").exists():
+        parts += ["## The network",
+                  "The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.",
+                  table(["From", "To", "Port", "Why"], [[ZONES[c["from"]], f"`{c['to']}`", str(c["port"]), c["why"]] for c in read("connections.json")])]
     if soc:
         parts += ["## Attacks and detections",
                   f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.",
@@ -178,4 +195,4 @@ if __name__ == "__main__":
         sys.exit(readme("--check" in sys.argv))
     lab = sys.argv[2]
     guide = json.loads((ROOT / "labs" / lab / "guide.json").read_text())
-    sys.exit({"show": lambda: show(lab, guide), "logins": lambda: logins(guide), "check": lambda: check(guide)}[what]())
+    sys.exit({"show": lambda: show(lab, guide), "logins": lambda: logins(guide), "check": lambda: check(lab, guide), "desk": lambda: desk(guide, sys.argv[3])}[what]())

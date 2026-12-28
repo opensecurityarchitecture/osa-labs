@@ -14,28 +14,31 @@ Our test machine is a VM with Ubuntu 24.04 on x86-64, 8 virtual CPUs and 16 GB o
 
 Inside the VM everything we can put in a container runs in one. A lab starts fast, leaves little behind, and can be built again from nothing in minutes.
 
-Each pattern gets the smallest setup that can show its steps. For some patterns that will be one Docker Compose file. SP-059 is about a container platform, so its lab builds a Kubernetes cluster, and the cluster's three machines are containers too. A part that needs a kernel or hardware of its own gets a stand-in, and `parts.json` says so.
+Each pattern gets the smallest setup that can show its steps. For many patterns that is a few containers from a Docker Compose file, such as SP-057. SP-059 is about a container platform, so its lab builds a Kubernetes cluster, and the cluster's three machines are containers too. A part that needs a kernel or hardware of its own gets a stand-in, and `parts.json` says so.
 
 ## Try one
 
 You need the VM above and an account on it with sudo.
 
 ```
-./lab install        # about 1.8 GB, each file and image checked against its pinned checksum
-./lab up SP-059
-./lab guide          # the people in the lab, the ways in, and what to try first
+./lab install SP-057   # what this lab needs, each file and image checked against its pinned checksum
+./lab up SP-057
+./lab guide            # the people in the lab, the ways in, and what to try first
 ./lab test
 ./lab down
 ```
 
 `./lab help` lists every command.
 
-Add `--with soc` to `lab up` for [the virtual SOC](soc/): a SIEM beside the lab, harmless attacks to run, and detection rules to write and improve. It downloads about 1.5 GB more and needs a VM with 16 GB of memory.
+SP-057 is the small one: about 350 MB to download, and up in half a minute. SP-059 builds a cluster and downloads about 1.8 GB.
+
+Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside the lab, harmless attacks to run, and detection rules to write and improve. It downloads about 1.5 GB more and needs a VM with 16 GB of memory.
 
 ## What is here
 
 - `base/` holds the cluster and the tools that every lab shares.
 - `soc/` holds the virtual SOC, which plugs into a lab.
+- `services/` holds what several labs share: the key service and the identity service.
 - `labs/` has a folder for each pattern, named by the pattern's number.
 - `parts.json` says how a lab simulates each kind of part that the patterns share: with real software, with a stand-in, or as an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers.
 - `results.json` in each lab is the last run: the date, the versions, and whether each step was tested in full, in part or not at all.
@@ -49,9 +52,31 @@ Add `--with soc` to `lab up` for [the virtual SOC](soc/): a SIEM beside the lab,
 
 | Lab | Pattern | Steps tested | Last run |
 | --- | --- | --- | --- |
+| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 of 13 in full | 2026-12-28 |
 | [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 of 15 in full | 2026-12-28 |
 
 <!-- end -->
+
+## The lab network
+
+Every lab uses the same zones, taken from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/), [SP-017 Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) and [SP-026 PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/). The third number of an address says the zone.
+
+| Zone | Subnet | What is there |
+| --- | --- | --- |
+| Outside | 203.0.113.0/24 | Customers, partners and attackers |
+| DMZ | 10.77.10.0/24 | Web servers, web application firewall, mail gateway |
+| Applications | 10.77.20.0/24 | Business services and jobs |
+| Data | 10.77.30.0/24 | Databases, and the services in front of them |
+| Shared services | 10.77.40.0/24 | Keys, identities, sign-in, code |
+| Administration | 10.77.50.0/24 | The people who run the platform |
+| Security | 10.77.60.0/24 | The virtual SOC |
+| Users | 10.77.70.0/24 | Staff computers |
+| Card systems | 10.77.80.0/24 | Card data |
+| Recovery | 10.77.90.0/24 | The backup vault |
+
+One firewall stands between the zones, at `.1` in each. A lab lists the connections it needs in `connections.json`, each with a reason, and everything else is closed. A zone has no way out to the internet. `LAB_NET=10.99 ./lab up SP-057` moves the whole network when 10.77 clashes with one of yours.
+
+SP-059's cluster still has a network of its own. It joins this one next.
 
 ## How the tests work
 

@@ -10,7 +10,7 @@ It builds [SP-059 Container Platform](https://www.opensecurityarchitecture.org/p
 You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 16 GB of memory and 30 GB of free disk. The first download is about 1.8 GB.
 
 ```
-./lab install
+./lab install SP-059
 ./lab up SP-059            # or: ./lab up SP-059 --with soc
 ./lab guide                # who is in the lab, the ways in with their addresses, and what to try
 ./lab test

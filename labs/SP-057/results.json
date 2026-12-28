@@ -1,0 +1,265 @@
+{
+  "pattern": "SP-057",
+  "when": "2026-12-28",
+  "openbao": "2.7.4",
+  "spire": "1.17.0",
+  "passed": 30,
+  "checks": 30,
+  "complete": true,
+  "steps": [
+    {
+      "id": "ceremony",
+      "step": "Create the root key",
+      "tested": "in part",
+      "waits": "A hardware security module, and a witness or a video",
+      "checks": [
+        {
+          "test": "the log names the script, two custodians and the fingerprint of the root key in use",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "after a restart one custodian can't open the key service, and two can",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "step": "Protect the signing keys",
+      "tested": "in part",
+      "waits": "A FIPS 140-3 module, and a change of key on its schedule",
+      "checks": [
+        {
+          "test": "an administrator who tries to export a signing key is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the attempt is in the audit log with the administrator's name",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the administrator can't write a rule that opens the signing keys",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the identity service keeps no signing key on its own disk",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "step": "Register each workload",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every running workload has an owner, a purpose and a review date to come",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a workload without an owner gets no identity",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "grant",
+      "step": "Give only the access needed",
+      "tested": "in part",
+      "waits": "A second person's approval of each new rule, which SP-071 adds",
+      "checks": [
+        {
+          "test": "the orders service calls a method it doesn't need, and is refused and logged",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the records service's own database account can read and can't delete",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "prove",
+      "step": "Prove where the workload runs",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a container that isn't registered gets no identity",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a container that claims to be the orders service, from another image, gets none",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a machine with a certificate from elsewhere is refused by the issuer",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "issue",
+      "step": "Issue a short-lived credential",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a new identity lasts minutes",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same identity is refused after its time",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "step": "Fetch a stored secret",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the database password isn't in the service's files, settings or image",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the read is in the audit log with the identity that made it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the service goes on answering while the key service is closed",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "step": "Call the service",
+      "tested": "in part",
+      "waits": "A key that can't leave its machine, such as one in a TPM",
+      "checks": [
+        {
+          "test": "a caller without a certificate is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a copied certificate is no use without its key",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a copied certificate and key are no use from another zone, because the firewall lets only the applications in",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Verify the caller",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a caller with a good identity that isn't on the list is refused and logged",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a certificate with the right name from another authority is refused and logged",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "step": "Change stored secrets",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every call succeeds while all the passwords change",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the old password is refused afterwards",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report unusual use",
+      "tested": "in part",
+      "waits": "The alert itself, and a person on the case that day",
+      "checks": [
+        {
+          "test": "a use of the orders identity from a new address is in the log, with the identity and the address",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "sweep",
+      "step": "Search for leaked secrets",
+      "tested": "in part",
+      "waits": "Images and logs, and the alert to the owner",
+      "checks": [
+        {
+          "test": "a made-up key in a repository is found, with the file, the line and who committed it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "step": "Disable the compromised identity",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the service refuses the identity it accepted a moment ago, and logs the refusal",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the issuer gives it no new one",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "registered again, it works again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

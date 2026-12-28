@@ -1,0 +1,4 @@
+{
+  "orders": {"owner": "ana", "purpose": "Reads customer records for the shop's orders", "environment": "lab", "calls": {"records": ["GET /records"]}},
+  "records": {"owner": "ravi", "purpose": "Holds the customer records and answers calls about them", "environment": "lab", "secret": "database/creds/records"}
+}

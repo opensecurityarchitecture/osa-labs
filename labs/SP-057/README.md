@@ -1,0 +1,96 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-057 Workload Identity and Secrets
+
+Two services without a stored password: a job that reads customer records, and the service that holds them. Each proves who it is with an identity that lasts five minutes, and the database account lasts as long.
+
+It builds [SP-057 Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) with OpenBao, SPIRE and PostgreSQL.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 5 GB of free disk. The first download is about 350 MB.
+
+```
+./lab install SP-057
+./lab up SP-057
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Mei | Platform Engineer | `./lab as mei` | Run the area of the key service where workloads get their passwords, its rules included. Changing the root key or a signing key takes two custodians |
+| Nia | Key Custodian | `./lab as nia` | Open the key service after a restart, together with a second custodian. Nia's part of the key is in `/part` |
+| Sol | Key Custodian | `./lab as sol` | The same as Nia, with another part |
+| Omar | Security Operations | `./lab as omar` | Cut off an identity, and take back every password it was given |
+| Ravi | Developer | `./lab as ravi` | See which passwords exist. The records service reads them, and Ravi doesn't |
+| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit has a container among the applications, and tries to pass for a service |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The key service | `https://keys.lab.test:8200` | OpenBao, from the administration zone. Each person signs in with a certificate |
+| The orders job | `orders.lab.test` | Asks for the records every five seconds, and prints what it gets |
+| The records service | `https://records.lab.test:8443` | Answers callers with an identity from the lab, from the applications zone |
+| The identity service | `identity.lab.test:8081` | SPIRE. The command lists each workload that may have an identity |
+| The register | `~/.osa-labs/sp-057/register.json` | Each workload with its owner, its purpose and its review date |
+| Calls to the records service | `~/.osa-labs/evidence/sp-057/calls.jsonl` | Who called, from which address, and the answer |
+| The key service's log | `~/.osa-labs/evidence/keys/audit.log` | Each sign-in and each use of a key or a password |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `docker logs --tail 1 osa-sp-057-orders-1` | 25 records, read without a stored password |
+| `docker exec osa-sp-057-orders-1 python /service.py call GET /records` | The records, because the orders service is on the list |
+| `docker exec osa-sp-057-orders-1 python /service.py call DELETE /records` | A refusal: the orders service may read and nothing else |
+| `./lab as kit python /service.py call GET /records` | No identity, because nobody registered Kit's container |
+| `./lab as ravi bao read database/creds/records` | A refusal, although Ravi's team owns the service |
+| `./lab as omar bao lease revoke -prefix database/creds/records` | The job goes on reading its records with a new account |
+| `./lab network` | Each open connection with a count, and the number of packets refused |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Applications | `identity.lab.test` | 8081 | The agent on the applications' machine proves the machine, and collects identities for its services |
+| Applications | `records.lab.test` | 8443 | The orders service reads the customer records |
+| Data | `keys.lab.test` | 8200 | The records service fetches its database password |
+| Shared services | `db.lab.test` | 5432 | The key service makes and removes database accounts |
+| Administration | `keys.lab.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
+
+## What is tested
+
+The last run was on 2026-12-28: 30 of 30 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| Create the root key | in part | A hardware security module, and a witness or a video |
+| Protect the signing keys | in part | A FIPS 140-3 module, and a change of key on its schedule |
+| Register each workload | in full |  |
+| Give only the access needed | in part | A second person's approval of each new rule, which SP-071 adds |
+| Prove where the workload runs | in full |  |
+| Issue a short-lived credential | in full |  |
+| Fetch a stored secret | in full |  |
+| Call the service | in part | A key that can't leave its machine, such as one in a TPM |
+| Verify the caller | in full |  |
+| Change stored secrets | in full |  |
+| Report unusual use | in part | The alert itself, and a person on the case that day |
+| Search for leaked secrets | in part | Images and logs, and the alert to the owner |
+| Disable the compromised identity | in full |  |
+
+## Good to know
+
+- Whoever writes the rules can reach what the rules protect. Mei can't touch the root key or the signing keys, but can write a rule that lets Mei read a database password. Both commands are in the key service's log. SP-071 closes the gap: a second person approves each new rule.
+- A thief who copies both the certificate and the key from a service can use them from the applications zone until they run out, which takes at most five minutes. A key that can't leave its machine would stop that too.
+- The identity service recognises a container by its label and its image, so whoever may start containers can start one that passes for a service. Its agent reads Docker's socket, which is as good as root on the VM.
+- The key service comes back closed after a restart. Services go on with the password they hold, which lasts at most five minutes. Two custodians open it: `./lab as nia`, then `bao operator unseal $(cat /part)`, and the same as Sol.

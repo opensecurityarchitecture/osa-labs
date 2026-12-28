@@ -3,12 +3,15 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export ROOT LAB_HOME=${LAB_HOME:-$HOME/.osa-labs}
 export PATH=$LAB_HOME/bin:$PATH KUBECONFIG=$LAB_HOME/kubeconfig REG=localhost:5001
+pinned() { grep "^$1:" "$ROOT/base/images.txt"; }
+LAB_UID=$(id -u) LAB_GID=$(id -g) LAB_NET=${LAB_NET:-10.77}
+LAB_PYTHON=$(pinned python) LAB_POSTGRES=$(pinned postgres) LAB_NGINX=$(pinned nginx); export LAB_UID LAB_GID LAB_NET LAB_PYTHON LAB_POSTGRES LAB_NGINX
 usage() { cat <<'U'
 usage: ./lab <command>
 
 Build
-  install                    download the tools and images, each checked against its pinned checksum (about 1.8 GB)
-  up SP-059                  build the lab
+  install SP-057             download what the lab needs, each file and image checked against its pinned checksum
+  up SP-057                  build the lab
   up SP-059 --with soc       build the lab with the virtual SOC beside it (8 GB of memory more)
   status                     what is running
   down                       delete the lab, the virtual SOC and their keys. The downloads stay
@@ -16,12 +19,13 @@ Build
 Use
   guide                      who is in the lab, how to get in, and what to try first
   as ana                     sign in as one of its people. Add a command to run just that: as ana get pods
+  network                    the connections between the lab's zones, and how often each was used
 
 Test
   test                       run the pattern's tests and write results.json
   guide --check              run every example in the guide
   bench                      run the CIS Kubernetes Benchmark
-  rebuild                    throw the cluster and its keys away, build it again from code, and try the old credentials
+  rebuild                    throw the lab and its keys away, and build it again from code
 
 Attack and detect
   soc                        start the virtual SOC beside the lab, or load its rules again after a change
@@ -32,26 +36,58 @@ Write a lab
   readme                     write each lab's README from its data files. Add --check to compare only
 U
 }
-current() { cat "$LAB_HOME/current" 2>/dev/null || { echo "No lab is up. Start one with: lab up SP-059" >&2; exit 1; }; }
+labs() { cat "$LAB_HOME/current" 2>/dev/null || { echo "No lab is up. Start one with: ./lab up SP-057" >&2; exit 1; }; }
+on_network() { [ -f "$ROOT/labs/$1/connections.json" ]; }   # a lab of containers on the lab network. The others build a cluster
+cluster() { for p in $(labs); do on_network "$p" || { echo "$p"; return; }; done; echo "This needs a lab with a cluster, such as SP-059." >&2; exit 1; }
+watched() { for p in $(labs); do [ -d "$ROOT/labs/$p/detections" ] && { echo "$p"; return; }; done; echo "None of the labs that are up has detections yet." >&2; exit 1; }
+each() { local bad=0 all; all=$(labs) || exit 1; for p in $all; do "$@" "$p" || bad=1; done; return $bad; }
+run_tests() { python3 "$ROOT/labs/$1/tests.py"; }
 case ${1:-} in
-  install) exec bash "$ROOT/base/install.sh" ;;
-  up) P=${2:-SP-059}; [ -d "$ROOT/labs/$P" ] || { echo "There is no lab for $P yet. Labs: $(ls "$ROOT/labs" | tr '\n' ' ')"; exit 1; }
-      [ -x "$LAB_HOME/bin/kind" ] || { echo "Run lab install first."; exit 1; }
-      mkdir -p "$LAB_HOME"; echo "$P" > "$LAB_HOME/current"; bash "$ROOT/base/up.sh" && LAB=$ROOT/labs/$P bash "$ROOT/labs/$P/up.sh" || exit 1
-      python3 "$ROOT/base/guide.py" logins "$P" || exit 1
-      [ "${3:-} ${4:-}" != "--with soc" ] || bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" || exit 1
+  install) exec bash "$ROOT/base/install.sh" "${@:2}" ;;
+  up) shift; SOC=; LABS=(); NETWORKED=(); while [ $# -gt 0 ]; do if [ "$1 ${2:-}" = "--with soc" ]; then SOC=1; shift 2; else LABS+=("$1"); shift; fi; done
+      [ ${#LABS[@]} -gt 0 ] || { echo "Say which lab: $(cd "$ROOT/labs" && echo *)"; exit 1; }
+      for p in "${LABS[@]}"; do
+        [ -d "$ROOT/labs/$p" ] || { echo "There is no lab for $p yet. Labs: $(cd "$ROOT/labs" && echo *)"; exit 1; }
+        if on_network "$p"; then NETWORKED+=("$p"); T=trivy; else T=kind; fi
+        [ -x "$LAB_HOME/bin/$T" ] || { echo "Run this first: ./lab install $p"; exit 1; }
+      done
+      printf '%s\n' "${LABS[@]}" > "$LAB_HOME/current"
+      [ ${#NETWORKED[@]} -eq 0 ] || python3 "$ROOT/base/network.py" up "${NETWORKED[@]}" || exit 1
+      for p in "${LABS[@]}"; do
+        if on_network "$p"; then bash "$ROOT/labs/$p/up.sh" || exit 1; continue; fi
+        bash "$ROOT/base/up.sh" && LAB=$ROOT/labs/$p bash "$ROOT/labs/$p/up.sh" && python3 "$ROOT/base/guide.py" logins "$p" || exit 1
+      done
+      [ -z "$SOC" ] || { P=$(watched) && bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections"; } || exit 1
       echo "Next: ./lab guide" ;;
-  guide) P=$(current) || exit 1; [ "${2:-}" = "--check" ] && exec python3 "$ROOT/base/guide.py" check "$P"; exec python3 "$ROOT/base/guide.py" show "$P" ;;
-  as) P=$(current) || exit 1; exec bash "$ROOT/base/as.sh" "$ROOT/labs/$P" "${@:2}" ;;
+  guide) if [ "${2:-}" = "--check" ]; then each python3 "$ROOT/base/guide.py" check; else each python3 "$ROOT/base/guide.py" show; fi ;;
+  as) all=$(labs) || exit 1
+      for p in $all; do
+        python3 "$ROOT/base/guide.py" desk "$p" "${2:-}" >/dev/null || continue
+        if on_network "$p"; then exec bash "$ROOT/base/desk.sh" "$ROOT/labs/$p" "${@:2}"; else exec bash "$ROOT/base/as.sh" "$ROOT/labs/$p" "${@:2}"; fi
+      done
+      echo "Say who. ./lab guide lists the people." >&2; exit 1 ;;
+  network) exec python3 "$ROOT/base/network.py" show ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
-  test) P=$(current) || exit 1; exec python3 "$ROOT/labs/$P/tests.py" ;;
-  soc) P=$(current) || exit 1; exec bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" ;;
-  detect) P=$(current) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
-  bench) current >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
-  rebuild) current >/dev/null || exit 1; exec bash "$ROOT/base/rebuild.sh" ;;
-  status) echo "lab: $(current)"; kubectl get nodes --no-headers | awk '{print $1,$2,$5}'; kubectl get pods -A --no-headers | awk '{s[$4]++} END {for (k in s) print s[k],"pods",k}' ;;
-  down) [ -n "${KEEP_SOC:-}" ] || [ ! -d "$LAB_HOME/soc" ] || { SOC=$LAB_HOME/soc docker compose -f "$ROOT/soc/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/soc"; }
-      kind delete cluster --name osa -q; docker rm -f osa-registry osa-events >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/evidence/audit"; rm -f "$LAB_HOME/evidence/rebuild.json"; rm -rf "$LAB_HOME/people" "$LAB_HOME/keys" "$LAB_HOME/control" "$LAB_HOME/kubeconfig" "$LAB_HOME/current"; echo "down" ;;
+  test) each run_tests ;;
+  soc) P=$(watched) || exit 1; exec bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" ;;
+  detect) P=$(watched) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
+  bench) cluster >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
+  rebuild) mapfile -t LABS < <(labs); [ ${#LABS[@]} -gt 0 ] || exit 1
+      for p in "${LABS[@]}"; do on_network "$p" || exec bash "$ROOT/base/rebuild.sh"; done
+      KEEP_SOC=1 "$ROOT/lab" down >/dev/null; exec "$ROOT/lab" up "${LABS[@]}" ;;
+  status) echo "up: $(labs | paste -sd' ')"; docker ps --format '{{.Names}}  {{.Status}}' | grep '^osa' | sort
+      ! cluster >/dev/null 2>&1 || kubectl get pods -A --no-headers | awk '{s[$4]++} END {for (k in s) print s[k],"pods",k}' ;;
+  down) for p in $(cat "$LAB_HOME/current" 2>/dev/null); do ! on_network "$p" || docker compose -f "$ROOT/labs/$p/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; done
+      if [ -d "$LAB_HOME/network" ]; then
+        for s in identity keys; do docker compose -f "$ROOT/services/$s/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; done; python3 "$ROOT/base/network.py" down
+        sudo rm -rf "$LAB_HOME/network" "$LAB_HOME/keys-service" "$LAB_HOME/identity" "$LAB_HOME"/sp-* "$LAB_HOME/evidence/keys" "$LAB_HOME"/evidence/sp-*
+      fi
+      [ -n "${KEEP_SOC:-}" ] || [ ! -d "$LAB_HOME/soc" ] || { SOC=$LAB_HOME/soc docker compose -f "$ROOT/soc/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/soc"; }
+      if [ -d "$LAB_HOME/control" ]; then
+        kind delete cluster --name osa -q; docker rm -f osa-registry osa-events >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/evidence/audit"; rm -f "$LAB_HOME/evidence/rebuild.json"
+        rm -rf "$LAB_HOME/people" "$LAB_HOME/keys" "$LAB_HOME/control" "$LAB_HOME/kubeconfig"
+      fi
+      rm -f "$LAB_HOME/current"; echo "down" ;;
   ""|help|-h|--help) usage ;;
   *) echo "There is no command \"$1\"." >&2; usage >&2; exit 1 ;;
 esac

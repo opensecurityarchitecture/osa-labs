@@ -1,0 +1,50 @@
+# SP-057 Workload Identity and Secrets: a job that calls a service, and a service that reads a database.
+name: osa-sp-057
+x-service: &service
+  image: osa-service:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp, "/run/id:uid=10001,mode=0700"]   # the identity lives in memory only
+  volumes:
+    - identity:/run/spire:ro
+    - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    - ${LAB_HOME}/sp-057/ca.pem:/lab/ca.pem:ro
+services:
+  orders:
+    <<: *service
+    environment: {ROLE: orders}
+    labels: {osa.lab/service: orders}
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.20"}}
+  records:
+    <<: *service
+    environment: {ROLE: records}
+    labels: {osa.lab/service: records}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/sp-057/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/sp-057/rules:/rules:ro
+      - ${LAB_HOME}/evidence/sp-057:/evidence
+    networks: {data: {ipv4_address: "${LAB_NET}.30.20"}}
+  db:
+    image: "${LAB_POSTGRES}"
+    restart: unless-stopped
+    entrypoint: [sh, /lab/start.sh]
+    environment: {POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - shop:/var/lib/postgresql
+      - ./database:/lab:ro
+      - ./database/shop.sql:/docker-entrypoint-initdb.d/shop.sql:ro
+      - ${LAB_HOME}/sp-057/db:/keys:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    tmpfs: ["/run/tls:mode=0755"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.10"}}
+volumes:
+  shop:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  apps: {name: osa-apps, external: true}
+  data: {name: osa-data, external: true}
