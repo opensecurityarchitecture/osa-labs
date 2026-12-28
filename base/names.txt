@@ -6,7 +6,8 @@ dmz      30  www.lab.test           The public site (nginx)
 dmz      31  payments.lab.test      An interface for partners, with post-quantum key exchange only (nginx)
 shared   10  keys.lab.test          OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate
 shared   20  identity.lab.test      SPIRE server and agent: X.509 identities for workloads
-shared   30  critical.lab.test      Gitea and the workflow for critical actions
+shared   30  critical.lab.test      Gitea, where a critical action is asked for and approved
+shared   31  critical-workflow.lab.test The program that carries out an approved critical action, and writes it down first
 shared   40  code.lab.test          Gitea: repositories, runners, and the package registry for releases
 shared   50  directory.lab.test     A tier 0 system, reached over SSH
 shared   60  access.lab.test        The service that takes requests for access

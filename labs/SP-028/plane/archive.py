@@ -70,8 +70,11 @@ def copy_runs(repo):
 
 
 def look_at_workflows(repo):
-    """Every branch counts: a workflow on a test branch runs there as well."""
-    for branch in me.ask(f"{API}repos/{repo}/branches?limit=50"):
+    """
+    Every branch counts: a workflow on a test branch runs there as well. What the main branch has run is known. Anything else is news on each branch
+    where it appears, also when the same file was seen on another one before.
+    """
+    for branch in sorted(me.ask(f"{API}repos/{repo}/branches?limit=50"), key=lambda b: b["name"] != "main"):
         sha = branch["commit"]["id"]
         if (repo, sha) in seen:
             continue
@@ -82,8 +85,14 @@ def look_at_workflows(repo):
                 raise
             files = []
         for file in files:
-            if (repo, file["path"], file["sha"]) not in known:
-                known.add((repo, file["path"], file["sha"]))
+            version, main = (repo, file["path"], file["sha"]), branch["name"] == "main"
+            if version not in on_main and (branch["name"], *version) not in known:
+                before = version in {k[1:] for k in known}
+                known.add((branch["name"], *version))
+                if main:
+                    on_main.add(version)
+                    if before:   # it had its alert on the branch that it came from
+                        continue
                 asks = sorted(set(re.findall(r"secrets\.([A-Za-z_]+)|id-token|audience", me.text(repo, file["path"], sha))) - {""})
                 if begun:
                     alert("a new or changed workflow", repository=repo, branch=branch["name"], file=file["path"], by=branch["commit"]["author"]["username"] or branch["commit"]["author"]["name"], asks_for=asks)
@@ -144,7 +153,7 @@ def look_at_event(line):
 
 
 if __name__ == "__main__":
-    lock, told, seen, known, gone, begun = threading.Lock(), {}, set(), set(), set(), False
+    lock, told, seen, known, on_main, gone, begun = threading.Lock(), {}, set(), set(), set(), set(), False
     me = Caller("/run/id/svid.0.pem", "/run/id/svid.0.key")
     next(renew := fresh())
     for job in (lambda: [time.sleep(60) or next(renew) for _ in iter(int, 1)], follow_door):

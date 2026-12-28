@@ -56,7 +56,7 @@ def run(*args, stdin=None, timeout=60):
 
 
 def crypto(who, *cmd):
-    return run(str(TOP / "lab"), "as", who, "crypto", *cmd)
+    return run("env", "IN=SP-040", str(TOP / "lab"), "as", who, "crypto", *cmd)
 
 
 def client(zone, host, *more, files=()):

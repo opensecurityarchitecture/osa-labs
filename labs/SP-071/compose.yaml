@@ -57,7 +57,7 @@ services:
       - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
       - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
       - ${LAB_HOME}/sp-071/state:/state
-    networks: [shared]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.31"}}
   oversight:
     <<: *program
     command: [python, -u, /oversight.py]

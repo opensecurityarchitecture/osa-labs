@@ -374,7 +374,7 @@ if __name__ == "__main__":
         covered = "not tested" if not checks else "failing" if not all(c["pass"] for c in checks) else "in part" if waits else "in full"
         steps.append({"id": ident, "step": does, "tested": covered, "waits": waits, "checks": checks})
     result = {"pattern": "SP-059", "when": time.strftime("%Y-%m-%d", time.gmtime()), "kubernetes": machine, "passed": sum(r["pass"] for r in OUT), "checks": len(OUT), "complete": all(r["pass"] for r in OUT), "steps": steps}
-    for path in (f"{LAB}/evidence/results.json", f"{HERE}/results.json"):
+    for path in (f"{LAB}/evidence/results-SP-059.json", f"{HERE}/results.json"):
         with open(path, "w") as out:
             json.dump(result, out, indent=2)
             out.write("\n")

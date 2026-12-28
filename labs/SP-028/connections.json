@@ -4,6 +4,6 @@
   {"from": "users", "to": "production.lab.test", "port": 8443, "why": "The platform engineer uses production's console"},
   {"from": "security", "to": "production.lab.test", "port": 8443, "why": "Security operations end every session and block a suspect release"},
   {"from": "security", "to": "tokens.lab.test", "port": 8443, "why": "Security operations close the token service, and open it with a new key"},
-  {"from": "apps", "to": "tokens.lab.test", "port": 8443, "why": "Production asks for the key that statements are signed with"},
-  {"from": "apps", "to": "code.lab.test", "port": 8443, "why": "Production fetches a release with its signature and its approval"}
+  {"from": "apps", "to": "tokens.lab.test", "port": 8443, "why": "Production asks for the key that statements are signed with", "host": "production.lab.test"},
+  {"from": "apps", "to": "code.lab.test", "port": 8443, "why": "Production fetches a release with its signature and its approval", "host": "production.lab.test"}
 ]

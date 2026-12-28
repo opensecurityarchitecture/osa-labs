@@ -76,12 +76,12 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `production.lab.test` | 8443 | The platform engineer uses production's console |
 | Security | `production.lab.test` | 8443 | Security operations end every session and block a suspect release |
 | Security | `tokens.lab.test` | 8443 | Security operations close the token service, and open it with a new key |
-| Applications | `tokens.lab.test` | 8443 | Production asks for the key that statements are signed with |
-| Applications | `code.lab.test` | 8443 | Production fetches a release with its signature and its approval |
+| `production.lab.test` | `tokens.lab.test` | 8443 | Production asks for the key that statements are signed with |
+| `production.lab.test` | `code.lab.test` | 8443 | Production fetches a release with its signature and its approval |
 
 ## What is tested
 
-The last run was on 2026-12-28: 51 of 51 checks passed.
+The last run was on 2026-12-28: 52 of 52 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |
