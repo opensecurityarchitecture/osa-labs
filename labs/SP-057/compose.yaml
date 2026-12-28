@@ -29,7 +29,7 @@ services:
       - ${LAB_HOME}/evidence/sp-057:/evidence
     networks: {data: {ipv4_address: "${LAB_NET}.30.20"}}
   db:
-    image: postgres:18-alpine
+    image: "${LAB_POSTGRES}"
     restart: unless-stopped
     entrypoint: [sh, /lab/start.sh]
     environment: {POSTGRES_PASSWORD_FILE: /run/tls/unused}

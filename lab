@@ -3,7 +3,9 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); export ROOT LAB_HOME=${LAB_HOME:-$HOME/.osa-labs}
 export PATH=$LAB_HOME/bin:$PATH KUBECONFIG=$LAB_HOME/kubeconfig REG=localhost:5001
-LAB_UID=$(id -u) LAB_GID=$(id -g) LAB_NET=${LAB_NET:-10.77} LAB_PYTHON=$(grep ^python: "$ROOT/base/images.txt"); export LAB_UID LAB_GID LAB_NET LAB_PYTHON
+pinned() { grep "^$1:" "$ROOT/base/images.txt"; }
+LAB_UID=$(id -u) LAB_GID=$(id -g) LAB_NET=${LAB_NET:-10.77}
+LAB_PYTHON=$(pinned python) LAB_POSTGRES=$(pinned postgres) LAB_NGINX=$(pinned nginx); export LAB_UID LAB_GID LAB_NET LAB_PYTHON LAB_POSTGRES LAB_NGINX
 usage() { cat <<'U'
 usage: ./lab <command>
 

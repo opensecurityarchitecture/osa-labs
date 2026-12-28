@@ -7,7 +7,7 @@ bash "$ROOT/services/keys/up.sh"; bash "$ROOT/services/identity/up.sh"
 cp "$C/ca.pem" "$L/ca.pem"; chmod 755 "$L" "$L/rules"; chmod 644 "$L/ca.pem"; chmod 777 "$LAB_HOME/evidence/sp-057"
 cert "$L/db/db" db.lab.test serverAuth DNS:db.lab.test
 dc() { docker compose -f "$HERE/compose.yaml" "$@"; }
-out=$(docker build -q -t osa-service:lab "$HERE/app" 2>&1) || { echo "$out" | tail -5; exit 1; }
+out=$(docker build -q --build-arg "PYTHON=$LAB_PYTHON" -t osa-service:lab "$HERE/app" 2>&1) || { echo "$out" | tail -5; exit 1; }
 fresh=; docker volume inspect osa-sp-057_shop >/dev/null 2>&1 || fresh=1
 dc up -d --quiet-pull db >/dev/null 2>&1 || { dc up -d db 2>&1 | tail -3; exit 1; }
 for _ in $(seq 60); do docker exec osa-sp-057-db-1 pg_isready -q -h 127.0.0.1 -p 5432 2>/dev/null && break; sleep 0.5; done
