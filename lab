@@ -20,6 +20,7 @@ Build
 Use
   guide                      who is in the lab, how to get in, and what to try first
   as ana                     sign in as one of its people. Add a command to run just that: as ana get pods
+  IN=SP-058 ./lab as ravi    with several labs up, the desk that person has in the lab you name
   kali                       open the penetration tester's workstation, outside the lab. Add a command to run just that
   kali --desktop             the same workstation with a desktop and a browser, seen through your own SSH connection
   network                    the connections between the lab's zones, and how often each was used
@@ -73,7 +74,9 @@ case ${1:-} in
   as) all=$(labs) || exit 1
       for p in $all; do
         ! containers "$p" || ! for_cluster "${3:-}" || continue   # Mei and Kit have a desk in both kinds of lab
-        python3 "$ROOT/base/guide.py" desk "$p" "${2:-}" >/dev/null || continue
+        [ -z "${IN:-}" ] || [ "$IN" = "$p" ] || continue
+        D=$(python3 "$ROOT/base/guide.py" desk "$p" "${2:-}") || continue
+        case "${3:-}/$D" in release/supply*) ;; release/*) continue ;; esac   # that command is on one kind of desk
         if containers "$p"; then exec bash "$ROOT/base/desk.sh" "$ROOT/labs/$p" "${@:2}"; else exec bash "$ROOT/base/as.sh" "$ROOT/labs/$p" "${@:2}"; fi
       done
       echo "Say who. ./lab guide lists the people." >&2; exit 1 ;;

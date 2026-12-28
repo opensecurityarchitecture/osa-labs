@@ -1,0 +1,9 @@
+{
+  "registries": ["https://public.lab.test:8443"],
+  "minimum_age_days": 7,
+  "licences": ["MIT", "BSD-3-Clause", "Apache-2.0"],
+  "our_names": ["price-rules", "price-list"],
+  "unsupported": ["Development Status :: 7 - Inactive"],
+  "early": {},
+  "suppliers": {"till-printer": "/lab/supplier.pub"}
+}

@@ -1,0 +1,11 @@
+[
+  {"from": "users", "to": "code.lab.test", "port": 8443, "why": "Developers propose and review changes, and approve releases"},
+  {"from": "users", "to": "intake.lab.test", "port": 8443, "why": "Developers ask for a package from outside"},
+  {"from": "users", "to": "till.lab.test", "port": 8443, "why": "Developers ask the till to run a release"},
+  {"from": "security", "to": "code.lab.test", "port": 8443, "why": "Security operations search the parts lists and block a component"},
+  {"from": "security", "to": "intake.lab.test", "port": 8443, "why": "Security operations read the advisories that came in"},
+  {"from": "dmz", "to": "public.lab.test", "port": 8443, "why": "The intake fetches from the public index and from suppliers. Nothing else goes outside"},
+  {"from": "dmz", "to": "code.lab.test", "port": 8443, "why": "The intake reads the rules, and stores what it approved"},
+  {"from": "build", "to": "code.lab.test", "port": 8444, "why": "A build fetches its source and its components, and hands in what it made"},
+  {"from": "apps", "to": "code.lab.test", "port": 8443, "why": "The till fetches a release with its signature and its approval"}
+]

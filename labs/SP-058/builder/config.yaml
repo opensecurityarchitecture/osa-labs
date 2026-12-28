@@ -1,0 +1,8 @@
+log: {level: warn}
+runner:
+  capacity: 1
+  timeout: 5m
+  fetch_interval: 2s
+  node_download: false
+cache: {enabled: false}
+host: {workdir_parent: /work/jobs}

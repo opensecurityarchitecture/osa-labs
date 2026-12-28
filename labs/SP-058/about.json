@@ -1,0 +1,5 @@
+{
+  "builds": "A way in for software from outside, a build service that makes each release on a clean machine, a signer that stands apart from the builds, and a till that checks a release before it runs it.",
+  "software": ["Gitea", "OpenBao", "SPIRE", "cosign", "Trivy", "nginx"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "6 GB", "download": "550 MB"}
+}

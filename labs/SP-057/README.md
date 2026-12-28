@@ -19,7 +19,7 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 
 ## Build on it
 
-Add [SP-071 Critical Role Separation](../SP-071/) with `./lab up SP-071`.
+Add [SP-058 Software Supply Chain](../SP-058/) and [SP-071 Critical Role Separation](../SP-071/) with `./lab up SP-058 SP-071`.
 
 ## People
 

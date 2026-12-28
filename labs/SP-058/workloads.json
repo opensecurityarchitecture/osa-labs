@@ -1,0 +1,5 @@
+{
+  "intake": {"owner": "noor", "purpose": "Checks software from outside against the rules", "environment": "lab", "image": "osa-supply:lab"},
+  "release-signer": {"owner": "mei", "purpose": "Signs what the build service made from the main branch", "environment": "lab", "image": "osa-supply:lab"},
+  "till": {"owner": "ana", "purpose": "Runs a release after checking it", "environment": "lab", "image": "osa-supply:lab"}
+}

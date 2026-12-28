@@ -1,0 +1,96 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-058 Software Supply Chain
+
+A way in for software from outside, a build service that makes each release on a clean machine, a signer that stands apart from the builds, and a till that checks a release before it runs it.
+
+It builds [SP-058 Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) with Gitea, OpenBao, SPIRE, cosign, Trivy and nginx.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first download is about 550 MB.
+
+```
+./lab install SP-058
+./lab up SP-058
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## Builds on
+
+This lab stands on [SP-057 Workload Identity and Secrets](../SP-057/). `./lab up SP-058` starts both, and `./lab test` runs the tests of both.
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Ana | Developer | `./lab as ana` | Ask for packages from outside, propose a change, and ask the till to run a release |
+| Ravi | Developer | `./lab as ravi` | The same, and here Ravi reviews Ana's changes and approves the releases |
+| Noor | Security Architect | `./lab as noor` | Change the rules for software from outside, with Omar's review |
+| Omar | Security Operations | `./lab as omar` | Hold advisories against every release, and block a component |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The desk | `https://code.lab.test:8443` | The command `release` asks for packages, proposes and reviews changes, approves releases and runs them |
+| The way in for packages | `~/.osa-labs/evidence/sp-058/intake.jsonl` | Each package that somebody asked for, the answer and the reason |
+| The signer's record | `~/.osa-labs/evidence/sp-058/signer.jsonl` | Each release it signed, with the commit and the checksum |
+| The till's record | `~/.osa-labs/evidence/sp-058/till.jsonl` | Each release somebody wanted to run, and why it did or didn't |
+| The code server's door | `~/.osa-labs/evidence/sp-058/door/door.jsonl` | Each call, with who made it. A list of every install of a package comes from here |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `./lab as ana release fetch greeting 1.4.0` | It passes, and our own registry has a copy |
+| `./lab as ana release fetch greeting 1.5.0` | A refusal. The rules ask for seven days |
+| `./lab as ana release fetch price-rules 9.9` | A refusal, before anything is downloaded |
+| `./lab as ana release update till-printer 2.4` | A refusal |
+| `./lab as ana release propose 'Greet the customer' greeting==1.4.0` | A change with the package's version and checksum. Ana can't let it in alone |
+| `./lab as ravi release review last` | The change is in, and a clean machine starts to build it |
+| `./lab as ana release wait` | About 20 seconds later the release has its provenance and its parts list, both signed |
+| `./lab as ana release approve last && ./lab as ana release run last` | A refusal. Ana wrote the change |
+| `./lab as ravi release approve last && ./lab as ana release run last` | The till checks the signature, the builder and the source, and then runs it |
+| `./lab as omar release contains greeting` | Every release that has it, from the signed parts lists |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Users | `code.lab.test` | 8443 | Developers propose and review changes, and approve releases |
+| Users | `intake.lab.test` | 8443 | Developers ask for a package from outside |
+| Users | `till.lab.test` | 8443 | Developers ask the till to run a release |
+| Security | `code.lab.test` | 8443 | Security operations search the parts lists and block a component |
+| Security | `intake.lab.test` | 8443 | Security operations read the advisories that came in |
+| DMZ | `public.lab.test` | 8443 | The intake fetches from the public index and from suppliers. Nothing else goes outside |
+| DMZ | `code.lab.test` | 8443 | The intake reads the rules, and stores what it approved |
+| Build machines | `code.lab.test` | 8444 | A build fetches its source and its components, and hands in what it made |
+| Applications | `code.lab.test` | 8443 | The till fetches a release with its signature and its approval |
+
+## What is tested
+
+The last run was on 2026-12-28: 33 of 33 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| Set rules for outside software | in full |  |
+| Fetch a package | in part | A real malware scanner. This one knows a single harmless test line |
+| Check a supplier's update | in part | A rollout in stages |
+| Submit code for review | in part | Signed commits |
+| Install approved packages | in full |  |
+| Build on a clean machine | in full |  |
+| Sign the release | in full |  |
+| Approve the release | in full |  |
+| Verify, then run the release | in full |  |
+| Match new flaws to releases | in part | Today's real advisories. The lab reads a made-up one |
+| Report unusual behaviour | not tested | A sensor on the running system. SP-059's lab has one |
+| Block the component | in full |  |
+| Rebuild on clean machines | in full |  |

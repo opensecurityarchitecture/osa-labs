@@ -1,0 +1,29 @@
+{
+  "title": "Software Supply Chain",
+  "people": [
+    {"who": "ana", "desk": "supply", "may": "Ask for packages from outside, propose a change, and ask the till to run a release"},
+    {"who": "ravi", "desk": "supply", "may": "The same, and here Ravi reviews Ana's changes and approves the releases"},
+    {"who": "noor", "desk": "supply", "may": "Change the rules for software from outside, with Omar's review"},
+    {"who": "omar", "desk": "supply", "may": "Hold advisories against every release, and block a component"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "https://code.lab.test:8443", "how": "./lab as ana release list", "about": "The command `release` asks for packages, proposes and reviews changes, approves releases and runs them"},
+    {"name": "The way in for packages", "at": "{lab}/evidence/sp-058/intake.jsonl", "how": "tail -3 {lab}/evidence/sp-058/intake.jsonl", "about": "Each package that somebody asked for, the answer and the reason"},
+    {"name": "The signer's record", "at": "{lab}/evidence/sp-058/signer.jsonl", "how": "tail -1 {lab}/evidence/sp-058/signer.jsonl", "about": "Each release it signed, with the commit and the checksum"},
+    {"name": "The till's record", "at": "{lab}/evidence/sp-058/till.jsonl", "how": "tail -1 {lab}/evidence/sp-058/till.jsonl", "about": "Each release somebody wanted to run, and why it did or didn't"},
+    {"name": "The code server's door", "at": "{lab}/evidence/sp-058/door/door.jsonl", "how": "tail -2 {lab}/evidence/sp-058/door/door.jsonl", "about": "Each call, with who made it. A list of every install of a package comes from here"}
+  ],
+  "try": [
+    {"title": "Ask for a package from outside", "run": "./lab as ana release fetch greeting 1.4.0", "sees": "approved", "expect": "It passes, and our own registry has a copy"},
+    {"title": "Ask for one that came out this morning", "run": "./lab as ana release fetch greeting 1.5.0", "sees": "days ago", "expect": "A refusal. The rules ask for seven days"},
+    {"title": "Ask for one with the name of our own package", "run": "./lab as ana release fetch price-rules 9.9", "sees": "package of ours", "expect": "A refusal, before anything is downloaded"},
+    {"title": "Take an update that was altered after its supplier signed it", "run": "./lab as ana release update till-printer 2.4", "sees": "signature doesn't match", "expect": "A refusal"},
+    {"title": "Use the package in the shop's program", "run": "./lab as ana release propose 'Greet the customer' greeting==1.4.0", "sees": "is waiting for a review", "expect": "A change with the package's version and checksum. Ana can't let it in alone"},
+    {"title": "Review the change as somebody else", "run": "./lab as ravi release review last", "sees": "The build starts now", "expect": "The change is in, and a clean machine starts to build it"},
+    {"title": "Wait for the signer", "run": "./lab as ana release wait", "sees": "is built and signed", "expect": "About 20 seconds later the release has its provenance and its parts list, both signed"},
+    {"title": "Run it with only the author's approval", "run": "./lab as ana release approve last && ./lab as ana release run last", "sees": "doesn't count", "expect": "A refusal. Ana wrote the change"},
+    {"title": "Let Ravi approve it, and run it", "run": "./lab as ravi release approve last && ./lab as ana release run last", "sees": "running", "expect": "The till checks the signature, the builder and the source, and then runs it"},
+    {"title": "Ask which releases have a component", "run": "./lab as omar release contains greeting", "sees": "has greeting", "expect": "Every release that has it, from the signed parts lists"}
+  ],
+  "notes": []
+}
