@@ -1,0 +1,18 @@
+# What reaches main goes to production. The job holds no key: it proves which job it is, and gets a role for a few minutes.
+name: apply
+on: {push: {branches: [main]}}
+permissions: {contents: read}
+jobs:
+  apply:
+    runs-on: clean
+    env: {TOKEN: "${{ github.token }}", SHA: "${{ github.sha }}"}
+    steps:
+      - name: Get the code
+        run: |
+          git clone -q "https://x:$TOKEN@code.lab.test:8444/shop/infrastructure.git" . && git checkout -q "$SHA"
+      - name: Get the role
+        uses: https://code.lab.test:8444/approved-actions/get-role@GET_ROLE
+        with: {role: deploy}
+      - name: Make production as written
+        run: |
+          python production.py apply

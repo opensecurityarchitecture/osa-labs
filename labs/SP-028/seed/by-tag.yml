@@ -1,0 +1,8 @@
+name: handy
+on: {pull_request: {}}
+jobs:
+  handy:
+    runs-on: clean
+    steps:
+      - uses: https://code.lab.test:8444/approved-actions/get-role@v1
+        with: {role: plan}

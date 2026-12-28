@@ -102,12 +102,12 @@ def review(which):
         which = waiting[0]["number"]
     pull = me.ask(f"{API}repos/{REPO}/pulls/{which}")
     me.ask(f"{API}repos/{REPO}/pulls/{which}/reviews", "POST", {"event": "APPROVED", "commit_id": pull["head"]["sha"], "body": ""})
-    for _ in range(20):  # the code server may still be looking for conflicts
+    for _ in range(40):  # the code server may still be looking for conflicts, and with SP-028's lab a gate has to answer first
         try:
             me.ask(f"{API}repos/{REPO}/pulls/{which}/merge", "POST", {"Do": "merge", "head_commit_id": pull["head"]["sha"]})
             break
         except Refused as error:
-            if error.code != 405 or "try again" not in error.text.lower():
+            if error.code != 405 or not re.search("try again|status check", error.text.lower()):
                 raise
             time.sleep(0.5)
     print(f"change {which} by {pull['user']['login']} is in: {pull['title']}. The build starts now")

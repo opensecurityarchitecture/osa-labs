@@ -1,0 +1,30 @@
+{
+  "title": "Secure DevOps Pipeline",
+  "people": [
+    {"who": "ana", "desk": "pipeline", "may": "Propose a change to the shop's program or to production, and see what the gate says about it"},
+    {"who": "ravi", "desk": "pipeline", "may": "The same, and here Ravi reviews Ana's changes"},
+    {"who": "mei", "desk": "pipeline", "may": "Approve changes to workflow files, and change a setting by hand at production's console"},
+    {"who": "noor", "desk": "pipeline", "may": "Change the list of approved actions, with Omar's review"},
+    {"who": "ines", "desk": "pipeline", "may": "Approve a major release, which is a change to production's settings"},
+    {"who": "omar", "desk": "pipeline", "may": "Read the archive's alerts, stop the whole pipeline, and block a release in production"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "https://code.lab.test:8443", "how": "./lab as ana pipeline changes", "about": "The command `pipeline` proposes and reviews changes, and shows runs, alerts and production"},
+    {"name": "Production's console", "at": "https://production.lab.test:8443", "how": "./lab as mei pipeline production", "about": "The settings, the release that runs and the ones that are blocked"},
+    {"name": "The gate's answers", "at": "{lab}/evidence/sp-028/gate/gate.jsonl", "how": "tail -3 {lab}/evidence/sp-028/gate/gate.jsonl", "about": "Each change it looked at, the answer and the reason"},
+    {"name": "Statements about jobs", "at": "{lab}/evidence/sp-028/tokens/tokens.jsonl", "how": "tail -2 {lab}/evidence/sp-028/tokens/tokens.jsonl", "about": "Which job asked for a statement, and whether it got one"},
+    {"name": "Production's record", "at": "{lab}/evidence/sp-028/production/production.jsonl", "how": "tail -2 {lab}/evidence/sp-028/production/production.jsonl", "about": "Each sign-in, change and refusal, with the job or the person behind it"},
+    {"name": "The archive", "at": "{lab}/evidence/sp-028/archive/", "how": "ls {lab}/evidence/sp-028/archive/runs/shop-infrastructure", "about": "A copy of every run with its log, the events at the code server's door, and the alerts"}
+  ],
+  "try": [
+    {"title": "Call an action by its tag", "run": "./lab as ana pipeline propose 'Use a handy action' .gitea/workflows/handy.yml=@/dev/stdin < labs/SP-028/seed/by-tag.yml && sleep 5 && ./lab as ana pipeline changes", "sees": "isn't an approved action at a full commit", "expect": "The gate refuses it. A tag can be moved to other code, and a commit can't"},
+    {"title": "Change production's settings, and call it routine", "run": "./lab as ana pipeline propose '[routine] weekly backups' 'settings.json=@/dev/stdin' < labs/SP-028/seed/weekly.json && ./lab as ravi pipeline review last", "sees": "major release", "expect": "Ravi's approval isn't enough. The settings are the service owner's"},
+    {"title": "Let the service owner approve it", "run": "./lab as ines pipeline review last && ./lab as ana pipeline merge last", "sees": "is in", "expect": "Ines approves and Ana lets it in. A job then takes it to production with a role that lasts five minutes"},
+    {"title": "Look at production", "run": "sleep 25; ./lab as mei pipeline production", "sees": "weekly", "expect": "Production has the new setting, and nobody typed a key"},
+    {"title": "Change a setting by hand", "run": "./lab as mei pipeline set backups=none", "sees": "none", "expect": "The console allows it, as every cloud does"},
+    {"title": "Find the difference", "run": "for i in $(seq 180); do ./lab as omar pipeline alerts | grep backups && break; sleep 1; done", "sees": "backups", "expect": "Within about two minutes an alert says what differs, and Omar has the case"},
+    {"title": "Stop everything", "run": "./lab as omar pipeline stop 'an exercise'", "sees": "sessions ended in production", "expect": "No workflow starts, no job gets a statement, and production ends every session"},
+    {"title": "Open again", "run": "./lab as omar pipeline start", "sees": "the older ones no longer count", "expect": "Statements signed with the old key are worth nothing"}
+  ],
+  "notes": []
+}

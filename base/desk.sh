@@ -7,6 +7,7 @@
 #   supply      a desk with the command that asks for packages, reviews changes and approves releases
 #   crypto      a desk with OpenSSL 3.5 and the command that moves the lab to new cryptography. Each person sees only their own part of it
 #   access      a desk with the command that asks for access to a system, approves it and opens the session. The zone depends on the person's work
+#   pipeline    a supply desk with the command for the infrastructure and its pipeline as well
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
@@ -27,6 +28,8 @@ case $DESK in
     exec "${AT[@]}" --network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$H/$WHO.pem:/me.pem:ro" -v "$H/$WHO-key.pem:/me-key.pem:ro" osa-critical:lab "$@" ;;
   supply) Z=osa-users; [ "$WHO" != omar ] || Z=osa-security
     exec "${AT[@]}" --network "$Z" -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" osa-supply:lab "$@" ;;
+  pipeline) Z=osa-users; M=(); [ "$WHO" != omar ] || { Z=osa-security; M=(-v "$LAB_HOME/evidence/sp-028/archive:/archive:ro"); }
+    exec "${AT[@]}" --network "$Z" -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "${M[@]}" osa-pipeline:lab "$@" ;;
   crypto) L=$LAB_HOME/sp-040 E=$LAB_HOME/evidence/sp-040; Z=none; M=(-v "$L/conf:/conf:ro" -v "$L/served/trust.pem:/served/trust.pem:ro" -v "$E/inventory:/inventory")
     case $WHO in
       mei) Z=osa-admin; M=(-v "$L/conf:/conf" -v "$L/served:/served" -v "$L/trust:/trust" -v "$L/data:/data:ro" -v "$E/inventory:/inventory") ;;

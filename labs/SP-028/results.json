@@ -1,0 +1,397 @@
+{
+  "pattern": "SP-028",
+  "when": "2026-12-28",
+  "gitea": "28.5.0",
+  "gitea runner": "6.2.1",
+  "cosign": "3.1.7",
+  "openbao": "2.7.4",
+  "spire": "1.17.0",
+  "passed": 51,
+  "checks": 51,
+  "complete": true,
+  "steps": [
+    {
+      "id": "rules",
+      "step": "Restrict pipeline changes",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the platform engineer can't push a workflow change straight to the main branch",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a colleague's approval isn't enough for a workflow file",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the code owner's approval lets it in",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "pin",
+      "step": "Approve and pin every action",
+      "tested": "in part",
+      "waits": "A lock file for the actions that an action calls. This lab's one action calls none",
+      "checks": [
+        {
+          "test": "an action called by its tag is refused by the gate, and its run fails",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an action called by its branch is refused by the gate, and its run fails",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an action at a commit that isn't on the list is refused by the gate, and its run fails",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "step": "Assign one role to each job",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a job on a feature branch can't get the role that deploys",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nor the one that only reads",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "submit",
+      "step": "Submit the change for review",
+      "tested": "in part",
+      "waits": "A passkey. People sign in with a certificate here",
+      "checks": [
+        {
+          "test": "nobody can approve their own change",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a commit after the approval cancels it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "step": "Test changes without secrets",
+      "tested": "in part",
+      "waits": "Code scanners",
+      "checks": [
+        {
+          "test": "a job from a fork waits until the platform engineer lets it start",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a job from a fork sees no secret",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "it has no release cache to write to",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "it can't reach the internal services",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "its token can't write to the repository",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and it can't get a role in production",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "clean-build",
+      "step": "Build on a clean machine",
+      "tested": "in part",
+      "waits": "A signed image for the build machine",
+      "checks": [
+        {
+          "test": "a build can't reach a host that isn't on the list",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "it finds no file of the job before it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "step": "Sign the release",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "no step of a build can reach the signing key",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nor publish or replace a file of a release",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "step": "Store one unchangeable copy",
+      "tested": "in part",
+      "waits": "A staging environment",
+      "checks": [
+        {
+          "test": "production fetches the same digest that the signer signed",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same version can't be published again with other content, even by the signer",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve major releases",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "calling it routine changes nothing: it waits for the service owner",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and its author can't approve it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "both refusals are on record",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the service owner approves, and can't let it in as well",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the author lets it in once it is approved",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "credential",
+      "step": "Get a short-lived credential",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a statement meant for another service is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is one from another issuer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and one that has run out",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a statement altered after it was signed is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the code server stores no key for a job",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a session stops working after its minutes",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "step": "Verify, then deploy the release",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a job takes the approved change to production",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a signed and approved release runs, once the change that names it is approved",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one that nobody signed doesn't",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a job of another workflow and repository can't deploy",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the role that deploys can't change the policy",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "drift",
+      "step": "Detect drift from the code",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a firewall rule changed by hand raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the next comparison is clean once production is as written again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "step": "Send logs off the platform",
+      "tested": "in part",
+      "waits": "Storage that refuses changes in hardware or by contract",
+      "checks": [
+        {
+          "test": "a pipeline administrator deletes a run, and the copy stays",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an alert follows",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a run cancelled before it started is kept too, and so is the next one",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "investigate",
+      "step": "Investigate unusual activity",
+      "tested": "in part",
+      "waits": "A person on the case that day",
+      "checks": [
+        {
+          "test": "a new workflow that asks for a secret raises an alert with an analyst on it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "revoke",
+      "step": "Revoke all pipeline credentials",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "after the stop an open session in production is worth nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "every workflow is stopped",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a statement signed before the stop no longer opens anything",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a new one works",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a developer can't stop or start the pipeline",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "replace",
+      "step": "Replace suspect releases",
+      "tested": "in part",
+      "waits": "A recovery time of your own",
+      "checks": [
+        {
+          "test": "production refuses a release that is suspect",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and runs the one that was built again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ shared   30  critical.lab.test      Gitea and the workflow for critical actions
 shared   40  code.lab.test          Gitea: repositories, runners, and the package registry for releases
 shared   50  directory.lab.test     A tier 0 system, reached over SSH
 shared   60  access.lab.test        The service that takes requests for access
+shared   70  tokens.lab.test        The token service: a build job's statement for a credential that lasts minutes
 admin    40  broker.lab.test        OpenSSH: the jump host that records each session
 admin    60  emergency.lab.test     The workstation beside the safe, for emergency accounts
 data     10  db.lab.test            PostgreSQL: the records
@@ -19,6 +20,7 @@ apps     20  orders.lab.test        The orders service, over mutual TLS
 apps     30  till.lab.test          The till, which verifies a release before it runs it
 apps     40  gateway.lab.test       TLS in front of the old controller (nginx)
 apps     50  server-1.lab.test      A tier 1 system, reached over SSH
+apps     60  production.lab.test    Production, which runs what the pipeline deployed
 users    50  laptop-1.lab.test      A tier 2 system, reached over SSH
 old      10  controller.lab.test    An old controller that speaks RSA only
 security 20  oversight.lab.test     The program that compares rights with what was approved

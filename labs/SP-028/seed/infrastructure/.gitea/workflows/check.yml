@@ -1,0 +1,15 @@
+# Looks at a proposed change without any secret and without a way into production.
+name: check
+on: {pull_request: {}}
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: clean
+    env: {TOKEN: "${{ github.token }}", SHA: "${{ github.event.pull_request.head.sha }}", FROM: "${{ github.event.pull_request.head.repo.full_name }}"}
+    steps:
+      - name: Get the proposed code
+        run: |
+          git clone -q "https://x:$TOKEN@code.lab.test:8444/$FROM.git" . && git checkout -q "$SHA"
+      - name: Look for settings that no change may make
+        run: |
+          python -c "import json; s = json.load(open('settings.json')); assert s['logging'] == 'on' and '22' not in s['firewall']['from the internet'], 'logging stays on, and nothing opens port 22 to the internet'"

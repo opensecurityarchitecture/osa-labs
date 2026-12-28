@@ -1,0 +1,18 @@
+# Compares production with the code every two minutes, which is how often this code server starts scheduled jobs. A real one runs at least daily. The role can only read.
+name: drift
+on: {schedule: [{cron: "* * * * *"}]}
+permissions: {contents: read}
+jobs:
+  plan:
+    runs-on: clean
+    env: {TOKEN: "${{ github.token }}"}
+    steps:
+      - name: Get the code
+        run: |
+          git clone -q "https://x:$TOKEN@code.lab.test:8444/shop/infrastructure.git" .
+      - name: Get the role
+        uses: https://code.lab.test:8444/approved-actions/get-role@GET_ROLE
+        with: {role: plan}
+      - name: Compare
+        run: |
+          python production.py plan

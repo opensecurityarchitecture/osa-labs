@@ -25,6 +25,14 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 
+## Serves
+
+These labs require this one. `./lab up` starts it for them:
+
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+
 ## People
 
 The people are made up. Sign in as one of them to see the lab with their rights.
