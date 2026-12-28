@@ -373,7 +373,7 @@ def emergency():
 
 def restore():
     step, compose = "Restore the access platform", ["docker", "compose", "-f", str(HERE / "compose.yaml")]
-    begun = time.time()
+    begun, before = time.time(), max(r.get("request") or 0 for r in lines("access/requests.jsonl"))
     run(*compose, "down", timeout=90)
     kept = json.loads((L / "state/state.json").read_text())["owners"]
     for folder in ("state", "broker", "systems", "authorities", "known"):  # everything but the emergency keys, which are in their safes
@@ -381,10 +381,11 @@ def restore():
     said = run("bash", str(HERE / "up.sh"), timeout=120)
     if "are ready" not in said:
         raise RuntimeError(said[-300:])
-    granted("server-1")
+    number = int(granted("server-1"))
     here = ssh("server-1", "hostname")
     took = time.time() - begun
     record(step, "the platform is rebuilt from its code, and a brokered session works", here == "server-1", f"{took:.0f} s; {here}; {said[-150:]}", bool(kept))
+    record(step, "the numbers of the requests go on where the record ended", number > before, (before, number))
     direct = access("sol", "emergency", "directory", "hostname")
     record(step, "the emergency accounts still work afterwards", direct == "directory", direct)
 

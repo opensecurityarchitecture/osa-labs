@@ -70,9 +70,9 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | From | To | Port | Why |
 | --- | --- | --- | --- |
 | Administration | `critical.lab.test` | 8443 | The critical administrator asks for a change, and the system's owner approves it |
-| Shared services | `oversight.lab.test` | 8443 | The workflow writes down what it is about to do before it does it |
-| Security | `keys.lab.test` | 8200 | The oversight zone reads who holds which right |
-| Security | `critical.lab.test` | 8443 | The oversight zone reads the register of critical roles |
+| `critical-workflow.lab.test` | `oversight.lab.test` | 8443 | The workflow writes down what it is about to do before it does it |
+| `oversight.lab.test` | `keys.lab.test` | 8200 | The oversight zone reads who holds which right |
+| `oversight.lab.test` | `critical.lab.test` | 8443 | The oversight zone reads the register of critical roles |
 | Users | Nothing |  | Everyday computers. They reach neither the key service nor the workflow |
 
 ## What is tested

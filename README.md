@@ -8,8 +8,8 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 | Lab | Pattern | Steps tested | Checks passed | Last run | Memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 51 of 51 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
-| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 51 of 51 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
+| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
+| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-28 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-28 | 4 GB | 5 GB | 350 MB |
 | [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
@@ -65,9 +65,14 @@ IN=SP-058 ./lab as ravi    # when a person has a desk in several labs, pick the 
 `up` works out the set in four steps, whatever order you name the labs in:
 
 1. It sorts them by number, and puts the labs that `uses.txt` names in front of the lab that requires them.
-2. It creates the zones that the set needs, and loads one nftables ruleset: the sum of every `connections.json` in the set. A connection that no lab lists is dropped.
+2. It creates the zones that the set needs, and loads one nftables ruleset: the sum of every `connections.json` in the set. A connection that no lab lists is dropped. An entry with a `host` opens the way for that machine alone.
 3. It starts the labs of containers, then the one that builds a cluster. Each has fixed addresses, so a lab finds another by name.
 4. Where a lab has a folder `with/<other>` and the other is in the set, it applies that folder's configuration and connections as well.
+
+Run `up` again and it repairs what is missing. Name another lab and it joins the ones that are up, with two exceptions, for which you run `./lab down` first:
+
+- A cluster joins its neighbours while it's built, so name SP-059 and SP-057 together.
+- With SP-071 up, only its workflow may change the rules of the key service, so add it last or name everything at once.
 
 The matrix reads from the row to the column: SP-058 requires SP-057, and SP-057 serves SP-058.
 
@@ -75,24 +80,24 @@ The matrix reads from the row to the column: SP-058 requires SP-057, and SP-057 
 
 |  | SP-028 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-028](labs/SP-028/) |  | not run | not run | requires | requires | not run | not run |
-| [SP-037](labs/SP-037/) | not run |  | not run | requires | not run | not run | not run |
-| [SP-040](labs/SP-040/) | not run | not run |  | not run | not run | not run | not run |
-| [SP-057](labs/SP-057/) | serves | serves | not run |  | serves | +9 checks | serves |
-| [SP-058](labs/SP-058/) | serves | not run | not run | requires |  | not run | not run |
-| [SP-059](labs/SP-059/) | not run | not run | not run | +9 checks | not run |  | not run |
-| [SP-071](labs/SP-071/) | not run | not run | not run | requires | not run | not run |  |
+| [SP-028](labs/SP-028/) |  | runs beside | runs beside | requires | requires | runs beside | runs beside |
+| [SP-037](labs/SP-037/) | runs beside |  | runs beside | requires | runs beside | runs beside | runs beside |
+| [SP-040](labs/SP-040/) | runs beside | runs beside |  | runs beside | runs beside | runs beside | runs beside |
+| [SP-057](labs/SP-057/) | serves | serves | runs beside |  | serves | +9 checks | serves |
+| [SP-058](labs/SP-058/) | serves | runs beside | runs beside | requires |  | runs beside | runs beside |
+| [SP-059](labs/SP-059/) | runs beside | runs beside | runs beside | +9 checks | runs beside |  | runs beside |
+| [SP-071](labs/SP-071/) | runs beside | runs beside | runs beside | requires | runs beside | runs beside |  |
 
 ### Interfaces between labs
 
-| Lab | With | How | Interface | What it does there | Checks passed, last run |
-| --- | --- | --- | --- | --- | --- |
-| [SP-028](labs/SP-028/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services | 51 of 51, 2026-12-28 |
-| [SP-028](labs/SP-028/) | SP-058 | requires | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them | 51 of 51, 2026-12-28 |
-| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store | 51 of 51, 2026-12-28 |
-| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till | 33 of 33, 2026-12-28 |
-| [SP-059](labs/SP-059/) | SP-057 | extends | `keys.lab.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. | 9 of 9, 2026-12-28 |
-| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone | 36 of 36, 2026-12-28 |
+| Lab | With | How | Interface | What it does there |
+| --- | --- | --- | --- | --- |
+| [SP-028](labs/SP-028/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
+| [SP-028](labs/SP-028/) | SP-058 | requires | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-059](labs/SP-059/) | SP-057 | extends, 9 of 9 checks pass | `keys.lab.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. |
+| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 <!-- end -->
 
@@ -145,7 +150,8 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.10.31` | `payments.lab.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
 | `10.77.40.10` | `keys.lab.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
 | `10.77.40.20` | `identity.lab.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
-| `10.77.40.30` | `critical.lab.test` | SP-071 | Gitea and the workflow for critical actions |
+| `10.77.40.30` | `critical.lab.test` | SP-071 | Gitea, where a critical action is asked for and approved |
+| `10.77.40.31` | `critical-workflow.lab.test` | SP-071 | The program that carries out an approved critical action, and writes it down first |
 | `10.77.40.40` | `code.lab.test` | SP-058 | Gitea: repositories, runners, and the package registry for releases |
 | `10.77.40.50` | `directory.lab.test` | SP-037 | A tier 0 system, reached over SSH |
 | `10.77.40.60` | `access.lab.test` | SP-037 | The service that takes requests for access |

@@ -4,8 +4,8 @@
   "openssh": "No user exists for uid 10001",
   "openbao": "2.7.4",
   "spire": "1.17.0",
-  "passed": 51,
-  "checks": 51,
+  "passed": 52,
+  "checks": 52,
   "complete": true,
   "steps": [
     {
@@ -383,6 +383,11 @@
           "test": "the platform is rebuilt from its code, and a brokered session works",
           "pass": true,
           "control": true
+        },
+        {
+          "test": "the numbers of the requests go on where the record ended",
+          "pass": true,
+          "control": null
         },
         {
           "test": "the emergency accounts still work afterwards",

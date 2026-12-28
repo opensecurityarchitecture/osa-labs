@@ -48,7 +48,7 @@ def run(*args, stdin=None, timeout=60):
 
 def person(who, *cmd, area="workloads", stdin=None):
     """One of the lab's people, at their own desk."""
-    return run("env", f"AREA={area}", str(TOP / "lab"), "as", who, *cmd, stdin=stdin)
+    return run("env", "IN=SP-057" if who == "ravi" else "IN=SP-071", f"AREA={area}", str(TOP / "lab"), "as", who, *cmd, stdin=stdin)
 
 
 def bao(who, *cmd, area="workloads"):

@@ -205,12 +205,11 @@ def together():
         pairs = {p.parent.name: json.loads(p.read_text()) for p in f.glob("with/*/results.json")}
         wrong += [f"{f.name} calls {', '.join(does[x])} of {x}, and uses.txt doesn't name {x}" for x in does if x not in says]
         wrong += [f"{f.name} names {x} in uses.txt, and its code calls nothing there" for x in says if x not in does]
-        last = json.loads((f / "results.json").read_text())
         for x, why in says.items():
-            how.append([f"[{f.name}](labs/{f.name}/)", x, "requires", ", ".join(does.get(x, ())), why, f"{last['passed']} of {last['checks']}, {last['when']}"])
+            how.append([f"[{f.name}](labs/{f.name}/)", x, "requires", ", ".join(does.get(x, ())), why])
         for x, both in pairs.items():
             wires = [f"`{c['to']}:{c['port']}`" for c in json.loads((f / "with" / x / "connections.json").read_text()) if "to" in c]
-            how.append([f"[{f.name}](labs/{f.name}/)", x, "extends", ", ".join(dict.fromkeys(wires)), json.loads((f / "with" / x / "about.json").read_text())["builds"], f"{both['passed']} of {len(both['checks'])}, {both['when']}"])
+            how.append([f"[{f.name}](labs/{f.name}/)", x, f"extends, {both['passed']} of {len(both['checks'])} checks pass", ", ".join(dict.fromkeys(wires)), json.loads((f / "with" / x / "about.json").read_text())["builds"]])
         row = [f"[{f.name}](labs/{f.name}/)"]
         for g in LABS:
             pair = pairs.get(g.name) or (json.loads(p.read_text()) if (p := g / "with" / f.name / "results.json").exists() else None)
@@ -219,7 +218,7 @@ def together():
         rows.append(row)
     if wrong:
         sys.exit("the labs and their code differ:\n  " + "\n  ".join(wrong))
-    return table(["", *(f.name for f in LABS)], rows) + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "What it does there", "Checks passed, last run"], how)
+    return table(["", *(f.name for f in LABS)], rows) + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "What it does there"], how)
 
 
 def network_names():

@@ -9,6 +9,8 @@ POLICY, STATE = json.loads(Path("/policy.json").read_text()), Path("/state/state
 RECORD, ALERTS = "/evidence/requests.jsonl", "/evidence/alerts.jsonl"
 SYSTEMS, LOCK = POLICY["systems"], threading.RLock()
 AREA = os.environ["ADMIN_ZONE"]  # the administrators' workstations stand in this zone. Its address does the work of a device certificate here
+# A service that was rebuilt from its code starts empty, and its record doesn't. The numbers go on from there, so that one number never names two approvals
+last = max(map(int, re.findall(r'"request": (\d+)', Path(RECORD).read_text() if Path(RECORD).exists() else "")), default=0)
 state = json.loads(STATE.read_text()) if STATE.exists() else {"requests": [], "locked": {}, "owners": {name: s["owners"] for name, s in SYSTEMS.items()}, "suppliers": {}, "found": {}}
 
 
@@ -79,7 +81,9 @@ def request(person, address, body):
 
 
 def add(person, system, ticket, hours, tier, **more):
-    r = {"id": len(state["requests"]) + 1, "who": person, "system": system, "tier": tier, "ticket": ticket, "hours": hours, "asked": time.time(), "status": "waiting", "approvals": [], "until": 0, **more}
+    global last
+    last += 1
+    r = {"id": last, "who": person, "system": system, "tier": tier, "ticket": ticket, "hours": hours, "asked": time.time(), "status": "waiting", "approvals": [], "until": 0, **more}
     state["requests"].append(r)
     note(RECORD, request=r["id"], asked=system, who=person, ticket=ticket, hours=hours, **more)
     return r

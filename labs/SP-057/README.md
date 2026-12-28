@@ -75,8 +75,8 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | --- | --- | --- | --- |
 | Applications | `identity.lab.test` | 8081 | The agent on the applications' machine proves the machine, and collects identities for its services |
 | Applications | `records.lab.test` | 8443 | The orders service reads the customer records |
-| Data | `keys.lab.test` | 8200 | The records service fetches its database password |
-| Shared services | `db.lab.test` | 5432 | The key service makes and removes database accounts |
+| `records.lab.test` | `keys.lab.test` | 8200 | The records service fetches its database password |
+| `keys.lab.test` | `db.lab.test` | 5432 | The key service makes and removes database accounts |
 | Administration | `keys.lab.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
 
 ## What is tested

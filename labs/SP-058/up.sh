@@ -27,9 +27,10 @@ if ! sudo test -f "$L/join/code/registration"; then
 fi
 install -m 644 "$C/ca.pem" "$L/join/ca.pem"   # the build machine runs as somebody else, and has to read this
 sudo chown -R 1000:1000 "$L/join/code"; sudo chown -R 0:0 "$L/join/builder"
-docker run --rm --network osa-admin -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$KEYS/certs:/keys/certs:ro" -v "$KEYS/people:/keys/people:ro" \
+# Once: with SP-071 beside it, nobody may read or change this key afterwards without the workflow
+[ -f "$L/release.pub" ] || docker run --rm --network osa-admin -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$KEYS/certs:/keys/certs:ro" -v "$KEYS/people:/keys/people:ro" \
   -v "$L/out:/out" -v "$HERE/setup-keys.py:/setup.py:ro" "$LAB_PYTHON" python /setup.py
-cp "$L/out/release.pub" "$L/release.pub"
+[ -f "$L/release.pub" ] || cp "$L/out/release.pub" "$L/release.pub"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; cp "$HERE"/plane/* "$LAB_HOME/bin/cosign" "$LAB_HOME/bin/trivy" "$T/"
 made() { local out; out=$(docker build -q "$@" 2>&1) || { echo "$out" | tail -5; exit 1; }; }
 made -t osa-supply:lab "$T"; made --build-arg "PYTHON=$LAB_PYTHON" -t osa-builder:lab "$HERE/builder"

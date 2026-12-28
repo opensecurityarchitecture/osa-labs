@@ -6,8 +6,8 @@
   "cosign": "3.1.7",
   "openbao": "2.7.4",
   "spire": "1.17.0",
-  "passed": 51,
-  "checks": 51,
+  "passed": 52,
+  "checks": 52,
   "complete": true,
   "steps": [
     {
@@ -337,6 +337,11 @@
       "checks": [
         {
           "test": "a new workflow that asks for a secret raises an alert with an analyst on it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same file on another branch raises an alert of its own",
           "pass": true,
           "control": null
         }

@@ -82,10 +82,10 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `till.lab.test` | 8443 | Developers ask the till to run a release |
 | Security | `code.lab.test` | 8443 | Security operations search the parts lists and block a component |
 | Security | `intake.lab.test` | 8443 | Security operations read the advisories that came in |
-| DMZ | `public.lab.test` | 8443 | The intake fetches from the public index and from suppliers. Nothing else goes outside |
-| DMZ | `code.lab.test` | 8443 | The intake reads the rules, and stores what it approved |
+| `intake.lab.test` | `public.lab.test` | 8443 | The intake fetches from the public index and from suppliers. Nothing else goes outside |
+| `intake.lab.test` | `code.lab.test` | 8443 | The intake reads the rules, and stores what it approved |
 | Build machines | `code.lab.test` | 8444 | A build fetches its source and its components, and hands in what it made |
-| Applications | `code.lab.test` | 8443 | The till fetches a release with its signature and its approval |
+| `till.lab.test` | `code.lab.test` | 8443 | The till fetches a release with its signature and its approval |
 
 ## What is tested
 

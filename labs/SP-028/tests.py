@@ -442,9 +442,13 @@ def archive():
 
 def investigate():
     step, count = "Investigate unusual activity", len(lines("archive/alerts.jsonl"))
-    on_branch("curious.yml", job("curious", "push", "      - run: |\n          test -n \"${{ secrets.DEPLOY_KEY }}\"\n"))
+    asks = job("curious", "push", "      - run: |\n          test -n \"${{ secrets.DEPLOY_KEY }}\"\n")
+    on_branch("curious.yml", asks)
     found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "a new or changed workflow" and a["file"].endswith("curious.yml")], 40)
     record(step, "a new workflow that asks for a secret raises an alert with an analyst on it", bool(found) and found[0]["asks_for"] == ["DEPLOY_KEY"] and found[0]["assigned"] == "omar", found)
+    on_branch("curious.yml", asks)
+    again = wait(lambda: [b for b in {a["branch"] for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "a new or changed workflow" and a["file"].endswith("curious.yml")} - {found[0]["branch"] if found else ""}], 40)
+    record(step, "the same file on another branch raises an alert of its own", bool(found) and bool(again), again)
 
 
 def revoke():
