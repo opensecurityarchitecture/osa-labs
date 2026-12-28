@@ -6,6 +6,7 @@
 #   critical    a critical workstation, with an account of its own and the command that asks for a critical action
 #   supply      a desk with the command that asks for packages, reviews changes and approves releases
 #   crypto      a desk with OpenSSL 3.5 and the command that moves the lab to new cryptography. Each person sees only their own part of it
+#   access      a desk with the command that asks for access to a system, approves it and opens the session. The zone depends on the person's work
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
@@ -34,6 +35,16 @@ case $DESK in
       kit) Z=osa-outside; M=(-v "$L/served/trust.pem:/served/trust.pem:ro") ;;
     esac
     exec "${AT[@]}" --network "$Z" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --tmpfs /tmp:mode=1777 -v "$LAB/policy:/policy:ro" -v "$E/logs:/logs:ro" "${M[@]}" osa-crypto:lab "$@" ;;
+  access) L=$LAB_HOME/sp-037; Z=(--network osa-users); M=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" -v "$KEYS/certs/identity-root.pem:/lab/identity-root.pem:ro")
+    case $WHO in
+      mei) Z=(--network osa-admin) ;;
+      omar) Z=(--network osa-security) ;;
+      tom) Z=(--network osa-outside); M=(-v "$L/tom:/me:ro") ;;
+      nia|sol) Z=(--network osa-admin --ip "$LAB_NET.50.60"); M=(-v "$L/emergency/$WHO:/safe:ro") ;;   # the computer beside the safe has an address of its own
+    esac
+    # Nothing on this disk can be changed, and nothing that is brought along can be started
+    exec "${AT[@]}" "${Z[@]}" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777,noexec -e HOME=/tmp -v "$L/passwd:/etc/passwd:ro" \
+      -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$L/known/hosts:/lab/known_hosts:ro" "${M[@]}" osa-access:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
   *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
 esac

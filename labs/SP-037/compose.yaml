@@ -1,0 +1,86 @@
+# SP-037 Privileged User Management: requests, a session broker, a recording store, and three systems in three tiers.
+name: osa-sp-037
+x-program: &program
+  image: osa-access:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700", "/run/sessions:uid=${LAB_UID},mode=0700"]
+x-machine: &machine
+  image: osa-system:lab
+  restart: unless-stopped
+services:
+  access:
+    <<: *program
+    command: [python, -Bu, /access.py]
+    labels: {osa.lab/service: access}
+    environment: {ADMIN_ZONE: "${LAB_NET}.50."}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ./plane/policy.json:/policy.json:ro
+      - ${LAB_HOME}/sp-037/suppliers:/suppliers:ro
+      - ${LAB_HOME}/sp-037/state:/state
+      - ${LAB_HOME}/evidence/sp-037/access:/evidence
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.60"}}
+  broker:
+    <<: *program
+    command: [/usr/sbin/sshd, -D, -e, -f, /etc/broker/sshd_config]
+    labels: {osa.lab/service: broker}
+    volumes: &broker
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ./plane/policy.json:/policy.json:ro
+      - ${LAB_HOME}/sp-037/broker:/keys/broker:ro
+      - ${LAB_HOME}/sp-037/passwd:/etc/passwd:ro       # one account, which is the one that SSH runs as
+    networks: {admin: {ipv4_address: "${LAB_NET}.50.40"}}
+  scan:                                                 # the broker's own daily check, from the broker's address
+    <<: *program
+    command: [python, -Bu, /scan.py]
+    labels: {osa.lab/service: broker}
+    volumes: *broker
+    network_mode: service:broker
+    depends_on: [broker]
+  recordings:
+    <<: *program
+    command: [python, -Bu, /recordings.py]
+    labels: {osa.lab/service: recordings}
+    environment: {BROKER: "${LAB_NET}.50.40"}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ${LAB_HOME}/evidence/sp-037/recordings:/evidence
+      - ${LAB_HOME}/evidence/sp-037/systems:/systems:ro
+      - ${LAB_HOME}/evidence/keys:/keys-log:ro
+    networks: {security: {ipv4_address: "${LAB_NET}.60.40"}}
+  directory:                                            # tier 0: who may sign in where
+    <<: *machine
+    hostname: directory
+    volumes: ["${LAB_HOME}/sp-037/systems/directory:/keys:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.50"}}
+  server-1:                                             # tier 1: a server
+    <<: *machine
+    hostname: server-1
+    volumes: ["${LAB_HOME}/sp-037/systems/server-1:/keys:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.50"}}
+  laptop-1:                                             # tier 2: a staff laptop
+    <<: *machine
+    hostname: laptop-1
+    volumes: ["${LAB_HOME}/sp-037/systems/laptop-1:/keys:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
+    networks: {users: {ipv4_address: "${LAB_NET}.70.50"}}
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  shared: {name: osa-shared, external: true}
+  admin: {name: osa-admin, external: true}
+  apps: {name: osa-apps, external: true}
+  users: {name: osa-users, external: true}
+  security: {name: osa-security, external: true}

@@ -152,7 +152,7 @@ def page(folder):
         f"You need a VM that you can throw away, with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first download is about {needs['download']}.",
         f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
         *(["## Builds on", f"This lab stands on {named(under)}. `./lab up {lab}` starts both, and `./lab test` runs the tests of both."] if under else []),
-        *(["## Build on it", f"Add {named(over)} with `./lab up {' '.join(over)}`."] if over else []),
+        *(["## Build on it", "Each of these labs stands on this one, and `./lab up` starts both:", "\n".join(f"- {named([p])}: `./lab up {p}`" for p in over)] if over else []),
         "## People",
         "The people are made up. Sign in as one of them to see the lab with their rights.",
         table(["Person", "Role", "Sign in", "What they can do"], [[CAST[p["who"]]["name"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),

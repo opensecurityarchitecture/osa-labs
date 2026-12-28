@@ -69,6 +69,7 @@ SP-059's cluster then keeps the key of its database in SP-057's key service. `./
 
 | Lab | Pattern | Steps tested | Last run |
 | --- | --- | --- | --- |
+| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 of 16 in full | 2026-12-28 |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 of 16 in full | 2026-12-28 |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 of 13 in full | 2026-12-28 |
 | [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 of 13 in full | 2026-12-28 |

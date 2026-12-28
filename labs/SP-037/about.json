@@ -1,0 +1,5 @@
+{
+  "builds": "One way in for administrators. A request names a system, a ticket and the hours, and the system's owner approves it. The key service then signs a certificate for that task alone, and a broker opens the session, records it and closes it on time.",
+  "software": ["OpenSSH", "OpenBao", "SPIRE"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "6 GB", "download": "350 MB"}
+}

@@ -1,0 +1,5 @@
+{
+  "access": {"owner": "ines", "purpose": "Grants administrators one system for set hours", "environment": "lab", "image": "osa-access:lab"},
+  "broker": {"owner": "ines", "purpose": "Opens each administrator's session, and records it", "environment": "lab", "image": "osa-access:lab"},
+  "recordings": {"owner": "omar", "purpose": "Keeps the recordings, and reads the systems' sign-in logs", "environment": "lab", "image": "osa-access:lab"}
+}

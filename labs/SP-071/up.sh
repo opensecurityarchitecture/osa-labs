@@ -16,5 +16,7 @@ g() { dc exec -T gitea gitea admin user "$@" </dev/null; }
 for _ in $(seq 60); do g list >/dev/null 2>&1 && break; sleep 0.5; done
 # The workflow is the only administrator here. Its password is random, nobody sees it, and signing in with a password is switched off.
 g list 2>/dev/null | grep critical-actions >/dev/null || g create --username critical-actions --email critical-actions@lab.test --random-password --must-change-password=false --admin >/dev/null
-for _ in $(seq 90); do dc logs --no-log-prefix workflow 2>&1 | grep -q "the workflow is ready" && { echo "the workflow is ready: https://critical.lab.test:8443"; exit 0; }; sleep 0.5; done
-echo "the workflow isn't ready: docker logs osa-sp-071-workflow-1"; exit 1
+for _ in $(seq 90); do dc logs --no-log-prefix workflow 2>&1 | grep "the workflow is ready" >/dev/null && READY=1 && break; sleep 0.5; done
+[ -n "${READY:-}" ] || { echo "the workflow isn't ready: docker logs osa-sp-071-workflow-1"; exit 1; }
+for _ in $(seq 60); do [ -f "$LAB_HOME/evidence/sp-071/oversight/paths.json" ] && { echo "the workflow is ready: https://critical.lab.test:8443"; exit 0; }; sleep 0.5; done
+echo "the oversight zone sees nothing yet: docker logs osa-sp-071-oversight-1"; exit 1
