@@ -8,6 +8,7 @@
   "sol": {"name": "Sol", "role": "Key Custodian", "about": "Holds another part of that key"},
   "noor": {"name": "Noor", "role": "Security Architect", "about": "Sets the rules for software from outside, and for builds"},
   "omar": {"name": "Omar", "role": "Security Operations", "about": "Watches the records and responds to an attack"},
+  "tom": {"name": "Tom", "role": "Supplier Engineer", "about": "Works for a supplier, and looks after the shop's server"},
   "kit": {"name": "Kit", "role": "Penetration Tester", "about": "Attacks the lab with permission, and reports what worked"},
   "lea": {"name": "Lea", "role": "Customer", "about": "Buys from the shop, from outside"}
 }

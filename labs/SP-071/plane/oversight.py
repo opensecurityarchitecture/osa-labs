@@ -14,7 +14,6 @@ import ssl
 import sys
 import threading
 import time
-import urllib.error
 from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, "/")
@@ -126,7 +125,7 @@ def scan(before):
     for (system, holder), paths in found.items():
         if (system, holder) not in known and (system, holder) not in before:
             alert("new path to a critical right", holder, " > ".join(paths[0]), system=system)
-    written = {p: me.text(p) for p in me.files() if "/" in p}
+    written = {p: me.text(p) or "" for p in me.files() if "/" in p}  # a file can go between the list and the read
     apart = tuple(sorted(p for p in set(written) | set(files) if written.get(p, "").strip() != files.get(p, "").strip()))
     report = {"time": now(), "holders": [{"system": s, "holder": h, "registered": (s, h) in known, "paths": [" > ".join(p) for p in paths]} for (s, h), paths in sorted(found.items())], "not as written": apart}
     (OUT / "paths.new").write_text(json.dumps(report, indent=2) + "\n")
@@ -135,16 +134,20 @@ def scan(before):
 
 
 def watch_paths():
-    before, last, since = {}, (), 0
+    before, last, since, seen = {}, (), 0, time.time()
     while True:
         try:
             before, apart = scan(before)
+            seen = time.time()
             if apart != last:
                 last, since = apart, time.time()
             elif apart and time.time() - since > 15:  # longer than a run takes between two stages
                 alert("the key service isn't as written", "unknown", ", ".join(apart)[:200])
-        except (Refused, urllib.error.URLError, OSError, ValueError, KeyError) as error:
+        except Exception as error:  # whatever goes wrong, the watch goes on, and a watch that sees nothing says so
             print("scan:", type(error).__name__, error, flush=True)
+            if time.time() - seen > 60:
+                alert("the rules haven't been read for a minute", "unknown", type(error).__name__)
+                seen = time.time()
         time.sleep(5)
 
 
@@ -158,28 +161,35 @@ def follow(path):
         while True:
             line = log.readline()
             if line.endswith("\n"):
-                yield json.loads(line)
+                yield line
             else:
                 time.sleep(0.5)
 
 
-def watch_keys():
-    for e in follow("/keys-log/audit.log"):
-        request = e.get("request", {})
-        area, path, how = (request.get("namespace") or {}).get("path", "").strip("/"), request.get("path", ""), request.get("operation")
-        if e["type"] != "response" or how not in ("create", "update", "delete", "patch") or not any(path.startswith(c) for c in CRITICAL.get(area, [])):
-            continue
-        who, where = (e.get("auth") or {}).get("display_name", "nobody").split("cert-")[-1] or "nobody", f"{how} {area + '/' if area else ''}{path}"
-        if "denied" in str(e.get("error", "")) or "denied" in str((request.get("data") or "")):
-            alert("a critical action was refused", who, where)
-        elif who not in ("critical-actions", "identity") and not e.get("error"):
-            alert("a critical right was used outside the workflow", who, where)
+def look_at_keys(e):
+    request = e.get("request", {})
+    area, path, how = (request.get("namespace") or {}).get("path", "").strip("/"), request.get("path", ""), request.get("operation")
+    if e["type"] != "response" or how not in ("create", "update", "delete", "patch") or not any(path.startswith(c) for c in CRITICAL.get(area, [])):
+        return
+    who, where = (e.get("auth") or {}).get("display_name", "nobody").split("cert-")[-1] or "nobody", f"{how} {area + '/' if area else ''}{path}"
+    if "denied" in str(e.get("error", "")) or "denied" in str((request.get("data") or "")):
+        alert("a critical action was refused", who, where)
+    elif who not in ("critical-actions", "identity") and not e.get("error"):
+        alert("a critical right was used outside the workflow", who, where)
 
 
-def watch_door():
-    for e in follow("/door-log/door.jsonl"):
-        if e["status"] in (400, 401, 403) and e["who"] not in ("critical-actions", ME):
-            alert("the workflow turned somebody away", e["who"] or e["subject"] or "no certificate", f"{e['method']} {e['path']}"[:120], source=e["source"])
+def look_at_door(e):
+    if e["status"] in (400, 401, 403) and e["who"] not in ("critical-actions", ME):
+        alert("the workflow turned somebody away", e["who"] or e["subject"] or "no certificate", f"{e['method']} {e['path']}"[:120], source=e["source"])
+
+
+def watch(path, look):
+    """One line that can't be read is an alert, and the watch goes on."""
+    for line in follow(path):
+        try:
+            look(json.loads(line))
+        except Exception as error:
+            alert("a line in the log can't be read", "unknown", f"{path}: {type(error).__name__}")
 
 
 # The records ----------------------------------------------------------------------------------------------------------
@@ -219,7 +229,7 @@ if __name__ == "__main__":
     service.note = lambda **what: alert("somebody without an identity called", what["source"], str(what["result"])[:80])
     renew = service.fresh(service.context)
     next(renew)
-    for job in (watch_paths, watch_keys, watch_door, lambda: [time.sleep(60) or next(renew) for _ in iter(int, 1)]):
+    for job in (watch_paths, lambda: watch("/keys-log/audit.log", look_at_keys), lambda: watch("/door-log/door.jsonl", look_at_door), lambda: [time.sleep(60) or next(renew) for _ in iter(int, 1)]):
         threading.Thread(target=job, daemon=True).start()
     print("the oversight zone is watching", flush=True)
     service.Server(("", 8443), Archive).serve_forever()

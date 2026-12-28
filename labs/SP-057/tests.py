@@ -61,7 +61,7 @@ def inside(service, *cmd, stdin=None):
 
 def person(who, *cmd, area="workloads"):
     """One of the lab's people, at their own desk."""
-    return run("env", f"AREA={area}", str(TOP / "lab"), "as", who, *cmd)
+    return run("env", "IN=SP-057", f"AREA={area}", str(TOP / "lab"), "as", who, *cmd)
 
 
 def vault(who, *cmd, area="workloads"):

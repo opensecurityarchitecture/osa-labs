@@ -26,7 +26,7 @@ Use
   network                    the connections between the lab's zones, and how often each was used
 
 Test
-  test                       run the pattern's tests and write results.json
+  test [SP-057]              run the pattern's tests and write results.json. With several labs up, name one to run only that
   guide --check              run every example in the guide
   bench                      run the CIS Kubernetes Benchmark
   rebuild                    throw the lab and its keys away, and build it again from code
@@ -41,6 +41,7 @@ Write a lab
 U
 }
 labs() { cat "$LAB_HOME/current" 2>/dev/null || { echo "No lab is up. Start one with: ./lab up SP-057" >&2; exit 1; }; }
+desks() { local all; all=$(labs) || exit 1; for p in $all; do containers "$p" && echo "$p"; done | tac; for p in $all; do containers "$p" || echo "$p"; done; }   # a lab comes before the one it stands on
 containers() { [ ! -f "$ROOT/labs/$1/nodes.json" ]; }   # a lab of containers. The others build a cluster, and nodes.json gives its machines their places
 cluster() { for p in $(labs); do containers "$p" || { echo "$p"; return; }; done; echo "This needs a lab with a cluster, such as SP-059." >&2; exit 1; }
 for_cluster() { case $1 in kubectl|-n|-A|get|describe|logs|exec|create|apply|delete|edit|patch|scale|set|rollout|run|auth|label|annotate|debug|top|cp|port-forward) cluster >/dev/null 2>&1 ;; *) false ;; esac; }   # what kubectl takes as its first word, when a cluster is up
@@ -71,19 +72,22 @@ case ${1:-} in
       [ -z "$SOC" ] || { P=$(watched) && bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections"; } || exit 1
       echo "Next: ./lab guide" ;;
   guide) if [ "${2:-}" = "--check" ]; then each python3 "$ROOT/base/guide.py" check; else each python3 "$ROOT/base/guide.py" show; fi ;;
-  as) all=$(labs) || exit 1
+  as) all=$(desks) || exit 1
       for p in $all; do
         ! containers "$p" || ! for_cluster "${3:-}" || continue   # Mei and Kit have a desk in both kinds of lab
         [ -z "${IN:-}" ] || [ "$IN" = "$p" ] || continue
         D=$(python3 "$ROOT/base/guide.py" desk "$p" "${2:-}") || continue
-        case "${3:-}/$D" in release/supply*) ;; release/*) continue ;; esac   # that command is on one kind of desk
+        case "${3:-}/$D" in   # each of these commands is on one kind of desk
+          release/supply*|access/access*|critical/critical*|bao/keys*|bao/custodian*) ;;
+          release/*|access/*|critical/*|bao/*) continue ;;
+        esac
         if containers "$p"; then exec bash "$ROOT/base/desk.sh" "$ROOT/labs/$p" "${@:2}"; else exec bash "$ROOT/base/as.sh" "$ROOT/labs/$p" "${@:2}"; fi
       done
       echo "Say who. ./lab guide lists the people." >&2; exit 1 ;;
   network) exec python3 "$ROOT/base/network.py" show ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
-  test) each run_tests ;;
+  test) if [ -n "${2:-}" ]; then run_tests "$2"; else each run_tests; fi ;;
   soc) P=$(watched) || exit 1; exec bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" ;;
   detect) P=$(watched) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
   bench) cluster >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;

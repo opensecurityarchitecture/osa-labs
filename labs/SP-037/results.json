@@ -1,0 +1,395 @@
+{
+  "pattern": "SP-037",
+  "when": "2026-12-28",
+  "openssh": "No user exists for uid 10001",
+  "openbao": "2.7.4",
+  "spire": "1.17.0",
+  "passed": 51,
+  "checks": 51,
+  "complete": true,
+  "steps": [
+    {
+      "id": "protect",
+      "step": "Protect the access platform",
+      "tested": "in part",
+      "waits": "A hardware module for the master key, and a FIDO2 key for each administrator",
+      "checks": [
+        {
+          "test": "an administrator of the platform has no way into the area with the signing keys",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the attempt raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the request service has certificates signed, and can't change a key or a rule",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a new approver waits for two people who hold that role",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an administrator can't approve that alone, and it raises an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "tiers",
+      "step": "Separate administration by tier",
+      "tested": "in part",
+      "waits": "A cloud console",
+      "checks": [
+        {
+          "test": "a certificate for tier 0 opens nothing on tier 1 or tier 2",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each attempt raises an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "device",
+      "step": "Use a separate workstation",
+      "tested": "in part",
+      "waits": "A computer of its own, with its device key in a TPM",
+      "checks": [
+        {
+          "test": "webmail and the rest of the web can't be reached from it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a program that somebody brings along doesn't start, and nothing can be installed",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "step": "Request access for one task",
+      "tested": "in part",
+      "waits": "A fresh sign-in with a FIDO2 key. Certificates stand in here",
+      "checks": [
+        {
+          "test": "a request from an ordinary laptop is refused, with the same certificate",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a request with a closed ticket is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a developer can't ask for administrator access",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve the request",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "nobody approves their own request",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "somebody who doesn't answer for the system can't approve it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "at tier 0 one approval opens nothing, given once or twice",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a listed routine task passes on its ticket",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "grant",
+      "step": "Grant access for set hours",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "more than one hour at tier 0 is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a session is closed when its time is over",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the right is gone too: the broker gets no certificate any more",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "step": "Single access route",
+      "tested": "in part",
+      "waits": "Sessions over RDP",
+      "checks": [
+        {
+          "test": "the workstation reaches no system directly, over SSH or RDP",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the system saw the broker's address and the administrator's name",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the broker lets nobody in without a certificate",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "supplier",
+      "step": "Admit a supplier for one case",
+      "tested": "in part",
+      "waits": "An employee who watches the session",
+      "checks": [
+        {
+          "test": "a supplier's engineer gets no session without an open case",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an engineer can't open a case alone, and nobody can open one at tier 0",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "with a case it is that one system, with a recording under the engineer's name",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nothing but the broker answers from outside",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "password",
+      "step": "Keep the password off the device",
+      "tested": "in part",
+      "waits": "Systems that only take a password, which the broker enters and then changes",
+      "checks": [
+        {
+          "test": "the workstation holds no password, and its certificate names the broker alone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "what the workstation holds opens no system, even from the broker's address",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each session has a key of its own",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "step": "Make the approved change",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "five changes each have a ticket, an approver, a person and a recording",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "step": "Store the recording separately",
+      "tested": "in part",
+      "waits": "Storage that refuses any change for a year",
+      "checks": [
+        {
+          "test": "the screen is in the store, outside the broker's reach",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each piece has a checksum that covers the ones before it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the broker can't add to a finished recording, or read one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "when the link breaks, the open session closes within seconds",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and no new session starts",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "it raises an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "investigate",
+      "step": "Investigate unusual sessions",
+      "tested": "in part",
+      "waits": "The call itself, to a person at night",
+      "checks": [
+        {
+          "test": "the twentieth request in ten minutes is blocked, and the account with it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "security operations get an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a recording opens for security operations with a case number, and for nobody else",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "who watched it is written down",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "step": "End a suspicious session",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a hostile session closes within five minutes",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the account gets no new session and no new access",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "another person opens the account again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "step": "Review access every quarter",
+      "tested": "in part",
+      "waits": "The quarterly review itself, in which owners confirm each right",
+      "checks": [
+        {
+          "test": "an administrator added by hand is found and removed within a day",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "it raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the listed administrators stay, on all three systems",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "emergency",
+      "step": "Open emergency access",
+      "tested": "in part",
+      "waits": "Two safes, two hardware keys, and a drill without the office network",
+      "checks": [
+        {
+          "test": "both accounts reach all three systems with the broker and the request service down",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each use raises an alert that goes to a phone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an emergency key opens the emergency account alone",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "restore",
+      "step": "Restore the access platform",
+      "tested": "in part",
+      "waits": "Clean servers, and the key service's own backup, which SP-056's lab will cover",
+      "checks": [
+        {
+          "test": "the platform is rebuilt from its code, and a brokered session works",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the emergency accounts still work afterwards",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

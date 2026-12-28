@@ -1,0 +1,8 @@
+#!/bin/sh
+# The only thing that the scan's certificate can start: list this machine's administrators, or take one off.
+set -f; set -- $SSH_ORIGINAL_COMMAND
+case ${1:-list} in
+  list) sed -n 's/^wheel:[^:]*:[^:]*://p' /etc/group | tr ',' ' ' ;;
+  remove) case ${2:-} in ''|*[!a-z0-9-]*) exit 1 ;; esac; delgroup "$2" wheel ;;
+  *) exit 1 ;;
+esac

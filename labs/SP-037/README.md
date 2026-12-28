@@ -1,0 +1,111 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-037 Privileged User Management
+
+One way in for administrators. A request names a system, a ticket and the hours, and the system's owner approves it. The key service then signs a certificate for that task alone, and a broker opens the session, records it and closes it on time.
+
+It builds [SP-037 Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) with OpenSSH, OpenBao and SPIRE.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first download is about 350 MB.
+
+```
+./lab install SP-037
+./lab up SP-037
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## Builds on
+
+This lab stands on [SP-057 Workload Identity and Secrets](../SP-057/). `./lab up SP-037` starts both, and `./lab test` runs the tests of both.
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Mei | Platform Engineer | `./lab as mei` | Ask for access to one system at a time, and open the session that was granted. Mei holds no password and no lasting key |
+| Ana | Developer | `./lab as ana` | Approve requests for `server-1`, and open a case for a supplier there |
+| Ravi | Developer | `./lab as ravi` | The same for `laptop-1` |
+| Noor | Security Architect | `./lab as noor` | Approve requests for the directory, together with Omar, and open a locked account again |
+| Omar | Security Operations | `./lab as omar` | Close every session of an account and lock it, and play a recording with the number of a case |
+| Tom | Supplier Engineer | `./lab as tom` | Work on one system for one case, once an employee has opened it |
+| Nia | Key Custodian | `./lab as nia` | Take an emergency account from the safe, and reach the systems when the broker is down |
+| Sol | Key Custodian | `./lab as sol` | The same, from a second safe |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The desk | `https://access.lab.test:8443` | The command `access` asks for a system, approves a request, opens a session and closes it |
+| The broker | `broker.lab.test, port 22` | The one address that administers all three systems. It gives nobody a shell of its own |
+| Requests | `~/.osa-labs/evidence/sp-037/access/requests.jsonl` | Who asked for which system, with which ticket, who approved it, and every refusal with its reason |
+| Recordings | `~/.osa-labs/evidence/sp-037/recordings/recordings/` | Each session in asciinema's format, with a file of checksums beside it |
+| Calls to the duty analyst | `~/.osa-labs/evidence/sp-037/recordings/alerts.jsonl` | Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `./lab as mei access ask server-1 4700` | A refusal. Ticket 4700 was closed last month |
+| `./lab as mei access ask server-1 4711` | A number, and the owner who can approve it |
+| `./lab as mei access approve last` | A refusal |
+| `./lab as ana access approve last` | Access for one hour, to this one system |
+| `./lab as mei access ssh server-1 "echo renewed > /srv/settings/certificate; cat /srv/settings/certificate"` | The change is made. Leave the command out and you have a shell |
+| `./lab as mei ssh -o ConnectTimeout=3 admin@server-1.lab.test` | No answer. The firewall lets only the broker through |
+| `./lab as omar access recordings` | A name with the request, the system and the person |
+| `./lab as tom access visit hostname` | A refusal. Tom's key is on the list, and it opens nothing |
+| `./lab as ana access invite tom server-1 4712 && ./lab as tom access visit id` | Tom works on the shop's server for an hour, and is recorded like everybody else |
+| `./lab as nia access emergency directory hostname; sleep 3; tail -1 ${LAB_HOME:-~/.osa-labs}/evidence/sp-037/recordings/alerts.jsonl` | Access without the broker, and an alert within seconds |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Administration | `access.lab.test` | 8443 | Administrators ask for access from their workstations, and the broker looks up what was granted |
+| Users | `access.lab.test` | 8443 | Owners approve requests for their systems, and open a case for a supplier |
+| Security | `access.lab.test` | 8443 | Security operations close sessions and lock accounts |
+| `broker.lab.test` | `directory.lab.test` | 22 | The one way to administer tier 0 |
+| `broker.lab.test` | `server-1.lab.test` | 22 | The one way to administer tier 1 |
+| `broker.lab.test` | `laptop-1.lab.test` | 22 | The one way to administer tier 2 |
+| `broker.lab.test` | `recordings.lab.test` | 8443 | Each session goes to the recording store while it happens |
+| Outside | `broker.lab.test` | 22 | A supplier's engineer reaches the broker, and nothing behind it |
+| `emergency.lab.test` | `directory.lab.test` | 22 | Emergency access when the broker is down |
+| `emergency.lab.test` | `server-1.lab.test` | 22 | Emergency access when the broker is down |
+| `emergency.lab.test` | `laptop-1.lab.test` | 22 | Emergency access when the broker is down |
+
+## What is tested
+
+The last run was on 2026-12-28: 51 of 51 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| Protect the access platform | in part | A hardware module for the master key, and a FIDO2 key for each administrator |
+| Separate administration by tier | in part | A cloud console |
+| Use a separate workstation | in part | A computer of its own, with its device key in a TPM |
+| Request access for one task | in part | A fresh sign-in with a FIDO2 key. Certificates stand in here |
+| Approve the request | in full |  |
+| Grant access for set hours | in full |  |
+| Single access route | in part | Sessions over RDP |
+| Admit a supplier for one case | in part | An employee who watches the session |
+| Keep the password off the device | in part | Systems that only take a password, which the broker enters and then changes |
+| Make the approved change | in full |  |
+| Store the recording separately | in part | Storage that refuses any change for a year |
+| Investigate unusual sessions | in part | The call itself, to a person at night |
+| End a suspicious session | in full |  |
+| Review access every quarter | in part | The quarterly review itself, in which owners confirm each right |
+| Open emergency access | in part | Two safes, two hardware keys, and a drill without the office network |
+| Restore the access platform | in part | Clean servers, and the key service's own backup, which SP-056's lab will cover |
+
+## Good to know
+
+- The directory is tier 0, so it takes both of its owners: `./lab as mei access ask directory 4714`, then `./lab as noor access approve last` and `./lab as omar access approve last`.
+- Twenty requests in ten minutes lock the account. Noor opens it again: `./lab as noor access unlock mei`.
+- Tickets, owners and time limits are in `plane/policy.json`. Change them there, and run `./lab up SP-037` again.

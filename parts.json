@@ -17,6 +17,7 @@
       "source": "https://github.com/openbao/openbao",
       "licence": "MPL-2.0",
       "tried_in": [
+        "SP-037",
         "SP-057",
         "SP-058",
         "SP-071"
@@ -27,6 +28,7 @@
       "source": "https://github.com/spiffe/spire",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-037",
         "SP-057",
         "SP-058",
         "SP-071"
@@ -102,6 +104,14 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
+      ]
+    },
+    "openssh": {
+      "name": "OpenSSH",
+      "source": "https://github.com/openssh/openssh-portable",
+      "licence": "BSD, and freer",
+      "tried_in": [
+        "SP-037"
       ]
     },
     "warpgate": {
@@ -353,6 +363,7 @@
     "administration-gateway": {
       "mark": "real",
       "with": [
+        "openssh",
         "warpgate"
       ],
       "runs": "One way in for administrators, with each session recorded"

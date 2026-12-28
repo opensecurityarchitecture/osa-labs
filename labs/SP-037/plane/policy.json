@@ -1,0 +1,19 @@
+{
+  "systems": {
+    "directory": {"tier": 0, "host": "directory.lab.test", "owners": ["noor", "omar"], "admins": ["admin", "emergency"]},
+    "server-1": {"tier": 1, "host": "server-1.lab.test", "owners": ["ana"], "admins": ["admin", "emergency"]},
+    "laptop-1": {"tier": 2, "host": "laptop-1.lab.test", "owners": ["ravi"], "admins": ["admin", "emergency"]}
+  },
+  "hours": {"0": 1, "1": 4, "2": 4},
+  "approvals": {"0": 2, "1": 1, "2": 1},
+  "administrators": ["mei"],
+  "may_invite": ["ravi", "ana"],
+  "too_many": {"requests": 20, "minutes": 10},
+  "tickets": {
+    "4711": {"about": "Replace the web server's certificate", "open": true},
+    "4712": {"about": "The supplier looks at the shop's server", "open": true},
+    "4713": {"about": "Restart printing on a laptop", "open": true, "routine": "laptop-1"},
+    "4714": {"about": "Add a team to the directory", "open": true},
+    "4700": {"about": "Last month's update", "open": false}
+  }
+}
