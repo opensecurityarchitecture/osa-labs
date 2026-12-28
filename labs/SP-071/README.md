@@ -56,6 +56,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as mei-critical critical approve last` | A refusal |
 | `./lab as ines-critical critical approve last; sleep 5` | The list of what it changes. The workflow makes the change within seconds |
 | `./lab as mei bao read identity/entity/name/night-01` | The new account, in the key service |
+| `./lab as mei-critical critical undo last; sleep 5` | The account is gone again. An exact undo needs no second person, so a mistake is quickly put right |
 | `tail -20 ${LAB_HOME:-~/.osa-labs}/evidence/sp-071/oversight/alerts.jsonl` | Mei's attempt by hand, with the name, the time and the rule |
 
 ## The network

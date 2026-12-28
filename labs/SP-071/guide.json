@@ -22,6 +22,7 @@
     {"title": "Approve your own request", "run": "./lab as mei-critical critical approve last", "sees": "refused", "expect": "A refusal"},
     {"title": "Approve it as the owner", "run": "./lab as ines-critical critical approve last; sleep 5", "sees": "approved request", "expect": "The list of what it changes. The workflow makes the change within seconds"},
     {"title": "See that it ran", "run": "./lab as mei bao read identity/entity/name/night-01", "sees": "night-01", "expect": "The new account, in the key service"},
+    {"title": "Take it back", "run": "./lab as mei-critical critical undo last; sleep 5", "sees": "Undo", "expect": "The account is gone again. An exact undo needs no second person, so a mistake is quickly put right"},
     {"title": "Read the calls to the duty analyst", "run": "tail -20 ${LAB_HOME:-~/.osa-labs}/evidence/sp-071/oversight/alerts.jsonl", "sees": "a critical action was refused", "expect": "Mei's attempt by hand, with the name, the time and the rule"}
   ],
   "notes": [

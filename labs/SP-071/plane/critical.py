@@ -12,7 +12,7 @@ The critical workstation's command. It signs in with the certificate of the pers
     critical withdraw 4                                                          take your own request back
     critical status 4                                                            what became of it
 
-Instead of a number, `last` means the newest open request.
+Instead of a number, `last` means the newest open request. For undo it means the newest one that ran.
 """
 
 import json
@@ -49,6 +49,9 @@ def said(number):
 
 
 def request(why, changes):
+    there = me.files()
+    if all((me.text(path) if path in there else None) == text for path, text in changes.items()):
+        raise SystemExit("that is how it is already, so there is nothing to ask for")
     number = me.propose(why, changes, f"request-{time.time_ns()}")
     print(f"request {number} is waiting: {why}")
 
@@ -63,10 +66,10 @@ def undo(number):
 
 def main(what, *args):
     if args and args[0] == "last":
-        waiting = me.ask(f"{WORKFLOW}{REPO}pulls?state=open&sort=newest&limit=1")
-        if not waiting:
-            raise SystemExit("no request is open")
-        args = (waiting[0]["number"], *args[1:])
+        found = [r for r in me.ask(f"{WORKFLOW}{REPO}pulls?state={'closed' if what == 'undo' else 'open'}&limit=50") if r["merged"] or what != "undo"]
+        if not found:
+            raise SystemExit("no request has run yet" if what == "undo" else "no request is open")
+        args = (max(r["number"] for r in found), *args[1:])
     if what == "request":
         request(args[0], parse(args[1:]))
     elif what == "add":
