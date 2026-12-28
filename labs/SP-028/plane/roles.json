@@ -1,0 +1,4 @@
+{
+  "deploy": {"minutes": 5, "claims": {"repository": "shop/infrastructure", "ref": "refs/heads/main", "workflow": "apply.yml", "event": "push"}},
+  "plan": {"minutes": 2, "claims": {"repository": "shop/infrastructure", "ref": "refs/heads/main", "workflow": "drift.yml", "event": "schedule"}}
+}

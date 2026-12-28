@@ -17,6 +17,7 @@
       "source": "https://github.com/openbao/openbao",
       "licence": "MPL-2.0",
       "tried_in": [
+        "SP-028",
         "SP-037",
         "SP-057",
         "SP-058",
@@ -28,6 +29,7 @@
       "source": "https://github.com/spiffe/spire",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-028",
         "SP-037",
         "SP-057",
         "SP-058",
@@ -57,6 +59,7 @@
       "source": "https://github.com/go-gitea/gitea",
       "licence": "MIT",
       "tried_in": [
+        "SP-028",
         "SP-058",
         "SP-071"
       ]
@@ -264,6 +267,7 @@
       "source": "https://github.com/sigstore/cosign",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-028",
         "SP-058",
         "SP-059"
       ]

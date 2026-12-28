@@ -8,6 +8,7 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 | Lab | Pattern | Steps tested | Checks passed | Last run | Memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 51 of 51 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
 | [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 51 of 51 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-28 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-28 | 4 GB | 5 GB | 350 MB |
@@ -72,19 +73,22 @@ The matrix reads from the row to the column: SP-058 requires SP-057, and SP-057 
 
 <!-- together -->
 
-|  | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
-| --- | --- | --- | --- | --- | --- | --- |
-| [SP-037](labs/SP-037/) |  | not run | requires | not run | not run | not run |
-| [SP-040](labs/SP-040/) | not run |  | not run | not run | not run | not run |
-| [SP-057](labs/SP-057/) | serves | not run |  | serves | +9 checks | serves |
-| [SP-058](labs/SP-058/) | not run | not run | requires |  | not run | not run |
-| [SP-059](labs/SP-059/) | not run | not run | +9 checks | not run |  | not run |
-| [SP-071](labs/SP-071/) | not run | not run | requires | not run | not run |  |
+|  | SP-028 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [SP-028](labs/SP-028/) |  | not run | not run | requires | requires | not run | not run |
+| [SP-037](labs/SP-037/) | not run |  | not run | requires | not run | not run | not run |
+| [SP-040](labs/SP-040/) | not run | not run |  | not run | not run | not run | not run |
+| [SP-057](labs/SP-057/) | serves | serves | not run |  | serves | +9 checks | serves |
+| [SP-058](labs/SP-058/) | serves | not run | not run | requires |  | not run | not run |
+| [SP-059](labs/SP-059/) | not run | not run | not run | +9 checks | not run |  | not run |
+| [SP-071](labs/SP-071/) | not run | not run | not run | requires | not run | not run |  |
 
 ### Interfaces between labs
 
 | Lab | With | How | Interface | What it does there | Checks passed, last run |
 | --- | --- | --- | --- | --- | --- |
+| [SP-028](labs/SP-028/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services | 51 of 51, 2026-12-28 |
+| [SP-028](labs/SP-028/) | SP-058 | requires | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them | 51 of 51, 2026-12-28 |
 | [SP-037](labs/SP-037/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store | 51 of 51, 2026-12-28 |
 | [SP-058](labs/SP-058/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till | 33 of 33, 2026-12-28 |
 | [SP-059](labs/SP-059/) | SP-057 | extends | `keys.lab.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. | 9 of 9, 2026-12-28 |
@@ -145,6 +149,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.40.40` | `code.lab.test` | SP-058 | Gitea: repositories, runners, and the package registry for releases |
 | `10.77.40.50` | `directory.lab.test` | SP-037 | A tier 0 system, reached over SSH |
 | `10.77.40.60` | `access.lab.test` | SP-037 | The service that takes requests for access |
+| `10.77.40.70` | `tokens.lab.test` | SP-028 | The token service: a build job's statement for a credential that lasts minutes |
 | `10.77.50.40` | `broker.lab.test` | SP-037 | OpenSSH: the jump host that records each session |
 | `10.77.50.60` | `emergency.lab.test` | SP-037 | The workstation beside the safe, for emergency accounts |
 | `10.77.30.10` | `db.lab.test` | SP-057 | PostgreSQL: the records |
@@ -154,6 +159,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.20.30` | `till.lab.test` | SP-058 | The till, which verifies a release before it runs it |
 | `10.77.20.40` | `gateway.lab.test` | SP-040 | TLS in front of the old controller (nginx) |
 | `10.77.20.50` | `server-1.lab.test` | SP-037 | A tier 1 system, reached over SSH |
+| `10.77.20.60` | `production.lab.test` | SP-028 | Production, which runs what the pipeline deployed |
 | `10.77.70.50` | `laptop-1.lab.test` | SP-037 | A tier 2 system, reached over SSH |
 | `10.77.110.10` | `controller.lab.test` | SP-040 | An old controller that speaks RSA only |
 | `10.77.60.20` | `oversight.lab.test` | SP-071 | The program that compares rights with what was approved |

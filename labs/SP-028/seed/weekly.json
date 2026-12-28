@@ -1,0 +1,5 @@
+{
+  "firewall": {"from the internet": ["443"], "from the office": []},
+  "backups": "weekly",
+  "logging": "on"
+}

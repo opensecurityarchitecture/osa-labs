@@ -1,0 +1,76 @@
+# SP-028 Secure DevOps Pipeline: a gate, a token service, a small production and an archive around SP-058's code server and build machines.
+name: osa-sp-028
+x-program: &program
+  image: osa-pipeline:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777,exec", "/run/id:uid=${LAB_UID},mode=0700"]
+services:
+  gate:
+    <<: *program
+    command: [python, -u, /gate.py]
+    labels: {osa.lab/service: gate}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/evidence/sp-028/gate:/evidence
+    networks: [shared]
+  tokens:
+    <<: *program
+    command: [python, -u, /tokens.py]
+    labels: {osa.lab/service: tokens}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/sp-028/tokens:/keys:ro
+      - ${LAB_HOME}/sp-028/tokens-state:/state
+      - ${LAB_HOME}/evidence/sp-028/tokens:/evidence
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.70"}}
+  production:
+    <<: *program
+    command: [python, -u, /production.py]
+    labels: {osa.lab/service: production}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/sp-058/release.pub:/lab/release.pub:ro
+      - ${LAB_HOME}/sp-028/production:/keys:ro
+      - ${LAB_HOME}/sp-028/state:/state
+      - ${LAB_HOME}/evidence/sp-028/production:/evidence
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.60"}}
+  archive:
+    <<: *program
+    command: [python, -u, /archive.py]
+    labels: {osa.lab/service: archive}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/evidence/sp-058/door:/door-log:ro
+      - ${LAB_HOME}/evidence/sp-028/archive:/archive
+    networks: [security]
+  builder:                                           # a second build machine, so that a comparison with production never waits for a build
+    image: osa-builder:lab
+    restart: always
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, CHOWN]
+    tmpfs: ["/tmp:mode=1777,exec", "/work:mode=0755,exec"]
+    volumes:
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/sp-058/join/ca.pem:/etc/ssl/certs/ca-certificates.crt:ro
+      - ${LAB_HOME}/sp-058/join/builder:/token:ro
+    networks: [build]
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  shared: {name: osa-shared, external: true}
+  apps: {name: osa-apps, external: true}
+  security: {name: osa-security, external: true}
+  build: {name: osa-build, external: true}

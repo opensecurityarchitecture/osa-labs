@@ -79,8 +79,8 @@ case ${1:-} in
         [ -z "${IN:-}" ] || [ "$IN" = "$p" ] || continue
         D=$(python3 "$ROOT/base/guide.py" desk "$p" "${2:-}") || continue
         case "${3:-}/$D" in   # each of these commands is on one kind of desk
-          release/supply*|access/access*|critical/critical*|bao/keys*|bao/custodian*) ;;
-          release/*|access/*|critical/*|bao/*) continue ;;
+          release/supply*|release/pipeline*|pipeline/pipeline*|access/access*|critical/critical*|bao/keys*|bao/custodian*) ;;
+          release/*|pipeline/*|access/*|critical/*|bao/*) continue ;;
         esac
         if containers "$p"; then exec bash "$ROOT/base/desk.sh" "$ROOT/labs/$p" "${@:2}"; else exec bash "$ROOT/base/as.sh" "$ROOT/labs/$p" "${@:2}"; fi
       done

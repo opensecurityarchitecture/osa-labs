@@ -1,0 +1,2 @@
+SP-057 OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services
+SP-058 Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them

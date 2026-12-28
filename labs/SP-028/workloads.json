@@ -1,0 +1,6 @@
+{
+  "gate": {"owner": "mei", "purpose": "Checks each proposed change to a pipeline before people do", "environment": "lab", "image": "osa-pipeline:lab"},
+  "tokens": {"owner": "mei", "purpose": "Tells production and the key service which job is asking", "environment": "lab", "image": "osa-pipeline:lab"},
+  "production": {"owner": "ines", "purpose": "Runs the shop, and decides which release may run", "environment": "lab", "image": "osa-pipeline:lab"},
+  "archive": {"owner": "omar", "purpose": "Copies the pipeline's records off the platform and raises alerts", "environment": "lab", "image": "osa-pipeline:lab"}
+}

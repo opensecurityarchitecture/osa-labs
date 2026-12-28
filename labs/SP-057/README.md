@@ -23,6 +23,7 @@ These labs require this one. `./lab up` starts it for them:
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
+| [SP-028 Secure DevOps Pipeline](../SP-028/) | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
 | [SP-037 Privileged User Management](../SP-037/) | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
 | [SP-058 Software Supply Chain](../SP-058/) | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 | [SP-071 Critical Role Separation](../SP-071/) | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |

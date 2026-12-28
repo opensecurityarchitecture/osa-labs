@@ -1,0 +1,10 @@
+name: Get a role in production
+description: Swaps the job's own token for a statement of which job this is, and signs in to production with it. The session lasts minutes, and no key is stored anywhere.
+inputs:
+  role: {description: The role to ask for, required: true}
+runs:
+  using: composite
+  steps:
+    - shell: sh
+      env: {ROLE: "${{ inputs.role }}", REPOSITORY: "${{ github.repository }}"}
+      run: python "$GITHUB_ACTION_PATH/get_role.py"

@@ -1,0 +1,5 @@
+{
+  "builds": "A pipeline around SP-058's code server: a gate on each change, roles for jobs in place of stored keys, a small production that checks what it is given, a comparison with the code every two minutes, and an archive that the pipeline can't reach.",
+  "software": ["Gitea", "OpenBao", "SPIRE", "cosign", "nginx"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "6 GB", "download": "550 MB"}
+}
