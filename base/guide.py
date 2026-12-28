@@ -126,7 +126,7 @@ WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log"}
 
 
 def table(head, rows):
-    return "\n".join(["| " + " | ".join(r) + " |" for r in [head, ["---"] * len(head), *rows]])
+    return "\n".join(["| " + " | ".join(cell.replace("|", "\\|") for cell in r) + " |" for r in [head, ["---"] * len(head), *rows]])
 
 
 def page(folder):
@@ -138,12 +138,17 @@ def page(folder):
     field = lambda text, name: re.search(rf"^\s*{name}: *(.+)$", text, re.M)[1].strip("'\"")
     soc = [[field(r.read_text(), "title"), WATCHES[field(r.read_text(), "product")], f"`{r.parent.name}`"] for r in rules]
     needs = about["needs"]
+    under = (folder / "uses.txt").read_text().split() if (folder / "uses.txt").exists() else []
+    over = [p.parent.name for p in sorted(folder.parent.glob("*/uses.txt")) if lab in p.read_text().split()]
+    named = lambda labs: " and ".join(f"[{n} {json.loads((folder.parent / n / 'guide.json').read_text())['title']}](../{n}/)" for n in labs)
     parts = [
         f"<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->\n# {lab} {guide['title']}",
         f"{about['builds']}\n\nIt builds [{lab} {guide['title']}](https://www.opensecurityarchitecture.org/patterns/{lab.lower()}/) with {', '.join(about['software'][:-1])} and {about['software'][-1]}.",
         "## Start",
         f"You need a VM that you can throw away, with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first download is about {needs['download']}.",
         f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
+        *(["## Builds on", f"This lab stands on {named(under)}. `./lab up {lab}` starts both, and `./lab test` runs the tests of both."] if under else []),
+        *(["## Build on it", f"Add {named(over)} with `./lab up {' '.join(over)}`."] if over else []),
         "## People",
         "The people are made up. Sign in as one of them to see the lab with their rights.",
         table(["Person", "Role", "Sign in", "What they can do"], [[CAST[p["who"]]["name"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),
@@ -156,7 +161,7 @@ def page(folder):
     if (folder / "connections.json").exists():
         parts += ["## The network",
                   "The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.",
-                  table(["From", "To", "Port", "Why"], [[ZONES[c["from"]], f"`{c['to']}`", str(c["port"]), c["why"]] for c in read("connections.json")])]
+                  table(["From", "To", "Port", "Why"], [[ZONES[c["from"]], f"`{c['to']}`" if "to" in c else "Nothing", str(c.get("port", "")), c["why"]] for c in read("connections.json")])]
     if soc:
         parts += ["## Attacks and detections",
                   f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.",

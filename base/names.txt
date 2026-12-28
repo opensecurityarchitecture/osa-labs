@@ -1,6 +1,8 @@
 # The lab's names and fixed addresses: zone, last number, name. Every lab uses the same ones.
 shared  10  keys.lab.test
 shared  20  identity.lab.test
+shared  30  critical.lab.test
 data    10  db.lab.test
 data    20  records.lab.test
 apps    20  orders.lab.test
+security 20 oversight.lab.test

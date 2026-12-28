@@ -26,6 +26,8 @@ def call(method, path, body=None, token=None):
 
 mei = call("POST", "auth/cert/login", {"name": "mei"})["auth"]["client_token"]
 first = pathlib.Path("/first/password")
+if not first.exists() and "records" in call("GET", "auth/cert/certs?list=true", token=mei)["data"]["keys"]:
+    sys.exit(print("the records service may still ask for its database account"))  # set up before. From then on SP-071's gate may own the rules
 if first.exists():
     call("POST", "database/config/shop", {
         "plugin_name": "postgresql-database-plugin", "allowed_roles": ["records"], "username": "keys", "password": first.read_text().strip(),

@@ -42,7 +42,8 @@ def inside(*args, stdin=None, fine=False):
 
 def up(labs):
     wanted = [dict(c, lab=lab) for lab in labs for c in json.loads((ROOT / "labs" / lab / "connections.json").read_text())]
-    zones = sorted({z for c in wanted for z in (c["from"], NAMES[c["to"]][0])}, key=list(ZONES).index)
+    # An entry without a "to" makes a zone that reaches nothing: the place to try a door from the wrong side
+    zones = sorted({z for c in wanted for z in ((c["from"], NAMES[c["to"]][0]) if "to" in c else (c["from"],))}, key=list(ZONES).index)
     there = run("docker", "network", "ls", "--filter", "label=osa.lab/zone", "--format", "{{.Name}}").split()
     for zone in zones:
         if f"osa-{zone}" not in there:
@@ -66,11 +67,11 @@ def up(labs):
         for local in [a["local"] for a in link["addr_info"] if a["local"].endswith(".2")]:
             inside("ip", "addr", "replace", f"{local.rsplit('.', 1)[0]}.1/24", "dev", link["ifname"])
     inside("ip", "route", "del", "default", fine=True)
-    print(f"the lab network is up: {', '.join(zones)}, with {len(wanted)} open connections")
+    print(f"the lab network is up: {', '.join(zones)}, with {sum("to" in c for c in wanted)} open connections")
 
 
 def rules(wanted):
-    lines = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted]
+    lines = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c]
     return "table inet lab\ndelete table inet lab\ntable inet lab {\n chain forward {\n  type filter hook forward priority 0; policy drop;\n  ct state established,related accept\n  " + \
         "\n  ".join(lines) + '\n  counter comment "refused"\n }\n chain input { type filter hook input priority 0; policy drop; }\n}\n'
 

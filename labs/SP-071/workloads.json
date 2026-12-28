@@ -1,0 +1,4 @@
+{
+  "critical-actions": {"owner": "ines", "purpose": "Runs approved critical actions in the key service", "environment": "lab", "image": "osa-critical:lab"},
+  "oversight": {"owner": "omar", "purpose": "Keeps the records and looks for paths to a critical role", "environment": "lab", "image": "osa-critical:lab"}
+}

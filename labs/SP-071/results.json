@@ -1,0 +1,318 @@
+{
+  "pattern": "SP-071",
+  "when": "2026-12-28",
+  "gitea": "28.5.0",
+  "openbao": "2.7.4",
+  "spire": "1.17.0",
+  "passed": 36,
+  "checks": 36,
+  "complete": true,
+  "steps": [
+    {
+      "id": "list",
+      "step": "List the critical roles",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every holder of a critical right in the key service is on the register",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the workflow's repository has one administrator, the workflow",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "paths",
+      "step": "Map attack paths to the roles",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a test group inside a group with a critical right shows up as a new path, step by step",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "after the undo, the path is gone",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "identities",
+      "step": "Create separate identities",
+      "tested": "in part",
+      "waits": "An organisation's directory with passwords, and two hardware keys for each critical account",
+      "checks": [
+        {
+          "test": "a new everyday certificate for the administrator doesn't open the critical account",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nor does an everyday certificate that carries the critical account's name",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "step": "Replace lost keys in person",
+      "tested": "not tested",
+      "waits": "An exercise: somebody calls the service desk as an administrator who lost a key",
+      "checks": []
+    },
+    {
+      "id": "duties",
+      "step": "Separate conflicting duties",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "one account can't get a role in the plane and one in the recovery of it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one person can't add an approver alone",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "refuse",
+      "step": "Refuse everyday accounts",
+      "tested": "in part",
+      "waits": "Everyday accounts can still sign in to the key service to read its rules",
+      "checks": [
+        {
+          "test": "the administrator's everyday account can't change a rule, a sign-in or a database role",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "from an everyday computer neither console answers",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "supply",
+      "step": "Supply the plane from inside",
+      "tested": "not tested",
+      "waits": "A device management service, and critical workstations that are computers of their own",
+      "checks": []
+    },
+    {
+      "id": "request",
+      "step": "Request a critical action",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the administrator's own account can't delete a test account",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a request to delete twenty accounts waits for somebody else",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve the critical action",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the person who asked can't approve",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the person who approves can't add to a request",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an object added to an approved list takes the approval away",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the approver sees the count and the list, and then it runs",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "step": "Run the action within limits",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "single locks run by themselves up to five an hour, and the next one waits for an approval",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "with an approval it runs",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "undo",
+      "step": "Undo a wrong change",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a request that only calls itself an undo waits for an approval",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one command brings twenty deleted accounts back within the hour, in their groups",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a command that was stopped halfway can be undone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a command that was cut off ends as stopped, with the count of what it changed",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and it can be undone",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "step": "Record outside the plane",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "not even the workflow's own identity can delete a record, and the attempt calls the duty analyst",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the administrator can't switch the key service's own log off",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "step": "Detect a new path or holder",
+      "tested": "in part",
+      "waits": "The call itself, to a person at night",
+      "checks": [
+        {
+          "test": "a refused attempt calls the duty analyst, with the name and the action",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an account that gains a critical right sets off a call within fifteen minutes",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "freeze",
+      "step": "Freeze all critical actions",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "with the workflow's console off, a running command stops within five minutes",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "isolation still works during the freeze",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an approved request waits while critical actions are frozen",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one custodian can't lift the freeze, and two can",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "step": "Test from an ordinary account",
+      "tested": "in part",
+      "waits": "A person who tries it with nobody on duty told",
+      "checks": [
+        {
+          "test": "a staff account and a place among the applications reach no critical right, by seven ways",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the attempt calls the duty analyst",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild the plane",
+      "tested": "in part",
+      "waits": "Clean computers, and a signed copy that nobody can change",
+      "checks": [
+        {
+          "test": "the plane comes back from the copy with every rule and role as it was, within a day",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "its roles match the register",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a request and its approval work again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 # With a command it runs that, and without one it opens a shell. A person's "desk" in guide.json says which:
 #   keys        the key service's own tool, signed in with that person's certificate. AREA picks another area of the key service
 #   custodian   the same tool with one part of the opening key, in /part, and nobody signed in
+#   critical    a critical workstation, with an account of its own and the command that asks for a critical action
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
@@ -19,6 +20,8 @@ EOF
 case $DESK in
   keys) exec "${AT[@]}" "${ADMIN[@]}" -e "BAO_NAMESPACE=${AREA-workloads}" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "$BAO" -c "$SIGN_IN" "$WHO" "$@" ;;
   custodian) exec "${AT[@]}" "${ADMIN[@]}" -v "$KEYS/custodians/$PART:/part:ro" "$BAO" -c 'exec "$@"' sh "$@" ;;
+  critical) H=$LAB_HOME/sp-071/holders
+    exec "${AT[@]}" --network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$H/$WHO.pem:/me.pem:ro" -v "$H/$WHO-key.pem:/me-key.pem:ro" osa-critical:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
   *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
 esac

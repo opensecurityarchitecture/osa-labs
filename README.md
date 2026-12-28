@@ -43,6 +43,7 @@ Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside
 - `parts.json` says how a lab simulates each kind of part that the patterns share: with real software, with a stand-in, or as an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers.
 - `results.json` in each lab is the last run: the date, the versions, and whether each step was tested in full, in part or not at all.
 - `about.json` in each lab says what it builds and what it needs. The pattern's page shows it.
+- `uses.txt` names the labs that a lab stands on. `lab up` starts those first.
 - `guide.json` in each lab names its people, the ways in and first things to try. `people.json` holds the cast that all labs share.
 - `./lab readme` writes each lab's README from these files, so they all read alike. A check on GitHub fails when one is out of step.
 
@@ -54,6 +55,7 @@ Add `--with soc` to `./lab up SP-059` for [the virtual SOC](soc/): a SIEM beside
 | --- | --- | --- | --- |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 of 13 in full | 2026-12-28 |
 | [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 of 15 in full | 2026-12-28 |
+| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 of 16 in full | 2026-12-28 |
 
 <!-- end -->
 

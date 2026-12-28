@@ -1,0 +1,80 @@
+# SP-071 Critical Role Separation: requests in Gitea, a workflow that applies what a second person approved, and an oversight zone.
+name: osa-sp-071
+x-program: &program
+  image: osa-critical:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+services:
+  gitea:
+    image: gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__security__REVERSE_PROXY_TRUSTED_PROXIES: 127.0.0.0/8
+      GITEA__security__DISABLE_WEBHOOKS: "true"
+      GITEA__server__HTTP_ADDR: 127.0.0.1             # only the door, which shares this address, can speak to it
+      GITEA__server__ROOT_URL: https://critical.lab.test:8443/
+      GITEA__server__DISABLE_SSH: "true"
+      GITEA__server__START_SSH_SERVER: "false"
+      GITEA__server__OFFLINE_MODE: "true"
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__service__REQUIRE_SIGNIN_VIEW: "true"
+      GITEA__service__ENABLE_REVERSE_PROXY_AUTHENTICATION: "true"
+      GITEA__service__ENABLE_REVERSE_PROXY_AUTHENTICATION_API: "true"
+      GITEA__service__ENABLE_BASIC_AUTHENTICATION: "false"   # nobody has a password here
+      GITEA__service__ENABLE_PASSWORD_SIGNIN_FORM: "false"
+      GITEA__service__ENABLE_PASSKEY_AUTHENTICATION: "false"
+      GITEA__actions__ENABLED: "false"
+      GITEA__log__LEVEL: Warn
+    volumes: ["requests:/var/lib/gitea", "settings:/etc/gitea", "${LAB_HOME}/network/hosts:/etc/hosts:ro"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.30"}}
+  door:
+    image: "${LAB_NGINX}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    entrypoint: [nginx, -c, /lab/door.conf, -g, "daemon off;"]
+    network_mode: service:gitea
+    depends_on: [gitea]
+    volumes: ["./plane/door.conf:/lab/door.conf:ro", "${LAB_HOME}/sp-071/door:/keys:ro", "${LAB_HOME}/evidence/sp-071/door:/door"]
+    tmpfs: ["/tmp:mode=1777"]
+  workflow:
+    <<: *program
+    command: [python, -u, /workflow.py]
+    labels: {osa.lab/service: critical-actions}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ${LAB_HOME}/sp-071/state:/state
+    networks: [shared]
+  oversight:
+    <<: *program
+    command: [python, -u, /oversight.py]
+    labels: {osa.lab/service: oversight}
+    volumes:
+      - identity:/run/spire:ro
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
+      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ${LAB_HOME}/evidence/sp-071/oversight:/evidence
+      - ${LAB_HOME}/evidence/sp-071/door:/door-log:ro
+      - ${LAB_HOME}/evidence/keys:/keys-log:ro
+    networks: {security: {ipv4_address: "${LAB_NET}.60.20"}}
+volumes:
+  requests:
+  settings:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  shared: {name: osa-shared, external: true}
+  security: {name: osa-security, external: true}

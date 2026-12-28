@@ -1,0 +1,35 @@
+{
+  "title": "Critical Role Separation",
+  "people": [
+    {"who": "mei-critical", "desk": "critical", "may": "Ask for a change to the key service's rules, sign-ins and accounts, and lock an account. The account works on the critical workstation only"},
+    {"who": "ines-critical", "desk": "critical", "may": "See what a request changes, and approve it. Ines can't write a request or add to one"},
+    {"who": "mei", "desk": "keys", "may": "Mei's everyday account: read every rule, and change none"},
+    {"who": "omar", "desk": "keys", "may": "Stop all critical actions at the key service itself, and go on cutting off compromised services"},
+    {"who": "nia", "desk": "custodian", "may": "With Sol, put the gate in place and lift a freeze"},
+    {"who": "sol", "desk": "custodian", "may": "With Nia, the same"}
+  ],
+  "entryPoints": [
+    {"name": "The critical workstation", "at": "https://critical.lab.test:8443", "how": "./lab as mei-critical critical list", "about": "The command `critical` asks for a change, shows it, approves it and undoes it"},
+    {"name": "The records", "at": "{lab}/evidence/sp-071/oversight/records.jsonl", "how": "tail -1 {lab}/evidence/sp-071/oversight/records.jsonl", "about": "What the workflow was about to do, for whom, who approved it, and how it ended"},
+    {"name": "Calls to the duty analyst", "at": "{lab}/evidence/sp-071/oversight/alerts.jsonl", "how": "tail -3 {lab}/evidence/sp-071/oversight/alerts.jsonl", "about": "Refused attempts, new paths to a critical right, and rights used outside the workflow"},
+    {"name": "Paths to a critical right", "at": "{lab}/evidence/sp-071/oversight/paths.json", "how": "cat {lab}/evidence/sp-071/oversight/paths.json", "about": "Who holds such a right, by which path, and whether the register lists it. Written every five seconds"},
+    {"name": "The door's log", "at": "{lab}/evidence/sp-071/door/door.jsonl", "how": "tail -1 {lab}/evidence/sp-071/door/door.jsonl", "about": "Each call to the workflow, with the certificate that made it"}
+  ],
+  "try": [
+    {"title": "Change a rule by hand", "run": "./lab as mei bao policy delete records", "sees": "permission denied", "expect": "A refusal, although Mei runs the key service"},
+    {"title": "Ask for a change", "run": "./lab as mei-critical critical request \"Accounts for the night shift\" accounts/night-01.json='{\"groups\": [], \"locked\": false}'", "sees": "is waiting", "expect": "A number, and the request waits"},
+    {"title": "Look at what waits", "run": "./lab as ines-critical critical list", "sees": "night shift", "expect": "The request, with the person who asked"},
+    {"title": "Approve your own request", "run": "./lab as mei-critical critical approve last", "sees": "refused", "expect": "A refusal"},
+    {"title": "Approve it as the owner", "run": "./lab as ines-critical critical approve last; sleep 5", "sees": "approved request", "expect": "The list of what it changes. The workflow makes the change within seconds"},
+    {"title": "See that it ran", "run": "./lab as mei bao read identity/entity/name/night-01", "sees": "night-01", "expect": "The new account, in the key service"},
+    {"title": "Take it back", "run": "./lab as mei-critical critical undo last; sleep 5", "sees": "Undo", "expect": "The account is gone again. An exact undo needs no second person, so a mistake is quickly put right"},
+    {"title": "Read the calls to the duty analyst", "run": "tail -20 ${LAB_HOME:-~/.osa-labs}/evidence/sp-071/oversight/alerts.jsonl", "sees": "a critical action was refused", "expect": "Mei's attempt by hand, with the name, the time and the rule"}
+  ],
+  "notes": [
+    "To freeze every critical action, Omar takes away the workflow's own sign-in: `AREA= ./lab as omar bao delete auth/workflow/certs/critical-actions`, then `AREA= ./lab as omar bao lease revoke -prefix auth/workflow/login`. It works while the workflow and Gitea are down. `./lab up SP-071` lifts the freeze, with both custodians.",
+    "Some changes run without a second person, because waiting would do harm: five account locks an hour, and an exact return to the state before the last change. The next lock waits for an approval.",
+    "Ines can approve and can't write. With both rights, one person could add a line to somebody else's request and approve it.",
+    "Whoever has root on the VM can do anything in this lab, such as read the custodians' parts of the key. In production the plane runs on machines of its own, and each critical account has a hardware key.",
+    "The workflow could be taken over too. The key service holds it in: its own rule, its sign-in and the people who stop and watch it sit one level above the area it can change."
+  ]
+}

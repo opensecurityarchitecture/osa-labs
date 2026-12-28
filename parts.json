@@ -15,7 +15,20 @@
     "openbao": {
       "name": "OpenBao",
       "source": "https://github.com/openbao/openbao",
-      "licence": "MPL-2.0"
+      "licence": "MPL-2.0",
+      "tried_in": [
+        "SP-057",
+        "SP-071"
+      ]
+    },
+    "spire": {
+      "name": "SPIRE",
+      "source": "https://github.com/spiffe/spire",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-057",
+        "SP-071"
+      ]
     },
     "istio": {
       "name": "Istio",
@@ -38,7 +51,10 @@
     "gitea": {
       "name": "Gitea",
       "source": "https://github.com/go-gitea/gitea",
-      "licence": "MIT"
+      "licence": "MIT",
+      "tried_in": [
+        "SP-071"
+      ]
     },
     "registry": {
       "name": "Distribution registry",
@@ -163,6 +179,7 @@
       "source": "https://github.com/postgres/postgres",
       "licence": "PostgreSQL",
       "tried_in": [
+        "SP-057",
         "SP-059"
       ]
     },
@@ -472,6 +489,7 @@
     "certificate-authority": {
       "mark": "real",
       "with": [
+        "openbao",
         "step-ca"
       ],
       "runs": "Issues short-lived certificates",
@@ -1033,6 +1051,7 @@
     "workload-identity-issuer": {
       "mark": "real",
       "with": [
+        "spire",
         "kind"
       ],
       "runs": "Short-lived tokens for one audience",
