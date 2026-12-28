@@ -1,0 +1,67 @@
+# SP-010 Identity Management: the HR system, the people service, two applications, a watch and a partner outside. The sign-in service is services/sign-in.
+name: osa-sp-010
+x-program: &program
+  image: osa-people:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab
+  type: bind
+  source: ${LAB_HOME}/sp-010/lab
+  target: /lab
+  read_only: true
+x-hosts: &hosts
+  type: bind
+  source: ${LAB_HOME}/network/hosts
+  target: /etc/hosts
+  read_only: true
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+services:
+  hr:
+    <<: *program
+    command: [python, -Bu, /hr.py]
+    labels: {osa.lab/service: hr}
+    environment: {APP: hr}
+    volumes: [*lab, *hosts, *identity, "./seed.json:/seed.json:ro", "${LAB_HOME}/sp-010/keys/hr:/keys:ro", "${LAB_HOME}/sp-010/state/hr:/state", "${LAB_HOME}/evidence/sp-010:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.70"}}
+  people:
+    <<: *program
+    command: [python, -Bu, /people.py]
+    labels: {osa.lab/service: people}
+    environment: {APP: people, SIGN_IN: "https://login.lab.test:8444"}
+    volumes: [*lab, *hosts, *identity, "./company.json:/company.json:ro", "${LAB_HOME}/sp-010/keys/people:/keys:ro", "${LAB_HOME}/sp-010/state/people:/state", "${LAB_HOME}/sp-010/phones:/phones",
+      "${LAB_HOME}/sp-010/registers:/registers:ro", "${LAB_HOME}/evidence/sp-010:/evidence"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.90"}}
+  leave:
+    <<: *program
+    labels: {osa.lab/service: leave}
+    environment: {APP: leave}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-010/keys/leave:/keys:ro", "${LAB_HOME}/sp-010/state/leave:/state", "${LAB_HOME}/evidence/sp-010:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.80"}}
+  expenses:
+    <<: *program
+    labels: {osa.lab/service: expenses}
+    environment: {APP: expenses}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-010/keys/expenses:/keys:ro", "${LAB_HOME}/sp-010/state/expenses:/state", "${LAB_HOME}/evidence/sp-010:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.90"}}
+  watch:
+    <<: *program
+    command: [python, -Bu, /watch.py]
+    environment: {SIGN_IN: "https://login.lab.test:8444", SILENT_AFTER: "15"}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-010/keys/watch:/keys:ro", "${LAB_HOME}/evidence/sp-010:/evidence"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.50"}}
+  partner:                                              # a firm of accountants, with a sign-in service of its own
+    <<: *program
+    command: [python, -Bu, /partner.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-010/keys/partner:/keys:ro", "${LAB_HOME}/sp-010/state/partner:/state:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.40}}
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  shared: {name: osa-shared, external: true}
+  apps: {name: osa-apps, external: true}
+  security: {name: osa-security, external: true}
+  outside: {name: osa-outside, external: true}

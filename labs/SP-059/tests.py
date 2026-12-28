@@ -9,10 +9,14 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
+from pathlib import Path
 
 LAB = os.environ.get("LAB_HOME", os.path.expanduser("~/.osa-labs"))
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, f"{HERE}/../../base")
+from results import places  # noqa: E402
 JOINED = os.path.isdir(f"{LAB}/control/kms")  # SP-057's key service holds the key of the cluster's database
 os.environ["PATH"] = f"{LAB}/bin:" + os.environ["PATH"]
 APP = "osa-registry:5000/lab/app:1.0"
@@ -374,7 +378,7 @@ if __name__ == "__main__":
         covered = "not tested" if not checks else "failing" if not all(c["pass"] for c in checks) else "in part" if waits else "in full"
         steps.append({"id": ident, "step": does, "tested": covered, "waits": waits, "checks": checks})
     result = {"pattern": "SP-059", "when": time.strftime("%Y-%m-%d", time.gmtime()), "kubernetes": machine, "passed": sum(r["pass"] for r in OUT), "checks": len(OUT), "complete": all(r["pass"] for r in OUT), "steps": steps}
-    for path in (f"{LAB}/evidence/results-SP-059.json", f"{HERE}/results.json"):
+    for path in places(Path(HERE)):
         with open(path, "w") as out:
             json.dump(result, out, indent=2)
             out.write("\n")

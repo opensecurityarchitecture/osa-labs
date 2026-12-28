@@ -1,0 +1,429 @@
+{
+  "pattern": "SP-010",
+  "when": "2026-12-28",
+  "keycloak": "26.8.4",
+  "postgresql": "18",
+  "spire": "1.17.0",
+  "passed": 58,
+  "checks": 58,
+  "complete": true,
+  "steps": [
+    {
+      "id": "guard",
+      "step": "Protect the identity platform",
+      "tested": "in part",
+      "waits": "A hardware module for the signing keys, and a second person for each change",
+      "checks": [
+        {
+          "test": "an administrator sees which signing keys there are, and no private half",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the administration doesn't answer an ordinary laptop",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nor through the door that people sign in at",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nor does the interface that manages accounts, under any of its spellings",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "somebody without the role gets nothing there, on the right computer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the account that the server came with is gone",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "kinds",
+      "step": "Set a source per identity type",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the directory refuses an account without a source and an owner",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "more than twenty identities of five kinds, each with a source, an owner and a basis in law",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "step": "Create accounts from HR records",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a new employee has an account within seconds, with the birthright role only",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and with that they can use the leave system and no other",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "somebody who starts tomorrow has no account today",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "prove",
+      "step": "Verify the person's identity",
+      "tested": "not tested",
+      "waits": "Identity proofing with a liveness check, which needs a camera and a person",
+      "checks": []
+    },
+    {
+      "id": "bind",
+      "step": "Issue a sign-in method",
+      "tested": "in part",
+      "waits": "The same with a browser and a hardware key. A program that keeps the browser's rules stands in here",
+      "checks": [
+        {
+          "test": "a passkey on the device, and a spare key that opens the door alone or as the second",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the code from the phone doesn't work a second time",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "on Kit's copy of the sign-in page, the page asks for our passkey and the browser refuses",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "with a browser that signed anyway, our sign-in service refuses: the signature names the page it was made for",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "on Kit's copy of the sign-in page, the page asks for a passkey of its own address and there is none",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "step": "Approve extra access",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a request with a reason, approved by the role's owner, gives the role until a date",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "without a reason it's refused, and nobody approves their own",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "claiming and paying don't come together: refused, and on record",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the new role works",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "step": "Single sign-on",
+      "tested": "in part",
+      "waits": "Risk from the device itself, such as a missing update",
+      "checks": [
+        {
+          "test": "one sign-in opens both applications",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same person outside is asked for the second key first",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a fresh sign-in from outside takes both keys, and the device alone isn't enough",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody can ask for less: a call that names a level of its own is refused",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "trust",
+      "step": "Accept a partner's sign-in",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Vera signs in at her own firm and may read the claims, and nothing else",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a user outside the partner's own domain is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is one whose address only looks right",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a statement signed with another key is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is one from another issuer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "roles that the partner claims count for nothing",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "step": "Confirm the user's identity",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a token is good once: the replay is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the code behind it is good once as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "one that was issued for another application is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "one that was changed on the way is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and so is one without a signature",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "step": "Authorise each request",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an ordinary account calls an administrator's function: refused, with a line in the log",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a call that no rule names is refused as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "another program can't change the accounts in an application",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "step": "Update access on a job change",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the old role goes before the new one comes, in the directory's own record",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "what the old job allowed is refused now",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a session ends even when the sign-in service had lost sight of it, after a code was used twice",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "step": "Close the account everywhere",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every session of somebody who leaves ends",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the account is closed in the directory and in the application, within seconds",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and signing in again is refused",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "step": "Replace a lost sign-in method",
+      "tested": "in part",
+      "waits": "The telephone call itself. A file stands in for the phone",
+      "checks": [
+        {
+          "test": "the caller asks for a code on another number: refused, and it's on record",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nothing changes until the manager confirms, and the service desk can't do that part",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the code comes to the registered number",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the lost keys open nothing any more",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and new ones do",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "step": "Review access rights",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the owner sees who may do what, with unused rights at the top",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a right marked for removal is gone",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each of the four applications has a review from this quarter, with a name on it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "step": "Report sign-ins and changes",
+      "tested": "in part",
+      "waits": "The SIEM, which SP-031's lab will bring",
+      "checks": [
+        {
+          "test": "a new partner raises an alert that names who added it, and Omar has the case",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each sign-in is on record, with the person, the application and the address",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "while the sign-in service is down, the watch says that it sees nothing",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Restore the directory",
+      "tested": "in part",
+      "waits": "Kerberos and its krbtgt key, which a directory from Microsoft has. A copy on a medium of its own",
+      "checks": [
+        {
+          "test": "the directory comes back from its offline copy, and people sign in with the keys they had",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "what the attacker had added is gone",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a token signed with the old key is refused",
+          "pass": true,
+          "control": true
+        }
+      ]
+    }
+  ]
+}

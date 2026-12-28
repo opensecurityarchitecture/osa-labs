@@ -25,6 +25,17 @@ def guarded(test):
     TOOK[test.__name__] = round(time.time() - start)
 
 
+def places(lab):
+    """The evidence folder has the last run. The lab's own results.json, which its README shows, is what it reaches with only the labs that it needs."""
+    current, needed, more = LAB / "current", set(), {lab.name}
+    while more:
+        needed |= more
+        files = [lab.parent / name / "uses.txt" for name in more]
+        more = {line.split()[0] for f in files if f.exists() for line in f.read_text().splitlines()} - needed
+    alone = not current.exists() or set(current.read_text().split()) <= needed
+    return [LAB / "evidence" / f"results-{lab.name}.json"] + [lab / "results.json"] * (alone or not (lab / "results.json").exists())
+
+
 def finish(lab, steps, versions, begun):
     """steps: (id, name, what still waits). Returns the exit code."""
     listed = []
@@ -35,7 +46,7 @@ def finish(lab, steps, versions, begun):
     strays = {r["step"] for r in OUT} - {does for _, does, _ in steps}
     good = sum(r["pass"] for r in OUT)
     result = {"pattern": lab.name, "when": time.strftime("%Y-%m-%d", time.gmtime()), **versions, "passed": good, "checks": len(OUT), "complete": good == len(OUT) and not strays, "steps": listed}
-    for path in (LAB / "evidence" / f"results-{lab.name}.json", lab / "results.json"):
+    for path in places(lab):
         path.write_text(json.dumps(result, indent=2) + "\n")
     say()
     by = {t: sum(s["tested"] == t for s in listed) for t in ("in full", "in part")}

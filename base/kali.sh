@@ -29,4 +29,4 @@ U
 fi
 T=(); [ ! -t 0 ] || T=(-t)
 [ $# -gt 0 ] || set -- bash --norc
-exec docker run --rm -i "${T[@]}" --name "osa-kali-$$" "${BOX[@]}" osa-kali:lab "$@"
+exec docker run --rm -i --init "${T[@]}" --name "osa-kali-$$" "${BOX[@]}" osa-kali:lab "$@"

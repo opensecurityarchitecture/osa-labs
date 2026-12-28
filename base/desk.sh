@@ -8,11 +8,12 @@
 #   crypto      a desk with OpenSSL 3.5 and the command that moves the lab to new cryptography. Each person sees only their own part of it
 #   access      a desk with the command that asks for access to a system, approves it and opens the session. The zone depends on the person's work
 #   pipeline    a supply desk with the command for the infrastructure and its pipeline as well
+#   office      a desk with a browser, a passkey and a phone. AWAY=1 puts the desk outside, and WITH=device leaves the spare key at home
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
 read -r DESK PART <<<"$(python3 "$ROOT/base/guide.py" desk "$(basename "$LAB")" "$WHO")"
-AT=(docker run --rm -i -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
+AT=(docker run --rm -i --init -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
 [ $# -gt 0 ] || { echo "You are $WHO. Leave with: exit" >&2; set -- sh; }
 BAO=$(sed -n 's/^ *image: //p' "$ROOT/services/keys/compose.yaml")
 ADMIN=(--network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -e HOME=/tmp -e BAO_ADDR=https://keys.lab.test:8200 -e BAO_CACERT=/ca.pem -v "$KEYS/certs/ca.pem:/ca.pem:ro" --entrypoint sh)
@@ -48,6 +49,14 @@ case $DESK in
     # Nothing on this disk can be changed, and nothing that is brought along can be started
     exec "${AT[@]}" "${Z[@]}" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777,noexec -e HOME=/tmp -v "$L/passwd:/etc/passwd:ro" \
       -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$L/known/hosts:/lab/known_hosts:ro" "${M[@]}" osa-access:lab "$@" ;;
+  office) L=$LAB_HOME/sp-010; ZONE=osa-users; M=(); [ "$WHO" != idris ] || ZONE=osa-admin; [ "$WHO" != omar ] || M=(-v "$LAB_HOME/evidence/sp-010:/evidence:ro")
+    case $WHO in
+      vera) ZONE=osa-outside; M=(-e FIRM=1 -v "$KEYS/people/vera.pem:/me.pem:ro" -v "$KEYS/people/vera-key.pem:/me-key.pem:ro") ;;   # Vera works for the partner, which knows its people by a certificate
+      kit) ZONE=osa-outside; M=(--ip 203.0.113.50 -v "$L/keys/copy:/keys:ro") ;;
+    esac
+    [ -z "${AWAY:-}" ] || ZONE=osa-outside
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" \
+      -v "$L/lab:/lab:ro" -v "$L/devices/$WHO:/device" -v "$L/phones/$WHO:/phone:ro" "${M[@]}" osa-people:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
   *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
 esac

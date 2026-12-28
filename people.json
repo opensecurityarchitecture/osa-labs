@@ -9,6 +9,12 @@
   "sol": {"name": "Sol", "role": "Key Custodian", "about": "Holds another part of that key"},
   "noor": {"name": "Noor", "role": "Security Architect", "about": "Sets the rules for software from outside, and for builds"},
   "omar": {"name": "Omar", "role": "Security Operations", "about": "Watches the records and responds to an attack"},
+  "paul": {"name": "Paul", "role": "Manager", "about": "Manages the teams, and owns the roles in the leave and expenses systems"},
+  "hana": {"name": "Hana", "role": "Human Resources", "about": "Keeps the HR records: who starts, who moves and who leaves"},
+  "dora": {"name": "Dora", "role": "Service Desk", "about": "Takes the call when somebody has lost their keys"},
+  "idris": {"name": "Idris", "role": "Identity Administrator", "about": "Runs the sign-in service, from a computer kept for that work"},
+  "zoe": {"name": "Zoe", "role": "New Starter", "about": "Starts today, once Hana has added the record"},
+  "vera": {"name": "Vera", "role": "Accountant", "about": "Works for a firm of accountants, a partner of ours"},
   "tom": {"name": "Tom", "role": "Supplier Engineer", "about": "Works for a supplier, and looks after the shop's server"},
   "kit": {"name": "Kit", "role": "Penetration Tester", "about": "Attacks the lab with permission, and reports what worked"},
   "lea": {"name": "Lea", "role": "Customer", "about": "Buys from the shop, from outside"}

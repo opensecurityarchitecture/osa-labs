@@ -113,6 +113,10 @@ def show():
 def down():
     run("docker", "rm", "-f", FIREWALL, fine=True)
     for name in run("docker", "network", "ls", "--filter", "label=osa.lab/zone", "--format", "{{.Name}}").split():
+        # A desk that somebody left open would keep its address, and the next lab would trip over it. What Compose runs is Compose's to end
+        there = run("docker", "ps", "-a", "--filter", f"network={name}", "--format", '{{.ID}} {{.Label "com.docker.compose.project"}}')
+        for desk in [line.split()[0] for line in there.splitlines() if len(line.split()) == 1]:
+            run("docker", "rm", "-f", desk, fine=True)
         run("docker", "network", "rm", name, fine=True)
 
 

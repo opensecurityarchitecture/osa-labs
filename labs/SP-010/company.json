@@ -1,0 +1,35 @@
+{
+  "roles": {
+    "staff": {"owner": "paul", "says": "Everybody who works here. Asks for leave, and sees their own days"},
+    "leave-approve": {"owner": "paul", "says": "Approves leave"},
+    "leave-admin": {"owner": "paul", "says": "Changes the settings of the leave system"},
+    "expenses-raise": {"owner": "paul", "says": "Claims expenses"},
+    "expenses-pay": {"owner": "paul", "says": "Pays claims"},
+    "expenses-admin": {"owner": "paul", "says": "Changes the settings of the expenses system"},
+    "expenses-look": {"owner": "paul", "says": "Reads the claims, for the accountants of our partner"},
+    "people-records": {"owner": "paul", "says": "Keeps the HR records"},
+    "service-desk": {"owner": "paul", "says": "Starts the replacement of a lost sign-in method"},
+    "approver": {"owner": "paul", "says": "Approves requests for the roles they own, and confirms who works for them"},
+    "identity-admin": {"owner": "noor", "says": "Administers the sign-in service", "from": "the setup"},
+    "customer": {"owner": "ines", "says": "Buys from the shop"}
+  },
+  "conflicts": [["expenses-raise", "expenses-pay", "whoever claims a payment may not make it"]],
+  "jobs": {
+    "Accountant": ["staff", "expenses-pay"],
+    "Human Resources": ["staff", "people-records"],
+    "Identity Administrator": ["staff", "identity-admin"],
+    "Manager": ["staff", "approver", "leave-approve"],
+    "Security Architect": ["staff", "approver"],
+    "Service Desk": ["staff", "service-desk"],
+    "Contractor": [],
+    "Customer": ["customer"],
+    "": ["staff"]
+  },
+  "kinds": {
+    "staff": {"source": "HR records", "basis": "the contract of employment"},
+    "contractor": {"source": "register of contractors", "basis": "the contract with the supplier"},
+    "customer": {"source": "customer registration", "basis": "the contract of sale"},
+    "partner": {"source": "the partner's own directory", "basis": "the contract with the partner"},
+    "workload": {"source": "register of workloads", "basis": "none needed, there is no personal data"}
+  }
+}

@@ -8,6 +8,7 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 | Lab | Pattern | Steps tested | Checks passed | Last run | Memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 58 of 58 | 2026-12-28 | 6 GB | 7 GB | 650 MB |
 | [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
 | [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-28 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
@@ -59,7 +60,7 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 ./lab up SP-058 SP-059     # starts SP-057, SP-058 and SP-059, in that order
 ./lab test                 # for each lab its own checks, then those of its pairs
 ./lab test SP-058          # the checks of one lab
-IN=SP-058 ./lab as ravi    # when a person has a desk in several labs, pick the lab
+IN=SP-058 ./lab as ravi    # when a person has a desk in several labs, pick the lab. For all of a lab's examples: export IN=SP-058
 ```
 
 `up` works out the set in four steps, whatever order you name the labs in:
@@ -78,20 +79,22 @@ The matrix reads from the row to the column: SP-058 requires SP-057, and SP-057 
 
 <!-- together -->
 
-|  | SP-028 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-028](labs/SP-028/) |  | runs beside | runs beside | requires | requires | runs beside | runs beside |
-| [SP-037](labs/SP-037/) | runs beside |  | runs beside | requires | runs beside | runs beside | runs beside |
-| [SP-040](labs/SP-040/) | runs beside | runs beside |  | runs beside | runs beside | runs beside | runs beside |
-| [SP-057](labs/SP-057/) | serves | serves | runs beside |  | serves | +9 checks | serves |
-| [SP-058](labs/SP-058/) | serves | runs beside | runs beside | requires |  | runs beside | runs beside |
-| [SP-059](labs/SP-059/) | runs beside | runs beside | runs beside | +9 checks | runs beside |  | runs beside |
-| [SP-071](labs/SP-071/) | runs beside | runs beside | runs beside | requires | runs beside | runs beside |  |
+|  | SP-010 | SP-028 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [SP-010](labs/SP-010/) |  | runs beside | runs beside | runs beside | requires | runs beside | runs beside | runs beside |
+| [SP-028](labs/SP-028/) | runs beside |  | runs beside | runs beside | requires | requires | runs beside | runs beside |
+| [SP-037](labs/SP-037/) | runs beside | runs beside |  | runs beside | requires | runs beside | runs beside | runs beside |
+| [SP-040](labs/SP-040/) | runs beside | runs beside | runs beside |  | runs beside | runs beside | runs beside | runs beside |
+| [SP-057](labs/SP-057/) | serves | serves | serves | runs beside |  | serves | +9 checks | serves |
+| [SP-058](labs/SP-058/) | runs beside | serves | runs beside | runs beside | requires |  | runs beside | runs beside |
+| [SP-059](labs/SP-059/) | runs beside | runs beside | runs beside | runs beside | +9 checks | runs beside |  | runs beside |
+| [SP-071](labs/SP-071/) | runs beside | runs beside | runs beside | runs beside | requires | runs beside | runs beside |  |
 
 ### Interfaces between labs
 
 | Lab | With | How | Interface | What it does there |
 | --- | --- | --- | --- | --- |
+| [SP-010](labs/SP-010/) | SP-057 | requires | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
 | [SP-028](labs/SP-028/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
 | [SP-028](labs/SP-028/) | SP-058 | requires | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 | [SP-037](labs/SP-037/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
@@ -144,10 +147,13 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | Address | Name | Lab | What answers |
 | --- | --- | --- | --- |
 | `203.0.113.30` | `public.lab.test` | SP-058 | A package registry on the internet, with good and bad packages (nginx) |
+| `203.0.113.40` | `partner.lab.test` | SP-010 | The firm of accountants, a partner with a sign-in service of its own |
+| `203.0.113.50` | `login.labs.test` | SP-010 | Kit's copy of the sign-in page, on an address that looks like ours |
 | `10.77.10.10` | `shop.lab.test` | SP-059 | Istio's entrance to the cluster |
 | `10.77.10.20` | `intake.lab.test` | SP-058 | The way in for packages: checksum, scan and approval |
 | `10.77.10.30` | `www.lab.test` | SP-040 | The public site (nginx) |
 | `10.77.10.31` | `payments.lab.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
+| `10.77.10.40` | `login.lab.test` | SP-010 | Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration |
 | `10.77.40.10` | `keys.lab.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
 | `10.77.40.20` | `identity.lab.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
 | `10.77.40.30` | `critical.lab.test` | SP-071 | Gitea, where a critical action is asked for and approved |
@@ -156,6 +162,8 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.40.50` | `directory.lab.test` | SP-037 | A tier 0 system, reached over SSH |
 | `10.77.40.60` | `access.lab.test` | SP-037 | The service that takes requests for access |
 | `10.77.40.70` | `tokens.lab.test` | SP-028 | The token service: a build job's statement for a credential that lasts minutes |
+| `10.77.40.81` | `sign-in-server.lab.test` | SP-010 | Keycloak itself, which only the door in front of it calls |
+| `10.77.40.90` | `people.lab.test` | SP-010 | The people service: accounts, roles, approvals and reviews |
 | `10.77.50.40` | `broker.lab.test` | SP-037 | OpenSSH: the jump host that records each session |
 | `10.77.50.60` | `emergency.lab.test` | SP-037 | The workstation beside the safe, for emergency accounts |
 | `10.77.30.10` | `db.lab.test` | SP-057 | PostgreSQL: the records |
@@ -166,10 +174,14 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.20.40` | `gateway.lab.test` | SP-040 | TLS in front of the old controller (nginx) |
 | `10.77.20.50` | `server-1.lab.test` | SP-037 | A tier 1 system, reached over SSH |
 | `10.77.20.60` | `production.lab.test` | SP-028 | Production, which runs what the pipeline deployed |
+| `10.77.20.70` | `hr.lab.test` | SP-010 | The HR system, the source of every employee account |
+| `10.77.20.80` | `leave.lab.test` | SP-010 | The leave system |
+| `10.77.20.90` | `expenses.lab.test` | SP-010 | The expense claims |
 | `10.77.70.50` | `laptop-1.lab.test` | SP-037 | A tier 2 system, reached over SSH |
 | `10.77.110.10` | `controller.lab.test` | SP-040 | An old controller that speaks RSA only |
 | `10.77.60.20` | `oversight.lab.test` | SP-071 | The program that compares rights with what was approved |
 | `10.77.60.40` | `recordings.lab.test` | SP-037 | The store for session recordings |
+| `10.77.60.50` | `identity-watch.lab.test` | SP-010 | The program that reads the sign-in records and raises alerts |
 
 <!-- end -->
 

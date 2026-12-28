@@ -1,0 +1,134 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-010 Identity Management
+
+One place where identities begin and end. The HR record makes an account, gives it the roles of the job and closes it everywhere on the last day. People sign in once, with a passkey, and each application checks the answer and decides for itself.
+
+It builds [SP-010 Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) with Keycloak, PostgreSQL, nginx and SPIRE.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 6 GB of memory and 7 GB of free disk. The first download is about 650 MB.
+
+```
+./lab install SP-010
+./lab up SP-010
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## Requires
+
+`./lab up SP-010` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-010` runs this lab's alone.
+
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Hana | Human Resources | `./lab as hana` | Hire somebody, give them another job, and end a contract |
+| Paul | Manager | `./lab as paul` | Approve access for the roles in the applications, confirm who lost their keys, and review who may do what |
+| Noor | Security Architect | `./lab as noor` | Approve access for security, and read the register of every identity |
+| Dora | Service Desk | `./lab as dora` | Start the replacement of a lost sign-in method, and no more than that |
+| Ana | Developer | `./lab as ana` | Ask for leave, and ask for more access |
+| Ravi | Developer | `./lab as ravi` | The same |
+| Zoe | New Starter | `./lab as zoe` | The same, once Hana has made the record |
+| Idris | Identity Administrator | `./lab as idris` | Change the sign-in service, from the administrators' zone and with both keys. The private halves of the signing keys stay hidden here too |
+| Omar | Security Operations | `./lab as omar` | Read what the watch found, and take the case |
+| Vera | Accountant | `./lab as vera` | Sign in at the firm of accountants, and read the expense claims with that |
+| Kit | Penetration Tester | `./lab as kit` | Put up a copy of the sign-in page, on an address that looks like ours |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The desk | `office, on every desk` | The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there |
+| Sign-in | `https://login.lab.test:8443` | Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone |
+| Who has what, and why | `~/.osa-labs/evidence/sp-010/people.jsonl` | Each account made and closed, and each role given and taken away, with the reason |
+| Sign-ins and changes | `~/.osa-labs/evidence/sp-010/sign-ins.jsonl` | What the sign-in service recorded, with the person and the address |
+| Alerts | `~/.osa-labs/evidence/sp-010/alerts.jsonl` | A new partner, a new signing key, a change to how people sign in, and a watch that sees nothing |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `for p in hana paul dora idris; do ./lab as $p office enrol; done` | A passkey on each device and a spare key, made with the code that came to each phone |
+| `./lab as hana office hire zoe Developer paul` | A new HR record. The account follows by itself |
+| `sleep 2; ./lab as zoe office enrol && ./lab as zoe office open leave` | Zoe is in the leave system. Look at `"roles"`: only `staff` |
+| `./lab as zoe office ask expenses-raise "I travel to the customers" 30 && ./lab as paul office approve last` | A role for 30 days, with the reason and the approver on record |
+| `./lab as zoe office ask expenses-pay "I could pay them as well"` | A refusal: whoever claims a payment may not make it |
+| `AWAY=1 WITH=device ./lab as zoe office open expenses` | A refusal. From outside it takes the second key as well |
+| `(./lab as kit timeout 25 relay > /dev/null 2>&1 &); sleep 6; ./lab as zoe office visit https://login.labs.test:8443/` | The page is a perfect copy, and the passkey belongs to another address |
+| `./lab as dora office reset zoe && ./lab as paul office confirm zoe` | A code on Zoe's registered phone, after the manager's yes |
+| `./lab as idris office trust firm https://firm.example; sleep 9; ./lab as omar office alerts \| grep -v GROUP \| tail -1; ./lab as idris office distrust firm > /dev/null` | An alert within seconds, with the name of whoever did it |
+| `./lab as zoe office enrol && ./lab as zoe office open leave > /dev/null && ./lab as hana office end zoe > /dev/null && ./lab as zoe office open leave` | The session has ended, the account is closed, and the sign-in service no longer knows Zoe's passkey |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Users | `login.lab.test` | 8443 | People sign in |
+| Outside | `login.lab.test` | 8443 | People sign in from outside, and the partner's people come back from their own sign-in service |
+| Administration | `login.lab.test` | 8443 | Identity administrators sign in like everybody else |
+| Applications | `login.lab.test` | 8443 | Applications exchange a code for the user's identity, and read the public keys |
+| `people.lab.test` | `login.lab.test` | 8443 | The people service signs people in as well |
+| Administration | `login.lab.test` | 8444 | Identity administrators change the sign-in service, from their own zone alone |
+| `people.lab.test` | `login.lab.test` | 8444 | The people service makes accounts, gives roles and closes accounts |
+| `identity-watch.lab.test` | `login.lab.test` | 8444 | The watch reads each sign-in and each change |
+| `identity-watch.lab.test` | `login.lab.test` | 8443 | The watch signs in with its own key |
+| `login.lab.test` | `sign-in-server.lab.test` | 8443 | The door passes on what it lets in |
+| `sign-in-server.lab.test` | `leave.lab.test` | 8443 | The sign-in service says that a session has ended |
+| `sign-in-server.lab.test` | `expenses.lab.test` | 8443 | The same |
+| `sign-in-server.lab.test` | `hr.lab.test` | 8443 | The same |
+| `sign-in-server.lab.test` | `partner.lab.test` | 8443 | The sign-in service exchanges the partner's code for the identity of its employee |
+| `hr.lab.test` | `people.lab.test` | 8443 | Each change in the HR records |
+| `people.lab.test` | `leave.lab.test` | 8443 | Accounts opened and closed, by SCIM |
+| `people.lab.test` | `expenses.lab.test` | 8443 | The same |
+| `people.lab.test` | `hr.lab.test` | 8443 | The people service ends the sessions of somebody whose access changed |
+| Users | `leave.lab.test` | 8443 | People ask for leave |
+| Users | `expenses.lab.test` | 8443 | People claim expenses |
+| Users | `hr.lab.test` | 8443 | Human resources keep the records |
+| Users | `people.lab.test` | 8443 | People ask for access, and owners approve and review it |
+| Administration | `people.lab.test` | 8443 | Identity administrators make their own keys, and read the register |
+| Users | `login.labs.test` | 8443 | A link in a message takes people to Kit's copy of the sign-in page |
+| Outside | `expenses.lab.test` | 8443 | Staff on the road and the accountants. The application checks every request itself |
+
+## What is tested
+
+The last run was on 2026-12-28: 58 of 58 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| Protect the identity platform | in part | A hardware module for the signing keys, and a second person for each change |
+| Set a source per identity type | in full |  |
+| Create accounts from HR records | in full |  |
+| Verify the person's identity | not tested | Identity proofing with a liveness check, which needs a camera and a person |
+| Issue a sign-in method | in part | The same with a browser and a hardware key. A program that keeps the browser's rules stands in here |
+| Approve extra access | in full |  |
+| Single sign-on | in part | Risk from the device itself, such as a missing update |
+| Accept a partner's sign-in | in full |  |
+| Confirm the user's identity | in full |  |
+| Authorise each request | in full |  |
+| Update access on a job change | in full |  |
+| Close the account everywhere | in full |  |
+| Replace a lost sign-in method | in part | The telephone call itself. A file stands in for the phone |
+| Review access rights | in full |  |
+| Report sign-ins and changes | in part | The SIEM, which SP-031's lab will bring |
+| Restore the directory | in part | Kerberos and its krbtgt key, which a directory from Microsoft has. A copy on a medium of its own |
+
+## Good to know
+
+- Roles, owners, conflicts and what each job brings are in `company.json`. Change them there, and run `./lab up SP-010` again.
+- The setup of the sign-in service has a key of its own, in `~/.osa-labs/sign-in/setup`. In production, keep that key with two custodians, as in SP-057.
+- A code for somebody new lasts a week, and one after a reset lasts 15 minutes. If nobody made their keys in the first week, build the lab again.
+- Every program here signs in with a certificate or a signed statement. The only password in the lab is the code on the phone, and it goes as soon as the passkeys are there.
+- Two things end a session here. The sign-in service tells each application, and so does the people service. The second is needed: when a sign-in code is used twice, Keycloak takes that application out of the person's session, and then doesn't tell it of a sign-out.
