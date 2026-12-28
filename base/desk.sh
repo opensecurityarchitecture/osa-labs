@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Signs in as one of the people in a lab on the lab network, from the zone where that person works.
+# With a command it runs that, and without one it opens a shell. A person's "desk" in guide.json says which:
+#   keys        the key service's own tool, signed in with that person's certificate. AREA picks another area of the key service
+#   custodian   the same tool with one part of the opening key, in /part, and nobody signed in
+#   app         a container among the applications that no team has registered
+set -euo pipefail
+LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
+read -r DESK PART <<<"$(python3 "$ROOT/base/guide.py" desk "$(basename "$LAB")" "$WHO")"
+AT=(docker run --rm -i -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
+[ $# -gt 0 ] || { echo "You are $WHO. Leave with: exit" >&2; set -- sh; }
+BAO=$(sed -n 's/^ *image: //p' "$ROOT/services/keys/compose.yaml")
+ADMIN=(--network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -e HOME=/tmp -e BAO_ADDR=https://keys.lab.test:8200 -e BAO_CACERT=/ca.pem -v "$KEYS/certs/ca.pem:/ca.pem:ro" --entrypoint sh)
+SIGN_IN=$(cat <<'EOF'
+BAO_TOKEN=$(bao login -method=cert -token-only -client-cert=/me.pem -client-key=/me-key.pem name="$0") || exit 1
+export BAO_TOKEN; exec "$@"
+EOF
+)
+case $DESK in
+  keys) exec "${AT[@]}" "${ADMIN[@]}" -e "BAO_NAMESPACE=${AREA-workloads}" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "$BAO" -c "$SIGN_IN" "$WHO" "$@" ;;
+  custodian) exec "${AT[@]}" "${ADMIN[@]}" -v "$KEYS/custodians/$PART:/part:ro" "$BAO" -c 'exec "$@"' sh "$@" ;;
+  app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
+  *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
+esac

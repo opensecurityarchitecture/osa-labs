@@ -1,0 +1,41 @@
+# The identity service: SPIRE proves where a workload runs and gives it an identity that lasts minutes.
+name: osa-identity
+x-part: &part
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  issuer:
+    <<: *part
+    image: ghcr.io/spiffe/spire-server:1.17.0@sha256:1bce841998c45ed3a826056f4d388aa3efa51bd199a5ccf783d337c75ffa2778
+    command: [-config, /lab/server.conf]
+    user: "${LAB_UID}:${LAB_GID}"
+    volumes:
+      - ./server.conf:/lab/server.conf:ro
+      - ${LAB_HOME}/identity/issuer:/keys:ro
+      - ${LAB_HOME}/identity/data:/data
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    tmpfs: ["/tmp:mode=1777"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.20"}}
+  # The agent sees every process of this machine and asks Docker about each. Docker's socket is as good as root here.
+  agent:
+    <<: *part
+    image: ghcr.io/spiffe/spire-agent:1.17.0@sha256:c4d41fa99d607d9dfc9c176fc461bbdf4afc980252a15958bb666ba477ac5221
+    command: [-config, /lab/agent.conf]
+    user: "0:0"
+    cap_add: [DAC_READ_SEARCH, SYS_PTRACE]
+    pid: host
+    volumes:
+      - ./agent.conf:/lab/agent.conf:ro
+      - ${LAB_HOME}/identity/machine:/keys:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - socket:/run/spire
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    tmpfs: [/tmp, /data]
+    networks: [apps]
+volumes:
+  socket: {name: osa-identity-socket}
+networks:
+  shared: {name: osa-shared, external: true}
+  apps: {name: osa-apps, external: true}

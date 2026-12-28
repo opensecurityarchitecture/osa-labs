@@ -1,0 +1,21 @@
+# The key service: OpenBao keeps keys and passwords, gives them to one identity at a time, and records each use.
+name: osa-keys
+services:
+  keys:
+    image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    entrypoint: [bao, server, -config=/lab/keys.hcl]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    volumes:
+      - ./keys.hcl:/lab/keys.hcl:ro
+      - ${LAB_HOME}/keys-service/certs:/lab/certs:ro
+      - ${LAB_HOME}/keys-service/data:/data
+      - ${LAB_HOME}/evidence/keys:/evidence
+      - ${LAB_HOME}/network/hosts:/etc/hosts:ro
+    tmpfs: [/tmp]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.10"}}
+networks:
+  shared: {name: osa-shared, external: true}

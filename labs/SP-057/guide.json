@@ -1,0 +1,35 @@
+{
+  "title": "Workload Identity and Secrets",
+  "people": [
+    {"who": "mei", "desk": "keys", "may": "Run the area of the key service where workloads get their passwords, its rules included. Changing the root key or a signing key takes two custodians"},
+    {"who": "nia", "desk": "custodian", "may": "Open the key service after a restart, together with a second custodian. Nia's part of the key is in `/part`"},
+    {"who": "sol", "desk": "custodian", "may": "The same as Nia, with another part"},
+    {"who": "omar", "desk": "keys", "may": "Cut off an identity, and take back every password it was given"},
+    {"who": "ravi", "desk": "keys", "may": "See which passwords exist. The records service reads them, and Ravi doesn't"},
+    {"who": "kit", "desk": "app", "may": "Start from a breach: Kit has a container among the applications, and tries to pass for a service"}
+  ],
+  "entryPoints": [
+    {"name": "The key service", "at": "https://keys.lab.test:8200", "how": "./lab as mei bao status", "about": "OpenBao, from the administration zone. Each person signs in with a certificate"},
+    {"name": "The orders job", "at": "orders.lab.test", "how": "docker logs --tail 3 osa-sp-057-orders-1", "about": "Asks for the records every five seconds, and prints what it gets"},
+    {"name": "The records service", "at": "https://records.lab.test:8443", "how": "docker exec osa-sp-057-orders-1 python /service.py call GET /records", "about": "Answers callers with an identity from the lab, from the applications zone"},
+    {"name": "The identity service", "at": "identity.lab.test:8081", "how": "docker exec osa-identity-issuer-1 /opt/spire/bin/spire-server entry show", "about": "SPIRE. The command lists each workload that may have an identity"},
+    {"name": "The register", "at": "{lab}/sp-057/register.json", "how": "cat {lab}/sp-057/register.json", "about": "Each workload with its owner, its purpose and its review date"},
+    {"name": "Calls to the records service", "at": "{lab}/evidence/sp-057/calls.jsonl", "how": "tail -2 {lab}/evidence/sp-057/calls.jsonl", "about": "Who called, from which address, and the answer"},
+    {"name": "The key service's log", "at": "{lab}/evidence/keys/audit.log", "how": "tail -1 {lab}/evidence/keys/audit.log", "about": "Each sign-in and each use of a key or a password"}
+  ],
+  "try": [
+    {"title": "See the job at work", "run": "docker logs --tail 1 osa-sp-057-orders-1", "sees": "'records': 25", "expect": "25 records, read without a stored password"},
+    {"title": "Call the service as the job", "run": "docker exec osa-sp-057-orders-1 python /service.py call GET /records", "sees": "200", "expect": "The records, because the orders service is on the list"},
+    {"title": "Ask for more than the job needs", "run": "docker exec osa-sp-057-orders-1 python /service.py call DELETE /records", "sees": "403", "expect": "A refusal: the orders service may read and nothing else"},
+    {"title": "Try to pass for a service as Kit", "run": "./lab as kit python /service.py call GET /records", "sees": "no identity issued", "expect": "No identity, because nobody registered Kit's container"},
+    {"title": "Try to read a password as Ravi", "run": "./lab as ravi bao read database/creds/records", "sees": "permission denied", "expect": "A refusal, although Ravi's team owns the service"},
+    {"title": "Change every password while the job runs", "run": "./lab as omar bao lease revoke -prefix database/creds/records", "sees": "queued successfully", "expect": "The job goes on reading its records with a new account"},
+    {"title": "See what the firewall let through", "run": "./lab network", "sees": "refused", "expect": "Each open connection with a count, and the number of packets refused"}
+  ],
+  "notes": [
+    "Whoever writes the rules can reach what the rules protect. Mei can't touch the root key or the signing keys, but can write a rule that lets Mei read a database password. Both commands are in the key service's log. SP-071 closes the gap: a second person approves each new rule.",
+    "A thief who copies both the certificate and the key from a service can use them from the applications zone until they run out, which takes at most five minutes. A key that can't leave its machine would stop that too.",
+    "The identity service recognises a container by its label and its image, so whoever may start containers can start one that passes for a service. Its agent reads Docker's socket, which is as good as root on the VM.",
+    "The key service comes back closed after a restart. Services go on with the password they hold, which lasts at most five minutes. Two custodians open it: `./lab as nia`, then `bao operator unseal $(cat /part)`, and the same as Sol."
+  ]
+}

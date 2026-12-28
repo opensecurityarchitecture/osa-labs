@@ -1,0 +1,5 @@
+{
+  "builds": "Two services without a stored password: a job that reads customer records, and the service that holds them. Each proves who it is with an identity that lasts five minutes, and the database account lasts as long.",
+  "software": ["OpenBao", "SPIRE", "PostgreSQL"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "5 GB", "download": "350 MB"}
+}
