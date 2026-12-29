@@ -31,7 +31,7 @@ services:
     <<: *program
     command: [python, -Bu, /people.py]
     labels: {osa.lab/service: people}
-    environment: {APP: people, SIGN_IN: "https://login.lab.test:8444"}
+    environment: {APP: people, SIGN_IN: "https://login.osa.test:8444"}
     volumes: [*lab, *hosts, *identity, "./company.json:/company.json:ro", "${LAB_HOME}/sp-010/keys/people:/keys:ro", "${LAB_HOME}/sp-010/state/people:/state", "${LAB_HOME}/sp-010/phones:/phones",
       "${LAB_HOME}/sp-010/registers:/registers:ro", "${LAB_HOME}/evidence/sp-010:/evidence"]
     networks: {shared: {ipv4_address: "${LAB_NET}.40.90"}}
@@ -50,7 +50,7 @@ services:
   watch:
     <<: *program
     command: [python, -Bu, /watch.py]
-    environment: {SIGN_IN: "https://login.lab.test:8444", SILENT_AFTER: "15"}
+    environment: {SIGN_IN: "https://login.osa.test:8444", SILENT_AFTER: "15"}
     volumes: [*lab, *hosts, "${LAB_HOME}/sp-010/keys/watch:/keys:ro", "${LAB_HOME}/evidence/sp-010:/evidence"]
     networks: {security: {ipv4_address: "${LAB_NET}.60.50"}}
   partner:                                              # a firm of accountants, with a sign-in service of its own

@@ -121,7 +121,7 @@ class Browser:
             if self.until and url.startswith(self.until):
                 return 0, url, ""
             request = urllib.request.Request(url, data=urllib.parse.urlencode(form).encode() if form is not None else None, headers={"Accept": "text/html, */*;q=0.5"})
-            through = self.firm if urllib.parse.urlsplit(url).hostname == "partner.lab.test" else self.opener
+            through = self.firm if urllib.parse.urlsplit(url).hostname == "partner.osa.test" else self.opener
             try:
                 with through.open(request, timeout=30) as answer:
                     return answer.status, url, answer.read().decode(errors="replace")

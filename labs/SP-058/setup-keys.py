@@ -12,7 +12,7 @@ TRUST.load_cert_chain("/keys/people/mei.pem", "/keys/people/mei-key.pem")
 
 
 def call(method, path, body=None, token=None, fine=()):
-    request = urllib.request.Request("https://keys.lab.test:8200/v1/" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+    request = urllib.request.Request("https://keys.osa.test:8200/v1/" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                      headers={"X-Vault-Namespace": "workloads", **({"X-Vault-Token": token} if token else {})})
     try:
         with urllib.request.urlopen(request, context=TRUST, timeout=15) as answer:
@@ -28,7 +28,7 @@ if "release-signer" not in call("GET", "auth/cert/certs?list=true", token=mei)["
     call("POST", "sys/mounts/transit", {"type": "transit"}, mei, fine=(400,))
     call("POST", "transit/keys/release", {"type": "ecdsa-p384"}, mei)
     call("POST", "sys/policies/acl/release-signer", {"policy": 'path "transit/keys/release" { capabilities = ["read"] }\npath "transit/sign/release" { capabilities = ["update"] }\npath "transit/sign/release/*" { capabilities = ["update"] }'}, mei)
-    call("POST", "auth/cert/certs/release-signer", {"certificate": pathlib.Path("/keys/certs/identity-root.pem").read_text(), "allowed_uri_sans": ["spiffe://lab.test/release-signer"],
+    call("POST", "auth/cert/certs/release-signer", {"certificate": pathlib.Path("/keys/certs/identity-root.pem").read_text(), "allowed_uri_sans": ["spiffe://osa.test/release-signer"],
                                                     "token_policies": ["release-signer"], "token_ttl": "2m", "token_max_ttl": "2m"}, mei)
 got = call("GET", "transit/keys/release", token=mei)["data"]
 pathlib.Path("/out/release.pub").write_text(got["keys"][str(got["latest_version"])]["public_key"].strip() + "\n")

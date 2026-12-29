@@ -27,7 +27,7 @@ from common import API, CODE, Caller, Refused, plain
 
 me = Caller("/me.pem", "/me-key.pem")
 REPO, RELEASES = "shop/price-list", CODE + "api/packages/shop/generic/price-list/"
-INTAKE, TILL = "https://intake.lab.test:8443/", "https://till.lab.test:8443/"
+INTAKE, TILL = "https://intake.osa.test:8443/", "https://till.osa.test:8443/"
 
 
 def number(version):

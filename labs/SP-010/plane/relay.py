@@ -10,7 +10,7 @@ import urllib.parse
 from common import serve
 from device import Browser
 
-REAL, COPY = "login.lab.test", "login.labs.test"
+REAL, COPY = "login.osa.test", "login.labs.test"
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
             status, at, page = behind.load(f"https://{REAL}:8443{call.path}?{urllib.parse.urlencode(call.query)}", call.body)
         else:
             behind.cookies.clear()
-            status, at, page = behind.load("https://expenses.lab.test:8443/")
+            status, at, page = behind.load("https://expenses.osa.test:8443/")
         print("Kit is in" if at.startswith("https://expenses.") and status == 200 else f"somebody is at {call.path[:60]}, and the real page says {status}", flush=True)
         # With --rename the page asks for a passkey of the copy's own address. Without it, the page asks for ours
         return status, page.replace(REAL, COPY) if "--rename" in sys.argv else page.replace(f"https://{REAL}", f"https://{COPY}"), {"Content-Type": "text/html"}

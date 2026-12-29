@@ -30,9 +30,9 @@ def on_the_machine(*path, body=None):
     """Asks the key service as the cluster's own machine does, with its certificate."""
     c = "/etc/osa-lab/kms"
     curl = ["docker", "exec", "-i", NODE, "curl", "-s", "-m", "8", "--cacert", f"{c}/ca.pem", "--cert", f"{c}/cluster.pem", "--key", f"{c}/cluster-key.pem"]
-    token = json.loads(run(*curl, "-d", '{"name": "cluster"}', "https://keys.lab.test:8200/v1/auth/cert/login"))["auth"]["client_token"]
+    token = json.loads(run(*curl, "-d", '{"name": "cluster"}', "https://keys.osa.test:8200/v1/auth/cert/login"))["auth"]["client_token"]
     ask = "\n".join([f'header = "X-Vault-Token: {token}"', *([f"data = {json.dumps(json.dumps(body))}"] if body else [])])
-    return run(*curl, "-K", "-", f"https://keys.lab.test:8200/v1/{'/'.join(path)}", stdin=ask)
+    return run(*curl, "-K", "-", f"https://keys.osa.test:8200/v1/{'/'.join(path)}", stdin=ask)
 
 
 def readable():

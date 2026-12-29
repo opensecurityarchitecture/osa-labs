@@ -3,9 +3,9 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-028; E=$LAB_HOME/evidence/sp-028; BELOW=$ROOT/labs/SP-058; export KEYS
 . "$ROOT/services/certs.sh"; mkdir -p "$L"/{tokens,tokens-state,production,state} "$E"/{gate,tokens,production,archive}
-cert "$KEYS/people/ines" ines clientAuth DNS:ines.people.lab.test
-cert "$L/tokens/tokens" tokens.lab.test serverAuth DNS:tokens.lab.test
-cert "$L/production/production" production.lab.test serverAuth DNS:production.lab.test
+cert "$KEYS/people/ines" ines clientAuth DNS:ines.people.osa.test
+cert "$L/tokens/tokens" tokens.osa.test serverAuth DNS:tokens.osa.test
+cert "$L/production/production" production.osa.test serverAuth DNS:production.osa.test
 docker run --rm --network osa-admin -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$KEYS/certs:/keys/certs:ro" -v "$KEYS/people:/keys/people:ro" \
   -v "$HERE/setup-keys.py:/setup.py:ro" "$LAB_PYTHON" python /setup.py
 out=$(docker build -q -t osa-pipeline:lab "$HERE/plane" 2>&1) || { echo "$out" | tail -5; exit 1; }

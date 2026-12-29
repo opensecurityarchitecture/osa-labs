@@ -3,11 +3,11 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-058; E=$LAB_HOME/evidence/sp-058; export KEYS
 . "$ROOT/services/certs.sh"; mkdir -p "$L"/{public,supplier,intake,door,till,state,out,maker} "$L"/join/{code,builder} "$E/door"
-cert "$KEYS/people/noor" noor clientAuth DNS:noor.people.lab.test
-cert "$L/public/public" public.lab.test serverAuth DNS:public.lab.test
-cert "$L/intake/intake" intake.lab.test serverAuth DNS:intake.lab.test
-cert "$L/till/till" till.lab.test serverAuth DNS:till.lab.test
-cert "$L/door/code" code.lab.test serverAuth DNS:code.lab.test; cat "$C/ca.pem" "$C/identity-root.pem" > "$L/door/clients.pem"
+cert "$KEYS/people/noor" noor clientAuth DNS:noor.people.osa.test
+cert "$L/public/public" public.osa.test serverAuth DNS:public.osa.test
+cert "$L/intake/intake" intake.osa.test serverAuth DNS:intake.osa.test
+cert "$L/till/till" till.osa.test serverAuth DNS:till.osa.test
+cert "$L/door/code" code.osa.test serverAuth DNS:code.osa.test; cat "$C/ca.pem" "$C/identity-root.pem" > "$L/door/clients.pem"
 # A made-up supplier: an update with its signature, its parts list and a note on known flaws. A second one was altered after it was signed.
 if [ ! -f "$L/supplier.pub" ]; then
   M=$L/maker; openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out "$M/key.pem" 2>/dev/null
@@ -39,7 +39,7 @@ dc() { docker compose -f "$HERE/compose.yaml" "$@"; }
 out=$(dc up -d --quiet-pull code public 2>&1) || { echo "$out" | tail -3; exit 1; }
 g() { dc exec -T code gitea admin user "$@" </dev/null; }
 for _ in $(seq 60); do g list >/dev/null 2>&1 && break; sleep 0.5; done
-g list 2>/dev/null | grep -w setup >/dev/null || g create --username setup --email setup@lab.test --random-password --must-change-password=false --admin >/dev/null
+g list 2>/dev/null | grep -w setup >/dev/null || g create --username setup --email setup@osa.test --random-password --must-change-password=false --admin >/dev/null
 docker run --rm --network container:osa-sp-058-code-1 -v "$HERE/seed:/seed:ro" -v "$HERE/plane/rules.json:/rules.json:ro" -v "$HERE/setup.py:/setup.py:ro" "$LAB_PYTHON" python /setup.py
 out=$(dc up -d 2>&1) || { echo "$out" | tail -3; exit 1; }
 for s in intake signer till; do

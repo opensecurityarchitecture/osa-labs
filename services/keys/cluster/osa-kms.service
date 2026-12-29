@@ -3,6 +3,6 @@ Description=Asks the key service to wrap and unwrap the key of the cluster's dat
 StartLimitIntervalSec=0
 [Service]
 # The machine gets its place on the lab network a moment after it starts. The helper waits for that itself, so that the machine's own start goes on.
-ExecStart=/bin/sh -c 'mkdir -p /run/osa-kms; until ip route get LABNET.40.10 | grep -q "via LABNET.20.1 "; do sleep 0.2; done; grep -q keys.lab.test /etc/hosts || echo "LABNET.40.10 keys.lab.test" >> /etc/hosts; exec /etc/osa-lab/kms/vault-kubernetes-kms -vault-address https://keys.lab.test:8200 -vault-ca-cert /etc/osa-lab/kms/ca.pem -auth-method cert -cert-role cluster -cert-file /etc/osa-lab/kms/cluster.pem -cert-key /etc/osa-lab/kms/cluster-key.pem -transit-key cluster -socket unix:///run/osa-kms/kms.sock -force-socket-overwrite -disable-v1 -health-port 8099'
+ExecStart=/bin/sh -c 'mkdir -p /run/osa-kms; until ip route get LABNET.40.10 | grep -q "via LABNET.20.1 "; do sleep 0.2; done; grep -q keys.osa.test /etc/hosts || echo "LABNET.40.10 keys.osa.test" >> /etc/hosts; exec /etc/osa-lab/kms/vault-kubernetes-kms -vault-address https://keys.osa.test:8200 -vault-ca-cert /etc/osa-lab/kms/ca.pem -auth-method cert -cert-role cluster -cert-file /etc/osa-lab/kms/cluster.pem -cert-key /etc/osa-lab/kms/cluster-key.pem -transit-key cluster -socket unix:///run/osa-kms/kms.sock -force-socket-overwrite -disable-v1 -health-port 8099'
 Restart=always
 RestartSec=2

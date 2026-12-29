@@ -23,7 +23,7 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 ## People
 
@@ -44,7 +44,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The critical workstation | `https://critical.lab.test:8443` | The command `critical` asks for a change, shows it, approves it and undoes it |
+| The critical workstation | `https://critical.osa.test:8443` | The command `critical` asks for a change, shows it, approves it and undoes it |
 | The records | `~/.osa-labs/evidence/sp-071/oversight/records.jsonl` | What the workflow was about to do, for whom, who approved it, and how it ended |
 | Calls to the duty analyst | `~/.osa-labs/evidence/sp-071/oversight/alerts.jsonl` | Refused attempts, new paths to a critical right, and rights used outside the workflow |
 | Paths to a critical right | `~/.osa-labs/evidence/sp-071/oversight/paths.json` | Who holds such a right, by which path, and whether the register lists it. Written every five seconds |
@@ -69,10 +69,10 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Administration | `critical.lab.test` | 8443 | The critical administrator asks for a change, and the system's owner approves it |
-| `critical-workflow.lab.test` | `oversight.lab.test` | 8443 | The workflow writes down what it is about to do before it does it |
-| `oversight.lab.test` | `keys.lab.test` | 8200 | The oversight zone reads who holds which right |
-| `oversight.lab.test` | `critical.lab.test` | 8443 | The oversight zone reads the register of critical roles |
+| Administration | `critical.osa.test` | 8443 | The critical administrator asks for a change, and the system's owner approves it |
+| `critical-workflow.osa.test` | `oversight.osa.test` | 8443 | The workflow writes down what it is about to do before it does it |
+| `oversight.osa.test` | `keys.osa.test` | 8200 | The oversight zone reads who holds which right |
+| `oversight.osa.test` | `critical.osa.test` | 8443 | The oversight zone reads the register of critical roles |
 | Users | Nothing |  | Everyday computers. They reach neither the key service nor the workflow |
 
 ## What is tested

@@ -14,7 +14,7 @@ from pathlib import Path
 from common import No, serve
 from keycloak import plainly, signed
 
-ME, codes = "https://partner.lab.test:8443", {}
+ME, codes = "https://partner.osa.test:8443", {}
 
 
 def answer(call):
@@ -22,7 +22,7 @@ def answer(call):
         if not call.person:
             raise No(401, "the accountants don't know you")
         q, code = call.query, secrets.token_urlsafe(32)
-        if (q["client_id"], q["redirect_uri"]) != ("osa-labs", "https://login.lab.test:8443/realms/lab/broker/partner/endpoint"):
+        if (q["client_id"], q["redirect_uri"]) != ("osa-labs", "https://login.osa.test:8443/realms/lab/broker/partner/endpoint"):
             raise No(400, "the accountants vouch for their people to OSA labs, and to nobody else")
         codes[code] = {**q, "who": call.person, "until": time.time() + 60}
         return 302, None, {"Location": q["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code, "state": q["state"]})}

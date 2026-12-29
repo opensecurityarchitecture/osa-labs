@@ -7,7 +7,7 @@ import sys
 import urllib.error
 import urllib.request
 
-URL = "https://production.lab.test:8443/"
+URL = "https://production.osa.test:8443/"
 trust = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
 
 

@@ -1,0 +1,50 @@
+{
+  "administrator-rights": {
+    "technique": "T1098.007",
+    "source": "billing, laptop-2",
+    "owner": "mei",
+    "kept": "12 months"
+  },
+  "password-file": {
+    "technique": "T1003.008",
+    "source": "laptop-2, billing",
+    "owner": "omar",
+    "kept": "12 months"
+  },
+  "source-silent": {
+    "technique": "T1562.001",
+    "source": "every source",
+    "owner": "mei",
+    "kept": "12 months"
+  },
+  "company-account": {
+    "technique": "T1078.002",
+    "source": "the console",
+    "owner": "omar",
+    "kept": "12 months"
+  },
+  "rule-edit": {
+    "technique": "T1562.001",
+    "source": "the console",
+    "owner": "yara",
+    "kept": "12 months"
+  },
+  "archive-tampering": {
+    "technique": "T1070",
+    "source": "the archive",
+    "owner": "omar",
+    "kept": "12 months"
+  },
+  "order-refused": {
+    "technique": "T1489",
+    "source": "the isolation controls",
+    "owner": "omar",
+    "kept": "12 months"
+  },
+  "test-event": {
+    "technique": "none, a test of the platform",
+    "source": "platform-watch",
+    "owner": "mei",
+    "kept": "12 months"
+  }
+}

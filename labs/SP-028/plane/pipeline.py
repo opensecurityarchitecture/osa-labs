@@ -28,7 +28,7 @@ from common import API, Caller, Refused, plain
 
 me = Caller("/me.pem", "/me-key.pem")
 REPO, REPOS = "shop/infrastructure", ("shop/infrastructure", "shop/price-list")
-PRODUCTION, TOKENS = "https://production.lab.test:8443/", "https://tokens.lab.test:8443/"
+PRODUCTION, TOKENS = "https://production.osa.test:8443/", "https://tokens.osa.test:8443/"
 
 
 def propose(why, *changes):

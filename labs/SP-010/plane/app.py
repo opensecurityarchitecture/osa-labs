@@ -17,7 +17,7 @@ from keycloak import LOGIN, REALM, Refused, plainly, send, signed
 from tokens import genuine
 
 APP = os.environ["APP"]
-ME, OIDC = f"https://{APP}.lab.test:8443", f"{LOGIN}/realms/{REALM}/protocol/openid-connect"
+ME, OIDC = f"https://{APP}.osa.test:8443", f"{LOGIN}/realms/{REALM}/protocol/openid-connect"
 RULES = json.loads(Path("/apps.json").read_text())[APP]   # which role may make which call. What isn't there is refused
 STATE, LOG = Path(f"/state/{APP}-accounts.json"), f"/evidence/{APP}.jsonl"
 HOLDS = APP in ("leave", "expenses")   # these keep accounts of their own

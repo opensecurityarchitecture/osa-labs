@@ -62,7 +62,7 @@ def crypto(who, *cmd):
 def client(zone, host, *more, files=()):
     """OpenSSL in a container of its own, in any zone. Kit's laptop, when the zone isn't one where Kit belongs."""
     out = run("docker", "run", "--rm", "--network", f"osa-{zone}", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/served/trust.pem:/served/trust.pem:ro",
-              *(x for f in files for x in ("-v", f)), "osa-crypto:lab", "python", "-c", ONE, f"{host}.lab.test", *more)
+              *(x for f in files for x in ("-v", f)), "osa-crypto:lab", "python", "-c", ONE, f"{host}.osa.test", *more)
     group = re.search(r"Negotiated TLS1.3 group: (\S+)|Peer Temp Key: (?:ECDH, )?([^,\n]+)", out)
     return {"group": next((g for g in group.groups() if g and g != "<NULL>"), "none") if group else "none", "checked": "Verify return code: 0 (ok)" in out, "page": "says hello" in out, "all": out}
 
@@ -132,7 +132,7 @@ def connect():
     new, old = client("outside", "www"), client("outside", "www", "-groups", "X25519", "-sigalgs", "ECDSA+SHA384")
     record(step, "a new client agrees X25519MLKEM768, and the server's certificate checks out", new["group"] == HYBRID and new["checked"] and new["page"], new["group"])
     record(step, "an old client still gets the public page", old["group"] == "X25519" and old["checked"] and old["page"], old["group"])
-    curl = run(str(TOP / "lab"), "kali", "curl", "-sk", "--curves", HYBRID, "https://www.lab.test")
+    curl = run(str(TOP / "lab"), "kali", "curl", "-sk", "--curves", HYBRID, "https://www.osa.test")
     record(step, "so does curl with hybrid key exchange only", "says hello" in curl, curl)
 
 

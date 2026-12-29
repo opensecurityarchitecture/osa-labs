@@ -21,7 +21,7 @@ import sys
 from common import *
 
 ME = ("/me.pem", "/me-key.pem")
-SSH = ["ssh", "-q", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/lab/known_hosts", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=5"]
+SSH = ["ssh", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/lab/known_hosts", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=5"]
 
 
 def number(which):
@@ -32,7 +32,7 @@ def number(which):
 
 
 def connect(key, whom, command):
-    return subprocess.call([*SSH, *(["-tt"] if os.isatty(0) else []), "-i", key, whom, *command])
+    return subprocess.call([*SSH, *(["-tt", "-o", "LogLevel=INFO"] if os.isatty(0) else ["-q"]), "-i", key, whom, *command])
 
 
 def ssh(system, *command):
@@ -40,7 +40,7 @@ def ssh(system, *command):
     with tempfile.TemporaryDirectory() as folder:
         got = ask(ME, ACCESS + "enter", {"system": system, "public_key": new_key(folder)})
         Path(folder, "key-cert.pub").write_text(got["certificate"] + "\n")
-        return connect(f"{folder}/key", "open@broker.lab.test", command)
+        return connect(f"{folder}/key", "open@broker.osa.test", command)
 
 
 def with_key(source, whom, command, certificate=None):
@@ -100,9 +100,9 @@ def main(what, *rest):
     elif what == "watch":
         watch(*rest)
     elif what == "visit":
-        return with_key("/me/key", "open@broker.lab.test", rest)
+        return with_key("/me/key", "open@broker.osa.test", rest)
     elif what == "emergency":
-        return with_key("/safe/key", f"emergency@{rest[0]}.lab.test", rest[1:], Path("/safe/key-cert.pub").read_text())
+        return with_key("/safe/key", f"emergency@{rest[0]}.osa.test", rest[1:], Path("/safe/key-cert.pub").read_text())
     else:
         print(__doc__.strip())
         return 0 if what == "help" else 1

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from common import API, CODE, Caller, Refused, fresh, person, plain
 
-RULES = {"builder": "spiffe://lab.test/builder", "repository": "shop/price-list", "ref": "refs/heads/main"}
+RULES = {"builder": "spiffe://osa.test/builder", "repository": "shop/price-list", "ref": "refs/heads/main"}
 LOG, STATE = Path("/evidence/till.jsonl"), Path("/state")
 
 

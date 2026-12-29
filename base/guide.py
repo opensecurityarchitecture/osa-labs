@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import flow
@@ -85,7 +86,7 @@ def logins(guide, stolen=False):
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     cluster = json.loads(run("kubectl", "config", "view", "--raw", "-o", "json"))["clusters"][0]
     # Each person works from a desk on the lab network, where the cluster has another address. Its certificate carries the machine's own name
-    cluster["cluster"] |= {"server": "https://cluster.lab.test:6443", "tls-server-name": "osa-control-plane"}
+    cluster["cluster"] |= {"server": "https://cluster.osa.test:6443", "tls-server-name": "osa-control-plane"}
 
     def save(p, user):
         who, out = p["who"], folder / f"{p['who']}.kubeconfig"
@@ -138,11 +139,11 @@ def check(lab, guide):
 
 ZONES = {"outside": "Outside", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
          "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems"}
-WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log"}
+WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log", "linux": "The system logs of the machines"}
 
 
-def table(head, rows):
-    return "\n".join(["| " + " | ".join(cell.replace("|", "\\|") for cell in r) + " |" for r in [head, ["---"] * len(head), *rows]])
+def table(head, rows, line="---"):
+    return "\n".join(["| " + " | ".join(cell.replace("|", "\\|") for cell in r) + " |" for r in [head, ["---"] + [line] * (len(head) - 1), *rows]])
 
 
 def sentence(text):
@@ -151,6 +152,11 @@ def sentence(text):
 
 LABS = sorted(p.parent for p in (ROOT / "labs").glob("*/guide.json"))
 TEXTS = {"README.md", "guide.json", "about.json", "results.json", "connections.json", "tests.py", "workloads.json", "uses.txt"}   # these describe or test. The other files are what a lab does
+
+
+def brings_soc(lab):
+    """The lab starts the virtual SOC itself, and loads the rules by a way of its own."""
+    return '"$ROOT/soc/up.sh"' in (ROOT / "labs" / lab / "up.sh").read_text()
 
 
 def needs_labs(folder):
@@ -184,13 +190,13 @@ def calls(folder, own):
         inside = file.relative_to(folder).parts
         if not file.is_file() or file.name in TEXTS or file.suffix == ".pyc" or inside[0] in ("detections", "with", "scenarios"):
             continue
-        for name, port in re.findall(r"\b([a-z0-9-]+\.lab\.test):(\d+)", file.read_text(errors="ignore")):
+        for name, port in re.findall(r"\b([a-z0-9-]+\.osa\.test):(\d+)", file.read_text(errors="ignore")):
             for lab in own.get(name, ()):
                 if folder.name not in own[name]:
                     found.setdefault(lab, {}).setdefault(f"`{name}:{port}`")
-    if (folder / "workloads.json").exists() and folder.name not in own["identity.lab.test"]:
+    if (folder / "workloads.json").exists() and folder.name not in own["identity.osa.test"]:
         programs = json.loads((folder / "workloads.json").read_text())
-        found.setdefault(own["identity.lab.test"][0], {}).setdefault("SPIFFE identities for " + ", ".join(f"`{p}`" for p in programs))
+        found.setdefault(own["identity.osa.test"][0], {}).setdefault("SPIFFE identities for " + ", ".join(f"`{p}`" for p in programs))
     return found
 
 
@@ -204,6 +210,68 @@ def ran_together(labs):
     file.write_text("[\n" + ",\n".join("  " + json.dumps(r) for r in runs) + "\n]\n")
     print(f"{runs[-1]['passed']} of {runs[-1]['checks']} checks pass with {len(labs)} labs side by side")
     return 0
+
+
+def in_use():
+    host = {line.split(":")[0]: int(line.split()[1]) // 1024 for line in Path("/proc/meminfo").read_text().splitlines()}
+    return host["MemTotal"] - host["MemAvailable"]
+
+
+def memory(words):
+    """Writes what it measures into memory.json, and the README adds it up. base/alone.sh calls it with a lab, once that lab has run alone, or with "empty".
+
+    Without a word it reads what each lab that is up holds. Docker's own figure counts file cache too, which Linux takes back when it needs the room,
+    so this reads the rest from the control groups. What is left over goes to the containers in equal parts: Docker keeps a process for each.
+    """
+    file = ROOT / "memory.json"
+    got = json.loads(file.read_text()) if file.exists() else {}
+    if words[:1] == ["empty"]:
+        got["empty"] = int(words[1])
+    elif words:
+        got.setdefault("alone", {})[words[0]] = {"at rest": int(words[1]), "at most": int(words[2])}
+        got["alone"] = dict(sorted(got["alone"].items()))
+    else:
+        of_service = {s.name: f.name for s in (ROOT / "services").iterdir() if s.is_dir() for f in LABS if f"services/{s.name}/up.sh" in (f / "up.sh").read_text()}
+        with_cluster = next((x for x in (HOME / "current").read_text().split() if (ROOT / "labs" / x / "nodes.json").exists()), None)
+        held, parts, many = {"anon", "shmem", "kernel_stack", "pagetables", "percpu", "sock", "slab_unreclaimable"}, {}, {}
+        for line in subprocess.run(["docker", "ps", "--no-trunc", "--format", "{{.Names}} {{.ID}}"], capture_output=True, text=True, check=True).stdout.splitlines():
+            name, number = line.split()
+            if not name.startswith("osa-"):
+                continue
+            lab, service = re.match(r"osa-(sp-\d{3})-", name), next((s for s in of_service if name.startswith(f"osa-{s}-")), None)
+            what = lab[1].upper() if lab else of_service[service] if service else "soc" if name.startswith("osa-soc-") else "kali" if name.startswith("osa-kali") else "firewall" if name == "osa-firewall" else with_cluster
+            stat = dict(x.split() for x in Path(f"/sys/fs/cgroup/system.slice/docker-{number}.scope/memory.stat").read_text().splitlines())
+            parts[what], many[what] = parts.get(what, 0) + sum(int(stat.get(x, 0)) for x in held) / 2**20, many.get(what, 0) + 1
+        whole = in_use()
+        each = (whole - got["empty"] - sum(parts.values())) / sum(many.values())
+        print(f"{sum(many.values())} containers, {each:.1f} MB beside each")
+        if not 0 <= each < 40:
+            sys.exit("The labs' figures don't fit what the machine has in use, so nothing was written. Measure again when nothing is starting.")
+        got |= {"when": time.strftime("%Y-%m-%d"), "in use": whole, "parts": {k: round(v + each * many[k]) for k, v in sorted(parts.items())}}
+    file.write_text(json.dumps(got, indent=2) + "\n")
+    print(json.dumps(got))
+    return 0
+
+
+def memory_table():
+    """What each lab adds to the others, and what it takes on a VM of its own."""
+    got = json.loads((ROOT / "memory.json").read_text())
+    parts, alone, gb = got["parts"], got["alone"], lambda mb: f"{mb / 1024:.1f} GB"
+
+    def whole(lab):
+        soc = {"soc"} if brings_soc(lab) else set()
+        return {lab, *soc, *(y for x in needs_labs(ROOT / "labs" / lab) for y in whole(x))}
+
+    def beside(lab):
+        others = [{"soc": "the virtual SOC"}.get(x, x) for x in sorted(whole(lab) - {lab})]
+        return ", with " + " and ".join([", ".join(others[:-1]), others[-1]] if others[1:] else others) if others else ""
+    if lost := [f.name for f in LABS if f.name not in parts or f.name not in alone]:
+        sys.exit(f"memory.json has no figure for {', '.join(lost)}. On a VM, run base/alone.sh {' '.join(lost)}. Then start every lab and run python3 base/guide.py memory")
+    rows = [["Ubuntu and Docker", gb(got["empty"] + parts.get("firewall", 0)), "", ""]]
+    rows += [[f"[{f.name}](labs/{f.name}/)", gb(parts[f.name]), gb(alone[f.name]["at rest"]) + beside(f.name), gb(alone[f.name]["at most"])] for f in LABS]
+    rows += [["[The virtual SOC](soc/)", gb(parts["soc"]), "", ""]] if "soc" in parts else []
+    rows += [["All of it at once", gb(got["in use"]), "", ""]]
+    return table(["", "Adds", "On a VM of its own", "At most, during its checks"], rows) + f"\n\nThe first two columns are with nobody at work. Measured on {got['when']}, on 16 GB of memory."
 
 
 def together():
@@ -225,12 +293,12 @@ def together():
         row = [f"[{f.name}](labs/{f.name}/)"]
         for g in LABS:
             pair = pairs.get(g.name) or (json.loads(p.read_text()) if (p := g / "with" / f.name / "results.json").exists() else None)
-            row.append("" if f == g else "requires" if g.name in says else "serves" if f.name in needs_labs(g) else f"+{len(pair['checks'])} checks" if pair
-                       else "one at a time" if (f / "nodes.json").exists() and (g / "nodes.json").exists() else "runs beside" if (f.name, g.name) in beside else "not run")
+            row.append("" if f == g else "●" if g.name in says else "○" if f.name in needs_labs(g) else f"+{len(pair['checks'])}" if pair
+                       else "✕" if (f / "nodes.json").exists() and (g / "nodes.json").exists() else "·" if (f.name, g.name) in beside else "?")
         rows.append(row)
     if wrong:
         sys.exit("the labs and their code differ:\n  " + "\n  ".join(wrong))
-    return table(["", *(f.name for f in LABS)], rows) + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "What it does there"], how)
+    return table(["", *(f.name for f in LABS)], rows, ":-:") + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "What it does there"], how)
 
 
 def network_names():
@@ -260,7 +328,7 @@ def page(folder):
         f"{about['builds']}\n\nIt builds [{lab} {guide['title']}](https://www.opensecurityarchitecture.org/patterns/{lab.lower()}/) with {', '.join(about['software'][:-1])} and {about['software'][-1]}.",
         "## Start",
         f"You need a VM that you can throw away, with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first download is about {needs['download']}.",
-        f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
+        f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc and not brings_soc(lab) else "") + "\n./lab guide                # who is in the lab, the ways in with their addresses, and what to try\n./lab test\n./lab down\n```",
         *(["## Requires", f"`./lab up {lab}` starts {' and '.join(under)} first, and `./lab test` runs the checks of {'both' if len(under) == 1 else 'all'}. `./lab test {lab}` runs this lab's alone.",
            table(["Lab", "Interface", "What it does there"], [[named([x]), ", ".join(calls(folder, owners()).get(x, ())), why] for x, why in under.items()])] if under else []),
         *(["## Serves", "These labs require this one. `./lab up` starts it for them:",
@@ -280,7 +348,7 @@ def page(folder):
                   table(["From", "To", "Port", "Why"], [[f"`{c['host']}`" if "host" in c else ZONES[c["from"]], f"`{c['to']}`" if "to" in c else "Nothing", str(c.get("port", "")), c["why"]] for c in read("connections.json")])]
     if soc:
         parts += ["## Attacks and detections",
-                  f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.",
+                  (f"[The virtual SOC](../../soc/) comes with this lab." if brings_soc(lab) else f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/).") + " `./lab detect` runs each attack and times how long its rule takes to find it.",
                   table(["The rule finds", "It watches", "In `detections/`"], soc)]
     for scene in sorted(folder.glob("scenarios/*/attack.json")):
         name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("attack", "defence")}
@@ -320,7 +388,7 @@ def readme(check_only):
                      needs["memory"], needs["disk"], needs["download"]])
     main = (ROOT / "README.md").read_text()
     listed = main
-    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "Memory", "Disk", "Download"], rows)), ("together", together()), ("names", network_names())):
+    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "VM memory", "Disk", "Download"], rows)), ("together", together()), ("memory", memory_table()), ("names", network_names())):
         listed, n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], listed, flags=re.S)
         if n != 1:
             sys.exit(f"README.md has no place for: {place}")
@@ -340,6 +408,8 @@ if __name__ == "__main__":
         sys.exit(readme("--check" in sys.argv))
     if what == "together":
         sys.exit(ran_together(sys.argv[2:]))
+    if what == "memory":
+        sys.exit(memory(sys.argv[2:]))
     lab = sys.argv[2]
     guide = json.loads((ROOT / "labs" / lab / "guide.json").read_text())
     sys.exit({"show": lambda: show(lab, guide), "logins": lambda: logins(guide), "stolen": lambda: logins(guide, True), "check": lambda: check(lab, guide), "desk": lambda: desk(guide, sys.argv[3])}[what]())

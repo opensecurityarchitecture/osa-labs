@@ -1,0 +1,18 @@
+title: Rule changed outside the repository
+id: 12f9d57f-b4e7-4fa6-9c40-8b10b66be910
+status: experimental
+description: "Somebody tried to change a detection rule in the console. Rules change in the repository, with a test and a second person."
+author: OSA labs
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    event: rule-edit-refused
+  condition: selection
+falsepositives:
+  - An analyst who doesn't know the way yet
+level: high

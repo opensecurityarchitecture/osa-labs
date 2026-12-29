@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-KEYS, WORKFLOW, OVERSIGHT = "https://keys.lab.test:8200/v1/", "https://critical.lab.test:8443/api/v1/", "https://oversight.lab.test:8443/"
+KEYS, WORKFLOW, OVERSIGHT = "https://keys.osa.test:8200/v1/", "https://critical.osa.test:8443/api/v1/", "https://oversight.osa.test:8443/"
 REPO = "repos/critical-actions/keys/"
 KINDS = {"rules": "rule", "sign-ins": "sign-in", "database-roles": "database role", "groups": "group", "accounts": "account"}
 

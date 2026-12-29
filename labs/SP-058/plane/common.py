@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-CODE, KEYS = "https://code.lab.test:8443/", "https://keys.lab.test:8200/v1/"
+CODE, KEYS = "https://code.osa.test:8443/", "https://keys.osa.test:8200/v1/"
 API = CODE + "api/v1/"
 
 
@@ -36,7 +36,7 @@ def fresh():
 def person(certificate):
     """The name in the certificate that a caller showed."""
     names = [value for part in certificate.get("subject", ()) for key, value in part if key == "commonName"]
-    return names[0].removesuffix(".lab.test") if names else "nobody"
+    return names[0].removesuffix(".osa.test") if names else "nobody"
 
 
 class Caller:

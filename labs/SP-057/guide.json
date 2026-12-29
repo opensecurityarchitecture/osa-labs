@@ -9,10 +9,10 @@
     {"who": "kit", "desk": "app", "may": "Start from a breach: Kit has a container among the applications, and tries to pass for a service"}
   ],
   "entryPoints": [
-    {"name": "The key service", "at": "https://keys.lab.test:8200", "how": "./lab as mei bao status", "about": "OpenBao, from the administration zone. Each person signs in with a certificate"},
-    {"name": "The orders job", "at": "orders.lab.test", "how": "docker logs --tail 3 osa-sp-057-orders-1", "about": "Asks for the records every five seconds, and prints what it gets"},
-    {"name": "The records service", "at": "https://records.lab.test:8443", "how": "docker exec osa-sp-057-orders-1 python /service.py call GET /records", "about": "Answers callers with an identity from the lab, from the applications zone"},
-    {"name": "The identity service", "at": "identity.lab.test:8081", "how": "docker exec osa-identity-issuer-1 /opt/spire/bin/spire-server entry show", "about": "SPIRE. The command lists each workload that may have an identity"},
+    {"name": "The key service", "at": "https://keys.osa.test:8200", "how": "./lab as mei bao status", "about": "OpenBao, from the administration zone. Each person signs in with a certificate"},
+    {"name": "The orders job", "at": "orders.osa.test", "how": "docker logs --tail 3 osa-sp-057-orders-1", "about": "Asks for the records every five seconds, and prints what it gets"},
+    {"name": "The records service", "at": "https://records.osa.test:8443", "how": "docker exec osa-sp-057-orders-1 python /service.py call GET /records", "about": "Answers callers with an identity from the lab, from the applications zone"},
+    {"name": "The identity service", "at": "identity.osa.test:8081", "how": "docker exec osa-identity-issuer-1 /opt/spire/bin/spire-server entry show", "about": "SPIRE. The command lists each workload that may have an identity"},
     {"name": "The register", "at": "{lab}/sp-057/register.json", "how": "cat {lab}/sp-057/register.json", "about": "Each workload with its owner, its purpose and its review date"},
     {"name": "Calls to the records service", "at": "{lab}/evidence/sp-057/calls.jsonl", "how": "tail -2 {lab}/evidence/sp-057/calls.jsonl", "about": "Who called, from which address, and the answer"},
     {"name": "The key service's log", "at": "{lab}/evidence/keys/audit.log", "how": "tail -1 {lab}/evidence/keys/audit.log", "about": "Each sign-in and each use of a key or a password"}

@@ -9,15 +9,16 @@
 #   access      a desk with the command that asks for access to a system, approves it and opens the session. The zone depends on the person's work
 #   pipeline    a supply desk with the command for the infrastructure and its pipeline as well
 #   office      a desk with a browser, a passkey and a phone. AWAY=1 puts the desk outside, and WITH=device leaves the spare key at home
+#   monitor     a desk with the monitoring team's command and that person's own certificate from the monitoring platform. Mei and Ana have a key for SSH there
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
 read -r DESK PART <<<"$(python3 "$ROOT/base/guide.py" desk "$(basename "$LAB")" "$WHO")"
 read -ra AT <<<"${DESK_OPTIONS:-}"   # for somebody who was invited: a name, and limits
 AT=(docker run --rm -i --init "${AT[@]}" -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
-[ $# -gt 0 ] || { echo "You are $WHO. Leave with: exit" >&2; set -- sh; }
+[ $# -gt 0 ] || { python3 "$ROOT/base/banner.py" "$(basename "$LAB")" "$WHO"; AT+=(-w /tmp -e "PS1=$WHO@osa:\w\$ "); set -- sh; }   # /tmp is the desk's home. What the lab itself needs stands in /
 BAO=$(sed -n 's/^ *image: //p' "$ROOT/services/keys/compose.yaml")
-ADMIN=(--network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -e HOME=/tmp -e BAO_ADDR=https://keys.lab.test:8200 -e BAO_CACERT=/ca.pem -v "$KEYS/certs/ca.pem:/ca.pem:ro" --entrypoint sh)
+ADMIN=(--network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -e HOME=/tmp -e BAO_ADDR=https://keys.osa.test:8200 -e BAO_CACERT=/ca.pem -v "$KEYS/certs/ca.pem:/ca.pem:ro" --entrypoint sh)
 SIGN_IN=$(cat <<'EOF'
 BAO_TOKEN=$(bao login -method=cert -token-only -client-cert=/me.pem -client-key=/me-key.pem name="$0") || exit 1
 export BAO_TOKEN; exec "$@"
@@ -58,6 +59,11 @@ case $DESK in
     [ -z "${AWAY:-}" ] || ZONE=osa-outside
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" \
       -v "$L/lab:/lab:ro" -v "$L/devices/$WHO:/device" -v "$L/phones/$WHO:/phone:ro" "${M[@]}" osa-people:lab "$@" ;;
+  monitor) L=$LAB_HOME/sp-031; ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-031:/evidence:ro"); [ "$WHO" != mei ] || ZONE=osa-admin; [ "$WHO" != ana ] || ZONE=osa-users
+    [ ! -f "$L/people/$WHO.pem" ] || M+=(-v "$L/people/$WHO.pem:/me.pem:ro" -v "$L/people/$WHO-key.pem:/me-key.pem:ro" -v "$KEYS/people/$WHO.pem:/company.pem:ro" -v "$KEYS/people/$WHO-key.pem:/company-key.pem:ro")
+    [ ! -f "$L/ssh/$WHO" ] || M+=(-v "$L/ssh/$WHO:/ssh-key:ro" -v "$L/ssh/passwd-$WHO:/etc/passwd:ro")
+    case $WHO in omar|yara) M+=(-v "$L/archive/hunter.key:/hunter.key:ro" -v "$LAB/ideas:/ideas:ro" -e "LAB_NET=$LAB_NET" -v "$L/phones/$WHO:/phone:ro") ;; mei) M+=(-v "$L/phones/mei:/phone:ro") ;; esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" "${M[@]}" osa-monitor:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
   *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
 esac

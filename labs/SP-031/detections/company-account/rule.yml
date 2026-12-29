@@ -1,0 +1,18 @@
+title: Company account at the monitoring sign-in
+id: 5f204a0e-a38b-4469-9dcd-5a7a3ad068d9
+status: experimental
+description: "Somebody tried to open the monitoring platform with an account of the company. Whoever has taken over the company's sign-in would do that."
+author: OSA labs
+tags:
+  - attack.initial-access
+  - attack.t1078.002
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    event: company-account-refused
+  condition: selection
+falsepositives:
+  - Somebody new in the team who has no monitoring account yet
+level: high

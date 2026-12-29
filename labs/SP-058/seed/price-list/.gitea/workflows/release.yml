@@ -9,10 +9,10 @@ jobs:
     steps:
       - name: Get the source
         run: |
-          git clone -q "https://x:$TOKEN@code.lab.test:8444/shop/price-list.git" . && git checkout -q "$SHA"
+          git clone -q "https://x:$TOKEN@code.osa.test:8444/shop/price-list.git" . && git checkout -q "$SHA"
       - name: Install the components that the lock file names, each held against its checksum
         run: |
-          pip install --quiet --target out --no-deps --require-hashes --only-binary :all: --index-url "https://x:$TOKEN@code.lab.test:8444/api/packages/approved/pypi/simple" -r requirements.lock
+          pip install --quiet --target out --no-deps --require-hashes --only-binary :all: --index-url "https://x:$TOKEN@code.osa.test:8444/api/packages/approved/pypi/simple" -r requirements.lock
       - name: Test
         run: |
           cp price_list.py out/ && PYTHONPATH=out python -c "import price_list; assert 'tea 2.40' in price_list.show()"

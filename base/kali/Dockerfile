@@ -8,4 +8,4 @@ RUN printf '#!/bin/sh\nexec /usr/lib/nmap/nmap --unprivileged "$@"\n' > /usr/loc
 RUN useradd -m -u 10002 kit
 USER kit
 WORKDIR /home/kit
-ENV PS1="kit@outside:\w$ "
+ENV PS1="kit@outside:\w\$ "

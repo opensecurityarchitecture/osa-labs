@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 CONF, TRUST, SERVED, DATA, INVENTORY, LOGS = (Path(p) for p in ("/conf", "/trust", "/served", "/data", "/inventory", "/logs"))
-SERVERS = {"www": ("www.lab.test", 443), "payments": ("payments.lab.test", 443), "gateway": ("gateway.lab.test", 443), "controller": ("controller.lab.test", 443)}
+SERVERS = {"www": ("www.osa.test", 443), "payments": ("payments.osa.test", 443), "gateway": ("gateway.osa.test", 443), "controller": ("controller.osa.test", 443)}
 REACHED = ("www", "payments", "gateway")   # the old controller answers the gateway and nobody else
 KINDS = {"P-256": ["-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256"], "P-384": ["-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-384"], "RSA-2048": ["-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"],
          **{k: ["-algorithm", k] for k in ("ML-DSA-65", "ML-DSA-87", "ML-KEM-768")}}
@@ -104,9 +104,9 @@ def settings(server, law):
     groups = "/".join(":".join(tier) for tier in (law["groups"]["prefer"], [] if server in law["hybrid_only"] else law["groups"]["allow"]) if tier)
     certs = "\n".join(f"    ssl_certificate /served/{server}/{c}.pem; ssl_certificate_key /served/{server}/{c}.pem;" for c in chains)
     behind = """
-      proxy_pass https://controller.lab.test;
+      proxy_pass https://controller.osa.test;
       proxy_ssl_protocols TLSv1.2; proxy_ssl_certificate /served/gateway/device.pem; proxy_ssl_certificate_key /served/gateway/device.pem;
-      proxy_ssl_trusted_certificate /served/gateway/controller-ca.pem; proxy_ssl_verify on; proxy_ssl_name controller.lab.test;""" if server == "gateway" else f"return 200 '{server} says hello\\n';"
+      proxy_ssl_trusted_certificate /served/gateway/controller-ca.pem; proxy_ssl_verify on; proxy_ssl_name controller.osa.test;""" if server == "gateway" else f"return 200 '{server} says hello\\n';"
     return f"""# Written by `crypto apply` from the policy. Change the policy, and not this file.
 pid /tmp/nginx.pid; worker_processes 1; error_log /logs/{server}.error.log info;
 events {{ worker_connections 256; }}

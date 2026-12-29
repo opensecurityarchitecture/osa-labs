@@ -17,17 +17,17 @@ services:
       - ./database:/lab:ro
       - ${LAB_HOME}/sign-in/db:/keys:ro
     tmpfs: ["/run/tls:mode=0755"]
-    networks: {inner: {aliases: [sign-in-db.lab.test]}}
+    networks: {inner: {aliases: [sign-in-db.osa.test]}}
   server:
     <<: *part
     image: quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
     command: [start]
     environment:
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://sign-in-db.lab.test:5432/keycloak?sslmode=verify-full&sslrootcert=/keys/ca.pem&sslcert=/keys/client.pem&sslkey=/keys/client-key.der
+      KC_DB_URL: jdbc:postgresql://sign-in-db.osa.test:5432/keycloak?sslmode=verify-full&sslrootcert=/keys/ca.pem&sslcert=/keys/client.pem&sslkey=/keys/client-key.der
       KC_DB_USERNAME: keycloak
-      KC_HOSTNAME: https://login.lab.test:8443
-      KC_HOSTNAME_ADMIN: https://login.lab.test:8444
+      KC_HOSTNAME: https://login.osa.test:8443
+      KC_HOSTNAME_ADMIN: https://login.osa.test:8444
       KC_HTTPS_CERTIFICATE_FILE: /keys/server.pem
       KC_HTTPS_CERTIFICATE_KEY_FILE: /keys/server-key.pem
       KC_TRUSTSTORE_PATHS: /keys/trust

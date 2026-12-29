@@ -24,10 +24,11 @@ These labs require this one. `./lab up` starts it for them:
 | Lab | Interface | What it does there |
 | --- | --- | --- |
 | [SP-010 Identity Management](../SP-010/) | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
-| [SP-028 Secure DevOps Pipeline](../SP-028/) | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
-| [SP-037 Privileged User Management](../SP-037/) | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
-| [SP-058 Software Supply Chain](../SP-058/) | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
-| [SP-071 Critical Role Separation](../SP-071/) | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
+| [SP-028 Secure DevOps Pipeline](../SP-028/) | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
+| [SP-031 Security Monitoring and Response](../SP-031/) | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
+| [SP-037 Privileged User Management](../SP-037/) | `keys.osa.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-058 Software Supply Chain](../SP-058/) | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-071 Critical Role Separation](../SP-071/) | `keys.osa.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 ## People
 
@@ -48,10 +49,10 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The key service | `https://keys.lab.test:8200` | OpenBao, from the administration zone. Each person signs in with a certificate |
-| The orders job | `orders.lab.test` | Asks for the records every five seconds, and prints what it gets |
-| The records service | `https://records.lab.test:8443` | Answers callers with an identity from the lab, from the applications zone |
-| The identity service | `identity.lab.test:8081` | SPIRE. The command lists each workload that may have an identity |
+| The key service | `https://keys.osa.test:8200` | OpenBao, from the administration zone. Each person signs in with a certificate |
+| The orders job | `orders.osa.test` | Asks for the records every five seconds, and prints what it gets |
+| The records service | `https://records.osa.test:8443` | Answers callers with an identity from the lab, from the applications zone |
+| The identity service | `identity.osa.test:8081` | SPIRE. The command lists each workload that may have an identity |
 | The register | `~/.osa-labs/sp-057/register.json` | Each workload with its owner, its purpose and its review date |
 | Calls to the records service | `~/.osa-labs/evidence/sp-057/calls.jsonl` | Who called, from which address, and the answer |
 | The key service's log | `~/.osa-labs/evidence/keys/audit.log` | Each sign-in and each use of a key or a password |
@@ -74,11 +75,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Applications | `identity.lab.test` | 8081 | The agent on the applications' machine proves the machine, and collects identities for its services |
-| Applications | `records.lab.test` | 8443 | The orders service reads the customer records |
-| `records.lab.test` | `keys.lab.test` | 8200 | The records service fetches its database password |
-| `keys.lab.test` | `db.lab.test` | 5432 | The key service makes and removes database accounts |
-| Administration | `keys.lab.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
+| Applications | `identity.osa.test` | 8081 | The agent on the applications' machine proves the machine, and collects identities for its services |
+| Applications | `records.osa.test` | 8443 | The orders service reads the customer records |
+| `records.osa.test` | `keys.osa.test` | 8200 | The records service fetches its database password |
+| `keys.osa.test` | `db.osa.test` | 5432 | The key service makes and removes database accounts |
+| Administration | `keys.osa.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
 
 ## What is tested
 

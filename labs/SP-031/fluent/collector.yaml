@@ -1,0 +1,14 @@
+# Every record comes in here, from a sender with a certificate of the lab. One copy goes to the detection engine and one to the archive.
+service:
+  flush: 1
+  log_level: warn
+  storage.path: /buffer/chunks
+  storage.sync: normal
+  scheduler.base: 1
+  scheduler.cap: 5
+pipeline:
+  inputs:
+    - {name: forward, listen: 0.0.0.0, port: 24224, storage.type: filesystem, tls: on, tls.verify: on, tls.verify_client_cert: on, tls.ca_file: /lab/ca.pem, tls.crt_file: /me.pem, tls.key_file: /me-key.pem, tls.min_version: TLSv1.2}
+  outputs:
+    - {name: http, match: "*", host: arrivals.osa.test, port: 8443, uri: /records, format: json, json_date_key: time, json_date_format: iso8601, tls: on, tls.verify: on, tls.ca_file: /lab/trust.pem, tls.crt_file: /me.pem, tls.key_file: /me-key.pem, retry_limit: no_limits}
+    - {name: s3, match: "*", bucket: logs, region: lab, endpoint: "https://archive.osa.test:8443", tls: on, tls.verify: on, tls.ca_file: /lab/ca.pem, use_put_object: on, send_content_md5: on, total_file_size: 1M, upload_timeout: 15s, store_dir: /buffer/s3, s3_key_format: "/%Y/%m/%d/%H%M%S-$UUID.jsonl", static_file_path: on, json_date_key: time, json_date_format: iso8601, retry_limit: no_limits}

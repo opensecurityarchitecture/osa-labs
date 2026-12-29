@@ -17,7 +17,7 @@ from pathlib import Path
 
 from common import API, CODE, KEYS, Caller, Refused, fresh, person, plain
 
-ISSUER, AUDIENCES, LOG, CLOSED = "https://tokens.lab.test:8443", ("production",), Path("/evidence/tokens.jsonl"), Path("/state/closed")
+ISSUER, AUDIENCES, LOG, CLOSED = "https://tokens.osa.test:8443", ("production",), Path("/evidence/tokens.jsonl"), Path("/state/closed")
 
 
 class No(Exception):

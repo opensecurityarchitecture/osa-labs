@@ -1,0 +1,13 @@
+title: Test event
+id: 90a3124e-1cf1-4153-afc3-aa20719ede26
+status: experimental
+description: "The watch over the platform sends one and waits for it at the other end. When none comes out, it calls the platform engineer."
+author: OSA labs
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    event: platform-test
+  condition: selection
+level: informational

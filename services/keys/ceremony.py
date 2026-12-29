@@ -17,7 +17,7 @@ TRUST = ssl.create_default_context(cafile=KEYS / "certs/ca.pem")
 
 
 def call(method, path, body=None, token=None, fine=(), raw=False, area=""):
-    request = urllib.request.Request("https://keys.lab.test:8200/v1/" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+    request = urllib.request.Request("https://keys.osa.test:8200/v1/" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                      headers={"X-Vault-Namespace": area, **({"X-Vault-Token": token} if token else {})})
     try:
         with urllib.request.urlopen(request, context=TRUST, timeout=15) as answer:
@@ -65,7 +65,7 @@ if root:
     do("POST", "sys/namespaces/workloads", {})
     do("POST", "sys/mounts/database", {"type": "database"}, "workloads")
     lab = (KEYS / "certs/ca.pem").read_text()
-    for area, people in {"": {"identity.lab.test": "identity-issuer", "mei": "platform-engineer", "nia": "custodian", "sol": "custodian", "cluster": "cluster"},
+    for area, people in {"": {"identity.osa.test": "identity-issuer", "mei": "platform-engineer", "nia": "custodian", "sol": "custodian", "cluster": "cluster"},
                          "workloads": {"mei": "platform-engineer", "omar": "security-operations", "ravi": "developer", "ana": "developer"}}.items():
         do("POST", "sys/auth/cert", {"type": "cert"}, area)
         for rules in pathlib.Path("/policies", area or "root").glob("*.hcl"):

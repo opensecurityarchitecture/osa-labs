@@ -59,9 +59,9 @@ class Database:
 
     def connect(self):
         import pg8000.native
-        token = ask("https://keys.lab.test:8200/v1/auth/cert/login", "POST", {"name": "records"}, trust=SETUP_CA)["auth"]["client_token"]
-        got = ask("https://keys.lab.test:8200/v1/database/creds/records", token=token, trust=SETUP_CA)
-        self.link = pg8000.native.Connection(got["data"]["username"], host="db.lab.test", database="shop", password=got["data"]["password"], timeout=5,
+        token = ask("https://keys.osa.test:8200/v1/auth/cert/login", "POST", {"name": "records"}, trust=SETUP_CA)["auth"]["client_token"]
+        got = ask("https://keys.osa.test:8200/v1/database/creds/records", token=token, trust=SETUP_CA)
+        self.link = pg8000.native.Connection(got["data"]["username"], host="db.osa.test", database="shop", password=got["data"]["password"], timeout=5,
                                              ssl_context=ssl.create_default_context(cafile=SETUP_CA))
         self.until = time.time() + got["lease_duration"] / 2
 
@@ -121,7 +121,7 @@ if __name__ == "__main__":
         try:
             if "--as-is" not in sys.argv:
                 identity()
-            print(200, ask("https://records.lab.test:8443" + sys.argv[3], sys.argv[2]))
+            print(200, ask("https://records.osa.test:8443" + sys.argv[3], sys.argv[2]))
         except urllib.error.HTTPError as error:
             print(error.code, error.read().decode())
         except Exception as error:
@@ -140,7 +140,7 @@ if __name__ == "__main__":
                 next(renew)
                 last = time.time()
             try:
-                print(ask("https://records.lab.test:8443/records"), flush=True)
+                print(ask("https://records.osa.test:8443/records"), flush=True)
             except Exception as error:
                 print("no records:", error, flush=True)
             time.sleep(5)

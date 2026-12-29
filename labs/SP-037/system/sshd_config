@@ -17,6 +17,8 @@ X11Forwarding no
 PermitTunnel no
 LoginGraceTime 20
 LogLevel VERBOSE
+Banner /etc/notice
+PrintMotd no
 # The emergency account trusts another signing key, which no running service holds
 Match User emergency
   TrustedUserCAKeys /keys/emergency.pub

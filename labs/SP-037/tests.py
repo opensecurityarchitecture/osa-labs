@@ -150,7 +150,7 @@ with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
     got = ask(me, ACCESS + "session", {{"request": {number}, "public_key": new_key(folder)}})
     Path(folder, "key-cert.pub").write_text(got["certificate"] + "\\n")
     for host in ("directory", "server-1", "laptop-1"):
-        out = subprocess.run(["ssh", "-q", "-i", folder + "/key", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/keys/broker/known_hosts", "admin@" + host + ".lab.test", "hostname"], capture_output=True, text=True)
+        out = subprocess.run(["ssh", "-q", "-i", folder + "/key", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/keys/broker/known_hosts", "admin@" + host + ".osa.test", "hostname"], capture_output=True, text=True)
         print(host, out.returncode, out.stdout.strip())
 """)
     record(step, "a certificate for tier 0 opens nothing on tier 1 or tier 2", "server-1 255" in said and "laptop-1 255" in said, said, "directory 0 directory" in said)
@@ -160,7 +160,7 @@ with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
 
 def device():
     step = "Use a separate workstation"
-    probe = "import socket,sys\nfor host, port in (('access.lab.test', 8443), ('203.0.113.30', 443), ('1.1.1.1', 443)):\n    try:\n        socket.create_connection((host, port), 3).close(); print('open')\n    except OSError:\n        print('closed')\n"
+    probe = "import socket,sys\nfor host, port in (('access.osa.test', 8443), ('203.0.113.30', 443), ('1.1.1.1', 443)):\n    try:\n        socket.create_connection((host, port), 3).close(); print('open')\n    except OSError:\n        print('closed')\n"
     said = person("mei", "python", "-c", probe).split()
     record(step, "webmail and the rest of the web can't be reached from it", said[1:3] == ["closed", "closed"], said, said[:1] == ["open"])
     said = person("mei", "sh", "-c", "cp /bin/busybox /tmp/tool && chmod 755 /tmp/tool && /tmp/tool id; echo x > /usr/local/bin/x")
@@ -207,12 +207,12 @@ with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
 
 def session():
     step, number = "Single access route", granted("server-1")
-    said = person("mei", "python", "-c", "import socket\nfor host in ('directory', 'server-1', 'laptop-1'):\n    for port in (22, 3389):\n        try:\n            socket.create_connection((host + '.lab.test', port), 2).close(); print('open')\n        except OSError:\n            print('closed')\n").split()
+    said = person("mei", "python", "-c", "import socket\nfor host in ('directory', 'server-1', 'laptop-1'):\n    for port in (22, 3389):\n        try:\n            socket.create_connection((host + '.osa.test', port), 2).close(); print('open')\n        except OSError:\n            print('closed')\n").split()
     through = ssh("server-1", "hostname")
     record(step, "the workstation reaches no system directly, over SSH or RDP", said == ["closed"] * 6, said, through == "server-1")
     came = [line for line in (OUT / "systems/server-1.log").read_text().splitlines() if "Accepted publickey for admin" in line and f"request {number} " in line]
     record(step, "the system saw the broker's address and the administrator's name", bool(came) and ".50.40 " in came[-1] and " mei " in came[-1], came[-1:] or "nothing")
-    said = person("mei", "sh", "-c", "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes open@broker.lab.test hostname")
+    said = person("mei", "sh", "-c", "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchMode=yes open@broker.osa.test hostname")
     record(step, "the broker lets nobody in without a certificate", "Permission denied" in said, said, through == "server-1")
 
 
@@ -224,7 +224,7 @@ def supplier():
     here = access("tom", "visit", "hostname")
     number = re.search(r"request (\d+)", said)[1]
     record(step, "with a case it is that one system, with a recording under the engineer's name", here == "server-1" and "tom" in text_of(number), f"{said}; {here}")
-    direct = person("tom", "python", "-c", "import socket\nfor host, port in (('broker', 22), ('server-1', 22), ('laptop-1', 22), ('access', 8443)):\n    try:\n        socket.create_connection((host + '.lab.test', port), 2).close(); print('open')\n    except OSError:\n        print('closed')\n").split()
+    direct = person("tom", "python", "-c", "import socket\nfor host, port in (('broker', 22), ('server-1', 22), ('laptop-1', 22), ('access', 8443)):\n    try:\n        socket.create_connection((host + '.osa.test', port), 2).close(); print('open')\n    except OSError:\n        print('closed')\n").split()
     record(step, "nothing but the broker answers from outside", direct[1:] == ["closed"] * 3, direct, direct[:1] == ["open"])
 
 
@@ -241,7 +241,7 @@ def password():
         said = inside("broker", f"""from common import *
 with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
     file = Path(folder, "key"); file.touch(0o600); file.write_text({key!r}); Path(folder, "key-cert.pub").write_text({cert!r})
-    print(subprocess.run(["ssh", "-q", "-i", folder + "/key", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/keys/broker/known_hosts", "admin@server-1.lab.test", "hostname"], capture_output=True, text=True).returncode)
+    print(subprocess.run(["ssh", "-q", "-i", folder + "/key", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/keys/broker/known_hosts", "admin@server-1.osa.test", "hostname"], capture_output=True, text=True).returncode)
 """)
     finally:
         out = open_one.communicate(timeout=60)[0]
@@ -367,7 +367,7 @@ def emergency():
         run("docker", "start", names[2], names[1])
         run("docker", "start", names[0])
     wait(lambda: "requests" in inside("access", "from access import *\nprint('requests' in state and 'requests')") and access("mei", "list"), 30)
-    said = person("nia", "sh", "-c", "mkdir /tmp/k && cp /safe/* /tmp/k && chmod 600 /tmp/k/key && ssh -q -i /tmp/k/key -o IdentitiesOnly=yes -o UserKnownHostsFile=/lab/known_hosts admin@server-1.lab.test hostname; echo code $?")
+    said = person("nia", "sh", "-c", "mkdir /tmp/k && cp /safe/* /tmp/k && chmod 600 /tmp/k/key && ssh -q -i /tmp/k/key -o IdentitiesOnly=yes -o UserKnownHostsFile=/lab/known_hosts admin@server-1.osa.test hostname; echo code $?")
     record(step, "an emergency key opens the emergency account alone", "code 255" in said, said, got[("nia", "server-1")] == "server-1")
 
 

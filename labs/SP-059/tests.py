@@ -226,8 +226,8 @@ def entrance():
     step = "Admit outside requests"
     ip = address("osa-worker")
     port = k("-n", "ingress", "get", "svc", "entrance-istio", "-o", "jsonpath={.spec.ports[?(@.port==443)].nodePort}")
-    base = ["--resolve", f"shop.lab.test:{port}:{ip}", "--cacert", f"{LAB}/keys/entrance.crt"]
-    url = f"https://shop.lab.test:{port}/"
+    base = ["--resolve", f"shop.osa.test:{port}:{ip}", "--cacert", f"{LAB}/keys/entrance.crt"]
+    url = f"https://shop.osa.test:{port}/"
     page = run(["curl", "-s", "-m", "8", *base, url])
     record(step, "a page through the entrance, web, orders, records and database", '"records": 25' in page, page)
     time.sleep(3)
@@ -235,7 +235,7 @@ def entrance():
         codes = list(pool.map(lambda _: run(["curl", "-s", "-m", "8", "-o", "/dev/null", "-w", "%{http_code}", *base, url + "healthz"]), range(120)))
     count = {c: codes.count(c) for c in sorted(set(codes))}
     record(step, "a burst of 120 requests", "429" in count and "200" in count, count, "records" in page)
-    plain = run(["curl", "-s", "-m", "5", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Host: shop.lab.test", f"http://{ip}:{port}/"])
+    plain = run(["curl", "-s", "-m", "5", "-o", "/dev/null", "-w", "%{http_code}", "-H", "Host: shop.osa.test", f"http://{ip}:{port}/"])
     record(step, "plain HTTP on the TLS port", plain in ("000", "400"), plain)
 
 

@@ -9,9 +9,9 @@ jobs:
     steps:
       - name: Get the code
         run: |
-          git clone -q "https://x:$TOKEN@code.lab.test:8444/shop/infrastructure.git" .
+          git clone -q "https://x:$TOKEN@code.osa.test:8444/shop/infrastructure.git" .
       - name: Get the role
-        uses: https://code.lab.test:8444/approved-actions/get-role@GET_ROLE
+        uses: https://code.osa.test:8444/approved-actions/get-role@GET_ROLE
         with: {role: plan}
       - name: Compare
         run: |

@@ -207,7 +207,7 @@
       "commands": [
         {
           "type": "ssh",
-          "command": "for i in $(seq 20); do curl -sS -m 8 --cacert /entrance.pem https://shop.lab.test:30443/ | grep '\"records\": 25' && exit 0; sleep 3; done; exit 1"
+          "command": "for i in $(seq 20); do curl -sS -m 8 --cacert /entrance.pem https://shop.osa.test:30443/ | grep '\"records\": 25' && exit 0; sleep 3; done; exit 1"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",

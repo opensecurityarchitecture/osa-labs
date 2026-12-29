@@ -1,0 +1,23 @@
+# On each machine: reads the system log and sends it within seconds. What can't be sent waits on this machine's disk, up to a day's worth.
+service:
+  flush: 1
+  log_level: warn
+  parsers_file: /conf/parsers.conf
+  storage.path: /buffer/chunks
+  storage.sync: normal
+  scheduler.base: 1
+  scheduler.cap: 5
+pipeline:
+  inputs:
+    - {name: tail, tag: logs, path: "${LOG}", parser: "${PARSER}", db: /buffer/position.db, read_from_head: true, refresh_interval: 2, storage.type: filesystem}
+  filters:
+    - name: record_modifier
+      match: logs
+      record: ["host ${NAME}"]
+    # A line in another form, such as the logger's own first one, goes on as it stands
+    - {name: modify, match: logs, condition: Key_does_not_exist message, rename: log message}
+    # doas leaves its name out of the system log
+    - {name: modify, match: logs, condition: 'Key_value_matches message ^(\S+\sran\scommand|command\snot\spermitted\sfor|failed\sauth\sfor)\s', add: program doas}
+    - {name: modify, match: logs, condition: Key_does_not_exist program, add: "program ${NAME}"}
+  outputs:
+    - {name: forward, match: logs, host: collector.osa.test, port: 24224, tls: on, tls.verify: on, tls.ca_file: /lab/ca.pem, tls.crt_file: /me.pem, tls.key_file: /me-key.pem, retry_limit: no_limits, storage.total_limit_size: 200M}

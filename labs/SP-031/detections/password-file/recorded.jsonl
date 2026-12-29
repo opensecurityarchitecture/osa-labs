@@ -1,0 +1,1 @@
+{"time": "2026-12-28T10:00:00.000000Z", "host": "laptop-2", "program": "doas", "message": "ana ran command cat /etc/shadow as root from /home/ana"}

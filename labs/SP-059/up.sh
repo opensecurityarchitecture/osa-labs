@@ -12,7 +12,7 @@ docker tag postgres:18-alpine "$REG/lab/postgres:18"; docker tag nginx:stable-al
 for i in app:1.0 postgres:18 unsigned:1.0; do push $i; done
 for i in app:1.0 postgres:18; do sign $i; done   # unsigned:1.0 stays unsigned: the tests try to run it
 for f in 10-namespaces 15-people 20-team-shop 20-team-records; do put apply -f "$LAB/platform/$f.yaml"; done
-openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=*.lab.test" -addext "subjectAltName=DNS:*.lab.test" -keyout "$K/entrance.key" -out "$K/entrance.crt" 2>/dev/null
+openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj "/CN=*.osa.test" -addext "subjectAltName=DNS:*.osa.test" -keyout "$K/entrance.key" -out "$K/entrance.crt" 2>/dev/null
 kubectl -n ingress create secret tls entrance-cert --cert="$K/entrance.crt" --key="$K/entrance.key" >/dev/null
 kubectl -n team-records create secret generic db-password --from-literal=password="$(openssl rand -hex 16)" >/dev/null
 put apply -f "$LAB/platform/40-entrance.yaml"

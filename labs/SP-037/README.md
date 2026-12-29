@@ -23,7 +23,7 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
 
 ## People
 
@@ -46,8 +46,8 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The desk | `https://access.lab.test:8443` | The command `access` asks for a system, approves a request, opens a session and closes it |
-| The broker | `broker.lab.test, port 22` | The one address that administers all three systems. It gives nobody a shell of its own |
+| The desk | `https://access.osa.test:8443` | The command `access` asks for a system, approves a request, opens a session and closes it |
+| The broker | `broker.osa.test, port 22` | The one address that administers all three systems. It gives nobody a shell of its own |
 | Requests | `~/.osa-labs/evidence/sp-037/access/requests.jsonl` | Who asked for which system, with which ticket, who approved it, and every refusal with its reason |
 | Recordings | `~/.osa-labs/evidence/sp-037/recordings/recordings/` | Each session in asciinema's format, with a file of checksums beside it |
 | Calls to the duty analyst | `~/.osa-labs/evidence/sp-037/recordings/alerts.jsonl` | Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests |
@@ -61,7 +61,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as mei access approve last` | A refusal |
 | `./lab as ana access approve last` | Access for one hour, to this one system |
 | `./lab as mei access ssh server-1 "echo renewed > /srv/settings/certificate; cat /srv/settings/certificate"` | The change is made. Leave the command out and you have a shell |
-| `./lab as mei ssh -o ConnectTimeout=3 admin@server-1.lab.test` | No answer. The firewall lets only the broker through |
+| `./lab as mei ssh -o ConnectTimeout=3 admin@server-1.osa.test` | No answer. The firewall lets only the broker through |
 | `./lab as omar access recordings` | A name with the request, the system and the person |
 | `./lab as tom access visit hostname` | A refusal. Tom's key is on the list, and it opens nothing |
 | `./lab as ana access invite tom server-1 4712 && ./lab as tom access visit id` | Tom works on the shop's server for an hour, and is recorded like everybody else |
@@ -73,17 +73,17 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Administration | `access.lab.test` | 8443 | Administrators ask for access from their workstations, and the broker looks up what was granted |
-| Users | `access.lab.test` | 8443 | Owners approve requests for their systems, and open a case for a supplier |
-| Security | `access.lab.test` | 8443 | Security operations close sessions and lock accounts |
-| `broker.lab.test` | `directory.lab.test` | 22 | The one way to administer tier 0 |
-| `broker.lab.test` | `server-1.lab.test` | 22 | The one way to administer tier 1 |
-| `broker.lab.test` | `laptop-1.lab.test` | 22 | The one way to administer tier 2 |
-| `broker.lab.test` | `recordings.lab.test` | 8443 | Each session goes to the recording store while it happens |
-| Outside | `broker.lab.test` | 22 | A supplier's engineer reaches the broker, and nothing behind it |
-| `emergency.lab.test` | `directory.lab.test` | 22 | Emergency access when the broker is down |
-| `emergency.lab.test` | `server-1.lab.test` | 22 | Emergency access when the broker is down |
-| `emergency.lab.test` | `laptop-1.lab.test` | 22 | Emergency access when the broker is down |
+| Administration | `access.osa.test` | 8443 | Administrators ask for access from their workstations, and the broker looks up what was granted |
+| Users | `access.osa.test` | 8443 | Owners approve requests for their systems, and open a case for a supplier |
+| Security | `access.osa.test` | 8443 | Security operations close sessions and lock accounts |
+| `broker.osa.test` | `directory.osa.test` | 22 | The one way to administer tier 0 |
+| `broker.osa.test` | `server-1.osa.test` | 22 | The one way to administer tier 1 |
+| `broker.osa.test` | `laptop-1.osa.test` | 22 | The one way to administer tier 2 |
+| `broker.osa.test` | `recordings.osa.test` | 8443 | Each session goes to the recording store while it happens |
+| Outside | `broker.osa.test` | 22 | A supplier's engineer reaches the broker, and nothing behind it |
+| `emergency.osa.test` | `directory.osa.test` | 22 | Emergency access when the broker is down |
+| `emergency.osa.test` | `server-1.osa.test` | 22 | Emergency access when the broker is down |
+| `emergency.osa.test` | `laptop-1.osa.test` | 22 | Emergency access when the broker is down |
 
 ## What is tested
 

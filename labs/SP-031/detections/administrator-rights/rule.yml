@@ -1,0 +1,22 @@
+title: Administrator rights given
+id: 1bc9edd5-25c8-4790-8e75-88a6a584fd0b
+status: experimental
+description: "Somebody added an account to the administrators of a machine. doas writes down who did it and for whom."
+author: OSA labs
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.007
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    program: doas
+    message|contains|all:
+      - " ran command "
+      - " wheel "
+  condition: selection
+falsepositives:
+  - A planned change. The automation looks for its ticket
+level: high

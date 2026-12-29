@@ -6,15 +6,16 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 <!-- labs -->
 
-| Lab | Pattern | Steps tested | Checks passed | Last run | Memory | Disk | Download |
+| Lab | Pattern | Steps tested | Checks passed | Last run | VM memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 58 of 58 | 2026-12-28 | 6 GB | 7 GB | 650 MB |
+| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 58 of 58 | 2026-12-28 | 4 GB | 7 GB | 650 MB |
 | [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
+| [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 51 of 51 | 2026-12-29 | 12 GB | 12 GB | 2.2 GB |
 | [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-28 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-28 | 4 GB | 5 GB | 350 MB |
 | [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
-| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-28 | 16 GB | 30 GB | 1.8 GB |
+| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-28 | 8 GB | 30 GB | 1.8 GB |
 | [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-28 | 4 GB | 6 GB | 450 MB |
 
 <!-- end -->
@@ -47,7 +48,7 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 | Command | Adds | Download |
 | --- | --- | --- |
-| `./lab up SP-059 --with soc` | [The virtual SOC](soc/): Wazuh with our detection rules, and attacks to run with `./lab detect`. Needs 8 GB of memory more | 1.5 GB |
+| `./lab up SP-059 --with soc` | [The virtual SOC](soc/): Wazuh with our detection rules, and attacks to run with `./lab detect`. Needs 5 GB of memory more | 1.5 GB |
 | `./lab kali` | A Kali Linux workstation in the Outside zone, with a dozen of its tools and no way to the internet or the VM | 200 MB |
 | `./lab kali --desktop` | The same workstation with a desktop and Firefox, over VNC on a Unix socket that only your SSH account can open | 175 MB |
 
@@ -75,47 +76,79 @@ Run `up` again and it repairs what is missing. Name another lab and it joins the
 - A cluster joins its neighbours while it's built, so name SP-059 and SP-057 together.
 - With SP-071 up, only its workflow may change the rules of the key service, so add it last or name everything at once.
 
-The matrix reads from the row to the column: SP-058 requires SP-057, and SP-057 serves SP-058.
+### Memory
+
+"VM memory" in the first table is the size of a VM for that lab alone. On 28 December 2026 each lab's checks used at most about half of it. Those figures don't add up: each includes Ubuntu and the labs that it requires, and labs side by side share them. Add up the "Adds" column here instead: Ubuntu's row, each lab that you start, and each lab that those require, once. Leave some room for the checks and the desks. We test on 16 GB.
+
+<!-- memory -->
+
+|  | Adds | On a VM of its own | At most, during its checks |
+| --- | --- | --- | --- |
+| Ubuntu and Docker | 0.8 GB |  |  |
+| [SP-010](labs/SP-010/) | 1.0 GB | 1.8 GB, with SP-057 | 2.0 GB |
+| [SP-028](labs/SP-028/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
+| [SP-031](labs/SP-031/) | 0.3 GB | 5.6 GB, with SP-057, SP-058 and the virtual SOC | 6.0 GB |
+| [SP-037](labs/SP-037/) | 0.1 GB | 1.1 GB, with SP-057 | 1.2 GB |
+| [SP-040](labs/SP-040/) | 0.1 GB | 0.9 GB | 1.0 GB |
+| [SP-057](labs/SP-057/) | 0.2 GB | 1.0 GB | 1.1 GB |
+| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.8 GB |
+| [SP-059](labs/SP-059/) | 2.8 GB | 3.6 GB | 3.9 GB |
+| [SP-071](labs/SP-071/) | 0.2 GB | 1.1 GB, with SP-057 | 1.3 GB |
+| [The virtual SOC](soc/) | 4.3 GB |  |  |
+| All of it at once | 10.2 GB |  |  |
+
+The first two columns are with nobody at work. Measured on 2026-12-29, on 16 GB of memory.
+
+<!-- end -->
+
+### Which labs work together
+
+Read from the row to the column: SP-058 needs SP-057.
+
+| Symbol | Meaning |
+| :-: | --- |
+| ● | The row's lab requires the column's lab. `up` starts that one by itself |
+| ○ | The same relation from the other side: the row's lab serves the column's lab |
+| +9 | Each runs alone. Together, one uses the other's service, and that many more checks cover what only the pair can show |
+| · | They call nothing of each other's. Both passed all their checks side by side, in a run that `together.json` records |
+| ? | They call nothing of each other's, and no recorded run had both up. Their addresses are checked for clashes. `./lab test` with both up adds the run |
+| ✕ | Both build a Kubernetes cluster, and a VM holds one |
 
 <!-- together -->
 
-|  | SP-010 | SP-028 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-010](labs/SP-010/) |  | runs beside | runs beside | runs beside | requires | runs beside | runs beside | runs beside |
-| [SP-028](labs/SP-028/) | runs beside |  | runs beside | runs beside | requires | requires | runs beside | runs beside |
-| [SP-037](labs/SP-037/) | runs beside | runs beside |  | runs beside | requires | runs beside | runs beside | runs beside |
-| [SP-040](labs/SP-040/) | runs beside | runs beside | runs beside |  | runs beside | runs beside | runs beside | runs beside |
-| [SP-057](labs/SP-057/) | serves | serves | serves | runs beside |  | serves | +9 checks | serves |
-| [SP-058](labs/SP-058/) | runs beside | serves | runs beside | runs beside | requires |  | runs beside | runs beside |
-| [SP-059](labs/SP-059/) | runs beside | runs beside | runs beside | runs beside | +9 checks | runs beside |  | runs beside |
-| [SP-071](labs/SP-071/) | runs beside | runs beside | runs beside | runs beside | requires | runs beside | runs beside |  |
+|  | SP-010 | SP-028 | SP-031 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [SP-010](labs/SP-010/) |  | · | · | · | · | ● | · | · | · |
+| [SP-028](labs/SP-028/) | · |  | · | · | · | ● | ● | · | · |
+| [SP-031](labs/SP-031/) | · | · |  | · | · | ● | ● | · | · |
+| [SP-037](labs/SP-037/) | · | · | · |  | · | ● | · | · | · |
+| [SP-040](labs/SP-040/) | · | · | · | · |  | · | · | · | · |
+| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ |
+| [SP-058](labs/SP-058/) | · | ○ | ○ | · | · | ● |  | · | · |
+| [SP-059](labs/SP-059/) | · | · | · | · | · | +9 | · |  | · |
+| [SP-071](labs/SP-071/) | · | · | · | · | · | ● | · | · |  |
 
 ### Interfaces between labs
 
 | Lab | With | How | Interface | What it does there |
 | --- | --- | --- | --- | --- |
 | [SP-010](labs/SP-010/) | SP-057 | requires | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
-| [SP-028](labs/SP-028/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
-| [SP-028](labs/SP-028/) | SP-058 | requires | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
-| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
-| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
-| [SP-059](labs/SP-059/) | SP-057 | extends, 9 of 9 checks pass | `keys.lab.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. |
-| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.lab.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
+| [SP-028](labs/SP-028/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
+| [SP-028](labs/SP-028/) | SP-058 | requires | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-031](labs/SP-031/) | SP-057 | requires | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
+| [SP-031](labs/SP-031/) | SP-058 | requires | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
+| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-059](labs/SP-059/) | SP-057 | extends, 9 of 9 checks pass | `keys.osa.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. |
+| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 <!-- end -->
 
-| In the matrix | Meaning |
-| --- | --- |
-| requires | The row's lab calls services that the column's lab runs. `up` starts the column's lab by itself |
-| serves | The same relation from the other side |
-| +N checks | Each lab runs alone. Together, one uses the other's service, and N checks cover what only the pair can show |
-| runs beside | They call nothing of each other's. Both passed all their checks while they were up together on one network, in a run that `together.json` records |
-| not run | They call nothing of each other's, and no recorded run had both up. Their addresses are checked for clashes. `./lab test` with both up adds the run |
-| one at a time | Both build a Kubernetes cluster, and a VM holds one |
-
-`./lab readme` derives both tables from `uses.txt`, `with/`, `together.json`, `connections.json`, `workloads.json`, the Compose files and the endpoints that each lab's code calls. It stops, and the check on GitHub fails, when a lab calls a service that its `uses.txt` leaves out, names a lab that it never calls, or claims an address that another lab has.
+`./lab readme` derives these tables from `uses.txt`, `with/`, `together.json`, `memory.json`, `connections.json`, `workloads.json`, the Compose files and the endpoints that each lab's code calls. It stops, and the check on GitHub fails, when a lab calls a service that its `uses.txt` leaves out, names a lab that it never calls, or claims an address that another lab has.
 
 ## The lab network
+
+Every machine and service has a name under `osa.test`, such as `shop.osa.test`. `.test` is [reserved for testing](https://www.rfc-editor.org/rfc/rfc6761#section-6.2), so these names exist in the lab alone.
 
 The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/), [SP-017 Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) and [SP-026 PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/). Each is a Docker network named `osa-<zone>`, and the third octet says which.
 
@@ -146,42 +179,53 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 
 | Address | Name | Lab | What answers |
 | --- | --- | --- | --- |
-| `203.0.113.30` | `public.lab.test` | SP-058 | A package registry on the internet, with good and bad packages (nginx) |
-| `203.0.113.40` | `partner.lab.test` | SP-010 | The firm of accountants, a partner with a sign-in service of its own |
+| `203.0.113.30` | `public.osa.test` | SP-058 | A package registry on the internet, with good and bad packages (nginx) |
+| `203.0.113.40` | `partner.osa.test` | SP-010 | The firm of accountants, a partner with a sign-in service of its own |
 | `203.0.113.50` | `login.labs.test` | SP-010 | Kit's copy of the sign-in page, on an address that looks like ours |
-| `10.77.10.10` | `shop.lab.test` | SP-059 | Istio's entrance to the cluster |
-| `10.77.10.20` | `intake.lab.test` | SP-058 | The way in for packages: checksum, scan and approval |
-| `10.77.10.30` | `www.lab.test` | SP-040 | The public site (nginx) |
-| `10.77.10.31` | `payments.lab.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
-| `10.77.10.40` | `login.lab.test` | SP-010 | Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration |
-| `10.77.40.10` | `keys.lab.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
-| `10.77.40.20` | `identity.lab.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
-| `10.77.40.30` | `critical.lab.test` | SP-071 | Gitea, where a critical action is asked for and approved |
-| `10.77.40.31` | `critical-workflow.lab.test` | SP-071 | The program that carries out an approved critical action, and writes it down first |
-| `10.77.40.40` | `code.lab.test` | SP-058 | Gitea: repositories, runners, and the package registry for releases |
-| `10.77.40.50` | `directory.lab.test` | SP-037 | A tier 0 system, reached over SSH |
-| `10.77.40.60` | `access.lab.test` | SP-037 | The service that takes requests for access |
-| `10.77.40.70` | `tokens.lab.test` | SP-028 | The token service: a build job's statement for a credential that lasts minutes |
-| `10.77.40.81` | `sign-in-server.lab.test` | SP-010 | Keycloak itself, which only the door in front of it calls |
-| `10.77.40.90` | `people.lab.test` | SP-010 | The people service: accounts, roles, approvals and reviews |
-| `10.77.50.40` | `broker.lab.test` | SP-037 | OpenSSH: the jump host that records each session |
-| `10.77.50.60` | `emergency.lab.test` | SP-037 | The workstation beside the safe, for emergency accounts |
-| `10.77.30.10` | `db.lab.test` | SP-057 | PostgreSQL: the records |
-| `10.77.30.20` | `records.lab.test` | SP-057 | The records service, over mutual TLS |
-| `10.77.20.10` | `cluster.lab.test` | SP-059 | The control plane of SP-059's cluster, with its API |
-| `10.77.20.20` | `orders.lab.test` | SP-057 | The orders service, over mutual TLS |
-| `10.77.20.30` | `till.lab.test` | SP-058 | The till, which verifies a release before it runs it |
-| `10.77.20.40` | `gateway.lab.test` | SP-040 | TLS in front of the old controller (nginx) |
-| `10.77.20.50` | `server-1.lab.test` | SP-037 | A tier 1 system, reached over SSH |
-| `10.77.20.60` | `production.lab.test` | SP-028 | Production, which runs what the pipeline deployed |
-| `10.77.20.70` | `hr.lab.test` | SP-010 | The HR system, the source of every employee account |
-| `10.77.20.80` | `leave.lab.test` | SP-010 | The leave system |
-| `10.77.20.90` | `expenses.lab.test` | SP-010 | The expense claims |
-| `10.77.70.50` | `laptop-1.lab.test` | SP-037 | A tier 2 system, reached over SSH |
-| `10.77.110.10` | `controller.lab.test` | SP-040 | An old controller that speaks RSA only |
-| `10.77.60.20` | `oversight.lab.test` | SP-071 | The program that compares rights with what was approved |
-| `10.77.60.40` | `recordings.lab.test` | SP-037 | The store for session recordings |
-| `10.77.60.50` | `identity-watch.lab.test` | SP-010 | The program that reads the sign-in records and raises alerts |
+| `10.77.10.10` | `shop.osa.test` | SP-059 | Istio's entrance to the cluster |
+| `10.77.10.20` | `intake.osa.test` | SP-058 | The way in for packages: checksum, scan and approval |
+| `10.77.10.30` | `www.osa.test` | SP-040 | The public site (nginx) |
+| `10.77.10.31` | `payments.osa.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
+| `10.77.10.40` | `login.osa.test` | SP-010 | Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration |
+| `10.77.40.10` | `keys.osa.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
+| `10.77.40.20` | `identity.osa.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
+| `10.77.40.30` | `critical.osa.test` | SP-071 | Gitea, where a critical action is asked for and approved |
+| `10.77.40.31` | `critical-workflow.osa.test` | SP-071 | The program that carries out an approved critical action, and writes it down first |
+| `10.77.40.40` | `code.osa.test` | SP-058 | Gitea: repositories, runners, and the package registry for releases |
+| `10.77.40.50` | `directory.osa.test` | SP-037 | A tier 0 system, reached over SSH |
+| `10.77.40.60` | `access.osa.test` | SP-037 | The service that takes requests for access |
+| `10.77.40.70` | `tokens.osa.test` | SP-028 | The token service: a build job's statement for a credential that lasts minutes |
+| `10.77.40.81` | `sign-in-server.osa.test` | SP-010 | Keycloak itself, which only the door in front of it calls |
+| `10.77.40.90` | `people.osa.test` | SP-010 | The people service: accounts, roles, approvals and reviews |
+| `10.77.40.100` | `cases.osa.test` | SP-031 | The case system, where an incident begins |
+| `10.77.50.40` | `broker.osa.test` | SP-037 | OpenSSH: the jump host that records each session |
+| `10.77.50.60` | `emergency.osa.test` | SP-037 | The workstation beside the safe, for emergency accounts |
+| `10.77.50.70` | `platform-watch.osa.test` | SP-031 | The program that watches the monitoring itself |
+| `10.77.30.10` | `db.osa.test` | SP-057 | PostgreSQL: the records |
+| `10.77.30.20` | `records.osa.test` | SP-057 | The records service, over mutual TLS |
+| `10.77.20.10` | `cluster.osa.test` | SP-059 | The control plane of SP-059's cluster, with its API |
+| `10.77.20.20` | `orders.osa.test` | SP-057 | The orders service, over mutual TLS |
+| `10.77.20.30` | `till.osa.test` | SP-058 | The till, which verifies a release before it runs it |
+| `10.77.20.40` | `gateway.osa.test` | SP-040 | TLS in front of the old controller (nginx) |
+| `10.77.20.50` | `server-1.osa.test` | SP-037 | A tier 1 system, reached over SSH |
+| `10.77.20.60` | `production.osa.test` | SP-028 | Production, which runs what the pipeline deployed |
+| `10.77.20.70` | `hr.osa.test` | SP-010 | The HR system, the source of every employee account |
+| `10.77.20.80` | `leave.osa.test` | SP-010 | The leave system |
+| `10.77.20.90` | `expenses.osa.test` | SP-010 | The expense claims |
+| `10.77.20.100` | `billing.osa.test` | SP-031 | A server that the company can't do without, reached over SSH |
+| `10.77.70.50` | `laptop-1.osa.test` | SP-037 | A tier 2 system, reached over SSH |
+| `10.77.70.51` | `laptop-2.osa.test` | SP-031 | Ana's laptop, reached over SSH |
+| `10.77.110.10` | `controller.osa.test` | SP-040 | An old controller that speaks RSA only |
+| `10.77.60.1` | `isolation.osa.test` | SP-031 | The isolation controls, on the firewall itself |
+| `10.77.60.10` | `collector.osa.test` | SP-031 | Fluent Bit: every record comes in here |
+| `10.77.60.11` | `arrivals.osa.test` | SP-031 | The program that counts what each source sends |
+| `10.77.60.12` | `console.osa.test` | SP-031 | The alert queue |
+| `10.77.60.13` | `automation.osa.test` | SP-031 | The program that adds facts to an alert and orders an isolation |
+| `10.77.60.14` | `rules-pipeline.osa.test` | SP-031 | The program that tests each rule and puts it live |
+| `10.77.60.20` | `oversight.osa.test` | SP-071 | The program that compares rights with what was approved |
+| `10.77.60.40` | `recordings.osa.test` | SP-037 | The store for session recordings |
+| `10.77.60.50` | `identity-watch.osa.test` | SP-010 | The program that reads the sign-in records and raises alerts |
+| `10.77.90.10` | `archive.osa.test` | SP-031 | Versity S3 Gateway: the copy of the logs that nobody can delete |
 
 <!-- end -->
 
@@ -249,6 +293,7 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 | `labs/SP-NNN/about.json`, `guide.json` | What it builds and needs, and its people, entry points and exercises |
 | `labs/SP-NNN/results.json` | The last run: date, versions and every check |
 | `together.json` | Runs in which several labs passed all their checks side by side |
+| `memory.json` | What each lab has in memory, alone and beside the others. `base/alone.sh` and `python3 base/guide.py memory` measure it on a VM |
 | `people.json` | The cast that all labs share |
 | `parts.json` | For each kind of part in the patterns: the real software that a lab runs for it, a stand-in, or an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers |
 
@@ -258,4 +303,4 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 
 ## Licence
 
-The code is under Apache 2.0. The patterns are under CC BY-SA 4.0.
+The code is under [Apache 2.0](LICENSE). The patterns are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The software that a lab downloads, such as Kubernetes, Wazuh and Kali Linux, keeps its own licence and its own trademarks.

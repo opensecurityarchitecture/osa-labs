@@ -9,6 +9,8 @@
   "sol": {"name": "Sol", "role": "Key Custodian", "about": "Holds another part of that key"},
   "noor": {"name": "Noor", "role": "Security Architect", "about": "Sets the rules for software from outside, and for builds"},
   "omar": {"name": "Omar", "role": "Security Operations", "about": "Watches the records and responds to an attack"},
+  "yara": {"name": "Yara", "role": "Detection Engineer", "about": "Writes the rules that find an attack, and tests them"},
+  "grace": {"name": "Grace", "role": "Security Manager", "about": "Decides what is watched, and signs what a machine may do alone"},
   "paul": {"name": "Paul", "role": "Manager", "about": "Manages the teams, and owns the roles in the leave and expenses systems"},
   "hana": {"name": "Hana", "role": "Human Resources", "about": "Keeps the HR records: who starts, who moves and who leaves"},
   "dora": {"name": "Dora", "role": "Service Desk", "about": "Takes the call when somebody has lost their keys"},

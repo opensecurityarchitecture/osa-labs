@@ -1,0 +1,18 @@
+[
+  {"from": "users", "host": "laptop-2.osa.test", "to": "collector.osa.test", "port": 24224, "why": "The laptop sends its log"},
+  {"from": "apps", "host": "billing.osa.test", "to": "collector.osa.test", "port": 24224, "why": "The billing server sends its log"},
+  {"from": "recovery", "host": "archive.osa.test", "to": "collector.osa.test", "port": 24224, "why": "The archive sends its own log"},
+  {"from": "security", "host": "collector.osa.test", "to": "archive.osa.test", "port": 8443, "why": "One copy of every record goes to the archive"},
+  {"from": "security", "host": "arrivals.osa.test", "to": "archive.osa.test", "port": 8443, "why": "The archive is compared with its digests"},
+  {"from": "security", "to": "archive.osa.test", "port": 8443, "why": "Analysts search the archive, and can only read"},
+  {"from": "security", "to": "isolation.osa.test", "port": 8443, "why": "Orders to the isolation controls, which sit on the firewall"},
+  {"from": "security", "to": "cases.osa.test", "port": 8443, "why": "The queue opens a case, and analysts read it"},
+  {"from": "security", "host": "rules-pipeline.osa.test", "to": "code.osa.test", "port": 8443, "why": "The pipeline reads the rules and says what came of the test"},
+  {"from": "security", "to": "code.osa.test", "port": 8443, "why": "Detection engineers propose a rule, and a second person approves it"},
+  {"from": "admin", "host": "platform-watch.osa.test", "to": "arrivals.osa.test", "port": 8443, "why": "A test event goes in"},
+  {"from": "admin", "host": "platform-watch.osa.test", "to": "console.osa.test", "port": 8443, "why": "and has to come out"},
+  {"from": "admin", "to": "console.osa.test", "port": 8443, "why": "A company administrator who tries the monitoring sign-in is refused there, so that there's a record"},
+  {"from": "admin", "to": "cases.osa.test", "port": 8443, "why": "Platform engineers register a planned change"},
+  {"from": "admin", "to": "billing.osa.test", "port": 22, "why": "Platform engineers sign in to the server"},
+  {"from": "admin", "to": "laptop-2.osa.test", "port": 22, "why": "and to the laptop"}
+]

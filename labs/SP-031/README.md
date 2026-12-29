@@ -1,0 +1,132 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-031 Security Monitoring and Response
+
+A monitoring platform of its own. Two machines and the archive send every record off within seconds. A detection engine finds the attack, a program adds what an analyst would look up, and a signed list says what a machine may do alone.
+
+It builds [SP-031 Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) with Wazuh, Fluent Bit, Versity S3 Gateway, Gitea, SPIRE and OpenSSH.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 12 GB of memory and 12 GB of free disk. The first download is about 2.2 GB.
+
+```
+./lab install SP-031
+./lab up SP-031
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## Requires
+
+`./lab up SP-031` starts SP-057 and SP-058 first, and `./lab test` runs the checks of all. `./lab test SP-031` runs this lab's alone.
+
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Omar | Security Operations | `./lab as omar` | Read the alerts, decide on each, search the archive, and give an order to the isolation controls |
+| Yara | Detection Engineer | `./lab as yara` | Propose a detection rule, and take an alert that Omar doesn't answer |
+| Grace | Security Manager | `./lab as grace` | Read what a machine may do alone. The list carries Grace's signature |
+| Mei | Platform Engineer | `./lab as mei` | Sign in to both machines as their administrator, register a planned change, and answer when the platform itself fails |
+| Ana | Developer | `./lab as ana` | Use the laptop. Whatever Ana does with administrator rights is on record |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The desk | `soc, on the desks of the monitoring team` | The command `soc` signs in to the alert queue, the isolation controls, the cases and the archive, with a certificate that the company's sign-in knows nothing about |
+| The detection engine | `https://localhost:8443` | Wazuh's own dashboard. Its rules come from the repository |
+| Every record | `~/.osa-labs/evidence/sp-031/events.jsonl` | What the machines sent, each with its own time and the time it arrived |
+| Orders and pages | `~/.osa-labs/evidence/sp-031/` | What the isolation controls were asked and what they answered, and who was called |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `./lab as omar soc sources` | Three sources, each with an owner and a time of a few seconds ago |
+| `./lab as mei ssh billing.osa.test doas usermod -aG wheel nobody; for i in $(seq 45); do ./lab as omar soc alerts \| grep 'Administrator rights' && break; sleep 3; done; ./lab as mei ssh billing.osa.test doas gpasswd -d nobody wheel` | One alert, about a minute later. `soc alert` with its number shows who did it, whose machine it is, and what that person may do |
+| `./lab as mei soc change billing 5 a new administrator` | A planned change. The same command within five minutes gives an alert that closes itself, and calls nobody |
+| `./lab as mei soc --company alerts` | A refusal, and an alert that names Mei |
+| `./lab as omar soc rule edit password-file` | A refusal, and an alert. Rules change in the repository |
+| `./lab as omar soc isolate billing` | A refusal that names the owner to call |
+| `./lab as grace soc allowed` | A short list. Change a word in it, and nothing is automatic any more |
+| `./lab as omar soc hunt 'Accepted publickey' --not ' from [0-9]+.[0-9]+.50.'` | Who signed in from anywhere but the administrators' zone. Ana does, on her own laptop |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| `laptop-2.osa.test` | `collector.osa.test` | 24224 | The laptop sends its log |
+| `billing.osa.test` | `collector.osa.test` | 24224 | The billing server sends its log |
+| `archive.osa.test` | `collector.osa.test` | 24224 | The archive sends its own log |
+| `collector.osa.test` | `archive.osa.test` | 8443 | One copy of every record goes to the archive |
+| `arrivals.osa.test` | `archive.osa.test` | 8443 | The archive is compared with its digests |
+| Security | `archive.osa.test` | 8443 | Analysts search the archive, and can only read |
+| Security | `isolation.osa.test` | 8443 | Orders to the isolation controls, which sit on the firewall |
+| Security | `cases.osa.test` | 8443 | The queue opens a case, and analysts read it |
+| `rules-pipeline.osa.test` | `code.osa.test` | 8443 | The pipeline reads the rules and says what came of the test |
+| Security | `code.osa.test` | 8443 | Detection engineers propose a rule, and a second person approves it |
+| `platform-watch.osa.test` | `arrivals.osa.test` | 8443 | A test event goes in |
+| `platform-watch.osa.test` | `console.osa.test` | 8443 | and has to come out |
+| Administration | `console.osa.test` | 8443 | A company administrator who tries the monitoring sign-in is refused there, so that there's a record |
+| Administration | `cases.osa.test` | 8443 | Platform engineers register a planned change |
+| Administration | `billing.osa.test` | 22 | Platform engineers sign in to the server |
+| Administration | `laptop-2.osa.test` | 22 | and to the laptop |
+
+## Attacks and detections
+
+[The virtual SOC](../../soc/) comes with this lab. `./lab detect` runs each attack and times how long its rule takes to find it.
+
+| The rule finds | It watches | In `detections/` |
+| --- | --- | --- |
+| Administrator rights given | The system logs of the machines | `administrator-rights` |
+| Log archive tampered with | The system logs of the machines | `archive-tampering` |
+| Company account at the monitoring sign-in | The system logs of the machines | `company-account` |
+| Order to the isolation controls refused | The system logs of the machines | `order-refused` |
+| Password file read with administrator rights | The system logs of the machines | `password-file` |
+| Rule changed outside the repository | The system logs of the machines | `rule-edit` |
+| Log source silent | The system logs of the machines | `source-silent` |
+| Test event | The system logs of the machines | `test-event` |
+
+## What is tested
+
+The last run was on 2026-12-29: 51 of 51 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| Choose what to record and detect | in part | The cost of each source |
+| Limit the automatic actions | in full |  |
+| Use a separate sign-in | in part | A FIDO2 key and a managed laptop. SP-010's lab tries the key |
+| Test and approve each rule | in full |  |
+| Switch on the agreed logs | in part | DNS and cloud control events |
+| Send logs off the system | in part | An hour without the link. The lab waits under a minute |
+| Keep a copy nobody can delete | in part | A separate account and building for the archive |
+| Report silent log sources | in part | Half the usual volume, which needs weeks of ordinary days |
+| Detect attacks and changes | in part | A baseline for each role |
+| Add facts to each alert | in full |  |
+| Order a limited isolation | in full |  |
+| Save the state, then isolate | in part | A machine that encrypts its files, which is cut off first |
+| Decide on each alert | in part | A person at 03:00 on a Sunday |
+| Hand over to incident response | in full |  |
+| Search for missed attacks | in part | Twelve months of logs |
+| Report a platform failure | in part | A telephone. A file stands in for it |
+
+## Good to know
+
+- The lab's hour is 40 seconds and its night is a minute, so that you can wait for them: a source is silent after 40 seconds, and the second person is called after 60.
+- The rules pipeline changes one rule at a time, so the others go on watching. On 28 December 2026 we sent an event every two seconds while a new rule went live, and the engine found all 68. Loading every rule afresh stops the engine for about a minute, and the pipeline does that only on its first load or after a failure.
+- The archive really does lock each record for twelve months. `./lab down` can still delete the folder, because it's root on this machine. In production the archive has an account, an administrator and a building of its own.
+- The firewall cuts a machine off from every other zone, and ends the connections that are open. Two machines in the same zone still reach each other: in production the network switch or the agent on the machine closes that.
+- A log agent says itself which machine it speaks for. The collector checks that it has a certificate of the lab, and doesn't compare the two yet.

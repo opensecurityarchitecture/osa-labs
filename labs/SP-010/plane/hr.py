@@ -14,7 +14,7 @@ records = json.loads(RECORDS.read_text()) if RECORDS.exists() else {r["who"]: {*
 
 def tell(who):
     """The people service hears of a change at once, and again until it has answered."""
-    program_call("https://people.lab.test:8443/events", "POST", {k: v for k, v in records[who].items() if k != "told"})
+    program_call("https://people.osa.test:8443/events", "POST", {k: v for k, v in records[who].items() if k != "told"})
     records[who]["told"] = True
     keep(RECORDS, records)
 

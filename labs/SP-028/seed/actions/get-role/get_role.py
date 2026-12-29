@@ -5,7 +5,7 @@ import sys
 import urllib.error
 import urllib.request
 
-TOKENS, PRODUCTION = "https://tokens.lab.test:8443/", "https://production.lab.test:8443/"
+TOKENS, PRODUCTION = "https://tokens.osa.test:8443/", "https://production.osa.test:8443/"
 trust = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
 
 

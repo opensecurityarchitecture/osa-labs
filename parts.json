@@ -34,6 +34,7 @@
       "tried_in": [
         "SP-010",
         "SP-028",
+        "SP-031",
         "SP-037",
         "SP-057",
         "SP-058",
@@ -64,6 +65,7 @@
       "licence": "MIT",
       "tried_in": [
         "SP-028",
+        "SP-031",
         "SP-058",
         "SP-071"
       ]
@@ -97,6 +99,7 @@
       "source": "https://github.com/wazuh/wazuh",
       "licence": "AGPL-3.0 for the engine, GPL-2.0 for the rest",
       "tried_in": [
+        "SP-031",
         "SP-059"
       ]
     },
@@ -118,6 +121,7 @@
       "source": "https://github.com/openssh/openssh-portable",
       "licence": "BSD, and freer",
       "tried_in": [
+        "SP-031",
         "SP-037"
       ]
     },
@@ -294,7 +298,10 @@
     },
     "nftables": {
       "name": "nftables",
-      "licence": "part of Linux"
+      "licence": "part of Linux",
+      "tried_in": [
+        "SP-031"
+      ]
     },
     "conntrack": {
       "name": "conntrack",
@@ -341,6 +348,22 @@
       "licence": "this repository",
       "tried_in": [
         "SP-010"
+      ]
+    },
+    "fluent-bit": {
+      "name": "Fluent Bit",
+      "source": "https://github.com/fluent/fluent-bit",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-031"
+      ]
+    },
+    "versitygw": {
+      "name": "Versity S3 Gateway",
+      "source": "https://github.com/versity/versitygw",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-031"
       ]
     }
   },
@@ -744,10 +767,11 @@
     "isolation-controls": {
       "mark": "real",
       "with": [
+        "nftables",
         "calico",
         "conntrack"
       ],
-      "runs": "Cuts a workload off, open connections included",
+      "runs": "Cuts a machine or a workload off, open connections included",
       "not_shown": "Devices and vendor tools"
     },
     "key-management-service": {
@@ -769,6 +793,7 @@
     "log-store": {
       "mark": "real",
       "with": [
+        "versitygw",
         "victorialogs",
         "seaweedfs"
       ],
@@ -1008,6 +1033,7 @@
     "telemetry-collector": {
       "mark": "real",
       "with": [
+        "fluent-bit",
         "otel-collector"
       ],
       "runs": "Receives records, removes fields and passes them on"

@@ -17,7 +17,7 @@ NAME = "gate"
 OWNERS = ((FOLDER, "mei", "a workflow file changes, so the platform engineer has to approve"),
           ("settings.json", "ines", "this is a major release: production's settings change, so the service owner has to approve"))
 USES = re.compile(r"^[\s-]*[\"']?uses[\"']?\s*:\s*[\"']?([^\s\"'#]+)", re.M)
-CALL = re.compile(r"(?:https://code\.lab\.test:844[34]/)?(approved-actions/[a-z0-9-]+)@([0-9a-f]{40})")
+CALL = re.compile(r"(?:https://code\.osa\.test:844[34]/)?(approved-actions/[a-z0-9-]+)@([0-9a-f]{40})")
 
 
 def actions(text):

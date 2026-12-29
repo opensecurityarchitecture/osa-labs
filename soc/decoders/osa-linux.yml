@@ -1,0 +1,18 @@
+# Linux: the system log of a machine, as Fluent Bit sends it, and the records of the monitoring platform itself.
+name: decoder/osa-linux/0
+enabled: true
+parents: [decoder/osa-root/0]
+metadata: {title: Linux log record, author: OSA labs, description: Reads one record of a system log., module: osa-linux}
+check: exists($_j.program) AND exists($_j.message) AND exists($_j.host)
+normalize:
+  - map:
+      - event.kind: event
+      - event.dataset: linux
+      - event.category: array_append(host)
+      - event.type: array_append(info)
+      - host.hostname: $_j.host
+      - process.name: $_j.program
+      - message: $_j.message
+  - check: exists($_j.event)
+    map:
+      - event.action: $_j.event

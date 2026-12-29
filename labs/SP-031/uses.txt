@@ -1,0 +1,2 @@
+SP-057 SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive
+SP-058 The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval

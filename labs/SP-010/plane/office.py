@@ -38,7 +38,7 @@ from pathlib import Path
 from device import Browser, Stopped, words
 from keycloak import LOGIN, REALM, Refused, plainly, send
 
-ADMIN = "https://login.lab.test:8444"
+ADMIN = "https://login.osa.test:8444"
 MINE = ("/me.pem", "/me-key.pem") if Path("/me.pem").exists() else None
 
 
@@ -56,7 +56,7 @@ def page(app, path="/", /, **query):
     try:
         if MINE and os.environ.get("FIRM"):
             query["with"] = "partner"
-        status, _, text = browser.visit(f"https://{app}.lab.test:8443{path}" + ("?" + urllib.parse.urlencode(query) if query else ""))
+        status, _, text = browser.visit(f"https://{app}.osa.test:8443{path}" + ("?" + urllib.parse.urlencode(query) if query else ""))
         return status, text
     finally:
         browser.close()
@@ -67,7 +67,7 @@ def do(app, action, /, **body):
     if status not in (200, 403):   # 403 here only means that this person may not open the first page
         return say(status, text)
     browser = Browser(mine=MINE)
-    status, _, text = browser.load(f"https://{app}.lab.test:8443/{action}", body)
+    status, _, text = browser.load(f"https://{app}.osa.test:8443/{action}", body)
     return say(status, text)
 
 
@@ -84,9 +84,9 @@ def enrol(code=None):
     try:
         browser.keys.clear()
         browser.cookies.clear()
-        status, _, text = browser.visit("https://people.lab.test:8443/enrol", name=who, code=code)
+        status, _, text = browser.visit("https://people.osa.test:8443/enrol", name=who, code=code)
         if status == 200:
-            status, _, text = browser.visit("https://people.lab.test:8443/spare", spare=True)
+            status, _, text = browser.visit("https://people.osa.test:8443/spare", spare=True)
         if status == 200:
             used.write_text(code)
             print("your passkey is on this device, and your spare key works too. Put the spare somewhere safe")

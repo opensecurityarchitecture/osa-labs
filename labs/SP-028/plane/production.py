@@ -42,7 +42,7 @@ def genuine(statement):
             raise ValueError
     except (ValueError, KeyError, TypeError):
         raise No("that isn't a statement") from None
-    with urllib.request.urlopen("https://tokens.lab.test:8443/", context=ssl.create_default_context(cafile="/lab/ca.pem"), timeout=10) as answer:  # public, so no certificate is shown
+    with urllib.request.urlopen("https://tokens.osa.test:8443/", context=ssl.create_default_context(cafile="/lab/ca.pem"), timeout=10) as answer:  # public, so no certificate is shown
         key = json.loads(answer.read())
     if kind.get("kid") != key["kid"]:
         raise No("it was signed with a key that has been withdrawn")
@@ -58,7 +58,7 @@ def genuine(statement):
         got = subprocess.run(["openssl", "dgst", "-sha384", "-verify", f"{folder}/key.pem", "-signature", f"{folder}/signature"], input=f"{head}.{claims}".encode(), capture_output=True, timeout=10)
     if got.returncode:
         raise No("its signature doesn't match")
-    if said["iss"] != "https://tokens.lab.test:8443" or said["aud"] != "production":
+    if said["iss"] != "https://tokens.osa.test:8443" or said["aud"] != "production":
         raise No("it is from somebody else, or for somebody else")
     if not said["nbf"] <= time.time() < said["exp"]:
         raise No("it has run out")

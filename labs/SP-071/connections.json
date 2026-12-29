@@ -1,7 +1,7 @@
 [
-  {"from": "admin", "to": "critical.lab.test", "port": 8443, "why": "The critical administrator asks for a change, and the system's owner approves it"},
-  {"from": "shared", "to": "oversight.lab.test", "port": 8443, "why": "The workflow writes down what it is about to do before it does it", "host": "critical-workflow.lab.test"},
-  {"from": "security", "to": "keys.lab.test", "port": 8200, "why": "The oversight zone reads who holds which right", "host": "oversight.lab.test"},
-  {"from": "security", "to": "critical.lab.test", "port": 8443, "why": "The oversight zone reads the register of critical roles", "host": "oversight.lab.test"},
+  {"from": "admin", "to": "critical.osa.test", "port": 8443, "why": "The critical administrator asks for a change, and the system's owner approves it"},
+  {"from": "shared", "to": "oversight.osa.test", "port": 8443, "why": "The workflow writes down what it is about to do before it does it", "host": "critical-workflow.osa.test"},
+  {"from": "security", "to": "keys.osa.test", "port": 8200, "why": "The oversight zone reads who holds which right", "host": "oversight.osa.test"},
+  {"from": "security", "to": "critical.osa.test", "port": 8443, "why": "The oversight zone reads the register of critical roles", "host": "oversight.osa.test"},
   {"from": "users", "why": "Everyday computers. They reach neither the key service nor the workflow"}
 ]

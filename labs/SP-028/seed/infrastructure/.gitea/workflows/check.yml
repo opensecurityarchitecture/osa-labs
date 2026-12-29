@@ -9,7 +9,7 @@ jobs:
     steps:
       - name: Get the proposed code
         run: |
-          git clone -q "https://x:$TOKEN@code.lab.test:8444/$FROM.git" . && git checkout -q "$SHA"
+          git clone -q "https://x:$TOKEN@code.osa.test:8444/$FROM.git" . && git checkout -q "$SHA"
       - name: Look for settings that no change may make
         run: |
           python -c "import json; s = json.load(open('settings.json')); assert s['logging'] == 'on' and '22' not in s['firewall']['from the internet'], 'logging stays on, and nothing opens port 22 to the internet'"

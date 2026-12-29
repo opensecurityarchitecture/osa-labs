@@ -40,7 +40,7 @@ def action(name):
 if __name__ == "__main__":
     listening()
     for who in ("ines", *PROGRAMS):
-        call("POST", "admin/users", {"username": who, "email": f"{who}@lab.test", "password": Path("/proc/sys/kernel/random/uuid").read_text() + "Aa1.", "must_change_password": False}, fine=(409, 422))
+        call("POST", "admin/users", {"username": who, "email": f"{who}@osa.test", "password": Path("/proc/sys/kernel/random/uuid").read_text() + "Aa1.", "must_change_password": False}, fine=(409, 422))
     call("POST", "orgs", {"username": ACTIONS, "visibility": "limited"}, fine=(409, 422))
     team("shop", "platform", ["mei"], {"repo.code": "write", "repo.pulls": "write", "repo.actions": "write"})
     team("shop", "service-owners", ["ines"], {"repo.code": "read", "repo.pulls": "write", "repo.issues": "write", "repo.packages": "read"})
