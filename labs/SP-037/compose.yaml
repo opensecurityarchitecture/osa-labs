@@ -38,6 +38,7 @@ services:
       - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
       - ./plane/policy.json:/policy.json:ro
       - ${LAB_HOME}/sp-037/broker:/keys/broker:ro
+      - ../../base/notice.txt:/etc/notice:ro
       - ${LAB_HOME}/sp-037/passwd:/etc/passwd:ro       # one account, which is the one that SSH runs as
     networks: {admin: {ipv4_address: "${LAB_NET}.50.40"}}
   scan:                                                 # the broker's own daily check, from the broker's address
@@ -64,17 +65,17 @@ services:
   directory:                                            # tier 0: who may sign in where
     <<: *machine
     hostname: directory
-    volumes: ["${LAB_HOME}/sp-037/systems/directory:/keys:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
+    volumes: ["${LAB_HOME}/sp-037/systems/directory:/keys:ro", "../../base/notice.txt:/etc/notice:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
     networks: {shared: {ipv4_address: "${LAB_NET}.40.50"}}
   server-1:                                             # tier 1: a server
     <<: *machine
     hostname: server-1
-    volumes: ["${LAB_HOME}/sp-037/systems/server-1:/keys:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
+    volumes: ["${LAB_HOME}/sp-037/systems/server-1:/keys:ro", "../../base/notice.txt:/etc/notice:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.50"}}
   laptop-1:                                             # tier 2: a staff laptop
     <<: *machine
     hostname: laptop-1
-    volumes: ["${LAB_HOME}/sp-037/systems/laptop-1:/keys:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
+    volumes: ["${LAB_HOME}/sp-037/systems/laptop-1:/keys:ro", "../../base/notice.txt:/etc/notice:ro", "${LAB_HOME}/evidence/sp-037/systems:/log"]
     networks: {users: {ipv4_address: "${LAB_NET}.70.50"}}
 volumes:
   identity: {name: osa-identity-socket, external: true}

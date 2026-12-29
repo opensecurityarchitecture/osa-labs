@@ -36,8 +36,8 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The public site | `https://www.lab.test` | Prefers hybrid key exchange after the move, and still answers a classical client |
-| Payments | `https://payments.lab.test` | Refuses a classical client after the move |
+| The public site | `https://www.osa.test` | Prefers hybrid key exchange after the move, and still answers a classical client |
+| Payments | `https://payments.osa.test` | Refuses a classical client after the move |
 | The two policies | `labs/SP-040/policy` | The one place that names algorithms. Every server's settings are written from it |
 | The inventory (CBOM) | `~/.osa-labs/evidence/sp-040/inventory/cbom.json` | Each algorithm in use, with its system and owner, in CycloneDX's format |
 | The sessions | `~/.osa-labs/evidence/sp-040/logs` | The key exchange that each client and server agreed |
@@ -49,8 +49,8 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | --- | --- |
 | `./lab as mei crypto scan` | Each system with its algorithms. The inventory is written from this |
 | `./lab as mei crypto apply after` | New settings and certificates for every server, without a restart |
-| `./lab kali curl -sk --curves X25519MLKEM768 https://payments.lab.test` | A hybrid session |
-| `./lab kali curl -skv --curves X25519 https://payments.lab.test` | A refusal, and an alert for Omar |
+| `./lab kali curl -sk --curves X25519MLKEM768 https://payments.osa.test` | A hybrid session |
+| `./lab kali curl -skv --curves X25519 https://payments.osa.test` | A refusal, and an alert for Omar |
 | `./lab as nia crypto rewrap` | New wrapping for each key. The data stays as it is |
 | `./lab as noor crypto rank` | The systems that still have something to move, with an owner and a date |
 | `./lab as omar crypto exposed P-256` | Each place that depends on it, in seconds |
@@ -62,12 +62,12 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Outside | `www.lab.test` | 443 | Customers read the public pages |
-| Outside | `payments.lab.test` | 443 | Partners send payments, with post-quantum key exchange only |
-| Administration | `www.lab.test` | 443 | The inventory's scan |
-| Administration | `payments.lab.test` | 443 | The inventory's scan |
-| Administration | `gateway.lab.test` | 443 | The engineers' only way to the old controller, and the inventory's scan |
-| `gateway.lab.test` | `controller.lab.test` | 443 | The encryption gateway passes calls on. No other application may |
+| Outside | `www.osa.test` | 443 | Customers read the public pages |
+| Outside | `payments.osa.test` | 443 | Partners send payments, with post-quantum key exchange only |
+| Administration | `www.osa.test` | 443 | The inventory's scan |
+| Administration | `payments.osa.test` | 443 | The inventory's scan |
+| Administration | `gateway.osa.test` | 443 | The engineers' only way to the old controller, and the inventory's scan |
+| `gateway.osa.test` | `controller.osa.test` | 443 | The encryption gateway passes calls on. No other application may |
 | Security | Nothing |  | Security operations read the logs. They connect to nothing |
 | Old systems | Nothing |  | The old controller. It connects to nothing |
 

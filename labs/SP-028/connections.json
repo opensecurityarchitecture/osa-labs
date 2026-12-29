@@ -1,9 +1,9 @@
 [
-  {"from": "build", "to": "tokens.lab.test", "port": 8443, "why": "A job swaps its own token for a statement of which job it is"},
-  {"from": "build", "to": "production.lab.test", "port": 8443, "why": "A job signs in to production with that statement"},
-  {"from": "users", "to": "production.lab.test", "port": 8443, "why": "The platform engineer uses production's console"},
-  {"from": "security", "to": "production.lab.test", "port": 8443, "why": "Security operations end every session and block a suspect release"},
-  {"from": "security", "to": "tokens.lab.test", "port": 8443, "why": "Security operations close the token service, and open it with a new key"},
-  {"from": "apps", "to": "tokens.lab.test", "port": 8443, "why": "Production asks for the key that statements are signed with", "host": "production.lab.test"},
-  {"from": "apps", "to": "code.lab.test", "port": 8443, "why": "Production fetches a release with its signature and its approval", "host": "production.lab.test"}
+  {"from": "build", "to": "tokens.osa.test", "port": 8443, "why": "A job swaps its own token for a statement of which job it is"},
+  {"from": "build", "to": "production.osa.test", "port": 8443, "why": "A job signs in to production with that statement"},
+  {"from": "users", "to": "production.osa.test", "port": 8443, "why": "The platform engineer uses production's console"},
+  {"from": "security", "to": "production.osa.test", "port": 8443, "why": "Security operations end every session and block a suspect release"},
+  {"from": "security", "to": "tokens.osa.test", "port": 8443, "why": "Security operations close the token service, and open it with a new key"},
+  {"from": "apps", "to": "tokens.osa.test", "port": 8443, "why": "Production asks for the key that statements are signed with", "host": "production.osa.test"},
+  {"from": "apps", "to": "code.osa.test", "port": 8443, "why": "Production fetches a release with its signature and its approval", "host": "production.osa.test"}
 ]

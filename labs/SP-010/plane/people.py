@@ -90,7 +90,7 @@ def sign_out(who):
     app.end(who)
     for name in ("hr", "leave", "expenses"):
         try:
-            program_call(f"https://{name}.lab.test:8443/forget", "POST", {"who": who})
+            program_call(f"https://{name}.osa.test:8443/forget", "POST", {"who": who})
         except (No, OSError) as error:
             note(LOG, event="an application didn't hear of a sign-out", who=who, app=name, why=str(error)[:120])
 
@@ -98,13 +98,13 @@ def sign_out(who):
 def in_apps(who, now):
     """The applications that keep accounts of their own hear of it by SCIM as well."""
     for name in ("leave", "expenses"):
-        there = {a["userName"]: a["active"] for a in program_call(f"https://{name}.lab.test:8443/scim/v2/Users")["Resources"]}
+        there = {a["userName"]: a["active"] for a in program_call(f"https://{name}.osa.test:8443/scim/v2/Users")["Resources"]}
         wanted = bool(set(now) & set(APPS[name]))
         if there.get(who, False) != wanted:
             if who in there:
-                program_call(f"https://{name}.lab.test:8443/scim/v2/Users/{who}", "PATCH", {"schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "replace", "path": "active", "value": wanted}]})
+                program_call(f"https://{name}.osa.test:8443/scim/v2/Users/{who}", "PATCH", {"schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "replace", "path": "active", "value": wanted}]})
             else:
-                program_call(f"https://{name}.lab.test:8443/scim/v2/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": who, "active": wanted})
+                program_call(f"https://{name}.osa.test:8443/scim/v2/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": who, "active": wanted})
 
 
 def give(who, wanted, why):
@@ -158,7 +158,7 @@ def bring_up_to_date(who):
         first, last = (record["name"].split(" ", 1) + [""])[:2]
         kind = COMPANY["kinds"][record["kind"]]
         scim("/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User", URN], "userName": who, "active": True, "name": {"givenName": first, "familyName": last or "Lab"},
-                                "emails": [{"value": f"{who}@{'customers.example' if record['kind'] == 'customer' else 'lab.test'}", "primary": True}],
+                                "emails": [{"value": f"{who}@{'customers.example' if record['kind'] == 'customer' else 'osa.test'}", "primary": True}],
                                 URN: {"kind": record["kind"], "source": kind["source"], "owner": record["manager"], "basis": kind["basis"]}})
         note(LOG, event="account made", who=who, kind=record["kind"], source=kind["source"])
         give(who, due(who), "the job: " + record["job"])

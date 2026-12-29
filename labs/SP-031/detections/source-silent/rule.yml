@@ -1,0 +1,18 @@
+title: Log source silent
+id: 24691825-ee96-4d02-b26a-f95cda541bbe
+status: experimental
+description: "A machine stopped sending records. Its agent stopped, its link is down, or somebody switched it off."
+author: OSA labs
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    event: source-silent
+  condition: selection
+falsepositives:
+  - A machine that is being replaced
+level: high

@@ -7,13 +7,15 @@ pinned() { grep "^$1:" "$ROOT/base/images.txt"; }
 LAB_UID=$(id -u) LAB_GID=$(id -g) LAB_NET=${LAB_NET:-10.77}
 LAB_PYTHON=$(pinned python) LAB_POSTGRES=$(pinned postgres) LAB_NGINX=$(pinned nginx); export LAB_UID LAB_GID LAB_NET LAB_PYTHON LAB_POSTGRES LAB_NGINX
 usage() { cat <<'U'
+Open Security Architecture, Pattern Labs. https://www.opensecurityarchitecture.org/foundations/pattern-labs/
+
 usage: ./lab <command>
 
 Build
   install SP-057             download what the lab needs, each file and image checked against its pinned checksum
   up SP-057                  build the lab
   up SP-057 SP-059           build two labs on one network. What they do for each other is in the README of the second
-  up SP-059 --with soc       build the lab with the virtual SOC beside it (8 GB of memory more)
+  up SP-059 --with soc       build the lab with the virtual SOC beside it (5 GB of memory more)
   status                     what is running
   down                       delete the lab, the virtual SOC and their keys. The downloads stay
 
@@ -46,7 +48,8 @@ Write a lab
 U
 }
 labs() { cat "$LAB_HOME/current" 2>/dev/null || { echo "No lab is up. Start one with: ./lab up SP-057" >&2; exit 1; }; }
-desks() { local all; all=$(labs) || exit 1; for p in $all; do containers "$p" && echo "$p"; done | tac; for p in $all; do containers "$p" || echo "$p"; done; }   # a lab comes before the one it stands on
+ready() { grep -qx "$1" "$LAB_HOME/finished" 2>/dev/null; }   # its start came to the end
+desks() { local all p; all=$(for p in $(labs); do ! ready "$p" || echo "$p"; done); for p in $all; do containers "$p" && echo "$p"; done | tac; for p in $all; do containers "$p" || echo "$p"; done; }   # a lab comes before the one it stands on
 within() { local p; echo "$1"; [ ! -f "$ROOT/labs/$1/uses.txt" ] || for p in $(cut -d" " -f1 "$ROOT/labs/$1/uses.txt"); do within "$p"; done; }   # a lab and those it stands on
 containers() { [ ! -f "$ROOT/labs/$1/nodes.json" ]; }   # a lab of containers. The others build a cluster, and nodes.json gives its machines their places
 cluster() { for p in $(labs); do containers "$p" || { echo "$p"; return; }; done; echo "This needs a lab with a cluster, such as SP-059." >&2; exit 1; }
@@ -58,9 +61,11 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [office]="office"
   [pipeline]="pipeline"
   [release]="supply pipeline"
+  [soc]="monitor"
 )
 for_cluster() { case $1 in kubectl|-n|-A|get|describe|logs|exec|create|apply|delete|edit|patch|scale|set|rollout|run|auth|label|annotate|debug|top|cp|port-forward) cluster >/dev/null 2>&1 ;; *) false ;; esac; }   # what kubectl takes as its first word, when a cluster is up
 watched() { for p in $(labs); do [ -d "$ROOT/labs/$p/detections" ] && { echo "$p"; return; }; done; echo "None of the labs that are up has detections yet." >&2; exit 1; }
+rules() { P=$(watched) || exit 1; grep -q 'soc/up\.sh' "$ROOT/labs/$P/up.sh" || echo "$ROOT/labs/$P/detections"; }   # nothing for a lab whose own pipeline loads the rules
 each() { local bad=0 all; all=$(labs) || exit 1; for p in $all; do "$@" "$p" || bad=1; done; return $bad; }
 run_tests() { local bad=0 q; python3 "$ROOT/labs/$1/tests.py" || bad=1; for q in $(labs); do [ ! -f "$ROOT/labs/$1/with/$q/tests.py" ] || python3 "$ROOT/labs/$1/with/$q/tests.py" || bad=1; done; return $bad; }
 case ${1:-} in
@@ -86,14 +91,14 @@ case ${1:-} in
       printf '%s\n' "${LABS[@]}" > "$LAB_HOME/current"
       python3 "$ROOT/base/network.py" up "${NETWORKED[@]}" || exit 1
       for p in "${LABS[@]}"; do
-        if containers "$p"; then bash "$ROOT/labs/$p/up.sh" || exit 1; continue; fi
+        if containers "$p"; then bash "$ROOT/labs/$p/up.sh" || exit 1; ready "$p" || echo "$p" >> "$LAB_HOME/finished"; continue; fi
         [ ! -f "$LAB_HOME/control/ready" ] || { echo "$p's cluster is up already. ./lab rebuild builds it again"; continue; }
-        export LAB=$ROOT/labs/$p; bash "$ROOT/base/up.sh" && bash "$ROOT/labs/$p/up.sh" && python3 "$ROOT/base/guide.py" logins "$p" && echo "$p" > "$LAB_HOME/control/ready" || exit 1
+        export LAB=$ROOT/labs/$p; bash "$ROOT/base/up.sh" && bash "$ROOT/labs/$p/up.sh" && python3 "$ROOT/base/guide.py" logins "$p" && echo "$p" > "$LAB_HOME/control/ready" && echo "$p" >> "$LAB_HOME/finished" || exit 1
       done
-      [ -z "$SOC" ] || { P=$(watched) && bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections"; } || exit 1
-      echo "Next: ./lab guide" ;;
+      [ -z "$SOC" ] || { R=$(rules) && bash "$ROOT/soc/up.sh" ${R:+"$R"}; } || exit 1
+      python3 "$ROOT/base/banner.py"; echo "Next: ./lab guide" ;;
   guide) if [ "${2:-}" = "--check" ]; then each python3 "$ROOT/base/guide.py" check; else each python3 "$ROOT/base/guide.py" show; fi ;;
-  as) all=$(desks) || exit 1
+  as) labs >/dev/null || exit 1; all=$(desks)
       for p in $all; do
         W=${WANT:-${3:-none}}
         ! containers "$p" || ! for_cluster "$W" || continue   # Mei and Kit have a desk in both kinds of lab
@@ -102,6 +107,7 @@ case ${1:-} in
         [ -z "${ON[$W]:-}" ] || [[ " ${ON[$W]} " == *" ${D%%[!a-z]*} "* ]] || continue
         if containers "$p"; then exec bash "$ROOT/base/desk.sh" "$ROOT/labs/$p" "${@:2}"; else exec bash "$ROOT/base/as.sh" "$ROOT/labs/$p" "${@:2}"; fi
       done
+      for p in $(labs); do ready "$p" || { echo "$p isn't ready yet. Wait until ./lab up has finished, or run it again." >&2; exit 1; }; done
       echo "Say who. ./lab guide lists the people." >&2; exit 1 ;;
   invite) exec python3 "$ROOT/base/invite.py" "${@:2}" ;;
   guest) # what an invited key runs, and all it runs. The words after the address arrive in SSH_ORIGINAL_COMMAND and are for the desk, never for this machine
@@ -128,7 +134,7 @@ case ${1:-} in
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
   test) if [ -n "${2:-}" ]; then run_tests "$2"; else mapfile -t UP < <(labs); each run_tests && python3 "$ROOT/base/guide.py" together "${UP[@]}"; fi ;;
-  soc) P=$(watched) || exit 1; exec bash "$ROOT/soc/up.sh" "$ROOT/labs/$P/detections" ;;
+  soc) R=$(rules) || exit 1; exec bash "$ROOT/soc/up.sh" ${R:+"$R"} ;;
   detect) P=$(watched) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
   bench) cluster >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
   rebuild) mapfile -t LABS < <(labs); [ ${#LABS[@]} -gt 0 ] || exit 1
@@ -148,7 +154,7 @@ case ${1:-} in
       fi
       [ -n "${KEEP_SOC:-}" ] || [ ! -d "$LAB_HOME/soc" ] || { SOC=$LAB_HOME/soc docker compose -f "$ROOT/soc/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/soc"; }
       [ -n "${KEEP_SOC:-}" ] || ! grep -q " osa-lab:" ~/.ssh/authorized_keys 2>/dev/null || python3 "$ROOT/base/invite.py" --end all
-      rm -f "$LAB_HOME/current"; echo "down" ;;
+      rm -f "$LAB_HOME/current" "$LAB_HOME/finished"; echo "down" ;;
   ""|help|-h|--help) usage ;;
   *) echo "There is no command \"$1\"." >&2; usage >&2; exit 1 ;;
 esac

@@ -148,7 +148,7 @@ def outside_packages():
                                      ("quick-dates", "3.0", "malware", "a package in which the scanner finds malware is refused"), ("colour-names", "1.0", "run its own code", "a package that runs code when it is installed is refused")):
         said = fetched(name, version)
         record("Fetch a package", what, "refused" in said and why in said, said, good)
-    straight = person("ana", "python", "-c", "import socket; socket.create_connection(('public.lab.test', 8443), 4)")
+    straight = person("ana", "python", "-c", "import socket; socket.create_connection(('public.osa.test', 8443), 4)")
     record("Fetch a package", "a developer's computer can't fetch from the public index itself", "imed out" in straight or "refused" in straight, straight, good)
 
 
@@ -195,15 +195,15 @@ jobs:
     env: {TOKEN: "${{ github.token }}"}
     steps:
       - run: |
-          echo "publishes: $(curl -s -m 4 -o /dev/null -w '%{http_code}' -T /etc/hostname https://x:$TOKEN@code.lab.test:8444/api/packages/shop/generic/price-list/0.1/x)"
+          echo "publishes: $(curl -s -m 4 -o /dev/null -w '%{http_code}' -T /etc/hostname https://x:$TOKEN@code.osa.test:8444/api/packages/shop/generic/price-list/0.1/x)"
           echo "left over: $(ls /tmp/left /work/left 2>/dev/null | wc -l)"
           echo "secrets: $(grep -rl LEFT-BY-A-JOB /tmp /work --include=left 2>/dev/null | wc -l)"
           echo LEFT-BY-A-JOB > /tmp/left; echo LEFT-BY-A-JOB > /work/left 2>/dev/null || true
           echo "wrote: $(ls /tmp/left | wc -l)"
           echo "joining token: $(cat /token/registration 2>&1 | tail -c 40)"
-          echo "key service: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://keys.lab.test:8200/v1/sys/health)"
-          echo "public index: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://public.lab.test:8443/advisories.json)"
-          echo "code server: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://code.lab.test:8444/api/v1/version)"
+          echo "key service: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://keys.osa.test:8200/v1/sys/health)"
+          echo "public index: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://public.osa.test:8443/advisories.json)"
+          echo "code server: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://code.osa.test:8444/api/v1/version)"
 """
 
 
@@ -269,8 +269,8 @@ def admit(version, commit, works):
     """Three releases that shouldn't run: one that nobody signed, one from another builder and one from another repository. The last two carry a
     real signature, made in the signer's own place, as somebody would who has taken it over."""
     step = "Verify, then run the release"
-    for name, builder, repo, why, what in (("9.1", None, None, "nobody signed", "an unsigned release is refused"), ("9.2", "spiffe://lab.test/laptop", REPO, "another builder", "one from another builder is refused, although its signature is good"),
-                                           ("9.3", "spiffe://lab.test/builder", "ana/price-list", "it came from", "so is one from another repository")):
+    for name, builder, repo, why, what in (("9.1", None, None, "nobody signed", "an unsigned release is refused"), ("9.2", "spiffe://osa.test/laptop", REPO, "another builder", "one from another builder is refused, although its signature is good"),
+                                           ("9.3", "spiffe://osa.test/builder", "ana/price-list", "it came from", "so is one from another repository")):
         put_release(name, version, commit, builder, repo)
         release("ravi", "approve", name)
         said = release("ana", "run", name)
@@ -293,7 +293,7 @@ if builder:
     json.dump({'buildDefinition': {'buildType': 'x', 'externalParameters': {'repository': repo, 'ref': 'refs/heads/main'}, 'resolvedDependencies': [{'uri': 'x', 'digest': {'gitCommit': commit}}]}, 'runDetails': {'builder': {'id': builder}}}, open(folder + '/p.json', 'w'))
     token = me.ask(KEYS + 'workloads/auth/cert/login', 'POST', {'name': 'release-signer'})['auth']['client_token']
     subprocess.run(['cosign', 'attest-blob', '--yes', '--key', 'hashivault://release', '--use-signing-config=false', '--tlog-upload=false', '--predicate', folder + '/p.json', '--type', 'slsaprovenance1', '--bundle', folder + '/s.json', folder + '/r.tar.gz'],
-                   check=True, env={**os.environ, 'HOME': '/tmp', 'VAULT_ADDR': 'https://keys.lab.test:8200', 'VAULT_CACERT': '/lab/ca.pem', 'VAULT_NAMESPACE': 'workloads', 'VAULT_TOKEN': token})
+                   check=True, env={**os.environ, 'HOME': '/tmp', 'VAULT_ADDR': 'https://keys.osa.test:8200', 'VAULT_CACERT': '/lab/ca.pem', 'VAULT_NAMESPACE': 'workloads', 'VAULT_TOKEN': token})
     me.put(base + name + '/provenance.sig.json', open(folder + '/s.json', 'rb').read())
 """]
     return run(*signer, stdin=json.dumps([name, version, commit, builder, repo]) + "\n")
@@ -334,7 +334,7 @@ def rebuild():
 
     def joins(token):
         return run("docker", "run", "--rm", "-i", "--network", "osa-build", "--user", "0", "--entrypoint", "sh", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{LAB}/keys-service/certs/ca.pem:/etc/ssl/certs/ca-certificates.crt:ro",
-                   "osa-builder:lab", "-c", "read -r t; cd /tmp; timeout 15 gitea-runner register --no-interactive --ephemeral --instance https://code.lab.test:8444 --name try --labels none:host --token \"$t\" 2>&1 | tail -2", stdin=token + "\n")
+                   "osa-builder:lab", "-c", "read -r t; cd /tmp; timeout 15 gitea-runner register --no-interactive --ephemeral --instance https://code.osa.test:8444 --name try --labels none:host --token \"$t\" 2>&1 | tail -2", stdin=token + "\n")
     new = run("sudo", "cat", str(join / "builder/registration"))
     was, now = joins(old), joins(new)
     record(step, "the token of the old build machines no longer lets a machine join", old != new and "uccess" not in was and "rror" in was, was, "uccess" in now)

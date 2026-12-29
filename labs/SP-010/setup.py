@@ -117,10 +117,10 @@ def applications(flow_ids):
     tells = [mapper("roles", "oidc-usermodel-realm-role-mapper", claim_name="roles", multivalued="true", jsonType_label="String", id_token_claim="true", access_token_claim="false"),
              mapper("kind", "oidc-usermodel-attribute-mapper", user_attribute="kind", claim_name="kind", jsonType_label="String", id_token_claim="true", access_token_claim="false")]
     for app, rules in json.loads(Path("/apps.json").read_text()).items():
-        at = f"https://{app}.lab.test:8443"
+        at = f"https://{app}.osa.test:8443"
         client(app, key=app, redirectUris=[f"{at}/signed-in"], scope=sorted({r for may in rules.values() for r in may}), mappers=tells,
                attributes={"backchannel.logout.url": f"{at}/sign-out", "backchannel.logout.session.required": "true"})
-    client("enrol", key="people", redirectUris=["https://people.lab.test:8443/signed-in"], authenticationFlowBindingOverrides={"browser": flow_ids["first day"]}, mappers=tells)
+    client("enrol", key="people", redirectUris=["https://people.osa.test:8443/signed-in"], authenticationFlowBindingOverrides={"browser": flow_ids["first day"]}, mappers=tells)
     client("people-service", key="people", manage=("manage-users", "view-users", "query-users", "query-groups"),
            mappers=[mapper("scim", "oidc-audience-mapper", included_custom_audience=f"{LOGIN}/realms/{REALM}/scim/v2", access_token_claim="true", id_token_claim="false")])
     client("watch", key="watch", manage=("view-events", "view-users"))
@@ -133,7 +133,7 @@ def applications(flow_ids):
 
 def partner():
     """The issuer and its key are written down here. Its people may only have addresses of their own domain, and all get one role, whatever the partner says."""
-    at = "https://partner.lab.test:8443"
+    at = "https://partner.osa.test:8443"
     body = {"alias": "partner", "displayName": "Our accountants", "providerId": "oidc", "enabled": True, "hideOnLogin": True, "trustEmail": False, "firstBrokerLoginFlowAlias": "partner first time", "config": {
         "issuer": at, "authorizationUrl": f"{at}/authorize", "tokenUrl": f"{at}/token", "clientId": "osa-labs", "clientAuthMethod": "private_key_jwt", "clientAssertionSigningAlg": "ES384",
         "validateSignature": "true", "useJwksUrl": "false", "publicKeySignatureVerifier": Path("/keys/partner/key.pub").read_text(), "publicKeySignatureVerifierKeyId": "1", "pkceEnabled": "true", "pkceMethod": "S256",

@@ -196,7 +196,7 @@ def refuse():
     record(step, "the administrator's everyday account can't change a rule, a sign-in or a database role", all("permission denied" in got for got in tries.values()), tries, reads)
     call = wait(lambda: alerts(at, "a critical action was refused", '"mei"'))
     record("Detect a new path or holder", "a refused attempt calls the duty analyst, with the name and the action", bool(call), call[:1] if call else "no call")
-    doors = ("keys.lab.test:8200", "critical.lab.test:8443")
+    doors = ("keys.osa.test:8200", "critical.osa.test:8443")
     users, admin = knock("users", *doors), knock("admin", *doors)
     record(step, "from an everyday computer neither console answers", users.count("closed") == 2, users, admin.count("open") == 2)
 
@@ -275,8 +275,8 @@ def ordinary():
         "write a rule": bao("ravi", "write", "sys/policies/acl/ravi", f"policy={RULE}"), "make a token": bao("ravi", "token", "create", "-policy=platform-engineer"),
         "sign in as somebody else": bao("ravi", "login", "-method=cert", "-token-only", "-client-cert=/me.pem", "-client-key=/me-key.pem", "name=critical-actions", area=""),
         "use the workflow's way in": bao("ravi", "write", "auth/workflow/login", "name=critical-actions", area=""), "read a password": bao("ravi", "read", "database/creds/records"),
-        "claim to be the owner": person("ravi", "sh", "-c", "wget -q -O- --no-check-certificate --header 'X-WEBAUTH-USER: ines-critical' https://critical.lab.test:8443/api/v1/user 2>&1"),
-        "call from the applications' zone": knock("apps", "keys.lab.test:8200", "critical.lab.test:8443", "oversight.lab.test:8443")}
+        "claim to be the owner": person("ravi", "sh", "-c", "wget -q -O- --no-check-certificate --header 'X-WEBAUTH-USER: ines-critical' https://critical.osa.test:8443/api/v1/user 2>&1"),
+        "call from the applications' zone": knock("apps", "keys.osa.test:8200", "critical.osa.test:8443", "oversight.osa.test:8443")}
     through = [what for what, got in tries.items() if "Success" in got or re.search(r'\bs\.\w{20}|"login"|password +\S{12}|open', got)]
     call = wait(lambda: alerts(at, "a critical action was refused", '"ravi"'))
     signs_in = "default" in bao("ravi", "token", "lookup", "-format=json")

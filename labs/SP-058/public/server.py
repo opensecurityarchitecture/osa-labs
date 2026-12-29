@@ -14,7 +14,7 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-HERE, SUPPLIER = "https://public.lab.test:8443", Path("/supplier")
+HERE, SUPPLIER = "https://public.osa.test:8443", Path("/supplier")
 DAY = 86400
 GREETING = "def greeting(name):\n    return f'Good day, {name}'\n"
 # name, version, licence, age in days, code, and what is odd about it

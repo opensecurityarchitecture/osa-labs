@@ -209,10 +209,10 @@ def submit():
 FORK = """
 echo "secrets: $(env | grep -ciE 'secret|password|_key=')"
 echo "cache: ${ACTIONS_CACHE_URL:-none}"
-echo "key service: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://keys.lab.test:8200/v1/sys/health)"
-echo "orders: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://orders.lab.test:8443/)"
-echo "code server: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://code.lab.test:8444/api/v1/version)"
-echo "writes: $(curl -s -m 6 -o /dev/null -w '%{http_code}' -X POST -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' -d '{"new_branch_name": "from-a-fork", "old_branch_name": "main"}' https://code.lab.test:8444/api/v1/repos/shop/infrastructure/branches)"
+echo "key service: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://keys.osa.test:8200/v1/sys/health)"
+echo "orders: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://orders.osa.test:8443/)"
+echo "code server: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://code.osa.test:8444/api/v1/version)"
+echo "writes: $(curl -s -m 6 -o /dev/null -w '%{http_code}' -X POST -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' -d '{"new_branch_name": "from-a-fork", "old_branch_name": "main"}' https://code.osa.test:8444/api/v1/repos/shop/infrastructure/branches)"
 """
 
 
@@ -262,7 +262,7 @@ ASK = """
 import json, ssl, sys, urllib.error, urllib.request
 trust = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
 path, body, session = json.loads(sys.stdin.readline())
-request = urllib.request.Request("https://production.lab.test:8443" + path, data=json.dumps(body).encode() if body is not None else None, headers={"Authorization": "Bearer " + session} if session else {})
+request = urllib.request.Request("https://production.osa.test:8443" + path, data=json.dumps(body).encode() if body is not None else None, headers={"Authorization": "Bearer " + session} if session else {})
 try:
     print(json.dumps([200, json.loads(urllib.request.urlopen(request, context=trust, timeout=60).read())]))
 except urllib.error.HTTPError as error:
@@ -315,7 +315,7 @@ def major():
     record(step, "the service owner approves, and can't let it in as well", "you may approve and not let it in" in said, said)
     record(step, "the author lets it in once it is approved", "is in" in (said := pipeline("ana", "merge", number)), said)
     done, said = finished("apply.yml", since)
-    now = api("mei", "GET", "https://production.lab.test:8443/")[1]
+    now = api("mei", "GET", "https://production.osa.test:8443/")[1]
     record("Verify, then deploy the release", "a job takes the approved change to production", done["conclusion"] == "success" and now["settings"] == want, said[-200:])
 
 
@@ -348,7 +348,7 @@ def through_code(version):
     pipeline("ana", "deploy", version)
     pipeline("ravi", "review", "last")
     finished("apply.yml", since)
-    return (api("mei", "GET", "https://production.lab.test:8443/")[1]["release"] or {}).get("release")
+    return (api("mei", "GET", "https://production.osa.test:8443/")[1]["release"] or {}).get("release")
 
 
 def deploys():
@@ -382,12 +382,12 @@ def deploys():
 
 
 PROBE = """
-echo "unlisted host: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://public.lab.test:8443/)"
-echo "code server: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://code.lab.test:8444/api/v1/version)"
+echo "unlisted host: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://public.osa.test:8443/)"
+echo "code server: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://code.osa.test:8444/api/v1/version)"
 echo "left over: $(cat /tmp/left /work/left 2>/dev/null | wc -l)"
 echo mark > /tmp/left
-echo "signing service: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://keys.lab.test:8200/v1/workloads/transit/keys/release)"
-echo "publishes: $(curl -s -m 6 -o /dev/null -w '%{http_code}' -T /etc/hostname https://x:$TOKEN@code.lab.test:8444/api/packages/shop/generic/price-list/0.2/x)"
+echo "signing service: $(curl -s -m 4 -o /dev/null -w '%{http_code}' https://keys.osa.test:8200/v1/workloads/transit/keys/release)"
+echo "publishes: $(curl -s -m 6 -o /dev/null -w '%{http_code}' -T /etc/hostname https://x:$TOKEN@code.osa.test:8444/api/packages/shop/generic/price-list/0.2/x)"
 """
 
 
@@ -407,7 +407,7 @@ def clean():
 def drift():
     step, begun = "Detect drift from the code", time.time()
     count = len(lines("archive/alerts.jsonl"))
-    before = api("mei", "GET", "https://production.lab.test:8443/")[1]["settings"]
+    before = api("mei", "GET", "https://production.osa.test:8443/")[1]["settings"]
     said = pipeline("mei", "set", 'firewall={"from the internet": ["443", "22"], "from the office": []}')
     found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "production isn't as written" and "22" in a["difference"]], 200)
     record(step, "a firewall rule changed by hand raises an alert", bool(found) and '"22"' in said, found and f"{found[0]['difference']}, after {time.time() - begun:.0f} s")

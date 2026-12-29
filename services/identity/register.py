@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT, HOME = Path(__file__).resolve().parent.parent.parent, Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
-PARENT = "spiffe://lab.test/spire/agent/x509pop/vm-1"
+PARENT = "spiffe://osa.test/spire/agent/x509pop/vm-1"
 
 
 def issuer(*args):
@@ -47,13 +47,13 @@ def register(lab, workloads, today):
         if missing:
             sys.exit(f"{name} gets no identity: it has no {' and no '.join(missing)}")
         image = subprocess.run(["docker", "image", "inspect", "-f", "{{.Id}}", w.get("image", "osa-service:lab")], capture_output=True, text=True).stdout.strip()
-        register_file[name] = {**w, "identity": f"spiffe://lab.test/{name}", "image": image, "review": str(today + datetime.timedelta(days=180))}
+        register_file[name] = {**w, "identity": f"spiffe://osa.test/{name}", "image": image, "review": str(today + datetime.timedelta(days=180))}
         for service, calls in w.get("calls", {}).items():
-            access.setdefault(service, {})[f"spiffe://lab.test/{name}"] = calls
+            access.setdefault(service, {})[f"spiffe://osa.test/{name}"] = calls
         if name in there:
             issuer("entry", "delete", "-entryID", there[name])
         # The label says which service it claims to be, and the image has to be the one we built.
-        code, said = issuer("entry", "create", "-parentID", PARENT, "-spiffeID", f"spiffe://lab.test/{name}", "-dns", f"{name}.lab.test",
+        code, said = issuer("entry", "create", "-parentID", PARENT, "-spiffeID", f"spiffe://osa.test/{name}", "-dns", f"{name}.osa.test",
                             "-selector", f"docker:label:osa.lab/service:{name}", "-selector", f"docker:image_config_digest:{image}")
         if code:
             sys.exit(f"{name}: {said[:300]}")
@@ -68,7 +68,7 @@ def disable(lab, name):
         issuer("entry", "delete", "-entryID", entries()[name])
     path = HOME / lab.lower() / "rules/access.json"
     rules = json.loads(path.read_text())
-    rules.pop(f"spiffe://lab.test/{name}", None)
+    rules.pop(f"spiffe://osa.test/{name}", None)
     write(path, rules)
     print(f"{name} is cut off: the issuer gives it no identity, and the records service refuses the one it holds")
 

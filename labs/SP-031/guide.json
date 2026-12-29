@@ -1,0 +1,33 @@
+{
+  "title": "Security Monitoring and Response",
+  "people": [
+    {"who": "omar", "desk": "monitor", "may": "Read the alerts, decide on each, search the archive, and give an order to the isolation controls"},
+    {"who": "yara", "desk": "monitor", "may": "Propose a detection rule, and take an alert that Omar doesn't answer"},
+    {"who": "grace", "desk": "monitor", "may": "Read what a machine may do alone. The list carries Grace's signature"},
+    {"who": "mei", "desk": "monitor", "may": "Sign in to both machines as their administrator, register a planned change, and answer when the platform itself fails"},
+    {"who": "ana", "desk": "monitor", "may": "Use the laptop. Whatever Ana does with administrator rights is on record"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "soc, on the desks of the monitoring team", "how": "./lab as omar soc alerts", "about": "The command `soc` signs in to the alert queue, the isolation controls, the cases and the archive, with a certificate that the company's sign-in knows nothing about"},
+    {"name": "The detection engine", "at": "https://localhost:8443", "how": "./lab soc", "about": "Wazuh's own dashboard. Its rules come from the repository"},
+    {"name": "Every record", "at": "{lab}/evidence/sp-031/events.jsonl", "how": "tail -n 5 {lab}/evidence/sp-031/events.jsonl", "about": "What the machines sent, each with its own time and the time it arrived"},
+    {"name": "Orders and pages", "at": "{lab}/evidence/sp-031/", "how": "tail -n 3 {lab}/evidence/sp-031/orders.jsonl {lab}/evidence/sp-031/pages.jsonl", "about": "What the isolation controls were asked and what they answered, and who was called"}
+  ],
+  "try": [
+    {"title": "Which machines send, and when last", "run": "./lab as omar soc sources", "sees": "\"owner\": \"ravi\"", "expect": "Three sources, each with an owner and a time of a few seconds ago"},
+    {"title": "Make yourself an administrator", "run": "./lab as mei ssh billing.osa.test doas usermod -aG wheel nobody; for i in $(seq 45); do ./lab as omar soc alerts | grep 'Administrator rights' && break; sleep 3; done; ./lab as mei ssh billing.osa.test doas gpasswd -d nobody wheel", "sees": "Administrator rights given", "expect": "One alert, about a minute later. `soc alert` with its number shows who did it, whose machine it is, and what that person may do"},
+    {"title": "Do it with a ticket", "run": "./lab as mei soc change billing 5 a new administrator", "sees": "\"id\": \"CHG-", "expect": "A planned change. The same command within five minutes gives an alert that closes itself, and calls nobody"},
+    {"title": "Try the company's account", "run": "./lab as mei soc --company alerts", "sees": "an account of the company doesn't open it", "expect": "A refusal, and an alert that names Mei"},
+    {"title": "Switch a rule off", "run": "./lab as omar soc rule edit password-file", "sees": "Nobody changes one here", "expect": "A refusal, and an alert. Rules change in the repository"},
+    {"title": "Cut off a machine that matters", "run": "./lab as omar soc isolate billing", "sees": "billing is vital", "expect": "A refusal that names the owner to call"},
+    {"title": "See what a machine may do alone", "run": "./lab as grace soc allowed", "sees": "\"signed by\": \"grace\"", "expect": "A short list. Change a word in it, and nothing is automatic any more"},
+    {"title": "Hunt", "run": "./lab as omar soc hunt 'Accepted publickey' --not ' from [0-9]+.[0-9]+.50.'", "sees": " records", "expect": "Who signed in from anywhere but the administrators' zone. Ana does, on her own laptop"}
+  ],
+  "notes": [
+    "The lab's hour is 40 seconds and its night is a minute, so that you can wait for them: a source is silent after 40 seconds, and the second person is called after 60.",
+    "The rules pipeline changes one rule at a time, so the others go on watching. On 28 December 2026 we sent an event every two seconds while a new rule went live, and the engine found all 68. Loading every rule afresh stops the engine for about a minute, and the pipeline does that only on its first load or after a failure.",
+    "The archive really does lock each record for twelve months. `./lab down` can still delete the folder, because it's root on this machine. In production the archive has an account, an administrator and a building of its own.",
+    "The firewall cuts a machine off from every other zone, and ends the connections that are open. Two machines in the same zone still reach each other: in production the network switch or the agent on the machine closes that.",
+    "A log agent says itself which machine it speaks for. The collector checks that it has a certificate of the lab, and doesn't compare the two yet."
+  ]
+}

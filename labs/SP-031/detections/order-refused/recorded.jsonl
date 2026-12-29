@@ -1,0 +1,1 @@
+{"time": "2026-12-28T10:00:00.000000Z", "host": "billing", "program": "isolation", "message": "automation ordered isolate on billing, and was refused: billing is vital. Call its owner, ravi, and decide together", "event": "order-refused"}

@@ -9,8 +9,8 @@
     {"who": "omar", "desk": "pipeline", "may": "Read the archive's alerts, stop the whole pipeline, and block a release in production"}
   ],
   "entryPoints": [
-    {"name": "The desk", "at": "https://code.lab.test:8443", "how": "./lab as ana pipeline changes", "about": "The command `pipeline` proposes and reviews changes, and shows runs, alerts and production"},
-    {"name": "Production's console", "at": "https://production.lab.test:8443", "how": "./lab as mei pipeline production", "about": "The settings, the release that runs and the ones that are blocked"},
+    {"name": "The desk", "at": "https://code.osa.test:8443", "how": "./lab as ana pipeline changes", "about": "The command `pipeline` proposes and reviews changes, and shows runs, alerts and production"},
+    {"name": "Production's console", "at": "https://production.osa.test:8443", "how": "./lab as mei pipeline production", "about": "The settings, the release that runs and the ones that are blocked"},
     {"name": "The gate's answers", "at": "{lab}/evidence/sp-028/gate/gate.jsonl", "how": "tail -3 {lab}/evidence/sp-028/gate/gate.jsonl", "about": "Each change it looked at, the answer and the reason"},
     {"name": "Statements about jobs", "at": "{lab}/evidence/sp-028/tokens/tokens.jsonl", "how": "tail -2 {lab}/evidence/sp-028/tokens/tokens.jsonl", "about": "Which job asked for a statement, and whether it got one"},
     {"name": "Production's record", "at": "{lab}/evidence/sp-028/production/production.jsonl", "how": "tail -2 {lab}/evidence/sp-028/production/production.jsonl", "about": "Each sign-in, change and refusal, with the job or the person behind it"},

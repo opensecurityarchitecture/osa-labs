@@ -11,7 +11,7 @@ while [ $SECONDS -lt $end ]; do
   if [ -z "$released" ] && [ $SECONDS -ge $half ]; then
     cp "$here"/teams/shop/* "$new/"; sed -i "s/^kind: Deployment$/&\n# released $(date +%s)/; s/replicas: 2/replicas: 3/" "$new"/*; release "$new"; released=yes
   fi
-  curl -s -m 8 --resolve "shop.lab.test:$port:$ip" --cacert "$LAB_HOME/keys/entrance.crt" "https://shop.lab.test:$port/" | grep -q '"records"' && good=$((good + 1)); all=$((all + 1)); sleep 2
+  curl -s -m 8 --resolve "shop.osa.test:$port:$ip" --cacert "$LAB_HOME/keys/entrance.crt" "https://shop.osa.test:$port/" | grep -q '"records"' && good=$((good + 1)); all=$((all + 1)); sleep 2
 done
 echo "$good of $all pages answered; replicas after the release: $(kubectl -n team-shop get deploy -o jsonpath='{.items[*].spec.replicas}')"
 release "$here/teams/shop"; rm -r "$new"

@@ -19,7 +19,7 @@ with together(sys.argv[1:]) as (root, names):  # name one custodian, to try it w
     call("POST", "sys/auth/workflow", {"type": "cert"}, root, fine=(400,))  # 400: it is there already
     issuer, people = ((KEYS / f"certs/{name}.pem").read_text() for name in ("identity-root", "ca"))
     minutes = {"token_ttl": "2m", "token_max_ttl": "2m"}
-    call("POST", "auth/workflow/certs/critical-actions", {"certificate": issuer, "allowed_uri_sans": ["spiffe://lab.test/critical-actions"], "token_policies": ["critical-actions"], **minutes}, root)
-    call("POST", "auth/cert/certs/oversight", {"certificate": issuer, "allowed_uri_sans": ["spiffe://lab.test/oversight"], "token_policies": ["oversight"], **minutes}, root)
+    call("POST", "auth/workflow/certs/critical-actions", {"certificate": issuer, "allowed_uri_sans": ["spiffe://osa.test/critical-actions"], "token_policies": ["critical-actions"], **minutes}, root)
+    call("POST", "auth/cert/certs/oversight", {"certificate": issuer, "allowed_uri_sans": ["spiffe://osa.test/oversight"], "token_policies": ["oversight"], **minutes}, root)
     call("POST", "auth/cert/certs/omar", {"certificate": people, "allowed_common_names": ["omar"], "token_policies": ["stop"], "token_ttl": "1h"}, root)
 print(f"{names} put the gate in place: only the workflow can change a rule")

@@ -40,7 +40,10 @@ def quiet(folder, seconds):
     time.sleep(90)  # the last records need a batch and a run of the detectors
     got = call("POST", "wazuh-findings-v5-*/_search?ignore_unavailable=true", {"size": 10000, "_source": ["wazuh.rule.title"], "query": {"range": {"@timestamp": {"gte": since}}}})
     seen = collections.Counter(hit["_source"]["wazuh"]["rule"]["title"] for hit in got["hits"]["hits"])
-    ours = {read(path)["title"] for path in glob.glob(f"{folder}/*/rule.yml")}
+    rules = [read(path) for path in glob.glob(f"{folder}/*/rule.yml")]
+    for title in [r["title"] for r in rules if r["level"] == "informational"]:   # a test of the platform itself, which has to be there
+        print(f"{seen.pop(title, 0)} findings in {seconds} ordinary seconds  {title}, as it should")
+    ours = {r["title"] for r in rules if r["level"] != "informational"}
     for title in sorted(ours | set(seen)):
         print(f"{seen[title]} findings in {seconds} ordinary seconds  {title}")
     sys.exit(bool(seen))
@@ -61,6 +64,7 @@ def main(folder, only=""):
     sys.exit(bool(waiting))
 
 
-if sys.argv[2:3] == ["--quiet"]:
-    quiet(sys.argv[1], sys.argv[3])
-main(*sys.argv[1:])
+if __name__ == "__main__":
+    if sys.argv[2:3] == ["--quiet"]:
+        quiet(sys.argv[1], sys.argv[3])
+    main(*sys.argv[1:])

@@ -19,7 +19,7 @@ def call(method, path, body=None, token=None, area="", who=None, fine=()):
     trust = ssl.create_default_context(cafile=KEYS / "certs/ca.pem")
     if who:
         trust.load_cert_chain(KEYS / f"people/{who}.pem", KEYS / f"people/{who}-key.pem")
-    request = urllib.request.Request("https://keys.lab.test:8200/v1/" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+    request = urllib.request.Request("https://keys.osa.test:8200/v1/" + path, method=method, data=json.dumps(body).encode() if body is not None else None,
                                      headers={"X-Vault-Namespace": area, **({"X-Vault-Token": token} if token else {})})
     try:
         with urllib.request.urlopen(request, context=trust, timeout=15) as answer:

@@ -150,7 +150,7 @@ def issue():
     dates = inside("orders", "python", "-c", "import ssl;c=ssl._ssl._test_decode_cert('/run/id/svid.0.pem');print(ssl.cert_time_to_seconds(c['notAfter'])-ssl.cert_time_to_seconds(c['notBefore']))")
     record(step, "a new identity lasts minutes", 0 < float(dates) <= 330, f"{dates} s from start to end")
     image = run("docker", "image", "inspect", "-f", "{{.Id}}", IMAGE)
-    register.issuer("entry", "create", "-entryID", "osa-short", "-parentID", register.PARENT, "-spiffeID", "spiffe://lab.test/orders", "-dns", "orders.lab.test", "-x509SVIDTTL", "30",
+    register.issuer("entry", "create", "-entryID", "osa-short", "-parentID", register.PARENT, "-spiffeID", "spiffe://osa.test/orders", "-dns", "orders.osa.test", "-x509SVIDTTL", "30",
                     "-selector", "docker:label:osa.lab/service:short", "-selector", f"docker:image_config_digest:{image}")
     try:
         got = workload("short", "sh", "-c", "for i in $(seq 30); do python /service.py call GET /records > /tmp/first; grep -q ^200 /tmp/first && break; sleep 1; done; cat /tmp/first; sleep 34; python /service.py call GET /records --as-is")
@@ -174,7 +174,7 @@ def fetch():
 
 def ask():
     step = "Call the service"
-    got = workload("", "python", "-c", "import ssl,urllib.request as u; c=ssl._create_unverified_context(); print(u.urlopen('https://records.lab.test:8443/records',context=c,timeout=5).read())")
+    got = workload("", "python", "-c", "import ssl,urllib.request as u; c=ssl._create_unverified_context(); print(u.urlopen('https://records.osa.test:8443/records',context=c,timeout=5).read())")
     record(step, "a caller without a certificate is refused", "certificate required" in got.lower(), got[-200:], inside("orders", *CALL, "GET", "/records").startswith("200"))
     with tempfile.TemporaryDirectory() as folder:
         for file in ("svid.0.pem", "svid.0.key", "bundle.0.pem"):
@@ -193,10 +193,10 @@ def check():
     step, at = "Verify the caller", CALLS.stat().st_size
     known = inside("orders", *CALL, "GET", "/records").startswith("200")
     other = inside("records", *CALL, "GET", "/records")
-    logged = [c for c in since(CALLS, at) if c["caller"] == "spiffe://lab.test/records" and c["result"] == 403]
+    logged = [c for c in since(CALLS, at) if c["caller"] == "spiffe://osa.test/records" and c["result"] == 403]
     record(step, "a caller with a good identity that isn't on the list is refused and logged", other.startswith("403") and logged, other, known)
     with tempfile.TemporaryDirectory() as folder:
-        run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-384", "-nodes", "-days", "1", "-subj", "/CN=orders.lab.test", "-addext", "subjectAltName=URI:spiffe://lab.test/orders",
+        run("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-384", "-nodes", "-days", "1", "-subj", "/CN=orders.osa.test", "-addext", "subjectAltName=URI:spiffe://osa.test/orders",
             "-keyout", f"{folder}/svid.0.key", "-out", f"{folder}/svid.0.pem")
         Path(folder, "bundle.0.pem").write_text((LAB / "keys-service/certs/identity-root.pem").read_text())
         run("chmod", "-R", "a+rX", folder)
@@ -211,7 +211,7 @@ def change():
     step, results, stop = "Change stored secrets", [], threading.Event()
     probe = "import sys; sys.path.insert(0,'/'); import service as s; s.identity(); d=s.Database(); d.connect(); f=lambda v: v if isinstance(v,str) else v.decode(); print(f(d.link.user), f(d.link.password))"
     user, password = inside("records", "python", "-", stdin=probe).split()[-2:]
-    login = f"import pg8000.native,ssl\ntry:\n c=pg8000.native.Connection('{user}',host='db.lab.test',database='shop',password='{password}',ssl_context=ssl.create_default_context(cafile='/lab/ca.pem')); print('in')\nexcept Exception as e: print('refused', str(e)[:90])"
+    login = f"import pg8000.native,ssl\ntry:\n c=pg8000.native.Connection('{user}',host='db.osa.test',database='shop',password='{password}',ssl_context=ssl.create_default_context(cafile='/lab/ca.pem')); print('in')\nexcept Exception as e: print('refused', str(e)[:90])"
     before = inside("records", "python", "-", stdin=login)
 
     def caller():
@@ -246,7 +246,7 @@ def sweep():
         clean = json.loads(run(*scan)).get("Results")
         fake = "AKIA" + hashlib.sha256(os.urandom(16)).hexdigest().upper().translate(str.maketrans("0189", "ABCD"))[:16]
         Path(folder, "settings.py").write_text(f'AWS_ACCESS_KEY_ID = "{fake}"\n')
-        for args in (["init", "-q"], ["add", "."], ["-c", "user.name=Ana", "-c", "user.email=ana@lab.test", "commit", "-qm", "Settings"]):
+        for args in (["init", "-q"], ["add", "."], ["-c", "user.name=Ana", "-c", "user.email=ana@osa.test", "commit", "-qm", "Settings"]):
             run("git", "-C", folder, *args)
         found = [(r["Target"], s["RuleID"], s["StartLine"]) for r in json.loads(run(*scan)).get("Results") or [] for s in r.get("Secrets") or []]
         author = run("git", "-C", folder, "log", "-1", "--format=%an", "--", "settings.py")

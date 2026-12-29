@@ -1,13 +1,13 @@
 [
-  {"from": "admin", "to": "access.lab.test", "port": 8443, "why": "Administrators ask for access from their workstations, and the broker looks up what was granted"},
-  {"from": "users", "to": "access.lab.test", "port": 8443, "why": "Owners approve requests for their systems, and open a case for a supplier"},
-  {"from": "security", "to": "access.lab.test", "port": 8443, "why": "Security operations close sessions and lock accounts"},
-  {"from": "admin", "host": "broker.lab.test", "to": "directory.lab.test", "port": 22, "why": "The one way to administer tier 0"},
-  {"from": "admin", "host": "broker.lab.test", "to": "server-1.lab.test", "port": 22, "why": "The one way to administer tier 1"},
-  {"from": "admin", "host": "broker.lab.test", "to": "laptop-1.lab.test", "port": 22, "why": "The one way to administer tier 2"},
-  {"from": "admin", "host": "broker.lab.test", "to": "recordings.lab.test", "port": 8443, "why": "Each session goes to the recording store while it happens"},
-  {"from": "outside", "to": "broker.lab.test", "port": 22, "why": "A supplier's engineer reaches the broker, and nothing behind it"},
-  {"from": "admin", "host": "emergency.lab.test", "to": "directory.lab.test", "port": 22, "why": "Emergency access when the broker is down"},
-  {"from": "admin", "host": "emergency.lab.test", "to": "server-1.lab.test", "port": 22, "why": "Emergency access when the broker is down"},
-  {"from": "admin", "host": "emergency.lab.test", "to": "laptop-1.lab.test", "port": 22, "why": "Emergency access when the broker is down"}
+  {"from": "admin", "to": "access.osa.test", "port": 8443, "why": "Administrators ask for access from their workstations, and the broker looks up what was granted"},
+  {"from": "users", "to": "access.osa.test", "port": 8443, "why": "Owners approve requests for their systems, and open a case for a supplier"},
+  {"from": "security", "to": "access.osa.test", "port": 8443, "why": "Security operations close sessions and lock accounts"},
+  {"from": "admin", "host": "broker.osa.test", "to": "directory.osa.test", "port": 22, "why": "The one way to administer tier 0"},
+  {"from": "admin", "host": "broker.osa.test", "to": "server-1.osa.test", "port": 22, "why": "The one way to administer tier 1"},
+  {"from": "admin", "host": "broker.osa.test", "to": "laptop-1.osa.test", "port": 22, "why": "The one way to administer tier 2"},
+  {"from": "admin", "host": "broker.osa.test", "to": "recordings.osa.test", "port": 8443, "why": "Each session goes to the recording store while it happens"},
+  {"from": "outside", "to": "broker.osa.test", "port": 22, "why": "A supplier's engineer reaches the broker, and nothing behind it"},
+  {"from": "admin", "host": "emergency.osa.test", "to": "directory.osa.test", "port": 22, "why": "Emergency access when the broker is down"},
+  {"from": "admin", "host": "emergency.osa.test", "to": "server-1.osa.test", "port": 22, "why": "Emergency access when the broker is down"},
+  {"from": "admin", "host": "emergency.osa.test", "to": "laptop-1.osa.test", "port": 22, "why": "Emergency access when the broker is down"}
 ]

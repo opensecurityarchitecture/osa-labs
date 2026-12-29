@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-LOGIN, REALM = "https://login.lab.test:8443", "lab"
+LOGIN, REALM = "https://login.osa.test:8443", "lab"
 BASE = os.environ.get("SIGN_IN", LOGIN)   # where this program reaches it. Its name for itself stays the same
 TRUST = os.environ.get("TRUST", "/lab/ca.pem")
 

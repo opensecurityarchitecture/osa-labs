@@ -28,6 +28,6 @@ with together() as (root, names):
         pathlib.Path(f"/out/{name}.pub").write_text(public.strip() + "\n")
     call("PUT", "sys/policies/acl/access", {"policy": pathlib.Path("/rules/access.hcl").read_text()}, root, "access")
     call("POST", "sys/auth/cert", {"type": "cert"}, root, "access", fine=(400,))
-    call("POST", "auth/cert/certs/access", {"certificate": (KEYS / "certs/identity-root.pem").read_text(), "allowed_uri_sans": ["spiffe://lab.test/access"], "token_policies": ["access"],
+    call("POST", "auth/cert/certs/access", {"certificate": (KEYS / "certs/identity-root.pem").read_text(), "allowed_uri_sans": ["spiffe://osa.test/access"], "token_policies": ["access"],
                                             "token_ttl": "2m", "token_max_ttl": "2m"}, root, "access")
 print(f"{names} made an area for the access platform, with a signing key for each tier")

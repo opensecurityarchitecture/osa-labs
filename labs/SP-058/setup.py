@@ -54,7 +54,7 @@ def repo(org, name, files):
 if __name__ == "__main__":
     listening()
     for who in ("ana", "ravi", "mei", "omar", "noor", "intake", "release-signer", "till"):
-        call("POST", "admin/users", {"username": who, "email": f"{who}@lab.test", "password": Path("/proc/sys/kernel/random/uuid").read_text() + "Aa1.", "must_change_password": False}, fine=(409, 422))
+        call("POST", "admin/users", {"username": who, "email": f"{who}@osa.test", "password": Path("/proc/sys/kernel/random/uuid").read_text() + "Aa1.", "must_change_password": False}, fine=(409, 422))
     for org in ("shop", "security", "approved"):
         call("POST", "orgs", {"username": org, "visibility": "limited"}, fine=(409, 422))  # limited: whoever is signed in can read
     team("shop", "developers", ["ana", "ravi"], {"repo.code": "write", "repo.pulls": "write", "repo.issues": "write", "repo.actions": "read", "repo.packages": "read"})

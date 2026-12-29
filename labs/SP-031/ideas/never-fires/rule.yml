@@ -1,0 +1,21 @@
+title: A rule that never fires
+id: c7c288b8-9f61-47c1-af70-62d0e4384b84
+status: experimental
+description: "Administrators sign in to a server from their own zone. A hunt in the archive found a sign-in from another machine."
+author: OSA labs
+tags:
+  - attack.lateral-movement
+  - attack.t1021.004
+logsource:
+  product: linux
+  service: syslog
+detection:
+  signed_in:
+    host: billing
+    message|contains: "Accepted password for "
+  administrators:
+    message|contains: " from 10.77.50."
+  condition: signed_in and not administrators
+falsepositives:
+  - A new zone for administrators
+level: high

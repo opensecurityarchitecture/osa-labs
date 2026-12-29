@@ -21,7 +21,7 @@ from pathlib import Path
 
 from common import CODE, Caller, Refused, fresh, person
 
-PUBLIC, LOG = "https://public.lab.test:8443", Path("/evidence/intake.jsonl")
+PUBLIC, LOG = "https://public.osa.test:8443", Path("/evidence/intake.jsonl")
 KNOWN_BAD = [b"OSA-LAB-HARMLESS-TEST-MALWARE"]
 NAME, VERSION = re.compile(r"[a-z0-9][a-z0-9-]{0,60}"), re.compile(r"[0-9][0-9a-z.]{0,30}")
 OUTSIDE = ssl.create_default_context(cafile="/lab/ca.pem")

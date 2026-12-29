@@ -1,0 +1,27 @@
+title: Log archive tampered with
+id: 157f298a-0adb-4816-979f-50994a96faf2
+status: experimental
+description: "Somebody tried to delete a kept record or to shorten its lock. The archive refused, and wrote it down. Or a kept record no longer fits its digest."
+author: OSA labs
+tags:
+  - attack.defense-evasion
+  - attack.t1070
+logsource:
+  product: linux
+  service: syslog
+detection:
+  tried:
+    program: archive
+    message|contains:
+      - s3_DeleteObject
+      - s3_PutObjectRetention
+      - s3_PutObjectLockConfiguration
+      - s3_DeleteBucket
+  refused:
+    message|contains: " 403 "
+  changed:
+    event: archive-changed
+  condition: (tried and refused) or changed
+falsepositives:
+  - None. Nobody has a reason to try
+level: critical

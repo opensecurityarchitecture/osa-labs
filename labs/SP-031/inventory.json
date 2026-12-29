@@ -1,0 +1,25 @@
+{
+  "billing": {
+    "address": "NET.20.100",
+    "owner": "ravi",
+    "kind": "server",
+    "vital": true,
+    "flaws": [
+      "LAB-2026-0002, medium: fixed in the next update"
+    ]
+  },
+  "laptop-2": {
+    "address": "NET.70.51",
+    "owner": "ana",
+    "kind": "laptop",
+    "vital": false,
+    "flaws": []
+  },
+  "archive": {
+    "address": "NET.90.10",
+    "owner": "grace",
+    "kind": "server",
+    "vital": true,
+    "flaws": []
+  }
+}

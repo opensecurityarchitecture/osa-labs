@@ -1,7 +1,7 @@
 [
-  {"from": "apps", "to": "identity.lab.test", "port": 8081, "why": "The agent on the applications' machine proves the machine, and collects identities for its services"},
-  {"from": "apps", "to": "records.lab.test", "port": 8443, "why": "The orders service reads the customer records"},
-  {"from": "data", "to": "keys.lab.test", "port": 8200, "why": "The records service fetches its database password", "host": "records.lab.test"},
-  {"from": "shared", "to": "db.lab.test", "port": 5432, "why": "The key service makes and removes database accounts", "host": "keys.lab.test"},
-  {"from": "admin", "to": "keys.lab.test", "port": 8200, "why": "The platform engineer, the custodians and security operations sign in to the key service"}
+  {"from": "apps", "to": "identity.osa.test", "port": 8081, "why": "The agent on the applications' machine proves the machine, and collects identities for its services"},
+  {"from": "apps", "to": "records.osa.test", "port": 8443, "why": "The orders service reads the customer records"},
+  {"from": "data", "to": "keys.osa.test", "port": 8200, "why": "The records service fetches its database password", "host": "records.osa.test"},
+  {"from": "shared", "to": "db.osa.test", "port": 5432, "why": "The key service makes and removes database accounts", "host": "keys.osa.test"},
+  {"from": "admin", "to": "keys.osa.test", "port": 8200, "why": "The platform engineer, the custodians and security operations sign in to the key service"}
 ]

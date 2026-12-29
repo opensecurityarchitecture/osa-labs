@@ -196,7 +196,7 @@ def watch(path, look):
 
 class Archive(BaseHTTPRequestHandler):
     def answer(self):
-        caller = next((v for k, v in self.connection.getpeercert().get("subjectAltName", ()) if k == "URI"), "nobody").removeprefix("spiffe://lab.test/")
+        caller = next((v for k, v in self.connection.getpeercert().get("subjectAltName", ()) if k == "URI"), "nobody").removeprefix("spiffe://osa.test/")
         what, code, body = f"{self.command} {self.path}", 200, {}
         data = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or "{}")
         copies = sorted((OUT / "copies").glob("*.json"))

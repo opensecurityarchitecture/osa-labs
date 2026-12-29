@@ -7,7 +7,7 @@ It builds [SP-059 Container Platform](https://www.opensecurityarchitecture.org/p
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 16 GB of memory and 30 GB of free disk. The first download is about 1.8 GB.
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 8 GB of memory and 30 GB of free disk. The first download is about 1.8 GB.
 
 ```
 ./lab install SP-059
@@ -36,8 +36,8 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The shop | `https://shop.lab.test:<port>/` | The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team |
-| The internet | `https://shop.lab.test:30443/` | Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance |
+| The shop | `https://shop.osa.test:<port>/` | The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team |
+| The internet | `https://shop.osa.test:30443/` | Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance |
 | The cluster | `https://127.0.0.1:6443` | The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key |
 | The registry | `localhost:5001` | Holds the signed images, and the releases that Flux brings into the cluster. No password |
 | The virtual SOC | `https://localhost:8443` | The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password |
@@ -55,7 +55,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as mei scale deploy web --replicas=5` | It works, and Flux puts the old number back within a minute. The virtual SOC finds the change |
 | `./lab as mei set image deploy/web app=osa-registry:5000/lab/unsigned:1.0` | A refusal, even for the administrator: every image needs a signature |
 | `./lab as kit -n team-records get secrets` | A refusal. The virtual SOC finds the attempt |
-| `./lab kali nmap -Pn -n -p 22,443,2379,6443,10250,30443 shop.lab.test` | One open port, the shop's entrance. The first run makes the workstation, which takes a few minutes |
+| `./lab kali nmap -Pn -n -p 22,443,2379,6443,10250,30443 shop.osa.test` | One open port, the shop's entrance. The first run makes the workstation, which takes a few minutes |
 
 ## The network
 
@@ -63,10 +63,10 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Users | `cluster.lab.test` | 6443 | The teams ask the cluster's API, each person with an account of their own |
-| Administration | `cluster.lab.test` | 6443 | The platform team runs the cluster through the same API |
-| Security | `cluster.lab.test` | 6443 | Security operations look at the workloads, and isolate one |
-| Outside | `shop.lab.test` | 30443 | Customers, and whoever attacks from the internet, reach the shop's entrance |
+| Users | `cluster.osa.test` | 6443 | The teams ask the cluster's API, each person with an account of their own |
+| Administration | `cluster.osa.test` | 6443 | The platform team runs the cluster through the same API |
+| Security | `cluster.osa.test` | 6443 | Security operations look at the workloads, and isolate one |
+| Outside | `shop.osa.test` | 30443 | Customers, and whoever attacks from the internet, reach the shop's entrance |
 
 ## Attacks and detections
 

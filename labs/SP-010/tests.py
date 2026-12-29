@@ -72,7 +72,7 @@ def inside(service, code):
 
 def setup(code):
     """The setup's own account, whose key the custodians would hold."""
-    return run("docker", "run", "--rm", "-i", "--network", "osa-admin", "-e", "SIGN_IN=https://login.lab.test:8444", "-u", ":".join(ME), "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "-v", f"{SIGN_IN}/setup:/setup:ro",
+    return run("docker", "run", "--rm", "-i", "--network", "osa-admin", "-e", "SIGN_IN=https://login.osa.test:8444", "-u", ":".join(ME), "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "-v", f"{SIGN_IN}/setup:/setup:ro",
                "osa-people:lab", "python", "-B", "-", stdin="import sys, json\nsys.path.insert(0, '/')\nfrom keycloak import *\nme = Client('setup', key='/setup/key.pem', realm='master')\n" + code)
 
 
@@ -130,11 +130,11 @@ def guard():
     works = '"ES384"' in keys and "ecdsa-generated" in kept
     private = [v for c in json.loads(kept) for k, v in c["config"].items() if "private" in k.lower() or k == "secret"] if works else ["?"]
     record(step, "an administrator sees which signing keys there are, and no private half", works and all(set(v[0]) == {"*"} for v in private) and "PRIVATE" not in keys, private)
-    got = program("ana", "try:\n    print(Browser().load('https://login.lab.test:8444/admin/realms/lab')[0])\nexcept OSError as error:\n    print('refused:', error)\n")
+    got = program("ana", "try:\n    print(Browser().load('https://login.osa.test:8444/admin/realms/lab')[0])\nexcept OSError as error:\n    print('refused:', error)\n")
     record(step, "the administration doesn't answer an ordinary laptop", "timed out" in got, got, works)
-    got = program("ana", "print(Browser().load('https://login.lab.test:8443/admin/realms/lab')[0], Browser().load('https://login.lab.test:8443/realms/master/.well-known/openid-configuration')[0], Browser().load('https://login.lab.test:8443/realms/lab/.well-known/openid-configuration')[0])\n")
+    got = program("ana", "print(Browser().load('https://login.osa.test:8443/admin/realms/lab')[0], Browser().load('https://login.osa.test:8443/realms/master/.well-known/openid-configuration')[0], Browser().load('https://login.osa.test:8443/realms/lab/.well-known/openid-configuration')[0])\n")
     record(step, "nor through the door that people sign in at", got == "403 403 200", got)
-    got = program("ana", "print(*(Browser().load('https://login.lab.test:8443/realms/' + path)[0] for path in ('lab/scim/v2/Users', 'lab;x/scim/v2/Users', 'lab%3Bx/scim/v2/Users', 'lab//scim/v2/Users', 'lab/clients-registrations/default', 'master;x/.well-known/openid-configuration')))\n")
+    got = program("ana", "print(*(Browser().load('https://login.osa.test:8443/realms/' + path)[0] for path in ('lab/scim/v2/Users', 'lab;x/scim/v2/Users', 'lab%3Bx/scim/v2/Users', 'lab//scim/v2/Users', 'lab/clients-registrations/default', 'master;x/.well-known/openid-configuration')))\n")
     record(step, "nor does the interface that manages accounts, under any of its spellings", got == "403 403 403 403 403 403", got)
     got = office("ravi", "admin", "/keys", zone="admin")
     record(step, "somebody without the role gets nothing there, on the right computer", "403" in got, got, works)
@@ -154,7 +154,7 @@ def create():
     hire(later, "Developer", time.strftime("%Y-%m-%d", time.gmtime(time.time() + 86400)))
     time.sleep(4)
     record(step, "somebody who starts tomorrow has no account today", not code_of(later) and setup(f"print(me.admin('/users?exact=true&username={later}'))") == "[]", code_of(later), bool(made))
-    got = inside("people", "from people import *\ntry:\n    scim('/Users', 'POST', {'schemas': ['urn:ietf:params:scim:schemas:core:2.0:User'], 'userName': 'nobodys', 'active': True, 'name': {'givenName': 'No', 'familyName': 'Body'}, 'emails': [{'value': 'nobodys@lab.test', 'primary': True}]})\n    print('made')\nexcept Refused as error:\n    print(error)\n")
+    got = inside("people", "from people import *\ntry:\n    scim('/Users', 'POST', {'schemas': ['urn:ietf:params:scim:schemas:core:2.0:User'], 'userName': 'nobodys', 'active': True, 'name': {'givenName': 'No', 'familyName': 'Body'}, 'emails': [{'value': 'nobodys@osa.test', 'primary': True}]})\n    print('made')\nexcept Refused as error:\n    print(error)\n")
     record("Set a source per identity type", "the directory refuses an account without a source and an owner", got.startswith("400"), got, bool(made))
 
 
@@ -164,9 +164,9 @@ def bind():
     record(step, "a passkey on the device, and a spare key that opens the door alone or as the second", sorted((k["spare"], k["alone"]) for k in kept) == [(False, True), (True, False), (True, True)], [(k["spare"], k["alone"]) for k in kept])
     old = code_of(ONE)
     # On a device without a passkey, so that the code is the only way in
-    got = program(ONE, f"b = Browser(keys=Keys('/tmp')); b.cookies.clear()\ntry:\n    print(b.visit('https://people.lab.test:8443/enrol', name='{ONE}', code='{old}'))\nexcept Stopped as no:\n    print('refused:', no, len(b.seen))\n")
+    got = program(ONE, f"b = Browser(keys=Keys('/tmp')); b.cookies.clear()\ntry:\n    print(b.visit('https://people.osa.test:8443/enrol', name='{ONE}', code='{old}'))\nexcept Stopped as no:\n    print('refused:', no, len(b.seen))\n")
     record(step, "the code from the phone doesn't work a second time", got.startswith("refused: there is no passkey"), got[-160:], bool(old and kept))
-    works = program(ONE, "b = Browser(); b.cookies.clear()\nprint(b.visit('https://leave.lab.test:8443/')[0], b.asks)\n")
+    works = program(ONE, "b = Browser(); b.cookies.clear()\nprint(b.visit('https://leave.osa.test:8443/')[0], b.asks)\n")
     for how, says in ((["relay"], "A browser refuses that"), (["relay", "--rename"], "there is no passkey for login.labs.test")):
         run("docker", "rm", "-f", "osa-kit-copy")
         run("docker", "run", "-d", "--name", "osa-kit-copy", "--network", "osa-outside", "--ip", "203.0.113.50", "-u", ":".join(ME), "--cap-drop", "ALL", "--read-only", "--tmpfs", "/tmp:mode=1777", "-e", "DEVICE=/tmp", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro",
@@ -176,7 +176,7 @@ def bind():
         got = office(ONE, "visit", "https://login.labs.test:8443/")
         record(step, "on Kit's copy of the sign-in page, " + ("the page asks for our passkey and the browser refuses" if len(how) == 1 else "the page asks for a passkey of its own address and there is none"), says in got, got, page == "True" and works == "200 1")
         if len(how) == 1:
-            careless = "class Careless(Browser):\n    def asked(self, at, page, what):\n        return super().asked('https://login.lab.test:8443/', page, what)\n"
+            careless = "class Careless(Browser):\n    def asked(self, at, page, what):\n        return super().asked('https://login.osa.test:8443/', page, what)\n"
             got = program(ONE, careless + "b = Careless(); b.cookies.clear()\nprint(b.visit('https://login.labs.test:8443/')[:2])\n")
             log = run("docker", "logs", "osa-kit-copy")
             record(step, "with a browser that signed anyway, our sign-in service refuses: the signature names the page it was made for", "Kit is in" not in log and "somebody is at /realms/lab/login-actions" in log, (got[-120:], log[-200:]), works == "200 1")
@@ -201,26 +201,26 @@ def ask():
 
 def enter():
     step = "Single sign-on"
-    got = program(ONE, "b = Browser(); b.cookies.clear()\na = b.visit('https://leave.lab.test:8443/')[0]\nc = b.visit('https://expenses.lab.test:8443/')[0]\nprint(a, c, b.asks)\nb.close()\n")
+    got = program(ONE, "b = Browser(); b.cookies.clear()\na = b.visit('https://leave.osa.test:8443/')[0]\nc = b.visit('https://expenses.osa.test:8443/')[0]\nprint(a, c, b.asks)\nb.close()\n")
     record(step, "one sign-in opens both applications", got == "200 200 1", got)
-    away = program(ONE, "b = Browser()\nprint(b.visit('https://expenses.lab.test:8443/')[0], b.asks)\nb.close()\n", zone="outside")
+    away = program(ONE, "b = Browser()\nprint(b.visit('https://expenses.osa.test:8443/')[0], b.asks)\nb.close()\n", zone="outside")
     record(step, "the same person outside is asked for the second key first", away == "200 1", away)
-    fresh = "b = Browser(); b.cookies.clear()\ntry:\n    print(b.visit('https://expenses.lab.test:8443/{}')[0], b.asks)\nexcept Stopped as no:\n    print('refused:', no)\n"
+    fresh = "b = Browser(); b.cookies.clear()\ntry:\n    print(b.visit('https://expenses.osa.test:8443/{}')[0], b.asks)\nexcept Stopped as no:\n    print('refused:', no)\n"
     both, one = program(ONE, fresh.format(""), zone="outside"), program(ONE, fresh.format(""), zone="outside", have="device")
     record(step, "a fresh sign-in from outside takes both keys, and the device alone isn't enough", both == "200 2" and one.startswith("refused"), (both, one), both == "200 2")
-    lower = "import urllib.parse\nb = Browser(until='https://login.lab.test:8443/'); b.cookies.clear()\nat = b.visit('https://expenses.lab.test:8443/')[1]\nb = Browser(); b.cookies.clear()\nb.load(at + '&acr_values=1')\nprint([u.split('?')[1][:90] for u in b.seen if 'error=' in u])\n"
+    lower = "import urllib.parse\nb = Browser(until='https://login.osa.test:8443/'); b.cookies.clear()\nat = b.visit('https://expenses.osa.test:8443/')[1]\nb = Browser(); b.cookies.clear()\nb.load(at + '&acr_values=1')\nprint([u.split('?')[1][:90] for u in b.seen if 'error=' in u])\n"
     got = program(ONE, lower, zone="outside")
     record(step, "nobody can ask for less: a call that names a level of its own is refused", "error=invalid_request" in got, got, both == "200 2")
 
 
 def trust():
     step, claims = "Accept a partner's sign-in", L / "state/partner/claims.json"
-    fresh = "from office import MINE\nb = Browser(mine=MINE); b.cookies.clear()\nst, at, page = b.visit('https://expenses.lab.test:8443/?with=partner')\nprint(st, page if st in (200, 403) and page[:1] == '{' else words(page)[:300])\n"
+    fresh = "from office import MINE\nb = Browser(mine=MINE); b.cookies.clear()\nst, at, page = b.visit('https://expenses.osa.test:8443/?with=partner')\nprint(st, page if st in (200, 403) and page[:1] == '{' else words(page)[:300])\n"
     good = program("vera", fresh)
     record(step, "Vera signs in at her own firm and may read the claims, and nothing else", good.startswith("200") and re.search(r'"roles": \[\s*"expenses-look"\s*\]', good) is not None, good)
     works, tries = good.startswith("200"), {
-        "a user outside the partner's own domain is refused": {"vera": {"email": "paul@lab.test"}}, "so is one whose address only looks right": {"vera": {"email": "vera@accountants.example.lab.test"}},
-        "a statement signed with another key is refused": {"key": "other"}, "so is one from another issuer": {"vera": {"iss": "https://partner.lab.test"}}}
+        "a user outside the partner's own domain is refused": {"vera": {"email": "paul@osa.test"}}, "so is one whose address only looks right": {"vera": {"email": "vera@accountants.example.osa.test"}},
+        "a statement signed with another key is refused": {"key": "other"}, "so is one from another issuer": {"vera": {"iss": "https://partner.osa.test"}}}
     try:
         for what, claim in tries.items():
             claims.write_text(json.dumps(claim))
@@ -250,10 +250,10 @@ def token(who, app):
     """A real token for one application, as somebody would have it who read that application's memory. Returns the token, and what a second use of the code gives."""
     ask = f"""import hashlib, secrets, urllib.parse
 v = secrets.token_urlsafe(48)
-at = "https://{app}.lab.test:8443/signed-in"
+at = "https://{app}.osa.test:8443/signed-in"
 q = dict(client_id="{app}", response_type="code", scope="openid", redirect_uri=at, state="x", nonce="n", code_challenge_method="S256", code_challenge=plainly(hashlib.sha256(v.encode()).digest()))
 b = Browser(until=at)
-got = b.visit("https://login.lab.test:8443/realms/lab/protocol/openid-connect/auth?" + urllib.parse.urlencode(q))
+got = b.visit("https://login.osa.test:8443/realms/lab/protocol/openid-connect/auth?" + urllib.parse.urlencode(q))
 print(v, dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(got[1]).query)).get("code"))
 """
     verifier, code = program(who, ask).split()[-2:]
@@ -262,7 +262,7 @@ print(v, dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(got[1]).query)).get("
 
 
 def bearer(app, held_token):
-    return program("ana", f"import urllib.request, ssl\nr = urllib.request.Request('https://{app}.lab.test:8443/', headers={{'Authorization': 'Bearer {held_token}'}})\ntry:\n    print(urllib.request.urlopen(r, context=ssl.create_default_context(cafile='/lab/trust.pem'), timeout=20).status)\nexcept urllib.error.HTTPError as error:\n    print(error.code, error.read().decode())\n")
+    return program("ana", f"import urllib.request, ssl\nr = urllib.request.Request('https://{app}.osa.test:8443/', headers={{'Authorization': 'Bearer {held_token}'}})\ntry:\n    print(urllib.request.urlopen(r, context=ssl.create_default_context(cafile='/lab/trust.pem'), timeout=20).status)\nexcept urllib.error.HTTPError as error:\n    print(error.code, error.read().decode())\n")
 
 
 def tell():
@@ -298,7 +298,7 @@ def decide():
     record(step, "an ordinary account calls an administrator's function: refused, with a line in the log", "may not do this" in got and bool(noted), got, works)
     got = office("ana", "do", "leave", "delete-everything")
     record(step, "a call that no rule names is refused as well", "nobody has" in got, got, works)
-    got = inside("hr", "from common import *\nimport json\ntry:\n    print(program_call('https://leave.lab.test:8443/scim/v2/Users'))\nexcept (No, OSError) as no:\n    print('refused:', getattr(no, 'why', no))\n")
+    got = inside("hr", "from common import *\nimport json\ntry:\n    print(program_call('https://leave.osa.test:8443/scim/v2/Users'))\nexcept (No, OSError) as no:\n    print('refused:', getattr(no, 'why', no))\n")
     record(step, "another program can't change the accounts in an application", got.startswith("refused"), got, held("ana", "leave"))
 
 
@@ -329,8 +329,8 @@ def leave():
     hire(TWO)
     enrol(TWO)
     # Signed in at both applications that keep accounts, and at the people service, in a browser that asks every half second
-    watch = "import time\nb = Browser()\nprint([b.visit(f'https://{a}.lab.test:8443/')[0] for a in ('leave', 'people')], flush=True)\nb.close()\n" \
-            "for _ in range(120):\n    codes = []\n    for a in ('leave', 'people'):\n        try:\n            codes.append('\"you\"' in b.load(f'https://{a}.lab.test:8443/mine' if a == 'leave' else f'https://{a}.lab.test:8443/')[2])\n        except Exception:\n            codes.append(False)\n" \
+    watch = "import time\nb = Browser()\nprint([b.visit(f'https://{a}.osa.test:8443/')[0] for a in ('leave', 'people')], flush=True)\nb.close()\n" \
+            "for _ in range(120):\n    codes = []\n    for a in ('leave', 'people'):\n        try:\n            codes.append('\"you\"' in b.load(f'https://{a}.osa.test:8443/mine' if a == 'leave' else f'https://{a}.osa.test:8443/')[2])\n        except Exception:\n            codes.append(False)\n" \
             "    if True not in codes:\n        print('out', time.time(), flush=True)\n        break\n    time.sleep(0.5)\nelse:\n    print('still in')\n"
     with cf.ThreadPoolExecutor(1) as pool:
         at_work = pool.submit(program, TWO, watch, name=f"osa-{TWO}")
@@ -361,7 +361,7 @@ def reset():
     done = office("paul", "confirm", ONE)
     works = (L / f"phones/{ONE}/messages").read_text().count("your code is") == count + 1
     record(step, "the code comes to the registered number", works and '"done"' in done, done)
-    gone = program(f"lost-{ONE}", "b = Browser(); b.cookies.clear()\ntry:\n    st, at, page = b.visit('https://leave.lab.test:8443/')\n    print(st, words(page)[:200])\nexcept Stopped as no:\n    print('refused:', no)\n")
+    gone = program(f"lost-{ONE}", "b = Browser(); b.cookies.clear()\ntry:\n    st, at, page = b.visit('https://leave.osa.test:8443/')\n    print(st, words(page)[:200])\nexcept Stopped as no:\n    print('refused:', no)\n")
     record(step, "the lost keys open nothing any more", not gone.startswith("200 {") and "Traceback" not in gone, gone, works)
     office_out = office(ONE, "enrol", code_of(ONE))
     record(step, "and new ones do", "your passkey is on this device" in office_out and '"you"' in office(ONE, "open", "leave"), office_out)

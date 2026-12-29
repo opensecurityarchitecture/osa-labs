@@ -1,0 +1,397 @@
+{
+  "pattern": "SP-031",
+  "when": "2026-12-29",
+  "wazuh": "5.0.0",
+  "fluent bit": "5.2.2",
+  "versity s3 gateway": "1.12.0",
+  "gitea": "28.5.0",
+  "spire": "1.17.0",
+  "passed": 51,
+  "checks": 51,
+  "complete": true,
+  "steps": [
+    {
+      "id": "choose",
+      "step": "Choose what to record and detect",
+      "tested": "in part",
+      "waits": "The cost of each source",
+      "checks": [
+        {
+          "test": "each rule that is live has a technique, a source, an owner and the time of its last test",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each source has an owner, and sent something in the last minute",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "limit",
+      "step": "Limit the automatic actions",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the analyst reads the list, with the manager's name and the person to call for anything else",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a list that somebody changed afterwards lets nothing happen by itself",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "separate",
+      "step": "Use a separate sign-in",
+      "tested": "in part",
+      "waits": "A FIDO2 key and a managed laptop. SP-010's lab tries the key",
+      "checks": [
+        {
+          "test": "an administrator's account of the company at the monitoring sign-in",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the refusal is an alert that names the person",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "step": "Test and approve each rule",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a rule changed in the console",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the attempt is an alert that names the analyst",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a rule that stays silent on its recorded attack can't go live, approved or not",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the author approves a rule of their own, and then merges it alone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "with a passed test and a second person the rule goes live by itself",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the analysts' zone has no way to the detection engine itself",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "./lab soc opens the console and leaves the rules as the pipeline loaded them",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "enable",
+      "step": "Switch on the agreed logs",
+      "tested": "in part",
+      "waits": "DNS and cloud control events",
+      "checks": [
+        {
+          "test": "a new account on a server: who made it, as whom, and when in UTC, within a minute",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the sign-in before it has the address that Mei came from",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "step": "Send logs off the system",
+      "tested": "in part",
+      "waits": "An hour without the link. The lab waits under a minute",
+      "checks": [
+        {
+          "test": "ten records while the link was down all arrive afterwards, each with its original time",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "another machine in the laptop's zone has no way to the collector",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a sender without a certificate",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "keep",
+      "step": "Keep a copy nobody can delete",
+      "tested": "in part",
+      "waits": "A separate account and building for the archive",
+      "checks": [
+        {
+          "test": "the archive's own administrator deletes a record",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and shortens its lock",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "both attempts are an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a record that changed on the disk itself no longer fits its digest, and that is an alert too",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "silent",
+      "step": "Report silent log sources",
+      "tested": "in part",
+      "waits": "Half the usual volume, which needs weeks of ordinary days",
+      "checks": [
+        {
+          "test": "laptop-2 goes quiet, and the alert names the machine and its owner",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "billing goes quiet, and the alert names the machine and its owner",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "step": "Detect attacks and changes",
+      "tested": "in part",
+      "waits": "A baseline for each role",
+      "checks": [
+        {
+          "test": "a new administrator without a ticket: one alert, with the account and who made it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same with a ticket closes itself and calls nobody",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "enrich",
+      "step": "Add facts to each alert",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the alert has the owner, the importance, the account's rights and the open flaws",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a later alert on the same machine points to the earlier ones",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "step": "Order a limited isolation",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the automation runs a script on a laptop",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the automation isolates a server that is vital",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "both refusals are on record, and are alerts",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a person can't isolate it alone either",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one isolation more than the list allows in an hour",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a machine that isn't in the inventory",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Save the state, then isolate",
+      "tested": "in part",
+      "waits": "A machine that encrypts its files, which is cut off first",
+      "checks": [
+        {
+          "test": "a harmless attack test: the state is saved first, and then the laptop is cut off",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the saved lists have the processes, the open connections and who was signed in",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a new connection to the laptop",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a session that was open before ends as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the isolation controls still reach it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "only a person lets it back in",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "decide",
+      "step": "Decide on each alert",
+      "tested": "in part",
+      "waits": "A person at 03:00 on a Sunday",
+      "checks": [
+        {
+          "test": "a high alert calls the analyst on duty at once",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody answered for a minute, so the second person is called",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the decision has a name, a time and a reason",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "handover",
+      "step": "Hand over to incident response",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a case within a minute, with the alert, the machine, the times and each action",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a case from another program, without the queue's signature",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "hunt",
+      "step": "Search for missed attacks",
+      "tested": "in part",
+      "waits": "Twelve months of logs",
+      "checks": [
+        {
+          "test": "a sign-in hidden in a copy of the archive comes out of one question",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a damaged file doesn't stop the search, and the answer names it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the key for a hunt reads and can't write",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the search ended in a rule that is live now",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "failure",
+      "step": "Report a platform failure",
+      "tested": "in part",
+      "waits": "A telephone. A file stands in for it",
+      "checks": [
+        {
+          "test": "the detection engine stops, and Mei's phone rings by a route outside the platform",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "what happened in between is still found when the engine is back",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

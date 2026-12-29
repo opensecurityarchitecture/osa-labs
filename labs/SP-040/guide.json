@@ -9,8 +9,8 @@
     {"who": "kit", "desk": "crypto", "may": "Connect from outside with any algorithm, through OpenSSL"}
   ],
   "entryPoints": [
-    {"name": "The public site", "at": "https://www.lab.test", "how": "./lab kali curl -sk https://www.lab.test", "about": "Prefers hybrid key exchange after the move, and still answers a classical client"},
-    {"name": "Payments", "at": "https://payments.lab.test", "how": "./lab kali curl -sk https://payments.lab.test", "about": "Refuses a classical client after the move"},
+    {"name": "The public site", "at": "https://www.osa.test", "how": "./lab kali curl -sk https://www.osa.test", "about": "Prefers hybrid key exchange after the move, and still answers a classical client"},
+    {"name": "Payments", "at": "https://payments.osa.test", "how": "./lab kali curl -sk https://payments.osa.test", "about": "Refuses a classical client after the move"},
     {"name": "The two policies", "at": "labs/SP-040/policy", "how": "cat labs/SP-040/policy/after.json", "about": "The one place that names algorithms. Every server's settings are written from it"},
     {"name": "The inventory (CBOM)", "at": "{lab}/evidence/sp-040/inventory/cbom.json", "how": "./lab as noor crypto rank", "about": "Each algorithm in use, with its system and owner, in CycloneDX's format"},
     {"name": "The sessions", "at": "{lab}/evidence/sp-040/logs", "how": "./lab as omar crypto sessions", "about": "The key exchange that each client and server agreed"},
@@ -19,8 +19,8 @@
   "try": [
     {"title": "See where the lab stands", "run": "./lab as mei crypto scan", "sees": "wrapped with", "expect": "Each system with its algorithms. The inventory is written from this"},
     {"title": "Make the move", "run": "./lab as mei crypto apply after", "sees": "is in force", "expect": "New settings and certificates for every server, without a restart"},
-    {"title": "Connect as a new client, from outside", "run": "./lab kali curl -sk --curves X25519MLKEM768 https://payments.lab.test", "sees": "payments says hello", "expect": "A hybrid session"},
-    {"title": "Connect as an old client", "run": "./lab kali curl -skv --curves X25519 https://payments.lab.test", "sees": "handshake failure", "expect": "A refusal, and an alert for Omar"},
+    {"title": "Connect as a new client, from outside", "run": "./lab kali curl -sk --curves X25519MLKEM768 https://payments.osa.test", "sees": "payments says hello", "expect": "A hybrid session"},
+    {"title": "Connect as an old client", "run": "./lab kali curl -skv --curves X25519 https://payments.osa.test", "sees": "handshake failure", "expect": "A refusal, and an alert for Omar"},
     {"title": "Wrap the backups' keys again", "run": "./lab as nia crypto rewrap", "sees": "ML-KEM-768", "expect": "New wrapping for each key. The data stays as it is"},
     {"title": "Decide what comes next", "run": "./lab as noor crypto rank", "sees": "controller", "expect": "The systems that still have something to move, with an owner and a date"},
     {"title": "Ask what a broken algorithm would expose", "run": "./lab as omar crypto exposed P-256", "sees": "on P-256", "expect": "Each place that depends on it, in seconds"},

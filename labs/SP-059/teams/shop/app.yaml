@@ -95,7 +95,7 @@ kind: HTTPRoute
 metadata: {name: web, namespace: team-shop}
 spec:
   parentRefs: [{name: entrance, namespace: ingress}]
-  hostnames: [shop.lab.test]
+  hostnames: [shop.osa.test]
   rules: [{backendRefs: [{name: web, port: 8080}]}]
 # Who may call, by the identity in the certificate.
 ---

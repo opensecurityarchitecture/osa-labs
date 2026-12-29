@@ -14,7 +14,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ACCESS, RECORDINGS, KEYS = "https://access.lab.test:8443/", "https://recordings.lab.test:8443/", "https://keys.lab.test:8200/v1/"
+ACCESS, RECORDINGS, KEYS = "https://access.osa.test:8443/", "https://recordings.osa.test:8443/", "https://keys.osa.test:8200/v1/"
 
 
 class Refused(Exception):
@@ -77,7 +77,7 @@ class Line:
     """One open connection to the recording store. Each piece is answered before the next one goes."""
 
     def __init__(self, pair, name):
-        self.wire, self.name = http.client.HTTPSConnection("recordings.lab.test", 8443, context=trust(pair), timeout=3), name
+        self.wire, self.name = http.client.HTTPSConnection("recordings.osa.test", 8443, context=trust(pair), timeout=3), name
 
     def send(self, what):
         self.wire.request("POST", f"/append/{self.name}", json.dumps(what).encode())
@@ -90,8 +90,8 @@ class Line:
 def who(certificate):
     """The person or the program in the certificate that a caller showed. People's come from the lab's authority, and programs' from the identity service."""
     for kind, value in certificate.get("subjectAltName", ()):
-        if kind == "URI" and value.startswith("spiffe://lab.test/"):
-            return "program", value.removeprefix("spiffe://lab.test/")
+        if kind == "URI" and value.startswith("spiffe://osa.test/"):
+            return "program", value.removeprefix("spiffe://osa.test/")
     name = next((v for part in certificate.get("subject", ()) for k, v in part if k == "commonName"), "nobody")
     return "person", name
 

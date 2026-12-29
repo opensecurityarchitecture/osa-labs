@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=OSA Pattern Labs
+Exec=xfce4-terminal --geometry=96x26+60+60 --title="OSA Pattern Labs"
+OnlyShowIn=XFCE;

@@ -1,0 +1,17 @@
+{
+  "builds": "A monitoring platform of its own. Two machines and the archive send every record off within seconds. A detection engine finds the attack, a program adds what an analyst would look up, and a signed list says what a machine may do alone.",
+  "software": [
+    "Wazuh",
+    "Fluent Bit",
+    "Versity S3 Gateway",
+    "Gitea",
+    "SPIRE",
+    "OpenSSH"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "12 GB",
+    "disk": "12 GB",
+    "download": "2.2 GB"
+  }
+}

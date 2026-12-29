@@ -1,37 +1,48 @@
 # The lab's names and fixed addresses: zone, last number, name, and what answers there. Every lab uses the same ones, and the README lists them.
-outside  30  public.lab.test        A package registry on the internet, with good and bad packages (nginx)
-outside  40  partner.lab.test       The firm of accountants, a partner with a sign-in service of its own
+outside  30  public.osa.test        A package registry on the internet, with good and bad packages (nginx)
+outside  40  partner.osa.test       The firm of accountants, a partner with a sign-in service of its own
 outside  50  login.labs.test        Kit's copy of the sign-in page, on an address that looks like ours
-dmz      10  shop.lab.test          Istio's entrance to the cluster
-dmz      20  intake.lab.test        The way in for packages: checksum, scan and approval
-dmz      30  www.lab.test           The public site (nginx)
-dmz      31  payments.lab.test      An interface for partners, with post-quantum key exchange only (nginx)
-dmz      40  login.lab.test         Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration
-shared   10  keys.lab.test          OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate
-shared   20  identity.lab.test      SPIRE server and agent: X.509 identities for workloads
-shared   30  critical.lab.test      Gitea, where a critical action is asked for and approved
-shared   31  critical-workflow.lab.test The program that carries out an approved critical action, and writes it down first
-shared   40  code.lab.test          Gitea: repositories, runners, and the package registry for releases
-shared   50  directory.lab.test     A tier 0 system, reached over SSH
-shared   60  access.lab.test        The service that takes requests for access
-shared   70  tokens.lab.test        The token service: a build job's statement for a credential that lasts minutes
-shared   81  sign-in-server.lab.test Keycloak itself, which only the door in front of it calls
-shared   90  people.lab.test        The people service: accounts, roles, approvals and reviews
-admin    40  broker.lab.test        OpenSSH: the jump host that records each session
-admin    60  emergency.lab.test     The workstation beside the safe, for emergency accounts
-data     10  db.lab.test            PostgreSQL: the records
-data     20  records.lab.test       The records service, over mutual TLS
-apps     10  cluster.lab.test       The control plane of SP-059's cluster, with its API
-apps     20  orders.lab.test        The orders service, over mutual TLS
-apps     30  till.lab.test          The till, which verifies a release before it runs it
-apps     40  gateway.lab.test       TLS in front of the old controller (nginx)
-apps     50  server-1.lab.test      A tier 1 system, reached over SSH
-apps     60  production.lab.test    Production, which runs what the pipeline deployed
-apps     70  hr.lab.test            The HR system, the source of every employee account
-apps     80  leave.lab.test         The leave system
-apps     90  expenses.lab.test      The expense claims
-users    50  laptop-1.lab.test      A tier 2 system, reached over SSH
-old      10  controller.lab.test    An old controller that speaks RSA only
-security 20  oversight.lab.test     The program that compares rights with what was approved
-security 40  recordings.lab.test    The store for session recordings
-security 50  identity-watch.lab.test The program that reads the sign-in records and raises alerts
+dmz      10  shop.osa.test          Istio's entrance to the cluster
+dmz      20  intake.osa.test        The way in for packages: checksum, scan and approval
+dmz      30  www.osa.test           The public site (nginx)
+dmz      31  payments.osa.test      An interface for partners, with post-quantum key exchange only (nginx)
+dmz      40  login.osa.test         Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration
+shared   10  keys.osa.test          OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate
+shared   20  identity.osa.test      SPIRE server and agent: X.509 identities for workloads
+shared   30  critical.osa.test      Gitea, where a critical action is asked for and approved
+shared   31  critical-workflow.osa.test The program that carries out an approved critical action, and writes it down first
+shared   40  code.osa.test          Gitea: repositories, runners, and the package registry for releases
+shared   50  directory.osa.test     A tier 0 system, reached over SSH
+shared   60  access.osa.test        The service that takes requests for access
+shared   70  tokens.osa.test        The token service: a build job's statement for a credential that lasts minutes
+shared   81  sign-in-server.osa.test Keycloak itself, which only the door in front of it calls
+shared   90  people.osa.test        The people service: accounts, roles, approvals and reviews
+shared   100 cases.osa.test         The case system, where an incident begins
+admin    40  broker.osa.test        OpenSSH: the jump host that records each session
+admin    60  emergency.osa.test     The workstation beside the safe, for emergency accounts
+admin    70  platform-watch.osa.test The program that watches the monitoring itself
+data     10  db.osa.test            PostgreSQL: the records
+data     20  records.osa.test       The records service, over mutual TLS
+apps     10  cluster.osa.test       The control plane of SP-059's cluster, with its API
+apps     20  orders.osa.test        The orders service, over mutual TLS
+apps     30  till.osa.test          The till, which verifies a release before it runs it
+apps     40  gateway.osa.test       TLS in front of the old controller (nginx)
+apps     50  server-1.osa.test      A tier 1 system, reached over SSH
+apps     60  production.osa.test    Production, which runs what the pipeline deployed
+apps     70  hr.osa.test            The HR system, the source of every employee account
+apps     80  leave.osa.test         The leave system
+apps     90  expenses.osa.test      The expense claims
+apps     100 billing.osa.test       A server that the company can't do without, reached over SSH
+users    50  laptop-1.osa.test      A tier 2 system, reached over SSH
+users    51  laptop-2.osa.test      Ana's laptop, reached over SSH
+old      10  controller.osa.test    An old controller that speaks RSA only
+security 1   isolation.osa.test     The isolation controls, on the firewall itself
+security 10  collector.osa.test     Fluent Bit: every record comes in here
+security 11  arrivals.osa.test      The program that counts what each source sends
+security 12  console.osa.test       The alert queue
+security 13  automation.osa.test    The program that adds facts to an alert and orders an isolation
+security 14  rules-pipeline.osa.test The program that tests each rule and puts it live
+security 20  oversight.osa.test     The program that compares rights with what was approved
+security 40  recordings.osa.test    The store for session recordings
+security 50  identity-watch.osa.test The program that reads the sign-in records and raises alerts
+recovery 10  archive.osa.test       Versity S3 Gateway: the copy of the logs that nobody can delete

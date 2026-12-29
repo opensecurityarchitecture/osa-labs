@@ -1,10 +1,10 @@
 [
-  {"from": "outside", "to": "www.lab.test", "port": 443, "why": "Customers read the public pages"},
-  {"from": "outside", "to": "payments.lab.test", "port": 443, "why": "Partners send payments, with post-quantum key exchange only"},
-  {"from": "admin", "to": "www.lab.test", "port": 443, "why": "The inventory's scan"},
-  {"from": "admin", "to": "payments.lab.test", "port": 443, "why": "The inventory's scan"},
-  {"from": "admin", "to": "gateway.lab.test", "port": 443, "why": "The engineers' only way to the old controller, and the inventory's scan"},
-  {"from": "apps", "to": "controller.lab.test", "port": 443, "why": "The encryption gateway passes calls on. No other application may", "host": "gateway.lab.test"},
+  {"from": "outside", "to": "www.osa.test", "port": 443, "why": "Customers read the public pages"},
+  {"from": "outside", "to": "payments.osa.test", "port": 443, "why": "Partners send payments, with post-quantum key exchange only"},
+  {"from": "admin", "to": "www.osa.test", "port": 443, "why": "The inventory's scan"},
+  {"from": "admin", "to": "payments.osa.test", "port": 443, "why": "The inventory's scan"},
+  {"from": "admin", "to": "gateway.osa.test", "port": 443, "why": "The engineers' only way to the old controller, and the inventory's scan"},
+  {"from": "apps", "to": "controller.osa.test", "port": 443, "why": "The encryption gateway passes calls on. No other application may", "host": "gateway.osa.test"},
   {"from": "security", "why": "Security operations read the logs. They connect to nothing"},
   {"from": "old", "why": "The old controller. It connects to nothing"}
 ]

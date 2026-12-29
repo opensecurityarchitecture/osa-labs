@@ -7,7 +7,7 @@ It builds [SP-010 Identity Management](https://www.opensecurityarchitecture.org/
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 6 GB of memory and 7 GB of free disk. The first download is about 650 MB.
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first download is about 650 MB.
 
 ```
 ./lab install SP-010
@@ -50,7 +50,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | Way in | Address | What it is |
 | --- | --- | --- |
 | The desk | `office, on every desk` | The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there |
-| Sign-in | `https://login.lab.test:8443` | Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone |
+| Sign-in | `https://login.osa.test:8443` | Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone |
 | Who has what, and why | `~/.osa-labs/evidence/sp-010/people.jsonl` | Each account made and closed, and each role given and taken away, with the reason |
 | Sign-ins and changes | `~/.osa-labs/evidence/sp-010/sign-ins.jsonl` | What the sign-in service recorded, with the person and the address |
 | Alerts | `~/.osa-labs/evidence/sp-010/alerts.jsonl` | A new partner, a new signing key, a change to how people sign in, and a watch that sees nothing |
@@ -76,31 +76,31 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Users | `login.lab.test` | 8443 | People sign in |
-| Outside | `login.lab.test` | 8443 | People sign in from outside, and the partner's people come back from their own sign-in service |
-| Administration | `login.lab.test` | 8443 | Identity administrators sign in like everybody else |
-| Applications | `login.lab.test` | 8443 | Applications exchange a code for the user's identity, and read the public keys |
-| `people.lab.test` | `login.lab.test` | 8443 | The people service signs people in as well |
-| Administration | `login.lab.test` | 8444 | Identity administrators change the sign-in service, from their own zone alone |
-| `people.lab.test` | `login.lab.test` | 8444 | The people service makes accounts, gives roles and closes accounts |
-| `identity-watch.lab.test` | `login.lab.test` | 8444 | The watch reads each sign-in and each change |
-| `identity-watch.lab.test` | `login.lab.test` | 8443 | The watch signs in with its own key |
-| `login.lab.test` | `sign-in-server.lab.test` | 8443 | The door passes on what it lets in |
-| `sign-in-server.lab.test` | `leave.lab.test` | 8443 | The sign-in service says that a session has ended |
-| `sign-in-server.lab.test` | `expenses.lab.test` | 8443 | The same |
-| `sign-in-server.lab.test` | `hr.lab.test` | 8443 | The same |
-| `sign-in-server.lab.test` | `partner.lab.test` | 8443 | The sign-in service exchanges the partner's code for the identity of its employee |
-| `hr.lab.test` | `people.lab.test` | 8443 | Each change in the HR records |
-| `people.lab.test` | `leave.lab.test` | 8443 | Accounts opened and closed, by SCIM |
-| `people.lab.test` | `expenses.lab.test` | 8443 | The same |
-| `people.lab.test` | `hr.lab.test` | 8443 | The people service ends the sessions of somebody whose access changed |
-| Users | `leave.lab.test` | 8443 | People ask for leave |
-| Users | `expenses.lab.test` | 8443 | People claim expenses |
-| Users | `hr.lab.test` | 8443 | Human resources keep the records |
-| Users | `people.lab.test` | 8443 | People ask for access, and owners approve and review it |
-| Administration | `people.lab.test` | 8443 | Identity administrators make their own keys, and read the register |
+| Users | `login.osa.test` | 8443 | People sign in |
+| Outside | `login.osa.test` | 8443 | People sign in from outside, and the partner's people come back from their own sign-in service |
+| Administration | `login.osa.test` | 8443 | Identity administrators sign in like everybody else |
+| Applications | `login.osa.test` | 8443 | Applications exchange a code for the user's identity, and read the public keys |
+| `people.osa.test` | `login.osa.test` | 8443 | The people service signs people in as well |
+| Administration | `login.osa.test` | 8444 | Identity administrators change the sign-in service, from their own zone alone |
+| `people.osa.test` | `login.osa.test` | 8444 | The people service makes accounts, gives roles and closes accounts |
+| `identity-watch.osa.test` | `login.osa.test` | 8444 | The watch reads each sign-in and each change |
+| `identity-watch.osa.test` | `login.osa.test` | 8443 | The watch signs in with its own key |
+| `login.osa.test` | `sign-in-server.osa.test` | 8443 | The door passes on what it lets in |
+| `sign-in-server.osa.test` | `leave.osa.test` | 8443 | The sign-in service says that a session has ended |
+| `sign-in-server.osa.test` | `expenses.osa.test` | 8443 | The same |
+| `sign-in-server.osa.test` | `hr.osa.test` | 8443 | The same |
+| `sign-in-server.osa.test` | `partner.osa.test` | 8443 | The sign-in service exchanges the partner's code for the identity of its employee |
+| `hr.osa.test` | `people.osa.test` | 8443 | Each change in the HR records |
+| `people.osa.test` | `leave.osa.test` | 8443 | Accounts opened and closed, by SCIM |
+| `people.osa.test` | `expenses.osa.test` | 8443 | The same |
+| `people.osa.test` | `hr.osa.test` | 8443 | The people service ends the sessions of somebody whose access changed |
+| Users | `leave.osa.test` | 8443 | People ask for leave |
+| Users | `expenses.osa.test` | 8443 | People claim expenses |
+| Users | `hr.osa.test` | 8443 | Human resources keep the records |
+| Users | `people.osa.test` | 8443 | People ask for access, and owners approve and review it |
+| Administration | `people.osa.test` | 8443 | Identity administrators make their own keys, and read the register |
 | Users | `login.labs.test` | 8443 | A link in a message takes people to Kit's copy of the sign-in page |
-| Outside | `expenses.lab.test` | 8443 | Staff on the road and the accountants. The application checks every request itself |
+| Outside | `expenses.osa.test` | 8443 | Staff on the road and the accountants. The application checks every request itself |
 
 ## What is tested
 

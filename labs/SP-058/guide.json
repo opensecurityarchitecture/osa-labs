@@ -7,7 +7,7 @@
     {"who": "omar", "desk": "supply", "may": "Hold advisories against every release, and block a component"}
   ],
   "entryPoints": [
-    {"name": "The desk", "at": "https://code.lab.test:8443", "how": "./lab as ana release list", "about": "The command `release` asks for packages, proposes and reviews changes, approves releases and runs them"},
+    {"name": "The desk", "at": "https://code.osa.test:8443", "how": "./lab as ana release list", "about": "The command `release` asks for packages, proposes and reviews changes, approves releases and runs them"},
     {"name": "The way in for packages", "at": "{lab}/evidence/sp-058/intake.jsonl", "how": "tail -3 {lab}/evidence/sp-058/intake.jsonl", "about": "Each package that somebody asked for, the answer and the reason"},
     {"name": "The signer's record", "at": "{lab}/evidence/sp-058/signer.jsonl", "how": "tail -1 {lab}/evidence/sp-058/signer.jsonl", "about": "Each release it signed, with the commit and the checksum"},
     {"name": "The till's record", "at": "{lab}/evidence/sp-058/till.jsonl", "how": "tail -1 {lab}/evidence/sp-058/till.jsonl", "about": "Each release somebody wanted to run, and why it did or didn't"},

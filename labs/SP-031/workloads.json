@@ -1,0 +1,11 @@
+{
+  "laptop-2": {"owner": "ana", "purpose": "Ana's laptop: its agent answers the isolation controls", "environment": "lab", "image": "osa-monitor:lab"},
+  "billing": {"owner": "ravi", "purpose": "The billing server: its agent answers the isolation controls", "environment": "lab", "image": "osa-monitor:lab"},
+  "arrivals": {"owner": "mei", "purpose": "Counts what each source sends, and compares the archive", "environment": "lab", "image": "osa-monitor:lab"},
+  "console": {"owner": "omar", "purpose": "The alert queue", "environment": "lab", "image": "osa-monitor:lab"},
+  "automation": {"owner": "omar", "purpose": "Adds facts to each alert and orders what the signed list allows", "environment": "lab", "image": "osa-monitor:lab"},
+  "isolation": {"owner": "mei", "purpose": "Cuts a machine off and lets it back in", "environment": "lab", "image": "osa-monitor:lab"},
+  "rules-pipeline": {"owner": "yara", "purpose": "Tests each rule and puts it live", "environment": "lab", "image": "osa-monitor:lab"},
+  "cases": {"owner": "omar", "purpose": "The case system of incident response", "environment": "lab", "image": "osa-monitor:lab"},
+  "platform-watch": {"owner": "mei", "purpose": "Watches the monitoring itself", "environment": "lab", "image": "osa-monitor:lab"}
+}

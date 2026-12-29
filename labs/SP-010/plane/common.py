@@ -55,7 +55,7 @@ class Call:
         self.method, self.path, self.address = handler.command, where.path, handler.client_address[0]
         self.query = dict(urllib.parse.parse_qsl(where.query))
         shown = handler.connection.getpeercert() or {}
-        self.program = next((v.removeprefix("spiffe://lab.test/") for k, v in shown.get("subjectAltName", ()) if k == "URI"), None)
+        self.program = next((v.removeprefix("spiffe://osa.test/") for k, v in shown.get("subjectAltName", ()) if k == "URI"), None)
         self.person = None if self.program else next((v for part in shown.get("subject", ()) for k, v in part if k == "commonName"), None)
         self.cookies = dict(p.strip().split("=", 1) for p in (handler.headers.get("Cookie") or "").split(";") if "=" in p)
         self.bearer = (handler.headers.get("Authorization") or "").removeprefix("Bearer ") or None

@@ -65,9 +65,16 @@ services:
       - SERVER_SSL_KEY=/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem
       - OPENSEARCH_SSL_CERTIFICATE_AUTHORITIES=/usr/share/wazuh-dashboard/config/certs/indexer-ca.pem
       - WAZUH_API_CA=/usr/share/wazuh-dashboard/config/certs/manager-ca.pem
+    command:                                      # OSA's name on the sign-in page and in the browser's tab. The console itself keeps Wazuh's
+      - --opensearchDashboards.branding.applicationTitle=OSA virtual SOC, on Wazuh
+      - --opensearch_security.ui.basicauth.login.brandimage=/ui/logos/osa-dots.svg
+      - --opensearch_security.ui.basicauth.login.title=OSA Pattern Labs
+      - --opensearch_security.ui.basicauth.login.subtitle=The virtual SOC, on Wazuh. www.opensecurityarchitecture.org
     healthcheck: {test: [CMD, curl, -f, -k, -s, -o, /dev/null, "https://localhost:443/app/login"], interval: 10s, timeout: 10s, retries: 30}
     ports: ["127.0.0.1:8443:443"]
     volumes:
+      - ./look/osa-dots.svg:/usr/share/wazuh-dashboard/src/core/server/core_app/assets/logos/osa-dots.svg:ro
+      - ./look/background.svg:/usr/share/wazuh-dashboard/src/core/server/core_app/assets/wazuh_login_bg.svg:ro
       - ${SOC}/certs/dashboard.pem:/usr/share/wazuh-dashboard/config/certs/dashboard.pem:ro
       - ${SOC}/certs/dashboard-key.pem:/usr/share/wazuh-dashboard/config/certs/dashboard-key.pem:ro
       - ${SOC}/certs/ca.pem:/usr/share/wazuh-dashboard/config/certs/indexer-ca.pem:ro

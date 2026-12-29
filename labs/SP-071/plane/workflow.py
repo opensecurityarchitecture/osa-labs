@@ -103,7 +103,7 @@ def set_roles(roles):
         try:
             git(f"users/{person}")
         except Refused:
-            git("admin/users", "POST", {"username": person, "email": f"{person}@lab.test", "password": os.urandom(24).hex(), "must_change_password": False})
+            git("admin/users", "POST", {"username": person, "email": f"{person}@osa.test", "password": os.urandom(24).hex(), "must_change_password": False})
         git(f"{REPO}collaborators/{person}", "PUT", {"permission": right})
     gate = {"enable_push": False, "enable_merge_whitelist": True, "merge_whitelist_usernames": [ME], "enable_approvals_whitelist": True, "approvals_whitelist_username": roles["approve"] + [ME],
             "required_approvals": 1, "dismiss_stale_approvals": True, "block_on_rejected_reviews": True, "block_admin_merge_override": True}

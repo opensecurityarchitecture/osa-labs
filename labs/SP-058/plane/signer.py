@@ -15,7 +15,7 @@ from pathlib import Path
 
 from common import API, CODE, KEYS, Caller, Refused, fresh, plain
 
-REPO, BUILDER = "shop/price-list", "spiffe://lab.test/builder"
+REPO, BUILDER = "shop/price-list", "spiffe://osa.test/builder"
 WORKFLOW = ".gitea/workflows/release.yml"
 LOG = Path("/evidence/signer.jsonl")
 
@@ -50,7 +50,7 @@ def sign(run):
             tar.extractall(folder / "content", filter="data")
         tool("trivy", "rootfs", "--quiet", "--offline-scan", "--skip-db-update", "--skip-version-check", "--format", "cyclonedx", "--output", str(folder / "sbom.json"), str(folder / "content"), env={**os.environ, "HOME": "/tmp"})
         (folder / "provenance.json").write_text(json.dumps({
-            "buildDefinition": {"buildType": "https://lab.test/gitea-run/v1", "externalParameters": {"repository": REPO, "ref": "refs/heads/main", "workflow": WORKFLOW},
+            "buildDefinition": {"buildType": "https://osa.test/gitea-run/v1", "externalParameters": {"repository": REPO, "ref": "refs/heads/main", "workflow": WORKFLOW},
                                 "resolvedDependencies": [{"uri": f"git+{CODE}{REPO}", "digest": {"gitCommit": commit}}]},
             "runDetails": {"builder": {"id": BUILDER}, "metadata": {"invocationId": str(run["id"]), "startedOn": run["started_at"], "finishedOn": run["completed_at"]}}}))
         env = {**os.environ, "HOME": "/tmp", "VAULT_ADDR": KEYS.removesuffix("/v1/"), "VAULT_CACERT": "/lab/ca.pem", "VAULT_NAMESPACE": "workloads", "VAULT_TOKEN": token()}

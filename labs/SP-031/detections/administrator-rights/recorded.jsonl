@@ -1,0 +1,1 @@
+{"time": "2026-12-28T10:00:00.000000Z", "host": "billing", "program": "doas", "message": "mei ran command usermod -aG wheel intruder as root from /home/mei"}

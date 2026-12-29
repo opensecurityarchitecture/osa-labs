@@ -1,5 +1,5 @@
 {
   "builds": "One place where identities begin and end. The HR record makes an account, gives it the roles of the job and closes it everywhere on the last day. People sign in once, with a passkey, and each application checks the answer and decides for itself.",
   "software": ["Keycloak", "PostgreSQL", "nginx", "SPIRE"],
-  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "6 GB", "disk": "7 GB", "download": "650 MB"}
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "7 GB", "download": "650 MB"}
 }

@@ -11,8 +11,8 @@
     {"who": "sol", "desk": "access", "may": "The same, from a second safe"}
   ],
   "entryPoints": [
-    {"name": "The desk", "at": "https://access.lab.test:8443", "how": "./lab as mei access help", "about": "The command `access` asks for a system, approves a request, opens a session and closes it"},
-    {"name": "The broker", "at": "broker.lab.test, port 22", "how": "./lab as mei access list", "about": "The one address that administers all three systems. It gives nobody a shell of its own"},
+    {"name": "The desk", "at": "https://access.osa.test:8443", "how": "./lab as mei access help", "about": "The command `access` asks for a system, approves a request, opens a session and closes it"},
+    {"name": "The broker", "at": "broker.osa.test, port 22", "how": "./lab as mei access list", "about": "The one address that administers all three systems. It gives nobody a shell of its own"},
     {"name": "Requests", "at": "{lab}/evidence/sp-037/access/requests.jsonl", "how": "tail -3 {lab}/evidence/sp-037/access/requests.jsonl", "about": "Who asked for which system, with which ticket, who approved it, and every refusal with its reason"},
     {"name": "Recordings", "at": "{lab}/evidence/sp-037/recordings/recordings/", "how": "./lab as omar access recordings", "about": "Each session in asciinema's format, with a file of checksums beside it"},
     {"name": "Calls to the duty analyst", "at": "{lab}/evidence/sp-037/recordings/alerts.jsonl", "how": "cat {lab}/evidence/sp-037/*/alerts.jsonl | tail -3", "about": "Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests"}
@@ -23,7 +23,7 @@
     {"title": "Approve your own request", "run": "./lab as mei access approve last", "sees": "nobody approves their own", "expect": "A refusal"},
     {"title": "Approve it as the owner", "run": "./lab as ana access approve last", "sees": "access is open", "expect": "Access for one hour, to this one system"},
     {"title": "Make the change", "run": "./lab as mei access ssh server-1 \"echo renewed > /srv/settings/certificate; cat /srv/settings/certificate\"", "sees": "renewed", "expect": "The change is made. Leave the command out and you have a shell"},
-    {"title": "Go around the broker", "run": "./lab as mei ssh -o ConnectTimeout=3 admin@server-1.lab.test", "sees": "timed out", "expect": "No answer. The firewall lets only the broker through"},
+    {"title": "Go around the broker", "run": "./lab as mei ssh -o ConnectTimeout=3 admin@server-1.osa.test", "sees": "timed out", "expect": "No answer. The firewall lets only the broker through"},
     {"title": "Find the recording", "run": "./lab as omar access recordings", "sees": "server-1-mei", "expect": "A name with the request, the system and the person"},
     {"title": "Let a supplier in without a case", "run": "./lab as tom access visit hostname", "sees": "no case is open", "expect": "A refusal. Tom's key is on the list, and it opens nothing"},
     {"title": "Open a case for the supplier", "run": "./lab as ana access invite tom server-1 4712 && ./lab as tom access visit id", "sees": "uid=", "expect": "Tom works on the shop's server for an hour, and is recorded like everybody else"},

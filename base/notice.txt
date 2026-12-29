@@ -1,0 +1,8 @@
+
+  Open Security Architecture, Pattern Labs
+  https://www.opensecurityarchitecture.org
+
+  This machine is part of a security lab. Use it for the lab's exercises only.
+  What you do here is recorded, and whoever runs the lab can read it.
+  By signing in you agree to that.
+

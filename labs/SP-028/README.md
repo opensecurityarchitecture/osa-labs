@@ -23,8 +23,8 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
-| [SP-058 Software Supply Chain](../SP-058/) | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 
 ## People
 
@@ -45,8 +45,8 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The desk | `https://code.lab.test:8443` | The command `pipeline` proposes and reviews changes, and shows runs, alerts and production |
-| Production's console | `https://production.lab.test:8443` | The settings, the release that runs and the ones that are blocked |
+| The desk | `https://code.osa.test:8443` | The command `pipeline` proposes and reviews changes, and shows runs, alerts and production |
+| Production's console | `https://production.osa.test:8443` | The settings, the release that runs and the ones that are blocked |
 | The gate's answers | `~/.osa-labs/evidence/sp-028/gate/gate.jsonl` | Each change it looked at, the answer and the reason |
 | Statements about jobs | `~/.osa-labs/evidence/sp-028/tokens/tokens.jsonl` | Which job asked for a statement, and whether it got one |
 | Production's record | `~/.osa-labs/evidence/sp-028/production/production.jsonl` | Each sign-in, change and refusal, with the job or the person behind it |
@@ -71,13 +71,13 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Build machines | `tokens.lab.test` | 8443 | A job swaps its own token for a statement of which job it is |
-| Build machines | `production.lab.test` | 8443 | A job signs in to production with that statement |
-| Users | `production.lab.test` | 8443 | The platform engineer uses production's console |
-| Security | `production.lab.test` | 8443 | Security operations end every session and block a suspect release |
-| Security | `tokens.lab.test` | 8443 | Security operations close the token service, and open it with a new key |
-| `production.lab.test` | `tokens.lab.test` | 8443 | Production asks for the key that statements are signed with |
-| `production.lab.test` | `code.lab.test` | 8443 | Production fetches a release with its signature and its approval |
+| Build machines | `tokens.osa.test` | 8443 | A job swaps its own token for a statement of which job it is |
+| Build machines | `production.osa.test` | 8443 | A job signs in to production with that statement |
+| Users | `production.osa.test` | 8443 | The platform engineer uses production's console |
+| Security | `production.osa.test` | 8443 | Security operations end every session and block a suspect release |
+| Security | `tokens.osa.test` | 8443 | Security operations close the token service, and open it with a new key |
+| `production.osa.test` | `tokens.osa.test` | 8443 | Production asks for the key that statements are signed with |
+| `production.osa.test` | `code.osa.test` | 8443 | Production fetches a release with its signature and its approval |
 
 ## What is tested
 

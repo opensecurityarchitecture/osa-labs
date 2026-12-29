@@ -23,7 +23,7 @@ You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memo
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.lab.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 
 ## Serves
 
@@ -31,7 +31,8 @@ These labs require this one. `./lab up` starts it for them:
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
-| [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.lab.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-031 Security Monitoring and Response](../SP-031/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
 
 ## People
 
@@ -50,7 +51,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The desk | `https://code.lab.test:8443` | The command `release` asks for packages, proposes and reviews changes, approves releases and runs them |
+| The desk | `https://code.osa.test:8443` | The command `release` asks for packages, proposes and reviews changes, approves releases and runs them |
 | The way in for packages | `~/.osa-labs/evidence/sp-058/intake.jsonl` | Each package that somebody asked for, the answer and the reason |
 | The signer's record | `~/.osa-labs/evidence/sp-058/signer.jsonl` | Each release it signed, with the commit and the checksum |
 | The till's record | `~/.osa-labs/evidence/sp-058/till.jsonl` | Each release somebody wanted to run, and why it did or didn't |
@@ -77,15 +78,15 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 | From | To | Port | Why |
 | --- | --- | --- | --- |
-| Users | `code.lab.test` | 8443 | Developers propose and review changes, and approve releases |
-| Users | `intake.lab.test` | 8443 | Developers ask for a package from outside |
-| Users | `till.lab.test` | 8443 | Developers ask the till to run a release |
-| Security | `code.lab.test` | 8443 | Security operations search the parts lists and block a component |
-| Security | `intake.lab.test` | 8443 | Security operations read the advisories that came in |
-| `intake.lab.test` | `public.lab.test` | 8443 | The intake fetches from the public index and from suppliers. Nothing else goes outside |
-| `intake.lab.test` | `code.lab.test` | 8443 | The intake reads the rules, and stores what it approved |
-| Build machines | `code.lab.test` | 8444 | A build fetches its source and its components, and hands in what it made |
-| `till.lab.test` | `code.lab.test` | 8443 | The till fetches a release with its signature and its approval |
+| Users | `code.osa.test` | 8443 | Developers propose and review changes, and approve releases |
+| Users | `intake.osa.test` | 8443 | Developers ask for a package from outside |
+| Users | `till.osa.test` | 8443 | Developers ask the till to run a release |
+| Security | `code.osa.test` | 8443 | Security operations search the parts lists and block a component |
+| Security | `intake.osa.test` | 8443 | Security operations read the advisories that came in |
+| `intake.osa.test` | `public.osa.test` | 8443 | The intake fetches from the public index and from suppliers. Nothing else goes outside |
+| `intake.osa.test` | `code.osa.test` | 8443 | The intake reads the rules, and stores what it approved |
+| Build machines | `code.osa.test` | 8444 | A build fetches its source and its components, and hands in what it made |
+| `till.osa.test` | `code.osa.test` | 8443 | The till fetches a release with its signature and its approval |
 
 ## What is tested
 

@@ -1,0 +1,21 @@
+title: Password file read with administrator rights
+id: 6f4c1c4b-1fc0-42b1-b9cd-b950000927eb
+status: experimental
+description: "Somebody read /etc/shadow, which holds the password hashes of a machine. Atomic Red Team's test T1003.008-1 does the same."
+author: OSA labs
+tags:
+  - attack.credential-access
+  - attack.t1003.008
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    program: doas
+    message|contains|all:
+      - " ran command "
+      - "/etc/shadow"
+  condition: selection
+falsepositives:
+  - None that we know of. Programs that check passwords read the file themselves
+level: high

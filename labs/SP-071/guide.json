@@ -9,7 +9,7 @@
     {"who": "sol", "desk": "custodian", "may": "With Nia, the same"}
   ],
   "entryPoints": [
-    {"name": "The critical workstation", "at": "https://critical.lab.test:8443", "how": "./lab as mei-critical critical list", "about": "The command `critical` asks for a change, shows it, approves it and undoes it"},
+    {"name": "The critical workstation", "at": "https://critical.osa.test:8443", "how": "./lab as mei-critical critical list", "about": "The command `critical` asks for a change, shows it, approves it and undoes it"},
     {"name": "The records", "at": "{lab}/evidence/sp-071/oversight/records.jsonl", "how": "tail -1 {lab}/evidence/sp-071/oversight/records.jsonl", "about": "What the workflow was about to do, for whom, who approved it, and how it ended"},
     {"name": "Calls to the duty analyst", "at": "{lab}/evidence/sp-071/oversight/alerts.jsonl", "how": "tail -3 {lab}/evidence/sp-071/oversight/alerts.jsonl", "about": "Refused attempts, new paths to a critical right, and rights used outside the workflow"},
     {"name": "Paths to a critical right", "at": "{lab}/evidence/sp-071/oversight/paths.json", "how": "cat {lab}/evidence/sp-071/oversight/paths.json", "about": "Who holds such a right, by which path, and whether the register lists it. Written every five seconds"},

@@ -1,0 +1,1 @@
+{"time": "2026-12-28T10:00:00.000000Z", "host": "billing", "program": "sshd-session", "message": "Accepted publickey for mei from 10.77.30.20 port 40112 ssh2: ED25519 SHA256:made-up"}

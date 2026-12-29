@@ -1,0 +1,16 @@
+{
+  "may": [
+    "state",
+    "end-sessions",
+    "isolate"
+  ],
+  "findings": {
+    "Password file read with administrator rights": [
+      "state",
+      "isolate"
+    ]
+  },
+  "never": "a machine that the inventory calls vital",
+  "isolations an hour": 5,
+  "for anything else, call": "omar, the analyst on duty"
+}

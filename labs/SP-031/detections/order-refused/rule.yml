@@ -1,0 +1,18 @@
+title: Order to the isolation controls refused
+id: 709e3a7e-d3fc-4466-aeb2-3c9ba7bf233f
+status: experimental
+description: "The isolation controls refused an order. Somebody may use the automation's identity to stop a machine that matters."
+author: OSA labs
+tags:
+  - attack.impact
+  - attack.t1489
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    event: order-refused
+  condition: selection
+falsepositives:
+  - An analyst who tries to cut off a vital machine
+level: high

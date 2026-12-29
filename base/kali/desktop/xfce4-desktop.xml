@@ -4,28 +4,32 @@
     <property name="screen0" type="empty">
       <property name="monitorVNC-0" type="empty">
         <property name="workspace0" type="empty">
-          <property name="image-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/osa-labs.png"/>
           <property name="color-style" type="int" value="0"/>
           <property name="rgba1" type="array">
             <value type="double" value="0"/><value type="double" value="0.09"/><value type="double" value="0.122"/><value type="double" value="1"/>
           </property>
         </property>
         <property name="workspace1" type="empty">
-          <property name="image-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/osa-labs.png"/>
           <property name="color-style" type="int" value="0"/>
           <property name="rgba1" type="array">
             <value type="double" value="0"/><value type="double" value="0.09"/><value type="double" value="0.122"/><value type="double" value="1"/>
           </property>
         </property>
         <property name="workspace2" type="empty">
-          <property name="image-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/osa-labs.png"/>
           <property name="color-style" type="int" value="0"/>
           <property name="rgba1" type="array">
             <value type="double" value="0"/><value type="double" value="0.09"/><value type="double" value="0.122"/><value type="double" value="1"/>
           </property>
         </property>
         <property name="workspace3" type="empty">
-          <property name="image-style" type="int" value="0"/>
+          <property name="image-style" type="int" value="5"/>
+          <property name="last-image" type="string" value="/usr/share/backgrounds/osa-labs.png"/>
           <property name="color-style" type="int" value="0"/>
           <property name="rgba1" type="array">
             <value type="double" value="0"/><value type="double" value="0.09"/><value type="double" value="0.122"/><value type="double" value="1"/>

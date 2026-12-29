@@ -77,8 +77,11 @@ def rules(wanted):
     # As in many organisations, ping passes between the server zones and is dropped from outside and from the users' zone. Error messages that belong to a connection always pass
     pairs = dict.fromkeys((c.get("host", c["from"]), NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24", c["to"]) for c in wanted if "to" in c and c["from"] not in ("outside", "users"))
     lines += [f'ip saddr {source} ip daddr {NAMES[to][1]} icmp type echo-request counter accept comment "{who} to {to}: ping"' for who, source, to in pairs]
-    return "table inet lab\ndelete table inet lab\ntable inet lab {\n chain forward {\n  type filter hook forward priority 0; policy drop;\n  ct state established,related accept\n  " + \
-        "\n  ".join(lines) + '\n  counter comment "refused"\n }\n chain input { type filter hook input priority 0; policy drop; }\n}\n'
+    # A machine that is cut off comes before the open connections, so those end as well. The isolation controls sit on the firewall itself, and still reach the machine
+    own = [f'ip saddr {ZONES[c["from"]]}.0/24 tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c and NAMES[c["to"]][1].endswith(".1")]
+    return "table inet lab\ndelete table inet lab\ntable inet lab {\n set isolated { type ipv4_addr; }\n chain forward {\n  type filter hook forward priority 0; policy drop;\n" + \
+        '  ip saddr @isolated counter drop comment "from a machine that is cut off"\n  ip daddr @isolated counter drop comment "to a machine that is cut off"\n  ct state established,related accept\n  ' + \
+        "\n  ".join(lines) + '\n  counter comment "refused"\n }\n chain input {\n  type filter hook input priority 0; policy drop;\n  ct state established,related accept\n  ' + "\n  ".join(own) + "\n }\n}\n"
 
 
 def join(lab):

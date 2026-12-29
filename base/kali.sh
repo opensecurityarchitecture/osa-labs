@@ -14,10 +14,12 @@ if [ "${1:-}" = --desktop ]; then
   docker rm -f osa-kali-desktop >/dev/null 2>&1 || true
   [ "${2:-}" != off ] || { rm -rf "$LAB_HOME/kali/.screen"; echo "the desktop is off"; exit 0; }
   made osa-kali-desktop:lab "adding the desktop, about 175 MB the first time" --build-arg "OWNER=$LAB_UID" "$ROOT/base/kali/desktop"
-  WORD=$(openssl rand -hex 4); rm -rf "$LAB_HOME/kali/.screen"; (umask 077; mkdir "$LAB_HOME/kali/.screen"; echo "$WORD" > "$LAB_HOME/kali/.screen/word")
+  WORD=$(openssl rand -hex 4); rm -rf "$LAB_HOME/kali/.screen"; (umask 077; mkdir "$LAB_HOME/kali/.screen"; echo "$WORD" > "$LAB_HOME/kali/.screen/word"
+    PYTHONIOENCODING=utf-8 FORCE_COLOR=1 python3 "$ROOT/base/banner.py" '' kit 2> "$LAB_HOME/kali/.screen/banner")
   docker run -d --name osa-kali-desktop "${BOX[@]}" --shm-size 512m osa-kali-desktop:lab >/dev/null
   for _ in $(seq 60); do [ -S "$LAB_HOME/kali/.screen/vnc" ] && break; sleep 0.5; done
   [ -S "$LAB_HOME/kali/.screen/vnc" ] || { echo "the desktop didn't start:" >&2; docker logs --tail 5 osa-kali-desktop >&2; exit 1; }
+  python3 "$ROOT/base/banner.py" '' kit
   cat <<U
 Kit's desktop is on. On your own computer:
 
@@ -29,5 +31,5 @@ U
   exit 0
 fi
 T=(); [ ! -t 0 ] || T=(-t)
-[ $# -gt 0 ] || set -- bash --norc
+[ $# -gt 0 ] || { python3 "$ROOT/base/banner.py" '' kit; set -- bash --norc; }
 exec docker run --rm -i --init "${T[@]}" --name "osa-kali-$$" "${BOX[@]}" osa-kali:lab "$@"

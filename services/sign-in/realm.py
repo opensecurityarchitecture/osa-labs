@@ -27,10 +27,10 @@ def ready():
 
 
 REALM = {
-    "realm": "lab", "enabled": True, "displayName": "OSA labs", "sslRequired": "all", "registrationAllowed": False, "resetPasswordAllowed": False, "loginWithEmailAllowed": False,
+    "realm": "lab", "enabled": True, "displayName": "OSA Pattern Labs", "sslRequired": "all", "registrationAllowed": False, "resetPasswordAllowed": False, "loginWithEmailAllowed": False,
     "defaultSignatureAlgorithm": "ES384", "accessTokenLifespan": 300, "ssoSessionIdleTimeout": 3600, "ssoSessionMaxLifespan": 36000, "revokeRefreshToken": True,
     "eventsEnabled": True, "eventsExpiration": 604800, "adminEventsEnabled": True, "adminEventsDetailsEnabled": True, "organizationsEnabled": True, "scimApiEnabled": True,
-    "webAuthnPolicyPasswordlessRpEntityName": "OSA labs", "webAuthnPolicyPasswordlessRpId": "login.lab.test", "webAuthnPolicyPasswordlessSignatureAlgorithms": ["ES256"],
+    "webAuthnPolicyPasswordlessRpEntityName": "OSA labs", "webAuthnPolicyPasswordlessRpId": "login.osa.test", "webAuthnPolicyPasswordlessSignatureAlgorithms": ["ES256"],
     "webAuthnPolicyPasswordlessUserVerificationRequirement": "required", "webAuthnPolicyPasswordlessRequireResidentKey": "Yes", "webAuthnPolicyPasswordlessPasskeysEnabled": True,
 }
 
