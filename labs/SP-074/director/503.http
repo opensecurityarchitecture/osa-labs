@@ -1,0 +1,7 @@
+HTTP/1.0 503 Service Unavailable
+Content-Type: application/json
+Cache-Control: no-store
+Retry-After: 5
+Connection: close
+
+{"why": "the service is being moved, or is down. Your bookings are safe. Try again in a moment"}

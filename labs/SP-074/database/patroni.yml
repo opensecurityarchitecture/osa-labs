@@ -1,0 +1,72 @@
+# One text for all three databases. start.sh fills in the name, the address and the tag.
+scope: bookings
+name: NAME
+log: {level: INFO}
+restapi:
+  listen: 0.0.0.0:8008
+  connect_address: HOST:8008
+  certfile: /keys/me.pem
+  keyfile: /keys/me-key.pem
+  cafile: /lab/sites-ca.pem
+  verify_client: required   # every caller shows a certificate of the sites
+  authentication: {username: failover, password: "PASSWORD"}   # and a change takes this password, which failover control and the databases hold
+ctl: {cacert: /lab/sites-ca.pem, certfile: /keys/me.pem, keyfile: /keys/me-key.pem}
+etcd3:
+  hosts: ["lease-north.osa.test:2379", "lease-south.osa.test:2379", "lease-third.osa.test:2379"]
+  protocol: https
+  cacert: /keys/lease-ca.pem
+  cert: /keys/lease.pem
+  key: /keys/lease-key.pem
+bootstrap:
+  dcs:
+    # A leader that can't renew its lease stops within loop_wait + 2 x retry_timeout, 15 seconds. The lease ends after 20, so the old leader always stops first
+    ttl: 20
+    loop_wait: 5
+    retry_timeout: 5
+    maximum_lag_on_failover: 1048576
+    synchronous_mode: true   # a booking is confirmed once both zones have it
+    slots: {copies: {type: physical}}   # for the program that keeps earlier copies
+    postgresql:
+      use_pg_rewind: true
+      parameters:
+        wal_log_hints: "on"
+        archive_timeout: 60
+        max_connections: 60
+        shared_buffers: 32MB
+        wal_keep_size: 128MB
+        max_slot_wal_keep_size: 512MB
+        log_connections: "off"
+        ssl: "on"
+        ssl_ca_file: /lab/sites-ca.pem
+        ssl_cert_file: /keys/me.pem
+        ssl_key_file: /keys/me-key.pem
+        ssl_min_protocol_version: TLSv1.2
+  initdb: [{encoding: UTF8}, {locale: C.UTF-8}, data-checksums]
+  post_bootstrap: /first.sh
+postgresql:
+  listen: 0.0.0.0:5432
+  connect_address: HOST:5432
+  data_dir: /data/pg
+  use_unix_socket: true
+  use_unix_socket_repl: true   # for the comparison with the leader's copy, without which no database repairs itself
+  authentication:
+    superuser: {username: postgres}
+    replication: {username: copy, sslmode: verify-full, sslrootcert: /lab/sites-ca.pem, sslcert: /keys/copy.pem, sslkey: /keys/copy-key.pem}
+    rewind: {username: rewind, sslmode: verify-full, sslrootcert: /lab/sites-ca.pem, sslcert: /keys/copy.pem, sslkey: /keys/copy-key.pem}
+  parameters: {unix_socket_directories: /tmp}
+  pg_hba:   # over the network everybody shows a certificate, and nobody comes in with a password
+    - local all all trust
+    - local replication all trust   # "all" doesn't include it
+    - hostssl replication copy all cert map=sites
+    - hostssl all rewind all cert map=sites
+    - hostssl replication keeper all cert map=sites
+    - hostssl bookings keeper all cert map=sites
+    - hostssl bookings app all cert map=sites
+  pg_ident:
+    - sites /^copy-(north-a|north-b|south)$ copy
+    - sites /^copy-(north-a|north-b|south)$ rewind
+    - sites /^booking-(north|south)-[ab]$ app
+    - sites failover app
+    - sites site-code app
+    - sites copies keeper
+tags: {nosync: NOSYNC}

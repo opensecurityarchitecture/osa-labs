@@ -1,0 +1,3 @@
+# psycopg 3.3.11 for Python 3.14 on Alpine, x86-64. The same files as in the database's image.
+psycopg==3.3.11 --hash=sha256:df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e
+psycopg-binary==3.3.11 --hash=sha256:7026329b46e44d10f5a011a00f3464f6a785e1187332ebb8409c8efefa3d48c0

@@ -185,9 +185,9 @@ class Keys:
         return program_call(self.at + path, "GET" if body is None else "POST", body, {"X-Vault-Token": self.token})
 
 
-# The first digits of the card schemes that this lab's test numbers belong to. Part of a UUID, such as 26528788-9870-5542-a04f-..., is no card number, and neither is the serial number of a certificate
-CARD = re.compile(r"(?<![0-9A-Za-z.])(?<![0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-)(?<!serial )(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2}|3[47]\d{2}|6011)(?:[ -]?\d){9,15}(?![0-9A-Za-z]|-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})")
-LONG = {"3": (15,), "4": (16, 19), "5": (16,), "2": (16,), "6": (16, 19)}   # the digits that a scheme's numbers have. A log is full of other long numbers, such as times
+# The first digits of the card schemes that this lab's test numbers belong to, and the ways to write a card: in one piece, in fours, or as 4-6-5 for a card that starts with 34 or 37.
+# Numbers that only stand in a row, such as a version and a date, are no card. Neither is part of a UUID, such as 26528788-9870-5542-a04f-..., or the serial number of a certificate
+CARD = re.compile(r"(?<![0-9A-Za-z.])(?<![0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-)(?<!serial )(?:(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2}|6011)([ -]?)\d{4}\1\d{4}\1\d{4}(?:\1\d{3})?|3[47]\d{2}([ -]?)\d{6}\2\d{5})(?![0-9A-Za-z]|-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})")
 
 
 def luhn(number):
@@ -198,5 +198,10 @@ def luhn(number):
 
 def card_numbers(text):
     """Every card number in a text, as digits alone."""
-    found = (re.sub(r"\D", "", m[0]) for m in CARD.finditer(text))
-    return [n for n in found if len(n) in LONG[n[0]] and luhn(n)]
+    found, at = [], 0
+    while m := CARD.search(text, at):
+        digits = re.sub(r"\D", "", m[0])
+        got = next((n for n in (digits, digits[:16]) if luhn(n) and (len(n) == len(digits) or m[1])), None)   # three digits after a card in fours can be its security code
+        found += [got] if got else []
+        at = m.end() if got else m.start() + 1   # a card can begin right behind a number that isn't one
+    return found

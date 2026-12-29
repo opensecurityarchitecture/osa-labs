@@ -17,6 +17,7 @@
 #   work        a computer with the applications that open through one gateway. It has the company's certificate, except for Kit's. AWAY=1 puts it outside
 #   cards       the payment lab: a browser that pays for Lea, the till and its card terminal for Paul, the payments for Ines, the alerts and records for Omar
 #   dmz         a desk with the command for the DMZ, and the network team's two. Lea is outside, Ana at an office computer, and Omar has the records
+#   sites       the booking service at two sites: a customer's page for Lea, and the command `failover` for the people who run it. A critical account has a move key
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
@@ -114,6 +115,9 @@ case $DESK in
   shop) L=$LAB_HOME/sp-008; ZONE=osa-users; M=(-e PROGRAM=shopfront -e RUNS_AT=https://deployer.osa.test:8443/ -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" -v "$LAB/ideas:/ideas:ro")
     case $WHO in lea|kit) ZONE=osa-outside; M=(-v "$L/devices/$WHO:/device") ;; mei) ZONE=osa-admin; M+=(-v "$L/rules:/rules") ;; omar) ZONE=osa-security; M+=(-v "$LAB_HOME/evidence/sp-008/events:/events:ro") ;; esac
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab/ca.pem:/lab/ca.pem:ro" "${M[@]}" osa-shop:lab "$@" ;;
+  sites) L=$LAB_HOME/sp-074; ZONE=osa-admin; M=(-v "$KEYS/people/$WHO.pem:/keys/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/keys/me-key.pem:ro")
+    case $WHO in lea) ZONE=osa-outside; M=(-v "$L/devices/lea:/device") ;; omar) ZONE=osa-security; M+=(-v "$L/phones/omar:/phone:ro") ;; *-critical) M=(-v "$L/movers/$WHO:/keys:ro") ;; esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" "${M[@]}" osa-booking:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
   *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
 esac

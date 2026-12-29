@@ -1,0 +1,18 @@
+{
+  "builds": "A booking service at two sites: two zones at North that take over from each other by themselves, a standby at South that two people have to order into use, and a third place that votes and directs the traffic. Each site has its own keys, its own sign-in and its own copy of the bookings.",
+  "software": [
+    "PostgreSQL",
+    "Patroni",
+    "etcd",
+    "HAProxy",
+    "OpenBao",
+    "Versity S3 Gateway",
+    "nftables"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "4 GB",
+    "disk": "6 GB",
+    "download": "600 MB"
+  }
+}

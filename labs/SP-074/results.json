@@ -1,0 +1,486 @@
+{
+  "pattern": "SP-074",
+  "when": "2026-12-29",
+  "postgresql": "18.7",
+  "patroni": "5.0.0",
+  "etcd": "3.7.5",
+  "haproxy": "3.4.10",
+  "openbao": "2.7.4",
+  "versity s3 gateway": "1.12.0",
+  "passed": 67,
+  "checks": 67,
+  "complete": true,
+  "steps": [
+    {
+      "id": "dependencies",
+      "step": "Report the shared dependencies",
+      "tested": "in part",
+      "waits": "Power, a real name service and a clock at each site. In the lab both sites share one machine",
+      "checks": [
+        {
+          "test": "With everything at North blocked, the service runs at South, and each part that a copy misses is on the list",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A part that is missing from the list is named",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "fail-behaviour",
+      "step": "Decide how each control fails",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "With the second check away, nobody can sign in, and an alert goes out",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "With the count of wrong passwords away, people still get in, and that's in the log",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "With the log away, a booking goes on and its record waits on disk. The record arrives once the log is back",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "step": "Build the standby from code",
+      "tested": "in part",
+      "waits": "The firewall's own rules. The lab compares the rule that says who may call the service",
+      "checks": [
+        {
+          "test": "Somebody lets one more caller in at the standby, by hand. An alert names the setting, and the rule is as the code has it again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "All four copies of the service run from one image",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A program that isn't on the list can't call the standby",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "site-keys",
+      "step": "Give each site sign-in and keys",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "With North cut off, Lea signs in at South and opens a booking that North encrypted",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "South uses its own key service for that. The booking service can use a key there, and can't take it out or change it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "step": "Copy data to the standby",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "A booking at North is at the standby a moment later",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The second zone confirms each booking before the customer does. The standby at the other site follows",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The copies travel over mutual TLS, each with the certificate of its own database",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "With a certificate from another issuer the copy is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "An alert comes before the copy is as far behind as we allow, which is 60 seconds",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "earlier-copies",
+      "step": "Keep earlier copies in a vault",
+      "tested": "in part",
+      "waits": "Another cloud account. The lab's store has administrators of its own",
+      "checks": [
+        {
+          "test": "After a takeover the changes go on reaching the vault, from the new leader",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A table deleted at the live site is gone from the standby too",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "It comes back from the vault as it was at a chosen second",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A restore never writes over a table that is there, and only Mei may start one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The account that adds the copies can't delete one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The store's own administrator can't delete one either before its seven days are over",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "When the changes stop reaching the vault, Omar gets an alert within 90 seconds",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "They go on too when the takeover falls between two pieces of the log, and a new full copy follows",
+          "pass": true,
+          "control": [
+            {
+              "time": "2026-12-29T18:52:31Z",
+              "written": "2026-12-29T18:52:30Z",
+              "source": "copies",
+              "what": "the log of changes goes on from the new leader",
+              "kept": "0000000E000000000000001A.partial"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "step": "Release to one site at a time",
+      "tested": "in part",
+      "waits": "Settings, certificates, DNS and scans. The lab releases code",
+      "checks": [
+        {
+          "test": "A version that fails its checks changes one copy at the standby. The old version comes back by itself",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "An alert says which version failed, where and why",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A good version goes to the standby first, then to the live site, one copy at a time",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Ines can't release",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "daily-check",
+      "step": "Check the standby every day",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "The check signs in at every copy, reads, and sees the standby refuse a write",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "One server at the standby without this week's patches is found, and an alert names it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "shed-load",
+      "step": "Refuse load in a set order",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "With at least twice the load that the site can carry, exports are refused with a 503",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Sign-in and payment still work",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A moment later the service answers as before",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report a failed site",
+      "tested": "in part",
+      "waits": "A pager and a phone network. The lab writes both messages to a file",
+      "checks": [
+        {
+          "test": "One checking network is blocked. A note says that the others see the service, and nothing moves",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The person on call gets it by two routes",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The whole site fails. Several networks see it, and people are asked to decide. Nothing moves by itself",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "step": "Order the move with two people",
+      "tested": "in part",
+      "waits": "A hardware key, and a call back. The lab keeps each move key in a file",
+      "checks": [
+        {
+          "test": "One person can't both order a move and approve it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "An administrator's everyday account can't order one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A site that still serves customers can't be ordered away as lost",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "All three refusals are in the log",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "An order's number works once",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Nothing moved, and the order can be withdrawn",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Two people with move keys order it, and the move begins",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "fence",
+      "step": "Stop writes at the old site",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "The database's zone loses power. The other zone takes over by itself within a minute, with every confirmed booking",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Each new leader raises the lease number, and a booking carries it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The live database freezes for longer than its lease. The other zone takes over, and the old one confirms nothing after it wakes",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "It repairs itself and follows the new leader, since nothing confirmed was only there",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "With two of the three votes gone, no site takes a booking, and customers can still read theirs",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Bookings go on by themselves once two votes are back",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The old site's last booking comes before the new site's first",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "The old site's database takes no more writes, though it still runs",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The old site confirmed bookings in its last seconds, and the new site doesn't have them. The record of the move says that they have to be saved",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The two sites never give out the same booking number, since each number starts with its lease",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The payment firm refuses a payment that carries the old lease's number",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "step": "Move traffic to the standby",
+      "tested": "in part",
+      "waits": "A cloud console. The lab blocks the administrators' zone from the old site",
+      "checks": [
+        {
+          "test": "Customers use the standby 32 seconds after the fault, with nobody able to reach the old site. We allow 300",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "attack-check",
+      "step": "Look for signs of an attack",
+      "tested": "in part",
+      "waits": "The analyst's judgement",
+      "checks": [
+        {
+          "test": "Ten wrong passwords at the standby raise the same alert as at the live site",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The log outside both sites has the attempts, with the address they came from",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "go-back",
+      "step": "Return in stages",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "North is back, and the move has switched its automatic repair off: the bookings of its last seconds are still there",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A repair is refused while the old data isn't saved",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Mei saves the bookings that only the old site has",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Ines, who answers for the service, decides that they count. They join the others under their own numbers",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The old site's databases start again as copies of the new one, and automatic repair is on again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The traffic returns in stages: 5%, 25%, then all of it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The test order placed at South is at North afterwards, once, and the totals match everywhere",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Customers were without the page for 1.2 seconds during the return",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The bookings from North's last seconds and from South are all there",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rehearse",
+      "step": "Rehearse the move and the return",
+      "tested": "in part",
+      "waits": "Working hours and real customers",
+      "checks": [
+        {
+          "test": "The records of the last two moves have a date, the time each took, the steps, and who ordered and approved it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A fault that a move showed is in its record, with the fix",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

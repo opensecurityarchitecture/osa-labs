@@ -30,7 +30,8 @@
         "SP-037",
         "SP-057",
         "SP-058",
-        "SP-071"
+        "SP-071",
+        "SP-074"
       ],
       "does": "Key service: secrets, signing keys, database accounts and SSH certificates"
     },
@@ -239,7 +240,8 @@
         "SP-026",
         "SP-030",
         "SP-057",
-        "SP-059"
+        "SP-059",
+        "SP-074"
       ],
       "does": "Database"
     },
@@ -353,7 +355,8 @@
         "SP-029",
         "SP-030",
         "SP-031",
-        "SP-032"
+        "SP-032",
+        "SP-074"
       ],
       "does": "Firewall between the network zones"
     },
@@ -428,7 +431,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-026",
-        "SP-031"
+        "SP-031",
+        "SP-074"
       ],
       "does": "S3 storage with object lock, for records that nobody may change"
     },
@@ -499,6 +503,33 @@
       "tried_in": [
         "SP-059"
       ]
+    },
+    "patroni": {
+      "name": "Patroni",
+      "source": "https://github.com/patroni/patroni",
+      "licence": "MIT",
+      "tried_in": [
+        "SP-074"
+      ],
+      "does": "Follows the database that takes writes, and lets one copy at a time take over"
+    },
+    "etcd": {
+      "name": "etcd",
+      "source": "https://github.com/etcd-io/etcd",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-074"
+      ],
+      "does": "Holds the lease that says who may write. Two of its three members have to agree"
+    },
+    "haproxy": {
+      "name": "HAProxy",
+      "source": "https://github.com/haproxy/haproxy",
+      "licence": "GPL-2.0-or-later",
+      "tried_in": [
+        "SP-074"
+      ],
+      "does": "Load balancer: directs customers to a site, checks each server and refuses load in a set order"
     }
   },
   "types": {
@@ -642,10 +673,10 @@
     "backup-store": {
       "mark": "real",
       "with": [
-        "restic",
-        "seaweedfs"
+        "versitygw",
+        "postgresql"
       ],
-      "runs": "Copies that production can't change, and a timed restore",
+      "runs": "Locked copies under other administrators, and a restore to a chosen second",
       "not_shown": "Restore times at full size"
     },
     "balance-check": {
@@ -1013,9 +1044,9 @@
     "outside-check": {
       "mark": "real",
       "with": [
-        "blackbox-exporter"
+        "lab-app"
       ],
-      "runs": "Tries a service from another network",
+      "runs": "Three programs on three networks use the service as a customer does",
       "not_shown": "The view from another country"
     },
     "outside-content": {
@@ -1149,10 +1180,12 @@
     "standby-environment": {
       "mark": "real",
       "with": [
-        "kind"
+        "patroni",
+        "postgresql",
+        "haproxy"
       ],
-      "runs": "A second cluster that takes over",
-      "not_shown": "Distance, and the loss of a real site"
+      "runs": "A second site that takes over on an order from two people",
+      "not_shown": "Distance, and the loss of a real building"
     },
     "supplier-service": {
       "mark": "stand-in",

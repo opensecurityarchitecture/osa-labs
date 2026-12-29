@@ -15,7 +15,7 @@ fetch() { # checksum, file, address
   rm -f "$D/$2"; echo "refused $2: it doesn't match its pinned checksum, or didn't arrive"; return 1; }
 while read -r sum file url; do fetch "$sum" "$file" "$url" & done < <(grep -v '^#' "$ROOT/base/downloads.txt" | grep -E "$WANTED"); for j in $(jobs -p); do wait "$j" || bad=1; done
 [ $bad = 0 ] || exit 1
-if [ -f "$TOOLS" ]; then while read -r t; do if [ -f "$D/$t.tar.gz" ]; then tar -xzf "$D/$t.tar.gz" -C "$B" "$t"; else install -m755 "$D/$t" "$B/$t"; fi || exit 1; done < "$TOOLS"; echo "installed: $(paste -sd' ' "$TOOLS")"; exit 0; fi
+if [ -f "$TOOLS" ]; then while read -r t; do if [ -f "$D/$t.tar.gz" ]; then tar -xzf "$D/$t.tar.gz" -C "$B" "$t" 2>/dev/null || tar -xzf "$D/$t.tar.gz" -C "$B" --strip-components=1 --wildcards "*/$t"; else install -m755 "$D/$t" "$B/$t"; fi || exit 1; done < "$TOOLS"; echo "installed: $(paste -sd' ' "$TOOLS")"; exit 0; fi
 for t in kind kubectl cosign; do install -m755 "$D/$t" "$B/$t"; done
 for t in istioctl flux trivy kube-linter; do tar -xzf "$D/$t.tar.gz" -C "$B" $t; done
 mkdir -p "$LAB_HOME/kube-bench" && tar -xzf "$D/kube-bench.tar.gz" -C "$LAB_HOME/kube-bench"
