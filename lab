@@ -29,6 +29,7 @@ Use
   invite ana "ssh-ed25519 …"  give another person one desk, with their own SSH key. Without a name it lists the invitations, and --end ends one
   reach [ZONE ...]           try every machine from every zone, and compare the answers with the register of open connections
   scan                       with SP-026 up: look for card numbers in the databases, logs and backups of every lab
+  cut north                  cut a zone, or one machine by its name, off from all others. Its own machines still run. --mend joins it again
   network                    the allowed connections between the zones, each with its packet count
 
 Test
@@ -66,12 +67,14 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [critical]="critical"
   [crypto]="crypto"
   [dmz]="dmz"
+  [failover]="sites"
   [office]="office signin work"
   [pci]="cards"
   [pipeline]="pipeline"
   [release]="supply pipeline shop"
   [site]="shop"
   [soc]="monitor"
+  [stay]="sites"
   [sso]="signin"
   [work]="work"
   [zones]="zones dmz"
@@ -148,6 +151,8 @@ case ${1:-} in
   alerts) watched >/dev/null || exit 1; exec python3 "$ROOT/soc/alerts.py" "${@:2}" ;;
   play) exec python3 "$ROOT/base/play.py" "${@:2}" ;;
   network) exec python3 "$ROOT/base/network.py" show ;;
+  cut) labs >/dev/null || exit 1; [ -n "${2:-}" ] || { echo "Say which zone or machine: ./lab cut north" >&2; exit 1; }
+      if [ "${3:-}" = "--mend" ]; then exec python3 "$ROOT/base/network.py" mend "$2"; else exec python3 "$ROOT/base/network.py" cut "$2"; fi ;;
   reach) labs >/dev/null || exit 1; exec python3 "$ROOT/base/reach.py" "${@:2}" ;;
   scan) [ -f "$LAB_HOME/sp-026/state/payments.json" ] || { echo "SP-026 looks for card numbers. Start it with: ./lab up SP-026" >&2; exit 1; }; exec bash "$ROOT/labs/SP-026/scan.sh" ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;

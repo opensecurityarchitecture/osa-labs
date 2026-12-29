@@ -106,8 +106,8 @@ def begin():
 
 def scope():
     step, note, other, index = NAME["scope"], LAB / "evidence/sp-008/a-note.txt", LAB / "evidence/sp-008/an-identifier.txt", LAB / "evidence/sp-008/indices"
-    note.write_text(f"Customer rang, card {OTHER[:4]} {OTHER[4:8]} {OTHER[8:12]} {OTHER[12:]}, call back\n")
-    other.write_text("id 26528788-9870-5542-a04f-d9c5a0165139\nserial 4457783427263348456\n")   # both have a card's first digits and its check digit
+    note.write_text(f"Customer rang, card {OTHER[:4]} {OTHER[4:8]} {OTHER[8:12]} {OTHER[12:]} 123, call back\n")   # the security code stands right behind it
+    other.write_text("id 26528788-9870-5542-a04f-d9c5a0165139\nserial 4457783427263348456\npod 27460 0 2026-12-29 18:31:48\n")   # each has a card's first digits and its check digit: an identifier, a serial number, and a version in front of a date
     index.mkdir()
     (index / "segment").write_bytes(b"\0\1" + OTHER.encode() + b"\0\2" + b"4532015112830366" + b"\0")   # a test card, and digits that meet by chance
     try:
@@ -118,7 +118,7 @@ def scope():
         shutil.rmtree(index)
     begun, clean = time.time(), run("bash", str(HERE / "scan.sh"), timeout=600)
     record(step, "no card number in any lab's databases, logs, backups or program output, after a payment with one", clean == "no card numbers found", f"{clean[-400:]} ({time.time() - begun:.0f} s)", "a-note.txt" in found and '"1111"' in found)
-    record(step, "an identifier or a serial number that looks like a card number isn't taken for one", "an-identifier.txt" not in found and '"0366"' not in found, found[-300:], '"1111"' in found and "indices/segment" in found)
+    record(step, "an identifier, a serial number or a row of numbers that looks like a card number isn't taken for one", "an-identifier.txt" not in found and '"0366"' not in found, found[-300:], '"1111"' in found and "indices/segment" in found)
 
 
 def less():

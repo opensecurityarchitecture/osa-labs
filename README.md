@@ -32,6 +32,7 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 | [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
 | [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-29 | 8 GB | 30 GB | 1.8 GB |
 | [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-29 | 4 GB | 6 GB | 450 MB |
+| [SP-074](labs/SP-074/) | [High Availability and Disaster Recovery](https://www.opensecurityarchitecture.org/patterns/sp-074/) | 7 in full, 9 in part, of 16 | 67 of 67 | 2026-12-29 | 4 GB | 6 GB | 600 MB |
 
 <!-- end -->
 
@@ -49,27 +50,30 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 | conntrack | Cuts the open connections of an isolated workload | part of Linux | [SP-059](labs/SP-059/) |
 | [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 | [SP-008](labs/SP-008/), [SP-028](labs/SP-028/), [SP-058](labs/SP-058/), [SP-059](labs/SP-059/) |
 | [Distribution registry](https://github.com/distribution/distribution) | Container image registry | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [etcd](https://github.com/etcd-io/etcd) | Holds the lease that says who may write. Two of its three members have to agree | Apache-2.0 | [SP-074](labs/SP-074/) |
 | [Falco](https://github.com/falcosecurity/falco) | Reports suspicious behaviour inside containers | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [Fluent Bit](https://github.com/fluent/fluent-bit) | Ships logs | Apache-2.0 | [SP-016](labs/SP-016/), [SP-031](labs/SP-031/) |
 | [Flux](https://github.com/fluxcd/flux2) | Applies the cluster's approved configuration from Git | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT | [SP-008](labs/SP-008/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [HAProxy](https://github.com/haproxy/haproxy) | Load balancer: directs customers to a site, checks each server and refuses load in a set order | GPL-2.0-or-later | [SP-074](labs/SP-074/) |
 | [Istio](https://github.com/istio/istio) | Service mesh and cluster entrance, with mutual TLS and access rules | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 | [SP-010](labs/SP-010/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/) |
 | [Kubernetes in kind](https://github.com/kubernetes-sigs/kind) | Container platform | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [Kyverno](https://github.com/kyverno/kyverno) | Admission rules in the cluster, such as signed images only | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [ModSecurity with the OWASP Core Rule Set](https://github.com/coreruleset/modsecurity-crs-docker) | Web application firewall | Apache-2.0 | [SP-016](labs/SP-016/) |
-| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/) |
+| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-074](labs/SP-074/) |
 | [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-028](labs/SP-028/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/), [SP-040](labs/SP-040/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
-| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 | [SP-008](labs/SP-008/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 | [SP-008](labs/SP-008/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/), [SP-074](labs/SP-074/) |
 | [OpenSSH](https://github.com/openssh/openssh-portable) | Remote administration, with certificates | BSD, and freer | [SP-031](labs/SP-031/), [SP-037](labs/SP-037/) |
 | [OpenSSL](https://github.com/openssl/openssl) | Post-quantum key exchange and signatures | Apache-2.0 | [SP-040](labs/SP-040/) |
+| [Patroni](https://github.com/patroni/patroni) | Follows the database that takes writes, and lets one copy at a time take over | MIT | [SP-074](labs/SP-074/) |
 | [Postfix](https://github.com/vdukhovni/postfix) | Mail relay | IPL-1.0 or EPL-2.0 | [SP-016](labs/SP-016/) |
-| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-030](labs/SP-030/), [SP-057](labs/SP-057/), [SP-059](labs/SP-059/) |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-030](labs/SP-030/), [SP-057](labs/SP-057/), [SP-059](labs/SP-059/), [SP-074](labs/SP-074/) |
 | [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
 | [Squid](https://github.com/squid-cache/squid) | Outbound proxy with a list of allowed sites | GPL-2.0 | [SP-016](labs/SP-016/), [SP-030](labs/SP-030/) |
 | [Trivy](https://github.com/aquasecurity/trivy) | Scans images and packages for known vulnerabilities | Apache-2.0 | [SP-008](labs/SP-008/), [SP-058](labs/SP-058/) |
 | [Unbound](https://github.com/NLnetLabs/unbound) | DNS resolver | BSD-3-Clause | [SP-016](labs/SP-016/) |
-| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/) |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/), [SP-074](labs/SP-074/) |
 | [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest | [SP-031](labs/SP-031/), [SP-059](labs/SP-059/) |
 
 <!-- end -->
@@ -138,24 +142,25 @@ Run `up` again to repair a lab, or with another lab's name to add it to the ones
 |  | Adds | Alone on a VM | Peak, during its checks |
 | --- | --- | --- | --- |
 | Ubuntu and Docker | 0.9 GB |  |  |
-| [SP-008](labs/SP-008/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
-| [SP-010](labs/SP-010/) | 1.0 GB | 1.9 GB, with SP-057 | 2.1 GB |
-| [SP-016](labs/SP-016/) | 0.3 GB | 1.8 GB, with SP-017, SP-057 and SP-058 | 2.4 GB |
-| [SP-017](labs/SP-017/) | 0.2 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
-| [SP-026](labs/SP-026/) | 0.2 GB | 1.6 GB, with SP-008, SP-057 and SP-058 | 2.2 GB |
+| [SP-008](labs/SP-008/) | 0.2 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
+| [SP-010](labs/SP-010/) | 0.9 GB | 1.9 GB, with SP-057 | 2.1 GB |
+| [SP-016](labs/SP-016/) | 0.4 GB | 1.8 GB, with SP-017, SP-057 and SP-058 | 2.4 GB |
+| [SP-017](labs/SP-017/) | 0.3 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
+| [SP-026](labs/SP-026/) | 0.2 GB | 1.6 GB, with SP-008, SP-057 and SP-058 | 2.1 GB |
 | [SP-028](labs/SP-028/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.6 GB |
 | [SP-029](labs/SP-029/) | 0.2 GB | 2.4 GB, with SP-010, SP-032, SP-057 and SP-058 | 2.9 GB |
 | [SP-030](labs/SP-030/) | 0.2 GB | 2.4 GB, with SP-010, SP-032, SP-057 and SP-058 | 2.7 GB |
-| [SP-031](labs/SP-031/) | 0.3 GB | 5.7 GB, with SP-057, SP-058 and the virtual SOC | 6.1 GB |
+| [SP-031](labs/SP-031/) | 0.3 GB | 5.5 GB, with SP-057, SP-058 and the virtual SOC | 5.9 GB |
 | [SP-032](labs/SP-032/) | 0.1 GB | 2.2 GB, with SP-010, SP-057 and SP-058 | 2.6 GB |
 | [SP-037](labs/SP-037/) | 0.1 GB | 1.1 GB, with SP-057 | 1.2 GB |
 | [SP-040](labs/SP-040/) | 0.1 GB | 0.9 GB | 1.0 GB |
 | [SP-057](labs/SP-057/) | 0.2 GB | 1.0 GB | 1.1 GB |
-| [SP-058](labs/SP-058/) | 0.2 GB | 1.3 GB, with SP-057 | 1.7 GB |
-| [SP-059](labs/SP-059/) | 2.6 GB | 3.7 GB | 4.0 GB |
+| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.7 GB |
+| [SP-059](labs/SP-059/) | 2.7 GB | 3.7 GB | 4.0 GB |
 | [SP-071](labs/SP-071/) | 0.2 GB | 1.2 GB, with SP-057 | 1.3 GB |
-| [The virtual SOC](soc/) | 3.6 GB |  |  |
-| Everything at once | 10.5 GB |  |  |
+| [SP-074](labs/SP-074/) | 0.9 GB | 1.6 GB | 1.8 GB |
+| [The virtual SOC](soc/) | 4.6 GB |  |  |
+| Everything at once | 12.8 GB |  |  |
 
 The first two columns were measured with the labs idle. Measured on 2026-12-29, on a VM with 16 GB of memory.
 
@@ -176,24 +181,25 @@ Read from the row to the column: SP-058 requires SP-057.
 
 <!-- together -->
 
-|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | ● | ● | · | · |
-| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | ● | · | · | · |
-| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | ● | ● | · | · |
-| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | +6 | · | ● | ● | · | · |
-| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | ● | · | · | · |
-| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | ● | ● | · | · |
-| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | ● | ● | · | · |
-| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | ● | ● | · | · |
-| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | ● | ● | · | · |
-| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | ● | ● | · | · |
-| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · |  | · | ● | · | · | · |
-| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · |
-| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ |
-| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | ● |  | · | · |
-| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · |
-| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  |
+|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 | SP-074 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | ● | · | · | · | · |
+| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | +6 | · | ● | ● | · | · | · |
+| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | ● | · | · | · | · |
+| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | ● | ● | · | · | · |
+| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | ● | ● | · | · | · |
+| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | ● | ● | · | · | · |
+| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | ● | ● | · | · | · |
+| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · |  | · | ● | · | · | · | · |
+| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · |
+| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ | · |
+| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | ● |  | · | · | · |
+| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · | · |
+| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  | · |
+| [SP-074](labs/SP-074/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  |
 
 ### Interfaces between labs
 
@@ -253,6 +259,9 @@ The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org
 | Recovery | 10.77.90.0/24 | Backups and the log archive |
 | Build machines | 10.77.100.0/24 | Build runners, which execute third-party code |
 | Old systems | 10.77.110.0/24 | Legacy systems that can't be updated, reachable through their gateway only |
+| Site North | 10.77.130.0/24 | The live site of SP-074's booking service: its databases, keys and sign-in |
+| Site South | 10.77.140.0/24 | The standby site, with the same parts |
+| Third place | 10.77.150.0/24 | The third vote, failover control and the load balancer in front of both sites |
 
 The container `osa-firewall` has `.1` in every zone and routes between them, with a default policy of drop. Replies to an accepted connection pass. ICMP echo follows the same list between server zones, and is dropped from Outside and Users. No zone has a route to the internet or to the VM. Traffic inside a zone doesn't cross the firewall. `./lab network` prints each accepted connection with its packet count.
 
@@ -375,6 +384,30 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.90.10` | `archive.osa.test` | SP-031 | Versity S3 Gateway: the copy of the logs that nobody can delete |
 | `10.77.90.20` | `backup.osa.test` | SP-008 | The copies of the website's database |
 | `10.77.90.30` | `card-archive.osa.test` | SP-026 | Versity S3 Gateway: the card log's store, where a record stays for twelve months |
+| `10.77.60.110` | `site-log.osa.test` | SP-074 | The log outside both sites, and the alerts |
+| `10.77.90.40` | `copies.osa.test` | SP-074 | The program that keeps earlier copies of the bookings |
+| `10.77.90.41` | `copy-vault.osa.test` | SP-074 | Versity S3 Gateway: the earlier copies, which nobody can delete before their time |
+| `10.77.130.10` | `booking-north-a.osa.test` | SP-074 | The booking service at North, copy a |
+| `10.77.130.11` | `booking-north-b.osa.test` | SP-074 | The booking service at North, copy b |
+| `10.77.130.20` | `bookings-db-north-a.osa.test` | SP-074 | The bookings, first zone at North (PostgreSQL and Patroni) |
+| `10.77.130.21` | `bookings-db-north-b.osa.test` | SP-074 | The bookings, second zone at North |
+| `10.77.130.30` | `lease-north.osa.test` | SP-074 | Etcd: one of three that hold the lease |
+| `10.77.130.40` | `keys-north.osa.test` | SP-074 | North's own copy of the key service (OpenBao) |
+| `10.77.130.50` | `site-help-north.osa.test` | SP-074 | The second check at sign-in, and the count of wrong passwords |
+| `10.77.140.10` | `booking-south-a.osa.test` | SP-074 | The booking service at South, copy a |
+| `10.77.140.11` | `booking-south-b.osa.test` | SP-074 | The booking service at South, copy b |
+| `10.77.140.20` | `bookings-db-south.osa.test` | SP-074 | The standby copy of the bookings |
+| `10.77.140.30` | `lease-south.osa.test` | SP-074 | Etcd: one of three that hold the lease |
+| `10.77.140.40` | `keys-south.osa.test` | SP-074 | South's own copy of the key service (OpenBao) |
+| `10.77.140.50` | `site-help-south.osa.test` | SP-074 | The second check at sign-in, and the count of wrong passwords |
+| `10.77.150.10` | `bookings.osa.test` | SP-074 | The director: the address that customers use (HAProxy) |
+| `10.77.150.20` | `failover.osa.test` | SP-074 | Failover control |
+| `10.77.150.30` | `lease-third.osa.test` | SP-074 | Etcd: one of three that hold the lease |
+| `10.77.150.40` | `site-code.osa.test` | SP-074 | The program that keeps both sites as the code has them |
+| `203.0.113.90` | `payment-firm.osa.test` | SP-074 | The payment firm |
+| `203.0.113.71` | `check-1.osa.test` | SP-074 | An outside check, on a network of its own |
+| `203.0.113.72` | `check-2.osa.test` | SP-074 | An outside check, on a second network |
+| `203.0.113.73` | `check-3.osa.test` | SP-074 | An outside check, on a third network |
 
 <!-- end -->
 

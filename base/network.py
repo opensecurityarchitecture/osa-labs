@@ -5,6 +5,8 @@ The lab network: one zone for each kind of system, the same in every lab, and on
     network.py up SP-057 [SP-0NN ...]   make the zones those labs use, and open the connections they list
     network.py join SP-059             give the machines of that lab's cluster their places, while the cluster starts
     network.py show                     the open connections, and how often each was used
+    network.py cut north                cut a zone, or one machine by its name, off from all others. What stands inside the zone goes on
+    network.py mend north               join it again
     network.py down                     take it all away
 
 A lab lists each connection it needs in connections.json, with the reason. Everything else between two zones is closed, over IPv4 and IPv6.
@@ -15,6 +17,7 @@ A zone has no way out to the internet, and no way to this machine. LAB_NET chang
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -24,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
-    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120).items()}}
+    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120, north=130, south=140, third=150).items()}}
 NUMBER = {zone: "203" if zone == "outside" else net.rsplit(".", 1)[1] for zone, net in ZONES.items()}   # in IPv6, the zone 10.77.20 is fd77:0:0:20
 NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
     line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
@@ -83,6 +86,7 @@ def up(labs):
     else:
         firewall(FIREWALL, zones, rules(wanted, machines, at=set(zones)))
     peers(sorted({zone for m in managed for zone in m["no peers"]}))
+    whole()
     print(f"the lab network is up: {', '.join(zones)}, with {sum("to" in c for c in wanted)} open connections")
 
 
@@ -184,6 +188,27 @@ def show():
             print(f"{used:>7}  {rule['comment']}")
 
 
+def cut(place, mend=False):
+    """A site without power looks the same from outside as one without a network. This is the second: the zone's own machines still run and reach each other."""
+    if place not in ZONES and place not in NAMES:
+        sys.exit(f"there's no zone or machine called {place}")
+    table = f"cut_{re.sub(r'[^a-z0-9]', '_', place)}"
+    if mend:
+        inside("nft", "delete", "table", "inet", table, fine=True)
+        return print(f"{place} is joined to the others again")
+    four, more = (f"{ZONES[place]}.0/24", f"fd77:0:0:{NUMBER[place]}::/64") if place in ZONES else (NAMES[place][1], six(place))
+    drops = [f"  {family} {side} {where} counter drop" for family, where in (("ip", four), ("ip6", more)) for side in ("saddr", "daddr")]
+    inside("nft", "-f", "-", stdin="\n".join((f"table inet {table}", f"delete table inet {table}", f"table inet {table} {{", " chain forward {", "  type filter hook forward priority -10; policy accept;", *drops, " }", "}", "")))
+    print(f"{place} is cut off from the others")
+
+
+def whole():
+    """`lab up` repairs what is up, so it joins every zone again."""
+    for table in (t["table"]["name"] for t in json.loads(inside("nft", "-j", "list", "tables") or "{}").get("nftables", []) if "table" in t):
+        if table.startswith("cut_"):
+            inside("nft", "delete", "table", "inet", table, fine=True)
+
+
 def down():
     run("docker", "rm", "-f", FIREWALL, OUTER, fine=True)
     run("sudo", "nft", "delete", "table", "bridge", "osa_peers", fine=True)
@@ -198,4 +223,4 @@ def down():
 
 
 if __name__ == "__main__":
-    {"up": lambda: up(sys.argv[2:]), "join": lambda: join(sys.argv[2]), "show": show, "down": down}[sys.argv[1]]()
+    {"up": lambda: up(sys.argv[2:]), "join": lambda: join(sys.argv[2]), "show": show, "cut": lambda: cut(sys.argv[2]), "mend": lambda: cut(sys.argv[2], mend=True), "down": down}[sys.argv[1]]()

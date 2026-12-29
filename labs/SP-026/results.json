@@ -20,7 +20,7 @@
           "control": true
         },
         {
-          "test": "an identifier or a serial number that looks like a card number isn't taken for one",
+          "test": "an identifier, a serial number or a row of numbers that looks like a card number isn't taken for one",
           "pass": true,
           "control": true
         }

@@ -1,0 +1,12 @@
+{
+  "The service": {"hosts": ["booking-north-a.osa.test", "booking-north-b.osa.test", "booking-south-a.osa.test", "booking-south-b.osa.test"], "decision": "doubled", "why": "two copies at each site, from one image"},
+  "The bookings": {"hosts": ["bookings-db-north-a.osa.test", "bookings-db-north-b.osa.test", "bookings-db-south.osa.test"], "decision": "doubled", "why": "each site has its own copy. Writes stop until two people order the move"},
+  "Keys": {"hosts": ["keys-north.osa.test", "keys-south.osa.test"], "decision": "doubled", "why": "each site has a key service with the same two keys, and an unlocking key of its own"},
+  "Sign-in": {"hosts": ["site-help-north.osa.test", "site-help-south.osa.test"], "decision": "doubled", "why": "each site checks the password, the code and the session by itself"},
+  "The log": {"hosts": ["site-log.osa.test"], "decision": "moved", "why": "it stands outside both sites. While it's away, each site keeps its records and sends them later"},
+  "The payment firm": {"hosts": ["payment-firm.osa.test"], "decision": "accepted", "why": "nobody can pay while it's down. A booking can be paid later"},
+  "Names and time": {"hosts": [], "decision": "accepted", "why": "in this lab every machine has the list of names on its own disk, and one clock serves them all"},
+  "Certificates": {"hosts": [], "decision": "moved", "why": "each site holds its own. They're made before they're needed, so a site can start while the certificate authority is away"},
+  "The way in": {"hosts": ["bookings.osa.test", "failover.osa.test"], "decision": "accepted", "why": "the load balancer and failover control stand at the third place, once. Buy the first as a service that runs in many places"},
+  "The third vote": {"hosts": ["lease-third.osa.test"], "decision": "accepted", "why": "two of three votes are enough. Without this one the service goes on, and a move has to wait"}
+}

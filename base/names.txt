@@ -102,3 +102,27 @@ security 90  dmz-logs.osa.test      Takes the records of the DMZ's servers (Flue
 recovery 10  archive.osa.test       Versity S3 Gateway: the copy of the logs that nobody can delete
 recovery 20  backup.osa.test        The copies of the website's database
 recovery 30  card-archive.osa.test  Versity S3 Gateway: the card log's store, where a record stays for twelve months
+security 110 site-log.osa.test      The log outside both sites, and the alerts
+recovery 40  copies.osa.test        The program that keeps earlier copies of the bookings
+recovery 41  copy-vault.osa.test    Versity S3 Gateway: the earlier copies, which nobody can delete before their time
+north    10  booking-north-a.osa.test The booking service at North, copy a
+north    11  booking-north-b.osa.test The booking service at North, copy b
+north    20  bookings-db-north-a.osa.test The bookings, first zone at North (PostgreSQL and Patroni)
+north    21  bookings-db-north-b.osa.test The bookings, second zone at North
+north    30  lease-north.osa.test   etcd: one of three that hold the lease
+north    40  keys-north.osa.test    North's own copy of the key service (OpenBao)
+north    50  site-help-north.osa.test The second check at sign-in, and the count of wrong passwords
+south    10  booking-south-a.osa.test The booking service at South, copy a
+south    11  booking-south-b.osa.test The booking service at South, copy b
+south    20  bookings-db-south.osa.test The standby copy of the bookings
+south    30  lease-south.osa.test   etcd: one of three that hold the lease
+south    40  keys-south.osa.test    South's own copy of the key service (OpenBao)
+south    50  site-help-south.osa.test The second check at sign-in, and the count of wrong passwords
+third    10  bookings.osa.test      The director: the address that customers use (HAProxy)
+third    20  failover.osa.test      Failover control
+third    30  lease-third.osa.test   etcd: one of three that hold the lease
+third    40  site-code.osa.test     The program that keeps both sites as the code has them
+outside  90  payment-firm.osa.test  The payment firm
+outside  71  check-1.osa.test       An outside check, on a network of its own
+outside  72  check-2.osa.test       An outside check, on a second network
+outside  73  check-3.osa.test       An outside check, on a third network

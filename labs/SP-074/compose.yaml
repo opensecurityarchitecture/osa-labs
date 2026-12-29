@@ -1,0 +1,186 @@
+# SP-074 High Availability and Disaster Recovery: a booking service at two sites. North has two zones and takes the customers, South stands by, and a third place votes and directs the traffic.
+name: osa-sp-074
+x-safe: &safe
+  image: osa-booking:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777"]
+x-database: &database
+  image: osa-bookings-db:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777"]
+  shm_size: 128m
+x-keys: &keys
+  image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+  entrypoint: [bao, server, -config=/keys.hcl]
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-074/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-versions: &versions {type: bind, source: ./versions, target: /versions, read_only: true}
+x-first: &first {type: bind, source: "${LAB_HOME}/sp-074/first/db", target: /first, read_only: true}
+services:
+  lease-north:
+    <<: *database
+    command: [sh, /lease.sh]
+    environment: {NAME: north}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/lease-north:/keys:ro", "lease-north:/data"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.30"}}
+  lease-south:
+    <<: *database
+    command: [sh, /lease.sh]
+    environment: {NAME: south}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/lease-south:/keys:ro", "lease-south:/data"]
+    networks: {south: {ipv4_address: "${LAB_NET}.140.30"}}
+  lease-third:
+    <<: *database
+    command: [sh, /lease.sh]
+    environment: {NAME: third}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/lease-third:/keys:ro", "lease-third:/data"]
+    networks: {third: {ipv4_address: "${LAB_NET}.150.30"}}
+  db-north-a:
+    <<: *database
+    environment: {NAME: north-a}
+    volumes: [*lab, *hosts, *first, "${LAB_HOME}/sp-074/keys/db-north-a:/keys:ro", "db-north-a:/data"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.20"}}
+  db-north-b:
+    <<: *database
+    environment: {NAME: north-b}
+    volumes: [*lab, *hosts, *first, "${LAB_HOME}/sp-074/keys/db-north-b:/keys:ro", "db-north-b:/data"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.21"}}
+  db-south:
+    <<: *database
+    environment: {NAME: south}
+    volumes: [*lab, *hosts, *first, "${LAB_HOME}/sp-074/keys/db-south:/keys:ro", "db-south:/data"]
+    networks: {south: {ipv4_address: "${LAB_NET}.140.20"}}
+  keys-north:
+    <<: *keys
+    environment: {SITE: north}
+    volumes: [*lab, *hosts, "./sitekeys/keys.hcl:/keys.hcl:ro", "${LAB_HOME}/sp-074/keys/keys-north:/keys:ro", "${LAB_HOME}/sp-074/data/keys-north:/data", "${LAB_HOME}/evidence/sp-074/keys-north:/evidence"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.40"}}
+  keys-south:
+    <<: *keys
+    environment: {SITE: south}
+    volumes: [*lab, *hosts, "./sitekeys/keys.hcl:/keys.hcl:ro", "${LAB_HOME}/sp-074/keys/keys-south:/keys:ro", "${LAB_HOME}/sp-074/data/keys-south:/data", "${LAB_HOME}/evidence/sp-074/keys-south:/evidence"]
+    networks: {south: {ipv4_address: "${LAB_NET}.140.40"}}
+  help-north:
+    <<: *safe
+    command: [python, -Bu, /helpers.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/help-north:/keys:ro", "${LAB_HOME}/sp-074/codes:/codes:ro"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.50"}}
+  help-south:
+    <<: *safe
+    command: [python, -Bu, /helpers.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/help-south:/keys:ro", "${LAB_HOME}/sp-074/codes:/codes:ro"]
+    networks: {south: {ipv4_address: "${LAB_NET}.140.50"}}
+  booking-north-a: &booking
+    <<: *safe
+    command: [python, -Bu, /booking.py]
+    environment: {SITE: north, COPY: a}
+    volumes: [*lab, *hosts, *versions, "${LAB_HOME}/sp-074/keys/booking-north-a:/keys:ro", "${LAB_HOME}/sp-074/sites/north:/site:ro", "${LAB_HOME}/sp-074/spool/north-a:/spool"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.10"}}
+  booking-north-b:
+    <<: *booking
+    environment: {SITE: north, COPY: b}
+    volumes: [*lab, *hosts, *versions, "${LAB_HOME}/sp-074/keys/booking-north-b:/keys:ro", "${LAB_HOME}/sp-074/sites/north:/site:ro", "${LAB_HOME}/sp-074/spool/north-b:/spool"]
+    networks: {north: {ipv4_address: "${LAB_NET}.130.11"}}
+  booking-south-a:
+    <<: *booking
+    environment: {SITE: south, COPY: a}
+    volumes: [*lab, *hosts, *versions, "${LAB_HOME}/sp-074/keys/booking-south-a:/keys:ro", "${LAB_HOME}/sp-074/sites/south:/site:ro", "${LAB_HOME}/sp-074/spool/south-a:/spool"]
+    networks: {south: {ipv4_address: "${LAB_NET}.140.10"}}
+  booking-south-b:
+    <<: *booking
+    image: "${SOUTH_B_IMAGE:-osa-booking:lab}"   # the test of the daily check puts an older image here
+    environment: {SITE: south, COPY: b}
+    volumes: [*lab, *hosts, *versions, "${LAB_HOME}/sp-074/keys/booking-south-b:/keys:ro", "${LAB_HOME}/sp-074/sites/south:/site:ro", "${LAB_HOME}/sp-074/spool/south-b:/spool"]
+    networks: {south: {ipv4_address: "${LAB_NET}.140.11"}}
+  director:
+    image: haproxy:3.4.10-alpine3.25@sha256:eb760ad68bff4bef110822057c299adf13919dcf21bcd4883e16516e8c7f9388
+    command: [haproxy, -db, -f, /director/haproxy.cfg]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    volumes: [*lab, *hosts, "./director:/director:ro", "${LAB_HOME}/sp-074/keys/director:/keys:ro", "${LAB_HOME}/sp-074/run:/run/director"]
+    networks: {third: {ipv4_address: "${LAB_NET}.150.10"}}
+  failover:
+    <<: *safe
+    command: [python, -Bu, /failover.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/failover:/keys:ro", "${LAB_HOME}/sp-074/state/failover:/state", "${LAB_HOME}/sp-074/first/movers:/movers:ro", "${LAB_HOME}/sp-074/spool/failover:/spool", "${LAB_HOME}/sp-074/run:/run/director"]
+    networks: {third: {ipv4_address: "${LAB_NET}.150.20"}}
+  site-code:
+    <<: *safe
+    command: [python, -Bu, /sitecode.py]
+    volumes: [*lab, *hosts, *versions, "${LAB_HOME}/sp-074/keys/site-code:/keys:ro", "${LAB_HOME}/sp-074/code:/code", "${LAB_HOME}/sp-074/sites:/sites", "${LAB_HOME}/sp-074/codes:/codes:ro", "${LAB_HOME}/sp-074/state/site-code:/state", "${LAB_HOME}/sp-074/spool/site-code:/spool"]
+    networks: {third: {ipv4_address: "${LAB_NET}.150.40"}}
+  site-log:
+    <<: *safe
+    command: [python, -Bu, /sitelog.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/site-log:/keys:ro", "${LAB_HOME}/evidence/sp-074/log:/evidence", "${LAB_HOME}/sp-074/phones:/phones"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.110"}}
+  copies:
+    <<: *database
+    command: [python3, -Bu, /copies.py]
+    env_file: ["${LAB_HOME}/sp-074/vault/writer.env"]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/copies:/keys:ro", "${LAB_HOME}/sp-074/data/copies:/work", "${LAB_HOME}/sp-074/spool/copies:/spool"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.40"}}
+  copy-vault:
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    restart: unless-stopped
+    user: "${LAB_UID}:${LAB_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ["${LAB_HOME}/sp-074/vault/keeper.env"]
+    command: [--port, ":8443", --cert, /keys/me.pem, --key, /keys/me-key.pem, --region, lab, --iam-dir, /data/iam, posix, --versioning-dir, /data/versions, /data/buckets]
+    volumes: [*hosts, "${LAB_HOME}/sp-074/keys/copy-vault:/keys:ro", "${LAB_HOME}/sp-074/data/vault:/data"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.41"}}
+  payment-firm:
+    <<: *safe
+    command: [python, -Bu, /firm.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/payment-firm:/keys:ro", "${LAB_HOME}/evidence/sp-074/firm:/state"]
+    networks: {outside: {ipv4_address: 203.0.113.90}}
+  check-1: &check
+    <<: *safe
+    command: [python, -Bu, /check.py]
+    environment: {CHECK: check-1}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/check-1:/keys:ro", "${LAB_HOME}/sp-074/codes:/codes:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.71}}
+  check-2:
+    <<: *check
+    environment: {CHECK: check-2}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/check-2:/keys:ro", "${LAB_HOME}/sp-074/codes:/codes:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.72}}
+  check-3:
+    <<: *check
+    environment: {CHECK: check-3}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/check-3:/keys:ro", "${LAB_HOME}/sp-074/codes:/codes:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.73}}
+volumes:
+  lease-north:
+  lease-south:
+  lease-third:
+  db-north-a:
+  db-north-b:
+  db-south:
+networks:
+  outside: {name: osa-outside, external: true}
+  north: {name: osa-north, external: true}
+  south: {name: osa-south, external: true}
+  third: {name: osa-third, external: true}
+  security: {name: osa-security, external: true}
+  recovery: {name: osa-recovery, external: true}

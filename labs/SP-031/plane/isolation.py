@@ -6,6 +6,7 @@ A person of the monitoring team may do the same to any machine but a vital one, 
 
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -16,6 +17,7 @@ from common import No, keep, keep_fresh, note, program_call, serve, signed, stam
 LIST, INVENTORY = Path("/list/allowed.json"), json.loads(Path("/inventory.json").read_text())
 CUT, ORDERS = Path("/state/cut-off.json"), "/evidence/orders.jsonl"
 held, broken = json.loads(CUT.read_text()) if CUT.exists() else {}, []
+turn = threading.RLock()
 
 
 def allowed():
@@ -46,8 +48,9 @@ def nft(*words, fine=False):
 def stay_cut():
     """The firewall loads its rules again when a lab joins. Whoever is cut off stays so."""
     while True:
-        for about in list(held.values()):
-            nft("add", "element", "inet", "lab", "isolated", "{", about["address"], "}", fine=True)
+        with turn:   # a machine that is let in at this moment would be cut off again for good
+            for about in held.values():
+                nft("add", "element", "inet", "lab", "isolated", "{", about["address"], "}", fine=True)
         time.sleep(3)
 
 
@@ -60,13 +63,17 @@ def carry_out(order, machine, who, why):
         return {"saved": Path(file).name}
     if order == "end-sessions":
         return program_call(f"{agent}/sessions/end", "POST", {})
-    if order == "isolate":
-        nft("add", "element", "inet", "lab", "isolated", "{", about["address"], "}")
-        held[machine] = {"address": about["address"], "since": stamp(), "by": who, "why": why}
-    else:
-        nft("delete", "element", "inet", "lab", "isolated", "{", about["address"], "}", fine=True)
-        held.pop(machine, None)
-    keep(CUT, held)
+    with turn:
+        if order == "isolate":
+            nft("add", "element", "inet", "lab", "isolated", "{", about["address"], "}")
+            held[machine] = {"address": about["address"], "since": stamp(), "by": who, "why": why}
+        else:
+            nft("delete", "element", "inet", "lab", "isolated", "{", about["address"], "}", fine=True)
+            held.pop(machine, None)
+        keep(CUT, held)
+        there = subprocess.run(["nft", "list", "set", "inet", "lab", "isolated"], capture_output=True, text=True).stdout
+    if (order == "isolate") != bool(re.search(rf"\b{re.escape(about['address'])}\b", there)):
+        raise No(500, f"the firewall doesn't show it: {order} {machine}")
     return {"isolated": sorted(held)}
 
 
