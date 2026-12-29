@@ -20,8 +20,10 @@ def answer(call):
             keep(STORE, kept)
             return {"case": kept["cases"][-1]["case"]}
         if (call.method, call.path) == ("POST", "/changes") and call.person and call.issuer == "lab CA":
-            now = time.time()
-            kept["changes"].append({"id": f"CHG-{len(kept['changes']) + 1}", "who": call.person, "machine": call.body["machine"], "what": call.body["what"], "from": stamp(now), "until": stamp(now + 60 * int(call.body["minutes"]))})
+            now, about = time.time(), [call.body.get(k) for k in ("machine", "kind", "what")]
+            if not all(isinstance(x, str) and 0 < len(x) <= 200 for x in about) or not str(call.body.get("minutes")).isdecimal() or not 0 < int(call.body["minutes"]) <= 480:
+                raise No(400, "a planned change names a machine, a number of minutes up to 480, a kind of work and what you'll do")
+            kept["changes"].append({"id": f"CHG-{len(kept['changes']) + 1}", "who": call.person, "machine": call.body["machine"], "kind": call.body["kind"], "what": call.body["what"], "from": stamp(now), "until": stamp(now + 60 * int(call.body["minutes"]))})
             keep(STORE, kept)
             return kept["changes"][-1]
         if call.method == "GET" and (call.person or call.program == "automation") and call.path in ("/cases", "/changes"):

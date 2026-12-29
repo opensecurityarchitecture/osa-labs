@@ -116,6 +116,19 @@ print(json.dumps({"delete": keeper.call("DELETE", f"/logs/{name}", {"versionId":
 """
 
 
+BROKEN = """
+import sys
+sys.path.insert(0, "/")
+from common import No, program_call
+good = {"machine": "billing", "minutes": 5, "kind": "accounts", "what": "a test"}
+for bad in ({"kind": ["accounts"]}, {"minutes": 100000}, {"what": ""}):
+    try:
+        print(program_call("https://cases.osa.test:8443/changes", "POST", good | bad, pair=("/company.pem", "/company-key.pem")))
+    except No as no:
+        print(no.code)
+"""
+
+
 def said(text):
     try:
         return json.loads(text.splitlines()[-1])
@@ -136,6 +149,8 @@ def sign_list(text):
 def begin():
     if "laptop-2" in soc("omar", "isolated"):
         soc("omar", "release", "laptop-2", "a", "new", "run", "of", "the", "tests")
+    planned = [c["until"] for c in soc("omar", "changes") if c["machine"] == "billing"]
+    wait(lambda: now() > max(planned, default=""), 1800)   # an exercise may have left a planned change open, and the first attack would count as part of it
     BEGUN["all"] = now()
     GOT["company"], GOT["edit"], GOT["vital"] = soc("mei", "--company", "alerts"), soc("omar", "rule", "edit", "password-file"), soc("omar", "isolate", "billing")
     GOT["tamper"] = said(keeper(TAMPER))
@@ -165,14 +180,19 @@ def limit():
     file = L / "list/allowed.json"
     before = file.read_text()
     file.write_text(before.replace('"isolations an hour": 5', '"isolations an hour": 500'))
-    changed = soc("omar", "allowed")
-    file.write_text(before)
+    try:
+        changed = soc("omar", "allowed")
+        came = wait(lambda: alert("Administrator rights given", BEGUN["all"], "billing", NEW)) or {}   # the attack of begin(), seen while the list is broken
+    finally:
+        file.write_text(before)
     record(step, "a list that somebody changed afterwards lets nothing happen by itself", "nothing is automatic" in str(changed), changed, isinstance(signed, dict))
+    record(step, "alerts still come while the list is broken, and say what nobody could look up", "the signed list" in str(came.get("missing")) and came.get("paged"), came)
+    record(step, "and the broken list is an alert itself", got := wait(lambda: alert("Order to the isolation controls refused", BEGUN["all"], having="signature")), got)
 
 
 def separate():
     step = STEPS[2][1]
-    record(step, "an administrator's account of the company at the monitoring sign-in", "sign-in of its own" in str(GOT["company"]), GOT["company"], "refused" not in str(soc("mei", "alerts")))
+    record(step, "an administrator's account of the company at the monitoring sign-in", "sign-in of its own" in str(GOT["company"]), GOT["company"], not str(soc("mei", "alerts")).startswith("refused"))
     got = wait(lambda: alert("Company account at the monitoring sign-in", BEGUN["all"], having="mei"))
     record(step, "the refusal is an alert that names the person", got, got)
 
@@ -258,10 +278,17 @@ def detect():
     record(step, "a new administrator without a ticket: one alert, with the account and who made it", got and "mei ran command" in got["message"] and sum(NEW in a["message"] for a in alerts()) == 1, got)
     at("mei", "ssh", "billing.osa.test", f"doas gpasswd -d {NEW} wheel; doas userdel {NEW}")
     GOT["admin"] = got or {}
-    ticket, start = soc("mei", "change", "laptop-2", "5", "a", "second", "administrator"), now()
+    ticket, start = soc("mei", "change", "laptop-2", "5", "accounts", "a", "second", "administrator"), now()
+    soc("mei", "change", "billing", "5", "accounts", "nothing", "that", "reads", "passwords")
+    broken = at("mei", "python", "-B", "-c", BROKEN)
     at("mei", "ssh", "laptop-2.osa.test", "doas usermod -aG wheel nobody; doas gpasswd -d nobody wheel")
+    at("mei", "ssh", "billing.osa.test", "doas cat /etc/shadow > /tmp/loot; rm /tmp/loot")
     planned = wait(lambda: alert("Administrator rights given", start, "laptop-2"))
     record(step, "the same with a ticket closes itself and calls nobody", planned and planned["decision"] and planned["decision"]["text"] == f"planned: {ticket['id']}" and not planned.get("paged"), planned, bool(got))
+    other = wait(lambda: alert("Password file read with administrator rights", start, "billing"))
+    covers = [c for c in soc("omar", "changes") if c["machine"] == "billing" and c["kind"] == "accounts" and c["until"] > now()]
+    record(step, "a ticket for the accounts doesn't cover reading the password file", other and not other["planned"] and other["paged"], other, bool(planned and covers))
+    record(step, "a planned change that nobody could read is turned away, and the alerts go on", broken.split() == ["400"] * 3 and other, broken, bool(ticket.get("id")))
 
 
 def enrich():
@@ -301,11 +328,11 @@ def isolate():
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True)
     time.sleep(3)
     before = at("mei", "ssh", "-o", "ConnectTimeout=5", "laptop-2.osa.test", "echo reached")
-    at("ana", "ssh", "laptop-2.osa.test", "doas cat /etc/shadow > /tmp/loot; rm /tmp/loot")   # Atomic Red Team, T1003.008 test 1, with its clean-up
+    ran = at("ana", "ssh", "laptop-2.osa.test", "doas cat /etc/shadow > /tmp/loot && echo taken; rm /tmp/loot").startswith("taken")   # Atomic Red Team, T1003.008 test 1, with its clean-up
     done = wait(lambda: (a := alert("Password file read with administrator rights", start, "laptop-2")) and a["actions"] and a) or {}
     orders = [o for o in lines("orders.jsonl") if o["machine"] == "laptop-2" and o["who"] == "automation" and o["done"] and o["time"] >= start]
     names = [o["order"] for o in orders]
-    record(step, "a harmless attack test: the state is saved first, and then the laptop is cut off", names == ["state", "isolate"], orders)
+    record(step, "a harmless attack test: the state is saved first, and then the laptop is cut off", names == ["state", "isolate"], orders, ran)
     saved = json.loads((E / "state" / orders[0]["answer"]["saved"]).read_text()) if orders and names[0] == "state" else {}
     record(step, "the saved lists have the processes, the open connections and who was signed in", saved.get("processes") and saved.get("connections") and "mei" in saved.get("signed in", []), {k: len(v) for k, v in saved.items() if isinstance(v, list)})
     after = at("mei", "ssh", "-o", "ConnectTimeout=5", "laptop-2.osa.test", "echo reached")

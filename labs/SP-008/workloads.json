@@ -1,0 +1,4 @@
+{
+  "shopfront": {"owner": "ana", "purpose": "The shop's website reads its database account and its secret, and writes to its stores", "environment": "lab", "image": "osa-shopfront:lab"},
+  "deployer": {"owner": "mei", "purpose": "Checks a release and puts it in its place", "environment": "lab", "image": "osa-shop:lab"}
+}

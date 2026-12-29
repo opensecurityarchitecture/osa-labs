@@ -1,0 +1,398 @@
+{
+  "pattern": "SP-017",
+  "when": "2026-12-29",
+  "nftables": "1.1.7",
+  "gitea": "28.5.0",
+  "spire": "1.17.0",
+  "passed": 52,
+  "checks": 52,
+  "complete": true,
+  "steps": [
+    {
+      "id": "list",
+      "step": "List what each system needs",
+      "tested": "in part",
+      "waits": "60 days of records with a month-end. The lab has minutes",
+      "checks": [
+        {
+          "test": "every approved connection has a named owner and a reason",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a connection that no rule names turns up as a question to ask",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "it's then an open question with a date, and off the list",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "step": "Group systems into zones",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "each of the lab's ten machines stands in the one zone that the plan gives it, at its own address",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each has one owner, and the plan says what harm its loss does",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "test machines stand apart from the others",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve each rule",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "refused, with the reason: no end date",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "refused, with the reason: any source",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "refused, with the reason: users to database",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the author can't approve a rule, or merge it without a second person",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody writes to the main branch directly, the policy manager included",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "enforce",
+      "step": "Enforce one zone at a time",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "zones go one at a time: the shared zone only logs, with an end date, and the others block",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a port that no rule names is dropped over IPv4, and recorded",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a port that no rule names is dropped over IPv6, and recorded",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "in a zone that only logs, the same try passes and is recorded as unnamed",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a rollback takes a new rule away again in under a minute",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the repository gets a pull request that takes the rule out, and until it's merged no other change brings the rule back",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "step": "Assign each device to a zone",
+      "tested": "in part",
+      "waits": "802.1X, the quarantine network and ARP inspection",
+      "checks": [
+        {
+          "test": "one office computer can't reach the next over IPv4",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "one office computer can't reach the next over IPv6",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Check every connection",
+      "tested": "in part",
+      "waits": "Ten servers. The lab has six behind these rules",
+      "checks": [
+        {
+          "test": "from an office computer, RDP, SMB and a database port are dropped on every server whose zone blocks",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each of those tries has a record",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "signin",
+      "step": "Sign in at the directory",
+      "tested": "not tested",
+      "waits": "A directory with Kerberos and LDAP",
+      "checks": []
+    },
+    {
+      "id": "services",
+      "step": "Use the shared services",
+      "tested": "in part",
+      "waits": "DNS and time",
+      "checks": [
+        {
+          "test": "the update server can't call desktop-1",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the update server can't call ledger-db",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and the records say that it tried",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a package without the trusted signature isn't installed",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "step": "Open one application",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "from a user's computer the application answers with its sign-in page",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "its database doesn't answer the same computer, over IPv4 or IPv6",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "after signing in, Ana sees the entries",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "workload",
+      "step": "Check the calling workload",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a server in the database's own zone is turned away by the database's firewall, over IPv4",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a server in the database's own zone is turned away by the database's firewall, over IPv6",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "security operations gets an alert that names both",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the right server without its certificate gets no session",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "step": "Single access route",
+      "tested": "in part",
+      "waits": "The gateway itself, which SP-037's lab builds",
+      "checks": [
+        {
+          "test": "from an administrator's own computer, a server's administration port doesn't answer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a try from another server is an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the one rule for that port names the gateway",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "tier",
+      "step": "Separate administration by tier",
+      "tested": "not tested",
+      "waits": "Accounts and workstations for each tier",
+      "checks": []
+    },
+    {
+      "id": "record",
+      "step": "Record and check the traffic",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a server that contacts one it has never used is an alert with both names, within seconds",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the first contact of two servers is an alert even when a rule allows it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a firewall administrator can read the records and can't delete one, and the try is an alert",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "step": "Test that the boundaries hold",
+      "tested": "in part",
+      "waits": "A yearly penetration test",
+      "checks": [
+        {
+          "test": "a test from every zone finds the network as the register says",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a path opened by hand between two test zones is in the next test's report",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the policy manager sees that the firewall has a rule nobody approved",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "one command puts the approved rules back",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "remove",
+      "step": "Remove old rules",
+      "tested": "in part",
+      "waits": "Six months. A day in the lab lasts ten seconds",
+      "checks": [
+        {
+          "test": "the owner hears a week before a rule ends, while it still works",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "on the day the connection stops, and the owner hears that too",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a session that was open stops with it",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate the affected zone",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a zone is cut off in seconds without the policy manager, and the open session ends",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a new connection fails as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "security operations sees at once what else stops",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the other zones go on",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody but security operations cuts a zone off",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the firewall takes the signed rules from Omar's desk, and refuses changed ones",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "after the release the zone works again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

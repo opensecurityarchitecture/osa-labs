@@ -31,6 +31,8 @@ These labs require this one. `./lab up` starts it for them:
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
+| [SP-008 Public Web Server](../SP-008/) | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
+| [SP-017 Network Zones and Segmentation](../SP-017/) | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
 | [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 | [SP-031 Security Monitoring and Response](../SP-031/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
 
@@ -90,7 +92,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## What is tested
 
-The last run was on 2026-12-28: 33 of 33 checks passed.
+The last run was on 2026-12-29: 33 of 33 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |

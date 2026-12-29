@@ -1,0 +1,15 @@
+{
+  "level": "OWASP ASVS 5.0, level 2",
+  "threats": [
+    {"id": "T-WS-011", "threat": "A visitor opens somebody else's order, or changes a price", "routes": ["GET /orders", "POST /orders", "GET /orders/[0-9]{1,9}"], "decision": "Each query names the customer who is signed in. The answer is the same for an order of somebody else and one that doesn't exist. The price comes from the shop, never from the form", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-001", "threat": "Text in a form runs as a command", "routes": ["GET /search", "POST /sign-up", "POST /sign-in", "POST /comments", "GET /orders/[0-9]{1,9}"], "decision": "Queries take values by name, and check.py refuses one built from text. The database account can't change a table", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-002", "threat": "Somebody else's script runs in a visitor's browser", "routes": ["GET /", "GET /search", "POST /comments"], "decision": "Text is encoded where the page is written. The policy sent with each page allows no script at all", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-003", "threat": "A flood of requests takes the site down", "routes": ["GET /", "GET /search", "POST /sign-up", "POST /sign-in"], "decision": "The edge limits each client. Forms and pictures have a largest size", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-004", "threat": "Leaked passwords open customers' accounts", "routes": ["POST /sign-up", "POST /sign-in"], "decision": "Leaked passwords are refused, a code from an app is asked for as well, and each wrong try makes the next one wait longer", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-005", "threat": "A session is stolen or forged", "routes": ["POST /sign-in", "POST /sign-out"], "decision": "A random id in a cookie that scripts can't read, new at each sign-in, deleted at sign-out. The database has a keyed hash of it", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-013", "threat": "An uploaded file runs as a program", "routes": ["POST /pictures", "GET /pictures/[^/]{1,60}"], "decision": "The content decides the type. The file gets a new name in a store of its own, and the shop sends it as a picture and as nothing else", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-014", "threat": "The server is made to fetch an internal address", "routes": ["POST /pictures"], "decision": "The shop takes a file and never an address", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-010", "threat": "Data is copied through a broken application", "routes": ["GET /orders", "GET /orders/[0-9]{1,9}"], "decision": "The database account lasts five minutes and reads five tables. The network lets the shop call four machines", "by": "noor", "date": "2026-12-29"},
+    {"id": "T-WS-009", "threat": "The administration page is open to the internet", "routes": [], "decision": "It answers on a port of its own, in the administration zone, to people with a certificate", "by": "noor", "date": "2026-12-29"}
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "pattern": "SP-008",
+  "when": "2026-12-29",
+  "release": "1.11",
+  "passed": 80,
+  "checks": 80,
+  "complete": true,
+  "steps": [
+    {
+      "id": "think",
+      "step": "Model the threats",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the release that runs has a threat model that names every route",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each threat has a decision, a name and a date before the release",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a new page without an entry in the threat model fails the build",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "ship",
+      "step": "Release a tested build",
+      "tested": "in part",
+      "waits": "A scanner for the source. Four rules and fourteen tests stand in for it",
+      "checks": [
+        {
+          "test": "a library with a known flaw fails the build, which names it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the build refuses an order shown by its number alone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the build refuses a query built from text",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the build refuses a comment shown as it came",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the build refuses a sign-out that leaves the session",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the build refuses a price taken from the form",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a change whose build failed stays out, whoever approves it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the release that runs is signed, and has a parts list",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a release that the signer never made doesn't go live",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "bare",
+      "step": "Run on a hardened server",
+      "tested": "in part",
+      "waits": "A CIS Benchmark of a real server. The lab's are containers",
+      "checks": [
+        {
+          "test": "the edge runs without root, without rights and on a disk it can't change",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the shopfront runs without root, without rights and on a disk it can't change",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nothing listens but the shop's own ports",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the shop can't change its own code",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "when a part behind the shop fails, the visitor gets a number and no detail",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the answers don't say which versions run",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "arrive",
+      "step": "Send a request",
+      "tested": "in part",
+      "waits": "A web application firewall with the OWASP Core Rule Set",
+      "checks": [
+        {
+          "test": "TLS 1.1 is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a burst from one client gets an answer up to the limit, and 429 above it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "seconds later the same client is served again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a request for another name ends at the edge",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a request that is too large ends at the edge",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "pass",
+      "step": "Forward accepted requests",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "without a certificate the shop doesn't answer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a person's certificate from the same authority isn't enough",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "another machine in the DMZ doesn't reach the shop at all",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "going round the edge raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the administration page answers Mei, and nobody else",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "signin",
+      "step": "Verify the sign-in",
+      "tested": "in part",
+      "waits": "A passkey. The lab uses a password with a code from an app",
+      "checks": [
+        {
+          "test": "a password from a list of leaked ones is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a short one is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the right password without the code opens nothing",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "after a run of wrong tries the right password has to wait too",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "once the wait is over it works again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the database has no password, only a slow hash with a salt of its own",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "step": "Start a session",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "after signing out, the old cookie opens nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each sign-in gives a new random id of 256 bits",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the cookie is for this host alone, over TLS, and out of a script's reach",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the database keeps a keyed hash of the id, so a copy of it opens no session",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Check every request",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Kit asks for Lea's order and is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the answer is the same as for an order that nobody has",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "without a session nothing of a customer's opens, and an unknown path has no page",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a number out of its range is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a form on another site can't act for a customer",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "step": "Query the database",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "11 hostile texts in every input cause no database error and show no rows",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a character that the database can't store is refused before it gets there",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "sqlmap finds nothing in the search, and finds the hole in a copy of the shop that has one",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the shop's own account can't change a table, a price or an account",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each account ends after five minutes, and the connection is encrypted",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "upload",
+      "step": "Store uploads separately",
+      "tested": "in part",
+      "waits": "A malware scanner. The shop knows the test file by its text",
+      "checks": [
+        {
+          "test": "a script with a picture's name is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is a picture with a script tied on behind",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and a file with the test text that every malware scanner knows",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the store keeps it under a new name, on another machine, and as a file that can't be started",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "it goes out as a picture and nothing else",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody reaches the store but the shop",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the refusals raise an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "step": "Return the page",
+      "tested": "in part",
+      "waits": "A real browser that shows it runs nothing",
+      "checks": [
+        {
+          "test": "a script in a comment comes back as text",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the page's policy allows no script and no frame",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the nonce for the page's own style is new each time",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "what a visitor searched for comes back as text, in the heading and the title too",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "step": "Send logs and alerts",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a failed sign-in and a forbidden page both arrive within seconds",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "no event holds a password, a code, a cookie or the app's secret",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "five wrong tries for one customer raise an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Omar reads the events, and the shop that wrote them can't",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "attack",
+      "step": "Run a penetration test",
+      "tested": "in part",
+      "waits": "A yearly test by people. The lab runs the tools and writes a dated report",
+      "checks": [
+        {
+          "test": "ffuf finds no forgotten file or page",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nmap finds one open port",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a method the shop doesn't use is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the report has a date, the release and every test, and no flaw is open",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "step": "Fix serious flaws within hours",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "one question lists every program with a library, from the signed parts lists",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a rule at the edge closes the path within seconds",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the rest of the shop stays open",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the author's own approval doesn't put the fix live",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the fix goes through review, build, signature and approval, and is live within the hour",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild from a clean image",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the shop is gone and back, with the same release, and its signature was checked again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the data is from the moment that was asked for",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody is signed in after a rebuild",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Lea signs in again and finds the order",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "step": "Replace every exposed key",
+      "tested": "in part",
+      "waits": "The certificates of the edge and the shop",
+      "checks": [
+        {
+          "test": "every session ends",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a copied database account is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the shop goes on with new keys, and Lea can sign in",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Mei can replace a key and can't read one",
+          "pass": true,
+          "control": true
+        }
+      ]
+    }
+  ]
+}

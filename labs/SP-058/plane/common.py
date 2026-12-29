@@ -33,6 +33,11 @@ def fresh():
         yield
 
 
+def title(program, version):
+    """The name of the issue where people approve a release."""
+    return f"Release {version}" if program == "price-list" else f"Release {program} {version}"
+
+
 def person(certificate):
     """The name in the certificate that a caller showed."""
     names = [value for part in certificate.get("subject", ()) for key, value in part if key == "commonName"]

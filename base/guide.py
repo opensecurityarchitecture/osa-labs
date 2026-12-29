@@ -338,7 +338,7 @@ def page(folder):
         table(["Person", "Role", "Sign in", "What they can do"], [[CAST[p["who"]]["name"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),
         "## Ways in",
         "`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.",
-        table(["Way in", "Address", "What it is"], [[e["name"], f"`{fill(e['at'], generic)}`", e["about"]] for e in guide["entryPoints"]]),
+        table(["Way in", "Address", "What it is"], [[e["name"], "`{}`{}{}".format(*fill(e["at"], generic).partition(", ")), e["about"]] for e in guide["entryPoints"]]),   # `soc`, on the desks of …
         "## Try these first",
         table(["Run", "Expect"], [[f"`{t['run']}`", t["expect"]] for t in guide["try"]]),
     ]

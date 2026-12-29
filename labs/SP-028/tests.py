@@ -375,7 +375,7 @@ def deploys():
     code, why = production("/blocked", {"blocked": {}}, good)
     record(step, "the role that deploys can't change the policy", code == 403, why, works)
     same = run("docker", "exec", "osa-sp-028-production-1", "python", "-c", INSIDE + f"import hashlib; print(hashlib.sha256(me.send(CODE + 'api/packages/shop/generic/price-list/{version}/release.tar.gz')).hexdigest())")
-    signed = [r["sha256"] for r in map(json.loads, (LAB / "evidence/sp-058/signer.jsonl").read_text().splitlines()) if r["release"] == version]
+    signed = [r["sha256"] for r in map(json.loads, (LAB / "evidence/sp-058/signer.jsonl").read_text().splitlines()) if r["release"] == version and r["program"] == "price-list"]
     record("Store one unchangeable copy", "production fetches the same digest that the signer signed", signed == [same.splitlines()[-1]], (signed, same[-70:]))
     again = run("docker", "exec", "osa-sp-058-signer-1", "python", "-c", f"from common import *\ntry:\n    print(Caller('/run/id/svid.0.pem', '/run/id/svid.0.key').put(CODE + 'api/packages/shop/generic/price-list/{version}/release.tar.gz', b'other content'))\nexcept Refused as error:\n    print('refused', error.code)")
     record("Store one unchangeable copy", "the same version can't be published again with other content, even by the signer", "refused 409" in again, again, works)

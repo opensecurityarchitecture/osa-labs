@@ -73,7 +73,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## What is tested
 
-The last run was on 2026-12-28: 34 of 34 checks passed.
+The last run was on 2026-12-29: 34 of 34 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |

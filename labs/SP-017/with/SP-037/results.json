@@ -1,0 +1,43 @@
+{
+  "labs": "SP-017 with SP-037",
+  "when": "2026-12-29",
+  "passed": 6,
+  "checks": [
+    {
+      "step": "Single access route",
+      "test": "the broker reaches the server's administration port, and an administrator's own computer doesn't",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "Single access route",
+      "test": "the records name the broker as the one that connected",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "Single access route",
+      "test": "a connection through the broker raises no alarm about an administration port",
+      "pass": true,
+      "control": true
+    },
+    {
+      "step": "Single access route",
+      "test": "the broker reaches the servers that a rule names, and no others",
+      "pass": true,
+      "control": true
+    },
+    {
+      "step": "Single access route",
+      "test": "a zone that is cut off is closed to the broker as well",
+      "pass": true,
+      "control": null
+    },
+    {
+      "step": "Single access route",
+      "test": "after the release the broker reaches it again",
+      "pass": true,
+      "control": null
+    }
+  ]
+}

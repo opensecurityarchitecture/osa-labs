@@ -1,0 +1,2 @@
+SP-057 The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer
+SP-058 The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live

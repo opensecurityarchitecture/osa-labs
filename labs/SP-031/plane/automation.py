@@ -25,27 +25,38 @@ def findings(since):
         return json.load(got)["hits"]["hits"]
 
 
+def look_up(address, what, missing, otherwise):
+    """An alert never waits for its facts. What nobody could look up is named in the alert."""
+    try:
+        return program_call(address)
+    except (No, OSError) as error:
+        missing.append(f"{what}: {getattr(error, 'why', error)}"[:200])
+        return otherwise
+
+
 def enriched(found):
     """Everything that an analyst would look up first."""
+    missing = []
     rule, machine, text = found["wazuh"]["rule"], found.get("host", {}).get("hostname", "unknown"), found.get("message", "")
     about = INVENTORY.get(machine, {})
     accounts = {name: RIGHTS[name] for name in RIGHTS if re.search(rf"\b{name}\b", text)}
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    planned = [c for c in program_call(f"{CASES}/changes") if c["machine"] == machine and c["from"] <= now <= c["until"] and c["who"] in accounts]
-    linked = [a["id"] for a in program_call(f"{CONSOLE}/alerts") if a["machine"] == machine and a["machine"] != "monitoring"]
+    allowed = look_up(f"{ISOLATION}/allowed", "the signed list", missing, {"findings": {}, "planned work": {}})
+    expected = allowed.get("planned work", {})   # a planned change quietens the alerts of its own kind of work, and no other
+    planned = [c for c in look_up(f"{CASES}/changes", "planned changes", missing, []) if c["machine"] == machine and c["from"] <= now <= c["until"] and c["who"] in accounts and rule["title"] in expected.get(c["kind"], [])]
+    linked = [a["id"] for a in look_up(f"{CONSOLE}/alerts", "earlier alerts", missing, []) if a["machine"] == machine and a["machine"] != "monitoring"]
     return {"title": rule["title"], "level": rule.get("level", "medium"), "machine": machine, "message": text, "time": found["@timestamp"], "owner": about.get("owner"), "vital": about.get("vital"),
-            "kind": about.get("kind"), "open flaws": about.get("flaws", []), "accounts": accounts, "linked": linked[-5:], "planned": planned[0]["id"] if planned else None}
+            "kind": about.get("kind"), "open flaws": about.get("flaws", []), "accounts": accounts, "linked": linked[-5:], "planned": planned[0]["id"] if planned else None, "missing": missing}, allowed["findings"].get(rule["title"], [])
 
 
-def respond(alert):
+def respond(alert, orders):
     """The signed list says which finding may do what without a person."""
     done = []
-    orders = [] if alert["planned"] else program_call(f"{ISOLATION}/allowed")["findings"].get(alert["title"], [])
-    for order in orders:
+    for order in [] if alert["planned"] else orders:
         try:
             done.append({"order": order, "answer": program_call(f"{ISOLATION}/{order}", "POST", {"machine": alert["machine"], "why": alert["title"]})})
-        except No as no:
-            done.append({"order": order, "answer": f"refused: {no.why}"})
+        except (No, OSError) as error:
+            done.append({"order": order, "answer": f"refused: {getattr(error, 'why', error)}"})
     return done
 
 
@@ -54,8 +65,8 @@ def work(state):
         found = hit["_source"]
         if hit["_id"] in state["ids"]:
             continue
-        alert = enriched(found)
-        alert["actions"] = [] if alert["title"] == "Test event" else respond(alert)
+        alert, orders = enriched(found)
+        alert["actions"] = [] if alert["title"] == "Test event" else respond(alert, orders)
         program_call(f"{CONSOLE}/alerts", "POST", alert)
         state["ids"] = [*state["ids"], hit["_id"]][-3000:]
         keep(SEEN, state)
@@ -67,6 +78,6 @@ print("automation is ready", flush=True)
 while True:
     try:
         work(state)
-    except (OSError, No, KeyError, ValueError) as error:
+    except Exception as error:   # whatever one finding brings, the next round comes
         print("error:", type(error).__name__, str(error)[:200], flush=True)
     time.sleep(3)

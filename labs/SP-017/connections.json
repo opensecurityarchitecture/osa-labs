@@ -1,0 +1,8 @@
+[
+  {"from": "admin", "to": "code.osa.test", "port": 8443, "why": "Architects and network administrators propose and approve rules"},
+  {"from": "admin", "to": "flow-records.osa.test", "port": 8443, "why": "Architects and network administrators read the traffic"},
+  {"from": "admin", "to": "zone-firewall.osa.test", "port": 8445, "why": "The policy manager sends the approved rules"},
+  {"from": "security", "to": "zone-firewall.osa.test", "port": 8445, "why": "Security operations cuts a zone off, or loads the approved rules directly"},
+  {"from": "security", "to": "policy.osa.test", "port": 8443, "why": "Security operations reads the plan and the rules"},
+  {"from": "users", "to": "policy.osa.test", "port": 8443, "why": "An owner reads which rules end soon"}
+]

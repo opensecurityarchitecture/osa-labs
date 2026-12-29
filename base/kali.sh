@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Opens Kit's workstation: a shell, or one command. It reaches what the lab network opens to the outside, and nothing else: no internet and not this machine.
 #   kali.sh [command]          a shell, or one command
+#   kali.sh --at ZONE [...]    the same from inside: users, dmz, apps and so on. Kit has a machine there that nobody knows, and gets no rights with it
 #   kali.sh --desktop [off]    a desktop with a browser. Its screen is a file on this machine, and you reach it through your own SSH connection
 set -euo pipefail
-docker network inspect osa-outside >/dev/null 2>&1 || { echo "None of the labs that are up can be reached from outside yet. Try: ./lab up SP-059" >&2; exit 1; }
+export AT=outside; [ "${1:-}" != --at ] || { AT=${2:?Say which zone}; shift 2; }
+[ "$AT" = outside ] || docker network inspect "osa-$AT" >/dev/null 2>&1 || { echo "No zone called $AT is up. These are: $(docker network ls --filter label=osa.lab/zone --format '{{.Name}}' | sed 's/^osa-//' | sort | paste -sd' ')" >&2; exit 1; }
+[ "$AT" != outside ] || docker network inspect osa-outside >/dev/null 2>&1 || { echo "None of the labs that are up can be reached from outside yet. Try: ./lab up SP-059" >&2; exit 1; }
 made() { docker image inspect "$1" >/dev/null 2>&1 || echo "$2" >&2; docker build -q -t "$1" "${@:3}" >/dev/null 2>&1 || { echo "it couldn't be made. See why with: docker build ${*: -1}" >&2; exit 1; }; }   # quick when nothing changed
 made osa-kali:lab "making the workstation, about 200 MB the first time" "$ROOT/base/kali"
 mkdir -p "$LAB_HOME/kali"
-read -ra BOX <<<"${DESK_OPTIONS:---hostname outside}"
-BOX+=(--network osa-outside -u "$LAB_UID:$LAB_GID" -e HOME=/home/kit --cap-drop ALL --security-opt no-new-privileges:true
+read -ra BOX <<<"${DESK_OPTIONS:---hostname $AT}"
+BOX+=(--network "osa-$AT" -u "$LAB_UID:$LAB_GID" -e HOME=/home/kit --cap-drop ALL --security-opt no-new-privileges:true
   -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$LAB_HOME/kali:/home/kit" -w /home/kit)
 if [ "${1:-}" = --desktop ]; then
   docker rm -f osa-kali-desktop >/dev/null 2>&1 || true

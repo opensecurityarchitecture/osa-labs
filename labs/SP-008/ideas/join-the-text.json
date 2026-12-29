@@ -1,0 +1,11 @@
+{
+  "title": "Search with fewer lines",
+  "files": {
+    "shopfront.py": [
+      [
+        "\"SELECT name, price FROM product WHERE lower(name) LIKE '%' || lower(:words) || '%' ORDER BY name\", words=words)",
+        "f\"SELECT name, price FROM product WHERE lower(name) LIKE '%{words.lower()}%' ORDER BY name\")"
+      ]
+    ]
+  }
+}

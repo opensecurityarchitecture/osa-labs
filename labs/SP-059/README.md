@@ -128,7 +128,7 @@ How the defence can end:
 
 `./lab up SP-057 SP-059` puts both on one network. The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM.
 
-The last run was on 2026-12-28: 9 of 9 checks passed.
+The last run was on 2026-12-29: 9 of 9 checks passed.
 
 | What it shows | How |
 | --- | --- |
@@ -138,7 +138,7 @@ The last run was on 2026-12-28: 9 of 9 checks passed.
 
 ## What is tested
 
-The last run was on 2026-12-28: 37 of 37 checks passed.
+The last run was on 2026-12-29: 37 of 37 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |

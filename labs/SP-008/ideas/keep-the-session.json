@@ -1,0 +1,11 @@
+{
+  "title": "Sign out faster",
+  "files": {
+    "shopfront.py": [
+      [
+        "        self.house.run(\"DELETE FROM session WHERE id = :id\", id=self.key(request.cookie()))\n        return Answer(303, \"\", {\"Location\": \"/\", \"Set-Cookie\"",
+        "        return Answer(303, \"\", {\"Location\": \"/\", \"Set-Cookie\""
+      ]
+    ]
+  }
+}

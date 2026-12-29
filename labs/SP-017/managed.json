@@ -1,0 +1,15 @@
+{
+  "machines": [
+    "desktop-1.osa.test",
+    "desktop-2.osa.test",
+    "ledger.osa.test",
+    "ledger-db.osa.test",
+    "reports.osa.test",
+    "updates.osa.test",
+    "test-1.osa.test",
+    "test-2.osa.test"
+  ],
+  "no peers": [
+    "users"
+  ]
+}

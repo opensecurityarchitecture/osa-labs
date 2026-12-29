@@ -14,33 +14,39 @@ The command at each desk. It signs in with your own certificate.
     release contains greeting [1.4.0]   which releases have this component
     release flaws                       hold today's advisories against every release
     release block greeting 1.4.0 "why"  block a component, and list every install of it
+
+`release --of shopfront …` does the same for another program. contains, flaws and block look at every program.
 """
 
 import base64
 import json
+import os
 import re
 import sys
 import time
 import urllib.parse
 
-from common import API, CODE, Caller, Refused, plain
+from common import API, CODE, Caller, Refused, plain, title
 
 me = Caller("/me.pem", "/me-key.pem")
-REPO, RELEASES = "shop/price-list", CODE + "api/packages/shop/generic/price-list/"
-INTAKE, TILL = "https://intake.osa.test:8443/", "https://till.osa.test:8443/"
+PROGRAM = sys.argv.pop(2) if sys.argv[1:2] == ["--of"] and sys.argv[2:] else os.environ.get("PROGRAM", "price-list")   # a desk may name its own
+if sys.argv[1:2] == ["--of"]:
+    sys.argv.pop(1)
+REPO, INTAKE = f"shop/{PROGRAM}", "https://intake.osa.test:8443/"
+RUNS = os.environ.get("RUNS_AT", "https://till.osa.test:8443/")   # who checks a release and starts it. A desk for another program names its own
 
 
 def number(version):
     return [int(x) if x.isdigit() else 0 for x in version.split(".")]
 
 
-def versions():
-    return sorted({v for n, v in me.packages("shop") if n == "price-list"}, key=number)
+def versions(program=None):
+    return sorted({v for n, v in me.packages("shop") if n == (program or PROGRAM)}, key=number)
 
 
-def file(version, name):
+def file(version, name, program=None):
     try:
-        return me.send(f"{RELEASES}{version}/{name}")
+        return me.send(f"{CODE}api/packages/shop/generic/{program or PROGRAM}/{version}/{name}")
     except Refused as error:
         if error.code == 404:
             return None
@@ -64,11 +70,11 @@ def newest(version):
 
 
 def parts():
-    """Every signed release with the components in its parts list."""
-    for version in versions():
-        listed = file(version, "sbom.json")
+    """Every signed release of every program, with the components in its parts list."""
+    for program, version in sorted(set(me.packages("shop")), key=lambda x: (x[0], number(x[1]))):
+        listed = file(version, "sbom.json", program)
         if listed:
-            yield version, [(c["name"].lower().replace("_", "-"), c.get("version", "")) for c in json.loads(listed).get("components", []) if c.get("purl", "").startswith("pkg:pypi/")]
+            yield title(program, version).lower(), [(c["name"].lower().replace("_", "-"), c.get("version", "")) for c in json.loads(listed).get("components", []) if c.get("purl", "").startswith("pkg:pypi/")]
 
 
 def fetch(kind, name, version):
@@ -102,21 +108,28 @@ def review(which):
         which = waiting[0]["number"]
     pull = me.ask(f"{API}repos/{REPO}/pulls/{which}")
     me.ask(f"{API}repos/{REPO}/pulls/{which}/reviews", "POST", {"event": "APPROVED", "commit_id": pull["head"]["sha"], "body": ""})
-    for _ in range(40):  # the code server may still be looking for conflicts, and with SP-028's lab a gate has to answer first
+    for _ in range(180):  # the code server may still be looking for conflicts, and a build or a gate may have to answer first
         try:
             me.ask(f"{API}repos/{REPO}/pulls/{which}/merge", "POST", {"Do": "merge", "head_commit_id": pull["head"]["sha"]})
             break
         except Refused as error:
             if error.code != 405 or not re.search("try again|status check", error.text.lower()):
                 raise
+            failed = [s for s in me.ask(f"{API}repos/{REPO}/commits/{pull['head']['sha']}/status").get("statuses") or [] if s["status"] in ("failure", "error")]
+            if failed:
+                raise SystemExit(f"change {which} stays out: {failed[0]['context']} says {failed[0]['description'] or 'no'}") from None
             time.sleep(0.5)
+    else:
+        raise SystemExit(f"change {which} stays out: a check hasn't answered in 90 seconds")
     print(f"change {which} by {pull['user']['login']} is in: {pull['title']}. The build starts now")
 
 
 def wait():
     """Follows the last change on the main branch: its build, and then the signer."""
+    head = me.ask(f"{API}repos/{REPO}/git/refs/heads/main")   # right after a merge, the newest build can still be the one before
+    head = (head[0] if isinstance(head, list) else head)["object"]["sha"]
     for _ in range(90):
-        run = next(iter(me.ask(f"{API}repos/{REPO}/actions/runs?event=push&branch=main&limit=1")["workflow_runs"]), None)
+        run = next((r for r in me.ask(f"{API}repos/{REPO}/actions/runs?event=push&branch=main&limit=10")["workflow_runs"] if r["head_sha"] == head), None)
         if run and run["status"] == "completed":
             version = f"1.{run['run_number']}"
             if run["conclusion"] != "success":
@@ -130,29 +143,29 @@ def wait():
 
 def approve(version):
     version = newest(version)
-    commit, title = commit_of(version), f"Release {version}"
-    there = [i["number"] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50") if i["title"] == title]
-    issue = there[0] if there else me.ask(f"{API}repos/shop/releases/issues", "POST", {"title": title, "body": f"Built from commit {commit}"})["number"]
+    commit, name = commit_of(version), title(PROGRAM, version)
+    there = [i["number"] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50") if i["title"] == name]
+    issue = there[0] if there else me.ask(f"{API}repos/shop/releases/issues", "POST", {"title": name, "body": f"Built from commit {commit}"})["number"]
     me.ask(f"{API}repos/shop/releases/issues/{issue}/comments", "POST", {"body": f"approve {commit}"})
-    print(f"your approval of release {version} is written down. The till decides whether it counts")
+    print(f"your approval of release {version} is written down. Whoever runs it decides whether it counts")
 
 
 def run(version):
-    got = json.loads(me.send(TILL, "POST", newest(version).encode()))
+    got = json.loads(me.send(RUNS, "POST", newest(version).encode()))
     print(f"{got['answer']}: release {got['release']}" + (f", {got['why']}" if "why" in got else f", approved by {got['approved_by']}. It says: {got['says']}"))
 
 
 def listing():
     said = {i["title"]: [c["user"]["login"] for c in me.ask(f"{API}repos/shop/releases/issues/{i['number']}/comments")] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50")}
     for version in versions():
-        print(f"{version:<6} {'signed' if file(version, 'provenance.sig.json') else 'not signed':<11} approved by: {', '.join(said.get(f'Release {version}', [])) or 'nobody'}")
+        print(f"{version:<6} {'signed' if file(version, 'provenance.sig.json') else 'not signed':<11} approved by: {', '.join(said.get(title(PROGRAM, version), [])) or 'nobody'}")
 
 
 def contains(name, version=None):
     start, found, looked = time.time(), [], 0
     for release, listed in parts():
         looked += 1
-        found += [f"release {release} has {n} {v}" for n, v in listed if n == name and version in (None, v)]
+        found += [f"{release} has {n} {v}" for n, v in listed if n == name and version in (None, v)]
     print("\n".join(found) or f"no release has {name} {version or ''}".strip())
     print(f"{looked} parts lists read in {time.time() - start:.1f} s")
     return found

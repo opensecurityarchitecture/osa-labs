@@ -1,0 +1,11 @@
+{
+  "title": "Take 40 characters in a search",
+  "files": {
+    "shopfront.py": [
+      [
+        ".get(\"q\", \"\")[:60]",
+        ".get(\"q\", \"\")[:40]"
+      ]
+    ]
+  }
+}

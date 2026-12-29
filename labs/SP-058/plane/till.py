@@ -15,7 +15,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from common import API, CODE, Caller, Refused, fresh, person, plain
+from common import API, CODE, Caller, Refused, fresh, person, plain, title
 
 RULES = {"builder": "spiffe://osa.test/builder", "repository": "shop/price-list", "ref": "refs/heads/main"}
 LOG, STATE = Path("/evidence/till.jsonl"), Path("/state")
@@ -32,7 +32,7 @@ def statement(bundle):
 
 def checked(version):
     """Fetches a release and holds it against the rules. Returns its folder's content and who approved it."""
-    base = f"{CODE}api/packages/shop/generic/price-list/{version}/"
+    base = f"{CODE}api/packages/shop/generic/{RULES['repository'].split('/')[1]}/{version}/"
     folder = Path(tempfile.mkdtemp(dir="/tmp"))
     for file in ("release.tar.gz", "provenance.sig.json"):
         try:
@@ -60,7 +60,7 @@ def approval(version, commit):
     except Refused as error:
         raise No("the change behind it went in without a review") if error.code == 404 else error from None
     wrote = {pull["user"]["login"]} | {c["author"]["login"] for c in me.ask(f"{API}repos/{RULES['repository']}/pulls/{pull['number']}/commits") if c.get("author")}
-    said = [c["user"]["login"] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50") if i["title"] == f"Release {version}"
+    said = [c["user"]["login"] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50") if i["title"] == title(RULES["repository"].split("/")[1], version)
             for c in me.ask(f"{API}repos/shop/releases/issues/{i['number']}/comments") if c["body"].strip() == f"approve {commit}" and c["created_at"] == c["updated_at"]]
     others = [name for name in said if name not in wrote]
     if not others:

@@ -1,0 +1,15 @@
+{
+  "zone": "data",
+  "mode": "block",
+  "rules": [
+    {
+      "id": "ledger-to-its-database",
+      "owner": "ines",
+      "reason": "The front end reads and writes entries",
+      "from": "ledger",
+      "to": "ledger-db",
+      "port": 5432,
+      "ends": "+90 days"
+    }
+  ]
+}

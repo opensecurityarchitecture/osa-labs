@@ -1,0 +1,32 @@
+{
+  "title": "Network Zones and Segmentation",
+  "people": [
+    {"who": "noor", "desk": "zones", "may": "Propose and approve a rule, ask about a connection, and read the traffic"},
+    {"who": "nils", "desk": "zones", "may": "Propose and approve a rule, load the approved ones again, and go back to the ones before. Nils can't change a record"},
+    {"who": "omar", "desk": "zones", "may": "Read the traffic and its alerts, and cut a zone off at the firewall itself"},
+    {"who": "ines", "desk": "zones", "may": "Own the ledger, and hear when one of its rules ends"},
+    {"who": "ana", "desk": "zones", "may": "Use an office computer: open the ledger, install a signed package, and try what else answers"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "zones, on the desks of Noor, Nils, Omar and Ines", "how": "./lab as noor zones rules", "about": "The command `zones` signs in to the policy manager, the code server, the records and the firewall with that person's certificate"},
+    {"name": "The rules", "at": "https://code.osa.test:8443/network/rules", "how": "./lab as noor zones list", "about": "One file for each zone, beside the plan of the machines and their owners"},
+    {"name": "The ledger", "at": "https://ledger.osa.test:8443", "how": "./lab as ana ledger", "about": "The application that people open from the users' zone. It asks who they are"},
+    {"name": "The traffic", "at": "{lab}/sp-017/records/records.jsonl", "how": "tail -n 3 {lab}/sp-017/records/records.jsonl", "about": "Every connection that the firewall let through or refused, with both names"}
+  ],
+  "try": [
+    {"title": "Open the ledger, then its database", "run": "./lab as ana try ledger 8443; ./lab as ana try ledger-db 5432", "sees": "dropped on the way to ledger-db", "expect": "The ledger opens. Its database doesn't answer, because no rule leads there from a user's device"},
+    {"title": "The same over IPv6", "run": "./lab as ana try ledger 8443 6; ./lab as ana try ledger-db 5432 6", "sees": "dropped on the way to ledger-db", "expect": "The same two answers. A rule set that forgets IPv6 leaves a second way in"},
+    {"title": "Knock on your neighbour's door", "run": "./lab as ana try desktop-1 445", "sees": "dropped on the way to desktop-1", "expect": "Two computers in the users' zone don't reach each other"},
+    {"title": "Ask for a rule without an end", "run": "./lab as nils zones rule propose no-end-date; sleep 8; ./lab as noor zones rule list", "sees": "no end date", "expect": "The policy manager says on the pull request what is missing, and the merge stays shut"},
+    {"title": "Look from everywhere", "run": "./lab reach", "sees": "The network is what the register says", "expect": "An unknown machine stands in each zone and tries every port. What it finds open is what the rules say"},
+    {"title": "Cut a zone off", "run": "./lab as omar zones isolate old an exercise; ./lab as omar zones release old", "sees": "what works again", "expect": "Under a second, and a list of what stops. Open sessions end too"},
+    {"title": "Read the traffic", "run": "./lab as omar zones flows refused", "sees": "\"answer\": \"refused\"", "expect": "Who tried what, with the names of both machines"},
+    {"title": "See what needs attention", "run": "./lab as omar zones alerts", "sees": "\"title\"", "expect": "A server that tried a door it has no rule for, an administration port tried from outside the gateway, and two servers that connect for the first time"}
+  ],
+  "notes": [
+    "A day in the lab is ten seconds, so an owner hears 70 seconds before a rule ends. End dates are real times.",
+    "The firewall of the lab network does the work for every lab. SP-017's rules decide about SP-017's eight machines alone, so an exercise here cuts no other lab off. Until the first approved rules are loaded, those machines reach nothing.",
+    "To take a rule all the way: `./lab as nils zones rule propose reports-to-ledger` gives a number, Noor approves it with `zones rule approve N`, and Nils merges it with `zones rule merge N`. Seconds later `./lab as omar zones flows allowed` can show the connection. `./lab as nils zones rollback why` takes the rule away and opens the pull request that says so in the repository.",
+    "The shared zone only logs at first, as the pattern advises for a new zone. Its log-only mode ends after 30 days. Propose a change to its mode to make it block."
+  ]
+}

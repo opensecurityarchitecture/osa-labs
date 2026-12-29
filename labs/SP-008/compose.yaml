@@ -1,0 +1,75 @@
+# SP-008 Public Web Server: an edge in the DMZ, a shop behind it that runs signed releases alone, and a database, a picture store and an event store of its own.
+name: osa-sp-008
+x-safe: &safe
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+x-ca: &ca {type: bind, source: "${LAB_HOME}/sp-008/lab/ca.pem", target: /lab/ca.pem, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+x-store: &store
+  <<: *safe
+  image: osa-shop:lab
+  command: [python, -Bu, /store.py]
+  tmpfs: ["/tmp:mode=1777"]
+services:
+  edge:
+    <<: *safe
+    image: "${LAB_NGINX}"
+    entrypoint: [sh, /edge/start.sh]
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: [*ca, *hosts, "./edge:/edge:ro", "${LAB_HOME}/sp-008/keys/edge:/keys:ro", "${LAB_HOME}/sp-008/rules:/rules:ro", "${LAB_HOME}/evidence/sp-008/edge:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.50"}}
+  shopfront:
+    <<: *safe
+    image: osa-shopfront:lab
+    labels: {osa.lab/service: shopfront}
+    tmpfs: ["/tmp:mode=1777,noexec", "/run/id:uid=${LAB_UID},mode=0700"]
+    volumes: [*ca, *hosts, *identity, "${LAB_HOME}/sp-008/release:/release:ro", "${LAB_HOME}/sp-008/keys/shopfront:/keys:ro"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.120"}}
+  deployer:
+    <<: *safe
+    image: osa-shop:lab
+    command: [python, -Bu, /deploy.py]
+    labels: {osa.lab/service: deployer}
+    tmpfs: ["/tmp:mode=1777,exec", "/run/id:uid=${LAB_UID},mode=0700"]
+    volumes: [*ca, *hosts, *identity, "${LAB_HOME}/sp-008/release:/release", "${LAB_HOME}/sp-008/keys/deployer:/keys:ro", "${LAB_HOME}/sp-058/release.pub:/lab/release.pub:ro", "${LAB_HOME}/evidence/sp-008:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.121"}}
+  store-db:
+    image: "${LAB_POSTGRES}"
+    restart: unless-stopped
+    entrypoint: [sh, /lab/start.sh]
+    environment: {POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/run/tls:mode=0755"]
+    volumes: ["shop:/var/lib/postgresql", "./database:/lab:ro", "./database/shop.sh:/docker-entrypoint-initdb.d/shop.sh:ro", "./seed/shopfront/schema.sql:/schema.sql:ro", "${LAB_HOME}/sp-008/keys/store-db:/keys:ro", *hosts]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.40"}}
+  pictures:
+    <<: *store
+    environment: {KIND: pictures}
+    volumes: ["${LAB_HOME}/sp-008/lab:/lab:ro", *hosts, "${LAB_HOME}/sp-008/keys/pictures:/keys:ro", "${LAB_HOME}/sp-008/pictures:/pictures"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.41"}}
+  site-events:
+    <<: *store
+    environment: {KIND: events}
+    volumes: ["${LAB_HOME}/sp-008/lab:/lab:ro", *hosts, "${LAB_HOME}/sp-008/keys/site-events:/keys:ro", "${LAB_HOME}/evidence/sp-008/events:/evidence"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.70"}}
+  backup:
+    <<: *safe
+    image: "${LAB_POSTGRES}"
+    entrypoint: [sh, /lab/backup.sh]
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: ["./database/backup.sh:/lab/backup.sh:ro", *ca, *hosts, "${LAB_HOME}/sp-008/keys/backup:/keys:ro", "${LAB_HOME}/sp-008/backups:/backups"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.20"}}
+volumes:
+  shop:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  dmz: {name: osa-dmz, external: true}
+  apps: {name: osa-apps, external: true}
+  data: {name: osa-data, external: true}
+  security: {name: osa-security, external: true}
+  recovery: {name: osa-recovery, external: true}

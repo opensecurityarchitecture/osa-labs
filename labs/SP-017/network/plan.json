@@ -1,0 +1,24 @@
+{
+  "gateway": "broker",
+  "machines": {
+    "desktop-1": {"zone": "users", "owner": "ana", "does": "An office computer", "harm": "One person can't work"},
+    "desktop-2": {"zone": "users", "owner": "hana", "does": "An office computer", "harm": "One person can't work"},
+    "ledger": {"zone": "apps", "owner": "ines", "does": "The ledger's front end", "harm": "Nobody can post an entry"},
+    "ledger-db": {"zone": "data", "owner": "ines", "does": "The ledger's database", "harm": "Wrong figures, or figures in the wrong hands"},
+    "reports": {"zone": "data", "owner": "paul", "does": "Makes the monthly reports", "harm": "The reports are late"},
+    "updates": {"zone": "shared", "owner": "mei", "does": "Hands out signed packages", "harm": "Machines miss their fixes"},
+    "test-1": {"zone": "build", "owner": "noor", "does": "A test machine, with no passwords on it", "harm": "None"},
+    "test-2": {"zone": "old", "owner": "noor", "does": "A test machine, with no passwords on it", "harm": "None"},
+    "flow-records": {"zone": "security", "owner": "omar", "does": "Keeps the records of the traffic", "harm": "Nobody sees an attack on the network", "managed": false},
+    "policy": {"zone": "admin", "owner": "nils", "does": "The policy manager", "harm": "Whoever changes it can open every zone", "managed": false},
+    "broker": {"zone": "admin", "owner": "mei", "does": "The gateway for administration, which SP-037's lab builds", "harm": "Whoever takes it over reaches every server", "managed": false}
+  },
+  "never": [
+    {"from": "users", "to": "data", "why": "a user's device goes through an application"},
+    {"from": "users", "to": "admin", "why": "administration has computers of its own"},
+    {"from": "outside", "to": "data", "why": "what the internet reaches stands in the DMZ"},
+    {"from": "outside", "to": "admin", "why": "what the internet reaches stands in the DMZ"},
+    {"from": "outside", "to": "apps", "why": "what the internet reaches stands in the DMZ"},
+    {"from": "shared", "to": "users", "why": "a shared service never calls the machines that use it"}
+  ]
+}

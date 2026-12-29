@@ -1,0 +1,25 @@
+{
+  "zone": "shared",
+  "mode": "log",
+  "log until": "+30 days",
+  "rules": [
+    {
+      "id": "updates-for-users",
+      "owner": "mei",
+      "reason": "Office computers fetch signed packages",
+      "from": "users",
+      "to": "updates",
+      "port": 8443,
+      "ends": "+90 days"
+    },
+    {
+      "id": "updates-for-the-ledger",
+      "owner": "mei",
+      "reason": "The ledger's server fetches signed packages",
+      "from": "ledger",
+      "to": "updates",
+      "port": 8443,
+      "ends": "+90 days"
+    }
+  ]
+}

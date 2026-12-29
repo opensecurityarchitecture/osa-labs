@@ -1,0 +1,15 @@
+{
+  "title": "Let the reports read the ledger",
+  "zone": "apps",
+  "add": [
+    {
+      "id": "reports-to-the-ledger",
+      "owner": "paul",
+      "reason": "The reports read the month's entries",
+      "from": "reports",
+      "to": "ledger",
+      "port": 8443,
+      "ends": "+90 days"
+    }
+  ]
+}

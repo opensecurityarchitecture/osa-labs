@@ -1,0 +1,14 @@
+[
+  {"from": "outside", "to": "store.osa.test", "port": 8443, "why": "Customers use the shop"},
+  {"from": "dmz", "to": "shopfront.osa.test", "port": 8443, "why": "The edge forwards what it accepted", "host": "store.osa.test"},
+  {"from": "admin", "to": "shopfront.osa.test", "port": 8444, "why": "The administrator sees which release runs"},
+  {"from": "apps", "to": "store-db.osa.test", "port": 5432, "why": "The shop reads and writes its orders", "host": "shopfront.osa.test"},
+  {"from": "apps", "to": "pictures.osa.test", "port": 8443, "why": "The shop keeps customers' pictures apart from itself", "host": "shopfront.osa.test"},
+  {"from": "apps", "to": "site-events.osa.test", "port": 8443, "why": "The shop reports sign-ins, refusals and errors", "host": "shopfront.osa.test"},
+  {"from": "apps", "to": "keys.osa.test", "port": 8200, "why": "The shop fetches its database account and the secret for its sessions", "host": "shopfront.osa.test"},
+  {"from": "shared", "to": "store-db.osa.test", "port": 5432, "why": "The key service makes and removes database accounts", "host": "keys.osa.test"},
+  {"from": "apps", "to": "code.osa.test", "port": 8443, "why": "The deployer fetches a release with its signature and its approval", "host": "deployer.osa.test"},
+  {"from": "users", "to": "deployer.osa.test", "port": 8443, "why": "Developers ask for a release to go live"},
+  {"from": "admin", "to": "deployer.osa.test", "port": 8443, "why": "The administrator puts a release live again after a rebuild"},
+  {"from": "recovery", "to": "store-db.osa.test", "port": 5432, "why": "The backup reads the database", "host": "backup.osa.test"}
+]

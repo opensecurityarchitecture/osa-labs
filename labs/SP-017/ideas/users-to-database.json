@@ -1,0 +1,15 @@
+{
+  "title": "Let a spreadsheet read the database",
+  "zone": "data",
+  "add": [
+    {
+      "id": "spreadsheet-to-database",
+      "owner": "ana",
+      "reason": "My spreadsheet reads the figures itself",
+      "from": "users",
+      "to": "ledger-db",
+      "port": 5432,
+      "ends": "+90 days"
+    }
+  ]
+}

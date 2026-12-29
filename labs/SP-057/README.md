@@ -23,7 +23,9 @@ These labs require this one. `./lab up` starts it for them:
 
 | Lab | Interface | What it does there |
 | --- | --- | --- |
+| [SP-008 Public Web Server](../SP-008/) | SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
 | [SP-010 Identity Management](../SP-010/) | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
+| [SP-017 Network Zones and Segmentation](../SP-017/) | SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
 | [SP-028 Secure DevOps Pipeline](../SP-028/) | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
 | [SP-031 Security Monitoring and Response](../SP-031/) | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
 | [SP-037 Privileged User Management](../SP-037/) | `keys.osa.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
@@ -83,7 +85,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## What is tested
 
-The last run was on 2026-12-28: 30 of 30 checks passed.
+The last run was on 2026-12-29: 30 of 30 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |

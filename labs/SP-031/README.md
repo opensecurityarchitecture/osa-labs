@@ -44,7 +44,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The desk | `soc, on the desks of the monitoring team` | The command `soc` signs in to the alert queue, the isolation controls, the cases and the archive, with a certificate that the company's sign-in knows nothing about |
+| The desk | `soc`, on the desks of the monitoring team | The command `soc` signs in to the alert queue, the isolation controls, the cases and the archive, with a certificate that the company's sign-in knows nothing about |
 | The detection engine | `https://localhost:8443` | Wazuh's own dashboard. Its rules come from the repository |
 | Every record | `~/.osa-labs/evidence/sp-031/events.jsonl` | What the machines sent, each with its own time and the time it arrived |
 | Orders and pages | `~/.osa-labs/evidence/sp-031/` | What the isolation controls were asked and what they answered, and who was called |
@@ -55,7 +55,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | --- | --- |
 | `./lab as omar soc sources` | Three sources, each with an owner and a time of a few seconds ago |
 | `./lab as mei ssh billing.osa.test doas usermod -aG wheel nobody; for i in $(seq 45); do ./lab as omar soc alerts \| grep 'Administrator rights' && break; sleep 3; done; ./lab as mei ssh billing.osa.test doas gpasswd -d nobody wheel` | One alert, about a minute later. `soc alert` with its number shows who did it, whose machine it is, and what that person may do |
-| `./lab as mei soc change billing 5 a new administrator` | A planned change. The same command within five minutes gives an alert that closes itself, and calls nobody |
+| `./lab as mei soc change billing 5 accounts a new administrator` | A planned change to the accounts. The same command within five minutes gives an alert that closes itself, and calls nobody. Anything else that Mei does there still calls Omar |
 | `./lab as mei soc --company alerts` | A refusal, and an alert that names Mei |
 | `./lab as omar soc rule edit password-file` | A refusal, and an alert. Rules change in the repository |
 | `./lab as omar soc isolate billing` | A refusal that names the owner to call |
@@ -102,7 +102,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## What is tested
 
-The last run was on 2026-12-29: 51 of 51 checks passed.
+The last run was on 2026-12-29: 55 of 55 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |
