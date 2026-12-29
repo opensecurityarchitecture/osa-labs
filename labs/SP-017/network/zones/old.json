@@ -1,0 +1,15 @@
+{
+  "zone": "old",
+  "mode": "block",
+  "rules": [
+    {
+      "id": "test-path",
+      "owner": "noor",
+      "reason": "The path that shows the weekly test itself works",
+      "from": "test-1",
+      "to": "test-2",
+      "port": 445,
+      "ends": "+90 days"
+    }
+  ]
+}

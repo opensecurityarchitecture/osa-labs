@@ -1,0 +1,11 @@
+{
+  "title": "Show an order by its number",
+  "files": {
+    "shopfront.py": [
+      [
+        "WHERE id = :id AND customer = :me\", id=ident, me=request.customer[\"id\"])\n        if not found:",
+        "WHERE id = :id\", id=ident)\n        if not found:"
+      ]
+    ]
+  }
+}

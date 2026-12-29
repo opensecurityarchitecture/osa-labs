@@ -1,0 +1,36 @@
+{
+  "title": "Public Web Server",
+  "people": [
+    {"who": "lea", "desk": "shop", "may": "Use the shop from outside: join, sign in, buy, comment and send a picture"},
+    {"who": "kit", "desk": "shop", "may": "Test the shop from outside, as another customer and with the tools of the Kali workstation"},
+    {"who": "ana", "desk": "shop", "may": "Propose a change to the shop, and ask for a release to go live"},
+    {"who": "ravi", "desk": "shop", "may": "Review Ana's changes, and approve a release"},
+    {"who": "noor", "desk": "shop", "may": "Own the threat model, and read what a build found"},
+    {"who": "mei", "desk": "shop", "may": "Run the shop: turn a path away at the edge, replace every key, and put a release live. Mei can't read a key"},
+    {"who": "omar", "desk": "shop", "may": "Read what the shop reports, and ask which programs have a component"}
+  ],
+  "entryPoints": [
+    {"name": "The shop", "at": "https://store.osa.test:8443", "how": "./lab as lea visit", "about": "`visit` is a customer's browser for a terminal. It keeps the cookie and the authenticator app. From the Kali workstation, `curl` reaches the same address"},
+    {"name": "The desk", "at": "site, on the desks of the people who run the shop", "how": "./lab as mei site status", "about": "The command `site` runs the shop. On the same desks, `release` takes a change to a signed release"},
+    {"name": "The code", "at": "https://code.osa.test:8443/shop/shopfront", "how": "./lab as noor site threats", "about": "One Python file, its tests, its checks and its threat model"},
+    {"name": "The events", "at": "{lab}/evidence/sp-008/events/events.jsonl", "how": "tail -n 3 {lab}/evidence/sp-008/events/events.jsonl", "about": "Each sign-in, refusal and error that the shop reported"},
+    {"name": "The edge's log", "at": "{lab}/evidence/sp-008/edge/edge.jsonl", "how": "tail -n 3 {lab}/evidence/sp-008/edge/edge.jsonl", "about": "Each request, with its answer and the rule that turned it away"}
+  ],
+  "try": [
+    {"title": "Become a customer", "run": "./lab as lea visit join lea$RANDOM", "sees": "Your orders", "expect": "The shop gives you a secret for an authenticator app, and `visit` signs in with the password and the app's code"},
+    {"title": "Buy something", "run": "./lab as lea visit buy 1 2", "sees": "2 tea 4.80", "expect": "The order, with the price from the shop"},
+    {"title": "Look for somebody else's order", "run": "./lab as kit visit join kit$RANDOM; ./lab as kit visit order 1; ./lab as kit visit order 999999", "sees": "There's no such order", "expect": "The same answer for an order of Lea's and for one that nobody has"},
+    {"title": "Leave a script in a comment", "run": "./lab as lea visit say '<script>alert(1)</script>'", "sees": "<script>alert(1)</script>", "expect": "The front page shows the tag as text. In the page's source it is `&lt;script&gt;`"},
+    {"title": "Search with an attacker's tool", "run": "./lab kali sqlmap -u 'https://store.osa.test:8443/search?q=tea' --batch --delay 0.1 --level 1 --technique BE", "sees": "do not appear to be injectable", "expect": "About a minute of tries, and nothing found"},
+    {"title": "Propose a change with a flaw in it", "run": "./lab as ana site propose trust-the-number; sleep 5; ./lab as ana site build", "sees": "test_nobody_reads_another_customers_order", "expect": "The build fails and names the test. `site ideas` lists seven more changes, and one of them is good"},
+    {"title": "Ask for a review of it all the same", "run": "./lab as ravi release review last", "sees": "stays out", "expect": "Ravi approves, and the change still can't go in"},
+    {"title": "Turn a path away at the edge", "run": "./lab as mei site block '^/search' 'a flaw in the search'; sleep 3; ./lab as lea visit search tea; ./lab as mei site open 1", "sees": "403", "expect": "The search is closed within seconds, without a new release, and `site open` opens it again"},
+    {"title": "Replace every key", "run": "./lab as mei site rotate; sleep 7; ./lab as lea visit orders", "sees": "Sign in first", "expect": "Lea's session is over. The shop fetched a new database account by itself"},
+    {"title": "Read what the shop reported", "run": "./lab as omar site events denied", "sees": "access denied", "expect": "Kit's tries, with the name and the address. No event holds a password or a code"}
+  ],
+  "notes": [
+    "The shop keeps no lasting password. The key service gives it a database account that ends after five minutes, and the secret behind the sessions. Mei can replace both and read neither.",
+    "To take the good change all the way: `./lab as ana site propose shorter-search`, `./lab as ravi release review last`, `./lab as ana release wait`, `./lab as ravi release approve last`, `./lab as ana release run last`. It takes about a minute. Propose it again, and the change takes the idea out.",
+    "The backup copies the database every 15 seconds and leaves the sessions out. `./lab rebuild SP-008` throws the shop and its database away, puts the signed release back and restores the last copy. Give it a time to go back further."
+  ]
+}

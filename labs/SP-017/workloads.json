@@ -1,0 +1,7 @@
+{
+  "policy": {"owner": "nils", "purpose": "Checks each change to the rules, signs what is approved and sends it to the firewall", "environment": "lab", "image": "osa-zones:lab"},
+  "zone-firewall": {"owner": "nils", "purpose": "Loads the approved rules and records the traffic", "environment": "lab", "image": "osa-zones:lab"},
+  "flow-records": {"owner": "omar", "purpose": "Keeps the records of the traffic", "environment": "lab", "image": "osa-zones:lab"},
+  "ledger": {"owner": "ines", "purpose": "The front end shows the database who it is", "environment": "lab", "image": "osa-zones:lab"},
+  "ledger-db-guard": {"owner": "ines", "purpose": "The database's own firewall reports whom it turned away", "environment": "lab", "image": "osa-zones:lab"}
+}

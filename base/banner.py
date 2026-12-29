@@ -25,7 +25,8 @@ MARK = ["⠀⠀⣠⣶⡾⠿⠿⢷⣶⣄⠀⠀",
 def main(lab="", who=""):
     colour = (sys.stderr.isatty() or "FORCE_COLOR" in os.environ) and "NO_COLOR" not in os.environ
     blue, bold, off = ("\033[38;5;38m", "\033[1m", "\033[0m") if colour else ("", "", "")
-    may = "From here you reach what the labs open to the outside, and nothing else" if who == "kit" else ""
+    at = os.environ.get("AT", "outside")
+    may = "" if who != "kit" else "From here you reach what the labs open to the outside, and nothing else" if at == "outside" else f"You have a machine in the {at} zone that nobody knows, and no rights with it"
     if lab:
         guide = json.loads((ROOT / "labs" / lab / "guide.json").read_text())
         title, link = f"{lab} {guide['title']}", f"{SITE}/patterns/{lab.lower()}/"

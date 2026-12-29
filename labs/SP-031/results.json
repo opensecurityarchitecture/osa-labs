@@ -6,8 +6,8 @@
   "versity s3 gateway": "1.12.0",
   "gitea": "28.5.0",
   "spire": "1.17.0",
-  "passed": 51,
-  "checks": 51,
+  "passed": 55,
+  "checks": 55,
   "complete": true,
   "steps": [
     {
@@ -43,6 +43,16 @@
           "test": "a list that somebody changed afterwards lets nothing happen by itself",
           "pass": true,
           "control": true
+        },
+        {
+          "test": "alerts still come while the list is broken, and say what nobody could look up",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and the broken list is an alert itself",
+          "pass": true,
+          "control": null
         }
       ]
     },
@@ -209,6 +219,16 @@
           "test": "the same with a ticket closes itself and calls nobody",
           "pass": true,
           "control": true
+        },
+        {
+          "test": "a ticket for the accounts doesn't cover reading the password file",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a planned change that nobody could read is turned away, and the alerts go on",
+          "pass": true,
+          "control": true
         }
       ]
     },
@@ -277,7 +297,7 @@
         {
           "test": "a harmless attack test: the state is saved first, and then the laptop is cut off",
           "pass": true,
-          "control": null
+          "control": true
         },
         {
           "test": "the saved lists have the processes, the open connections and who was signed in",

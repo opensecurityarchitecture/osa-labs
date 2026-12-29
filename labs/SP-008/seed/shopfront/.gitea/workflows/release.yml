@@ -1,0 +1,29 @@
+# Every change is checked, tested and packed on a clean machine, and a change can't be merged before this passes. The build signs nothing and publishes
+# nothing. It hands its result in, and a separate service signs and publishes it.
+name: release
+on: {push: {branches: [main]}, pull_request: {}}
+jobs:
+  build:
+    runs-on: clean
+    env: {TOKEN: "${{ github.token }}", SHA: "${{ github.event.pull_request.head.sha || github.sha }}"}
+    steps:
+      - name: Get the source, and today's advisories
+        run: |
+          git clone -q "https://x:$TOKEN@code.osa.test:8444/shop/shopfront.git" . && git checkout -q "$SHA"
+          curl -sSf -o advisories.json "https://x:$TOKEN@code.osa.test:8444/api/packages/approved/generic/advisories/today/advisories.json"
+      - name: Check the source, the threat model and the components
+        run: |
+          python -B check.py advisories.json
+      - name: Install the components that the lock file names, each held against its checksum
+        run: |
+          pip install --quiet --target out --no-deps --require-hashes --only-binary :all: --index-url "https://x:$TOKEN@code.osa.test:8444/api/packages/approved/pypi/simple" -r requirements.lock
+      - name: Test who may see what, and what hostile input does
+        run: |
+          mkdir -p out && cp shopfront.py schema.sql threat-model.json out/ && PYTHONPATH=out python -B tests.py
+      - name: Pack
+        run: |
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --exclude=__pycache__ -C out -czf release.tar.gz .
+      - name: Hand it in
+        if: github.event_name == 'push'
+        run: |
+          hand-in release.tar.gz

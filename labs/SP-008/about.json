@@ -1,0 +1,5 @@
+{
+  "builds": "A shop with sign-in, orders, comments and pictures. An edge in the DMZ takes the requests, and the shop behind it answers nothing else. Each release is checked, tested, signed and approved before it goes live, and the build refuses seven changes with a flaw in them.",
+  "software": ["nginx", "PostgreSQL", "OpenBao", "SPIRE", "Gitea", "cosign", "Trivy"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "7 GB", "download": "550 MB"}
+}

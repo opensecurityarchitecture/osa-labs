@@ -1,6 +1,6 @@
 {
   "pattern": "SP-037",
-  "when": "2026-12-28",
+  "when": "2026-12-29",
   "openssh": "No user exists for uid 10001",
   "openbao": "2.7.4",
   "spire": "1.17.0",

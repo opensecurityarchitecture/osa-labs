@@ -1,0 +1,11 @@
+{
+  "title": "Let customers use bold in a comment",
+  "files": {
+    "shopfront.py": [
+      [
+        "<li>{html.escape(str(line))}</li>",
+        "<li>{line}</li>"
+      ]
+    ]
+  }
+}

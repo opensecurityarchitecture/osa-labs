@@ -1,0 +1,11 @@
+{
+  "title": "Let the page work out the total",
+  "files": {
+    "shopfront.py": [
+      [
+        "what=f\"{many} {name}\", total=many * int(price))",
+        "what=f\"{many} {name}\", total=int(form.get(\"total\", many * int(price))))"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-017 Network Zones and Segmentation
+
+A policy manager for the lab's firewall. The rules are text in a repository, and go live after a check and a second person's approval. Eight machines in seven zones show what a rule lets through, over IPv4 and IPv6, and what it stops.
+
+It builds [SP-017 Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) with nftables, Gitea, SPIRE and PostgreSQL.
+
+## Start
+
+You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first download is about 550 MB.
+
+```
+./lab install SP-017
+./lab up SP-017
+./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab test
+./lab down
+```
+
+## Requires
+
+`./lab up SP-017` starts SP-057 and SP-058 first, and `./lab test` runs the checks of all. `./lab test SP-017` runs this lab's alone.
+
+| Lab | Interface | What it does there |
+| --- | --- | --- |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
+
+## People
+
+The people are made up. Sign in as one of them to see the lab with their rights.
+
+| Person | Role | Sign in | What they can do |
+| --- | --- | --- | --- |
+| Noor | Security Architect | `./lab as noor` | Propose and approve a rule, ask about a connection, and read the traffic |
+| Nils | Network Administrator | `./lab as nils` | Propose and approve a rule, load the approved ones again, and go back to the ones before. Nils can't change a record |
+| Omar | Security Operations | `./lab as omar` | Read the traffic and its alerts, and cut a zone off at the firewall itself |
+| Ines | Service Owner | `./lab as ines` | Own the ledger, and hear when one of its rules ends |
+| Ana | Developer | `./lab as ana` | Use an office computer: open the ledger, install a signed package, and try what else answers |
+
+## Ways in
+
+`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+
+| Way in | Address | What it is |
+| --- | --- | --- |
+| The desk | `zones`, on the desks of Noor, Nils, Omar and Ines | The command `zones` signs in to the policy manager, the code server, the records and the firewall with that person's certificate |
+| The rules | `https://code.osa.test:8443/network/rules` | One file for each zone, beside the plan of the machines and their owners |
+| The ledger | `https://ledger.osa.test:8443` | The application that people open from the users' zone. It asks who they are |
+| The traffic | `~/.osa-labs/sp-017/records/records.jsonl` | Every connection that the firewall let through or refused, with both names |
+
+## Try these first
+
+| Run | Expect |
+| --- | --- |
+| `./lab as ana try ledger 8443; ./lab as ana try ledger-db 5432` | The ledger opens. Its database doesn't answer, because no rule leads there from a user's device |
+| `./lab as ana try ledger 8443 6; ./lab as ana try ledger-db 5432 6` | The same two answers. A rule set that forgets IPv6 leaves a second way in |
+| `./lab as ana try desktop-1 445` | Two computers in the users' zone don't reach each other |
+| `./lab as nils zones rule propose no-end-date; sleep 8; ./lab as noor zones rule list` | The policy manager says on the pull request what is missing, and the merge stays shut |
+| `./lab reach` | An unknown machine stands in each zone and tries every port. What it finds open is what the rules say |
+| `./lab as omar zones isolate old an exercise; ./lab as omar zones release old` | Under a second, and a list of what stops. Open sessions end too |
+| `./lab as omar zones flows refused` | Who tried what, with the names of both machines |
+| `./lab as omar zones alerts` | A server that tried a door it has no rule for, an administration port tried from outside the gateway, and two servers that connect for the first time |
+
+## The network
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+
+| From | To | Port | Why |
+| --- | --- | --- | --- |
+| Administration | `code.osa.test` | 8443 | Architects and network administrators propose and approve rules |
+| Administration | `flow-records.osa.test` | 8443 | Architects and network administrators read the traffic |
+| Administration | `zone-firewall.osa.test` | 8445 | The policy manager sends the approved rules |
+| Security | `zone-firewall.osa.test` | 8445 | Security operations cuts a zone off, or loads the approved rules directly |
+| Security | `policy.osa.test` | 8443 | Security operations reads the plan and the rules |
+| Users | `policy.osa.test` | 8443 | An owner reads which rules end soon |
+
+## Together with SP-037
+
+`./lab up SP-037 SP-017` puts both on one network. SP-037's broker becomes the one way to a server's administration port. SP-017's rule for that port names the broker, so the firewall turns away an administrator's own computer and every other machine in the administration zone.
+
+The last run was on 2026-12-29: 6 of 6 checks passed.
+
+| What it shows | How |
+| --- | --- |
+| Single access route | The broker reaches the server's administration port, and an administrator's own computer doesn't. The records name the broker as the one that connected. A connection through the broker raises no alarm about an administration port. The broker reaches the servers that a rule names, and no others. A zone that is cut off is closed to the broker as well. After the release the broker reaches it again |
+
+## What is tested
+
+The last run was on 2026-12-29: 52 of 52 checks passed.
+
+| Step of the pattern | Tested | Still to test |
+| --- | --- | --- |
+| List what each system needs | in part | 60 days of records with a month-end. The lab has minutes |
+| Group systems into zones | in full |  |
+| Approve each rule | in full |  |
+| Enforce one zone at a time | in full |  |
+| Assign each device to a zone | in part | 802.1X, the quarantine network and ARP inspection |
+| Check every connection | in part | Ten servers. The lab has six behind these rules |
+| Sign in at the directory | not tested | A directory with Kerberos and LDAP |
+| Use the shared services | in part | DNS and time |
+| Open one application | in full |  |
+| Check the calling workload | in full |  |
+| Single access route | in part | The gateway itself, which SP-037's lab builds |
+| Separate administration by tier | not tested | Accounts and workstations for each tier |
+| Record and check the traffic | in full |  |
+| Test that the boundaries hold | in part | A yearly penetration test |
+| Remove old rules | in part | Six months. A day in the lab lasts ten seconds |
+| Isolate the affected zone | in full |  |
+
+## Good to know
+
+- A day in the lab is ten seconds, so an owner hears 70 seconds before a rule ends. End dates are real times.
+- The firewall of the lab network does the work for every lab. SP-017's rules decide about SP-017's eight machines alone, so an exercise here cuts no other lab off. Until the first approved rules are loaded, those machines reach nothing.
+- To take a rule all the way: `./lab as nils zones rule propose reports-to-ledger` gives a number, Noor approves it with `zones rule approve N`, and Nils merges it with `zones rule merge N`. Seconds later `./lab as omar zones flows allowed` can show the connection. `./lab as nils zones rollback why` takes the rule away and opens the pull request that says so in the repository.
+- The shared zone only logs at first, as the pattern advises for a new zone. Its log-only mode ends after 30 days. Propose a change to its mode to make it block.

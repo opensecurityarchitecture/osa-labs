@@ -1,0 +1,15 @@
+{
+  "zone": "security",
+  "mode": "block",
+  "rules": [
+    {
+      "id": "guard-to-records",
+      "owner": "ines",
+      "reason": "The database's own firewall reports whom it turned away",
+      "from": "ledger-db",
+      "to": "flow-records",
+      "port": 8443,
+      "ends": "+90 days"
+    }
+  ]
+}

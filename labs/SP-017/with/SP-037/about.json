@@ -1,0 +1,3 @@
+{
+  "builds": "SP-037's broker becomes the one way to a server's administration port. SP-017's rule for that port names the broker, so the firewall turns away an administrator's own computer and every other machine in the administration zone."
+}

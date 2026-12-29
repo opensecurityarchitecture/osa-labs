@@ -49,7 +49,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 
 | Way in | Address | What it is |
 | --- | --- | --- |
-| The desk | `office, on every desk` | The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there |
+| The desk | `office`, on every desk | The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there |
 | Sign-in | `https://login.osa.test:8443` | Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone |
 | Who has what, and why | `~/.osa-labs/evidence/sp-010/people.jsonl` | Each account made and closed, and each role given and taken away, with the reason |
 | Sign-ins and changes | `~/.osa-labs/evidence/sp-010/sign-ins.jsonl` | What the sign-in service recorded, with the person and the address |
@@ -104,7 +104,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## What is tested
 
-The last run was on 2026-12-28: 58 of 58 checks passed.
+The last run was on 2026-12-29: 58 of 58 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |

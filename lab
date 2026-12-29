@@ -24,8 +24,10 @@ Use
   as ana                     sign in as one of its people. Add a command to run just that: as ana get pods
   IN=SP-058 ./lab as ravi    with several labs up, the desk that person has in the lab you name, or in a lab that it stands on
   kali                       open the penetration tester's workstation, outside the lab. Add a command to run just that
+  kali --at ZONE             the same from inside, on a machine that nobody knows: users, dmz, apps and so on
   kali --desktop             the same workstation with a desktop and a browser, seen through your own SSH connection
   invite ana "ssh-ed25519 …"  let somebody else sit at one desk, with their own SSH key. No name lists them, and --end takes one back
+  reach [ZONE ...]           try every machine from every zone, and compare the answers with the register of open connections
   network                    the connections between the lab's zones, and how often each was used
 
 Test
@@ -33,6 +35,7 @@ Test
   guide --check              run every example in the guide
   bench                      run the CIS Kubernetes Benchmark
   rebuild                    throw the lab and its keys away, and build it again from code
+  rebuild SP-008 [time]      throw the shop and its database away, and put the signed release and a copy of the data back
 
 Attack and detect
   soc                        start the virtual SOC beside the lab, or load its rules again after a change
@@ -60,8 +63,14 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [crypto]="crypto"
   [office]="office"
   [pipeline]="pipeline"
-  [release]="supply pipeline"
+  [release]="supply pipeline shop"
+  [site]="shop"
   [soc]="monitor"
+  [zones]="zones"
+  [try]="zones"
+  [install]="zones"
+  [ledger]="zones"
+  [visit]="shop"
 )
 for_cluster() { case $1 in kubectl|-n|-A|get|describe|logs|exec|create|apply|delete|edit|patch|scale|set|rollout|run|auth|label|annotate|debug|top|cp|port-forward) cluster >/dev/null 2>&1 ;; *) false ;; esac; }   # what kubectl takes as its first word, when a cluster is up
 watched() { for p in $(labs); do [ -d "$ROOT/labs/$p/detections" ] && { echo "$p"; return; }; done; echo "None of the labs that are up has detections yet." >&2; exit 1; }
@@ -131,13 +140,15 @@ case ${1:-} in
   alerts) watched >/dev/null || exit 1; exec python3 "$ROOT/soc/alerts.py" "${@:2}" ;;
   play) exec python3 "$ROOT/base/play.py" "${@:2}" ;;
   network) exec python3 "$ROOT/base/network.py" show ;;
+  reach) labs >/dev/null || exit 1; exec python3 "$ROOT/base/reach.py" "${@:2}" ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
   test) if [ -n "${2:-}" ]; then run_tests "$2"; else mapfile -t UP < <(labs); each run_tests && python3 "$ROOT/base/guide.py" together "${UP[@]}"; fi ;;
   soc) R=$(rules) || exit 1; exec bash "$ROOT/soc/up.sh" ${R:+"$R"} ;;
   detect) P=$(watched) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
   bench) cluster >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
-  rebuild) mapfile -t LABS < <(labs); [ ${#LABS[@]} -gt 0 ] || exit 1
+  rebuild) if [ -n "${2:-}" ]; then [ -f "$ROOT/labs/$2/rebuild.sh" ] || { echo "$2 has nothing to rebuild by itself. ./lab down and ./lab up build it again" >&2; exit 1; }; exec bash "$ROOT/labs/$2/rebuild.sh" "${@:3}"; fi
+      mapfile -t LABS < <(labs); [ ${#LABS[@]} -gt 0 ] || exit 1
       for p in "${LABS[@]}"; do containers "$p" || exec bash "$ROOT/base/rebuild.sh"; done
       KEEP_SOC=1 "$ROOT/lab" down >/dev/null; exec "$ROOT/lab" up "${LABS[@]}" ;;
   status) echo "up: $(labs | paste -sd' ')"; docker ps --format '{{.Names}}  {{.Status}}' | grep '^osa' | sort

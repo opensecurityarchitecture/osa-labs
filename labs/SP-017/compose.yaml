@@ -1,0 +1,105 @@
+# SP-017 Network Zones and Segmentation: a policy manager for the lab's firewall, and machines in seven zones whose traffic it decides.
+name: osa-sp-017
+x-program: &program
+  image: osa-zones:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-017/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-addresses: &addresses {type: bind, source: "${LAB_HOME}/network/addresses.json", target: /addresses.json, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+x-evidence: &evidence {type: bind, source: "${LAB_HOME}/evidence/sp-017", target: /evidence}
+x-machine: &machine
+  <<: *program
+  init: true
+  command: [python, -Bu, /machine.py]
+  volumes: [*lab, *hosts, *addresses]
+services:
+  policy:
+    <<: *program
+    command: [python, -Bu, /policy.py]
+    labels: {osa.lab/service: policy}
+    environment: {DAY: "10"}
+    volumes: [*lab, *hosts, *identity, *evidence, "${LAB_HOME}/sp-017/state/policy:/state", "${LAB_HOME}/sp-017/keys/policy:/keys:ro"]
+    networks: {admin: {ipv4_address: "${LAB_NET}.50.80"}}
+  zone-firewall:                                        # on the firewall itself, so it's the one program that may change the firewall's rules
+    <<: *program
+    command: [python, -Bu, /zone_firewall.py]
+    labels: {osa.lab/service: zone-firewall}
+    user: "0:${LAB_GID}"
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    tmpfs: ["/tmp:mode=1777", "/run/id:mode=0700"]
+    network_mode: container:osa-firewall
+    volumes: [*lab, *hosts, *addresses, *identity, *evidence, "${LAB_HOME}/sp-017/state/zone-firewall:/state"]
+  flow-records:
+    <<: *program
+    command: [python, -Bu, /flow_records.py]
+    labels: {osa.lab/service: flow-records}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-017/records:/evidence", "${LAB_HOME}/sp-017/state/flow-records:/state", "./network/plan.json:/plan.json:ro"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.60", ipv6_address: "fd77:0:0:60::60"}}
+  ledger:
+    <<: *program
+    command: [python, -Bu, /ledger.py]
+    labels: {osa.lab/service: ledger}
+    volumes: [*lab, *hosts, *addresses, *identity, "${LAB_HOME}/sp-017/keys/ledger:/keys:ro", "${LAB_HOME}/sp-017/secret:/secret:ro"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.110", ipv6_address: "fd77:0:0:20::110"}}
+  ledger-db:
+    image: "${LAB_POSTGRES}"
+    restart: unless-stopped
+    entrypoint: [sh, /lab/start.sh]
+    environment: {POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["ledger:/var/lib/postgresql", "./database:/lab:ro", "./database/ledger.sql:/docker-entrypoint-initdb.d/ledger.sql:ro", "${LAB_HOME}/sp-017/keys/ledger-db:/keys:ro", *hosts]
+    tmpfs: ["/run/tls:mode=0755"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.30", ipv6_address: "fd77:0:0:30::30"}}
+  ledger-db-guard:                                      # the database server's own firewall
+    <<: *program
+    command: [python, -Bu, /guard.py]
+    labels: {osa.lab/service: ledger-db-guard}
+    user: "0:${LAB_GID}"
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    tmpfs: ["/tmp:mode=1777", "/run/id:mode=0700"]
+    network_mode: service:ledger-db
+    depends_on: [ledger-db]
+    volumes: [*lab, *hosts, *addresses, *identity]
+  updates:
+    <<: *program
+    command: [python, -Bu, /updates.py]
+    volumes: [*lab, *hosts, *addresses, "${LAB_HOME}/sp-017/keys/updates:/keys:ro", "${LAB_HOME}/sp-017/packages:/packages:ro"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.110", ipv6_address: "fd77:0:0:40::110"}}
+  desktop-1:
+    <<: *machine
+    environment: {NAME: desktop-1}
+    networks: {users: {ipv4_address: "${LAB_NET}.70.60", ipv6_address: "fd77:0:0:70::60"}}
+  desktop-2:
+    <<: *machine
+    environment: {NAME: desktop-2}
+    networks: {users: {ipv4_address: "${LAB_NET}.70.61", ipv6_address: "fd77:0:0:70::61"}}
+  reports:
+    <<: *machine
+    environment: {NAME: reports}
+    networks: {data: {ipv4_address: "${LAB_NET}.30.31", ipv6_address: "fd77:0:0:30::31"}}
+  test-1:
+    <<: *machine
+    environment: {NAME: test-1}
+    networks: {build: {ipv4_address: "${LAB_NET}.100.60", ipv6_address: "fd77:0:0:100::60"}}
+  test-2:
+    <<: *machine
+    environment: {NAME: test-2}
+    networks: {old: {ipv4_address: "${LAB_NET}.110.60", ipv6_address: "fd77:0:0:110::60"}}
+volumes:
+  ledger:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  admin: {name: osa-admin, external: true}
+  apps: {name: osa-apps, external: true}
+  build: {name: osa-build, external: true}
+  data: {name: osa-data, external: true}
+  old: {name: osa-old, external: true}
+  security: {name: osa-security, external: true}
+  shared: {name: osa-shared, external: true}
+  users: {name: osa-users, external: true}

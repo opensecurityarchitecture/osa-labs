@@ -6,6 +6,7 @@ dmz      10  shop.osa.test          Istio's entrance to the cluster
 dmz      20  intake.osa.test        The way in for packages: checksum, scan and approval
 dmz      30  www.osa.test           The public site (nginx)
 dmz      31  payments.osa.test      An interface for partners, with post-quantum key exchange only (nginx)
+dmz      50  store.osa.test         The edge of the shop's website: TLS and a limit for each client (nginx)
 dmz      40  login.osa.test         Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration
 shared   10  keys.osa.test          OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate
 shared   20  identity.osa.test      SPIRE server and agent: X.509 identities for workloads
@@ -18,11 +19,18 @@ shared   70  tokens.osa.test        The token service: a build job's statement f
 shared   81  sign-in-server.osa.test Keycloak itself, which only the door in front of it calls
 shared   90  people.osa.test        The people service: accounts, roles, approvals and reviews
 shared   100 cases.osa.test         The case system, where an incident begins
+shared   110 updates.osa.test       The update server, with signed packages
 admin    40  broker.osa.test        OpenSSH: the jump host that records each session
 admin    60  emergency.osa.test     The workstation beside the safe, for emergency accounts
 admin    70  platform-watch.osa.test The program that watches the monitoring itself
+admin    80  policy.osa.test        The policy manager: checks and signs the rules of the zones
+admin    1   zone-firewall.osa.test The program on the firewall that loads the approved rules
 data     10  db.osa.test            PostgreSQL: the records
 data     20  records.osa.test       The records service, over mutual TLS
+data     30  ledger-db.osa.test     PostgreSQL: the ledger, behind a firewall of its own
+data     40  store-db.osa.test      PostgreSQL: the website's customers and orders
+data     41  pictures.osa.test      The pictures that customers send, apart from the website
+data     31  reports.osa.test       The ledger database's neighbour, which makes the monthly reports
 apps     10  cluster.osa.test       The control plane of SP-059's cluster, with its API
 apps     20  orders.osa.test        The orders service, over mutual TLS
 apps     30  till.osa.test          The till, which verifies a release before it runs it
@@ -33,9 +41,16 @@ apps     70  hr.osa.test            The HR system, the source of every employee 
 apps     80  leave.osa.test         The leave system
 apps     90  expenses.osa.test      The expense claims
 apps     100 billing.osa.test       A server that the company can't do without, reached over SSH
+apps     110 ledger.osa.test        The ledger that people open from their desks
+apps     120 shopfront.osa.test     The shop's website, which answers the edge alone
+apps     121 deployer.osa.test      The program that checks a release and puts it live
 users    50  laptop-1.osa.test      A tier 2 system, reached over SSH
-users    51  laptop-2.osa.test      Ana's laptop, reached over SSH
+users    51  laptop-2.osa.test      Ana's laptop. Administrators reach it over SSH
+users    60  desktop-1.osa.test     An office computer
+users    61  desktop-2.osa.test     Another office computer
 old      10  controller.osa.test    An old controller that speaks RSA only
+old      60  test-2.osa.test        A test machine, with no passwords on it
+build    60  test-1.osa.test        A test machine, with no passwords on it
 security 1   isolation.osa.test     The isolation controls, on the firewall itself
 security 10  collector.osa.test     Fluent Bit: every record comes in here
 security 11  arrivals.osa.test      The program that counts what each source sends
@@ -45,4 +60,7 @@ security 14  rules-pipeline.osa.test The program that tests each rule and puts i
 security 20  oversight.osa.test     The program that compares rights with what was approved
 security 40  recordings.osa.test    The store for session recordings
 security 50  identity-watch.osa.test The program that reads the sign-in records and raises alerts
+security 60  flow-records.osa.test  The records of the traffic between zones
+security 70  site-events.osa.test   What the website reports, and its alerts
 recovery 10  archive.osa.test       Versity S3 Gateway: the copy of the logs that nobody can delete
+recovery 20  backup.osa.test        The copies of the website's database

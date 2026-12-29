@@ -7,7 +7,8 @@ The lab network: one zone for each kind of system, the same in every lab, and on
     network.py show                     the open connections, and how often each was used
     network.py down                     take it all away
 
-A lab lists each connection it needs in connections.json, with the reason. Everything else between two zones is closed.
+A lab lists each connection it needs in connections.json, with the reason. Everything else between two zones is closed, over IPv4 and IPv6.
+A lab with a managed.json has machines whose traffic SP-017's policy manager decides. Until it has loaded an approved rule, all of it is dropped.
 A zone has no way out to the internet, and no way to this machine. LAB_NET changes 10.77 when it clashes with a network of yours.
 """
 
@@ -23,10 +24,16 @@ HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
     dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110).items()}}
+NUMBER = {zone: "203" if zone == "outside" else net.rsplit(".", 1)[1] for zone, net in ZONES.items()}   # in IPv6, the zone 10.77.20 is fd77:0:0:20
 NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
     line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
 IMAGE = next(line for line in (ROOT / "base/images.txt").read_text().splitlines() if line.startswith("python:"))
 FIREWALL = "osa-firewall"
+
+
+def six(name):
+    zone, address = NAMES[name]
+    return f"fd77:0:0:{NUMBER[zone]}::{address.rsplit('.', 1)[1]}"
 
 
 def run(*args, stdin=None, fine=False):
@@ -44,44 +51,74 @@ def inside(*args, stdin=None, fine=False):
 
 def up(labs):
     wanted = [dict(c, lab=lab) for lab in labs for c in json.loads((ROOT / "labs" / lab / "connections.json").read_text())]
+    managed = [json.loads(file.read_text()) for lab in labs if (file := ROOT / "labs" / lab / "managed.json").exists()]
     # An entry without a "to" makes a zone that reaches nothing: the place to try a door from the wrong side
-    zones = sorted({z for c in wanted for z in ((c["from"], NAMES[c["to"]][0]) if "to" in c else (c["from"],))}, key=list(ZONES).index)
+    zones = {z for c in wanted for z in ((c["from"], NAMES[c["to"]][0]) if "to" in c else (c["from"],))} | {NAMES[name][0] for m in managed for name in m["machines"]}
+    zones = sorted(zones, key=list(ZONES).index)
     there = run("docker", "network", "ls", "--filter", "label=osa.lab/zone", "--format", "{{.Name}}").split()
     for zone in zones:
         if f"osa-{zone}" not in there:
             # .1 is the firewall, and Docker gives it to each container as its way out. .2 to .127 are given out by hand,
             # .128 to .191 by Docker. This machine has no address in a zone.
             run("docker", "network", "create", "--subnet", f"{ZONES[zone]}.0/24", "--ip-range", f"{ZONES[zone]}.128/26", "--gateway", f"{ZONES[zone]}.1",
+                "--ipv6", "--subnet", f"fd77:0:0:{NUMBER[zone]}::/64", "--ip-range", f"fd77:0:0:{NUMBER[zone]}:1::/80", "--gateway", f"fd77:0:0:{NUMBER[zone]}::1",
                 "--label", f"osa.lab/zone={zone}", "-o", "com.docker.network.bridge.inhibit_ipv4=true", "-o", "com.docker.network.bridge.enable_ip_masquerade=false", f"osa-{zone}")
+        number = run("docker", "network", "inspect", "-f", "{{slice .Id 0 12}}", f"osa-{zone}")
+        run("sudo", "sysctl", "-qw", f"net.ipv6.conf.br-{number}.disable_ipv6=1")   # Docker leaves this machine an IPv6 address there, and it has to have none
     folder = HOME / "network"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "hosts").write_text("127.0.0.1 localhost\n" + "".join(f"{address} {name}\n" for name, (_, address) in NAMES.items()))
+    (folder / "addresses.json").write_text(json.dumps({"zones": {z: [f"{net}.0/24", f"fd77:0:0:{NUMBER[z]}::/64"] for z, net in ZONES.items()}, "machines": {name: [NAMES[name][1], six(name)] for name in NAMES}}, indent=1) + "\n")
     if run("docker", "inspect", "-f", "{{.State.Running}}", FIREWALL, fine=True) != "true":
         run("docker", "rm", "-f", FIREWALL, fine=True)
-        run("docker", "run", "-d", "--name", FIREWALL, "--network", f"osa-{zones[0]}", "--ip", f"{ZONES[zones[0]]}.2", "--sysctl", "net.ipv4.ip_forward=1",
+        run("docker", "run", "-d", "--name", FIREWALL, "--network", f"osa-{zones[0]}", "--ip", f"{ZONES[zones[0]]}.2", "--sysctl", "net.ipv4.ip_forward=1", "--sysctl", "net.ipv6.conf.all.forwarding=1",
             "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--init", IMAGE, "sleep", "infinity")
     joined = json.loads(run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", FIREWALL))
     for zone in zones:
         if f"osa-{zone}" not in joined:
             run("docker", "network", "connect", "--ip", f"{ZONES[zone]}.2", f"osa-{zone}", FIREWALL)
-    inside("nft", "-f", "-", stdin=rules(wanted))  # the rules first, so that nothing passes before they stand
+    inside("nft", "-f", "-", stdin=rules(wanted, [name for m in managed for name in m["machines"]]))  # the rules first, so that nothing passes before they stand
     for link in json.loads(inside("ip", "-j", "-4", "addr")):
         for local in [a["local"] for a in link["addr_info"] if a["local"].endswith(".2")]:
             inside("ip", "addr", "replace", f"{local.rsplit('.', 1)[0]}.1/24", "dev", link["ifname"])
-    inside("ip", "route", "del", "default", fine=True)
+            zone = next(z for z, net in ZONES.items() if net == local.rsplit(".", 1)[0])
+            inside("ip", "-6", "addr", "replace", f"fd77:0:0:{NUMBER[zone]}::1/64", "dev", link["ifname"], "nodad")
+    for family in ("-4", "-6"):
+        inside("ip", family, "route", "del", "default", fine=True)
+    peers(sorted({zone for m in managed for zone in m["no peers"]}))
     print(f"the lab network is up: {', '.join(zones)}, with {sum("to" in c for c in wanted)} open connections")
 
 
-def rules(wanted):
+def peers(zones):
+    """In these zones a machine reaches the firewall and none of its neighbours, as on a switch with protected ports. It holds for every machine that joins later."""
+    run("sudo", "nft", "delete", "table", "bridge", "osa_peers", fine=True)
+    lines = []
+    for zone in zones:
+        number = run("docker", "network", "inspect", "-f", "{{slice .Id 0 12}}", f"osa-{zone}")
+        inner = next(link["link_index"] for link in json.loads(inside("ip", "-j", "addr")) for a in link["addr_info"] if a["local"] == f"{ZONES[zone]}.1")
+        port = next(link["ifname"] for link in json.loads(run("ip", "-j", "link")) if link["ifindex"] == inner)
+        lines += [f'  meta ibrname "br-{number}" iifname != "{port}" oifname != "{port}" counter drop comment "between neighbours in {zone}"']
+    if lines:
+        run("sudo", "nft", "-f", "-", stdin="table bridge osa_peers {\n chain forward {\n  type filter hook forward priority 0; policy accept;\n" + "\n".join(lines) + "\n }\n}\n")
+
+
+def rules(wanted, managed=()):
     lines = [f'ip saddr {NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24"} ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c.get("host", c["from"])} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c]
     # As in many organisations, ping passes between the server zones and is dropped from outside and from the users' zone. Error messages that belong to a connection always pass
     pairs = dict.fromkeys((c.get("host", c["from"]), NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24", c["to"]) for c in wanted if "to" in c and c["from"] not in ("outside", "users"))
     lines += [f'ip saddr {source} ip daddr {NAMES[to][1]} icmp type echo-request counter accept comment "{who} to {to}: ping"' for who, source, to in pairs]
     # A machine that is cut off comes before the open connections, so those end as well. The isolation controls sit on the firewall itself, and still reach the machine
-    own = [f'ip saddr {ZONES[c["from"]]}.0/24 tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c and NAMES[c["to"]][1].endswith(".1")]
-    return "table inet lab\ndelete table inet lab\ntable inet lab {\n set isolated { type ipv4_addr; }\n chain forward {\n  type filter hook forward priority 0; policy drop;\n" + \
-        '  ip saddr @isolated counter drop comment "from a machine that is cut off"\n  ip daddr @isolated counter drop comment "to a machine that is cut off"\n  ct state established,related accept\n  ' + \
-        "\n  ".join(lines) + '\n  counter comment "refused"\n }\n chain input {\n  type filter hook input priority 0; policy drop;\n  ct state established,related accept\n  ' + "\n  ".join(own) + "\n }\n}\n"
+    own = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c and NAMES[c["to"]][1].endswith(".1")]
+    chosen = [f"  {family} {side} @{name} jump managed" for family, name in (("ip", "managed"), ("ip6", "managed6")) for side in ("saddr", "daddr")] if managed else []
+    sets = [f" set managed {{ type ipv4_addr; elements = {{ {', '.join(NAMES[n][1] for n in managed)} }} }}", f" set managed6 {{ type ipv6_addr; elements = {{ {', '.join(map(six, managed))} }} }}",
+            ' chain managed {\n  counter drop comment "no approved rules yet"\n }'] if managed else []
+    return "\n".join((
+        "table inet lab", "delete table inet lab", "table inet lab {", " set isolated { type ipv4_addr; }", *sets,
+        " chain forward {", "  type filter hook forward priority 0; policy drop;",
+        '  ip saddr @isolated counter drop comment "from a machine that is cut off"', '  ip daddr @isolated counter drop comment "to a machine that is cut off"', *chosen,
+        "  ct state established,related accept", *(f"  {line}" for line in lines), '  counter comment "refused"', " }",
+        " chain input {", "  type filter hook input priority 0; policy drop;", "  ct state established,related accept",
+        "  icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert } accept", *(f"  {line}" for line in own), " }", "}", ""))
 
 
 def join(lab):
@@ -115,6 +152,9 @@ def show():
 
 def down():
     run("docker", "rm", "-f", FIREWALL, fine=True)
+    run("sudo", "nft", "delete", "table", "bridge", "osa_peers", fine=True)
+    for desk in run("docker", "ps", "-aq", "--filter", "label=osa.lab/desk").split():
+        run("docker", "rm", "-f", desk, fine=True)
     for name in run("docker", "network", "ls", "--filter", "label=osa.lab/zone", "--format", "{{.Name}}").split():
         # A desk that somebody left open would keep its address, and the next lab would trip over it. What Compose runs is Compose's to end
         there = run("docker", "ps", "-a", "--filter", f"network={name}", "--format", '{{.ID}} {{.Label "com.docker.compose.project"}}')

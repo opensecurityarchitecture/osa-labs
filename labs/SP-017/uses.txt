@@ -1,0 +1,2 @@
+SP-057 SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people
+SP-058 The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval

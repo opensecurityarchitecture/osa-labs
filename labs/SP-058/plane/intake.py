@@ -104,6 +104,24 @@ def update(product, version, who):
     return {"sha256": digest, "from": base, "parts": len(json.loads(parts["sbom.json"])["components"])}
 
 
+def advisories():
+    """Keeps today's advisories beside the approved packages, where a build can read them. A build has no way outside."""
+    place, last = f"{CODE}api/packages/approved/generic/advisories/today", None
+    while True:
+        try:
+            today = get(f"{PUBLIC}/advisories.json")
+            if today != last:
+                try:
+                    me.send(place, "DELETE")
+                except Refused:
+                    pass   # there were none yet
+                me.put(f"{place}/advisories.json", today)
+                last = today
+        except (Refused, OSError) as error:
+            print("advisories:", type(error).__name__, flush=True)
+        time.sleep(10)
+
+
 class Intake(BaseHTTPRequestHandler):
     def do_GET(self):
         """The advisories that came in from outside today, for whoever holds them against the releases."""
@@ -145,6 +163,7 @@ if __name__ == "__main__":
     me = Caller("/run/id/svid.0.pem", "/run/id/svid.0.key")
     next(renew := fresh())
     threading.Thread(target=lambda: [time.sleep(60) or next(renew) for _ in iter(int, 1)], daemon=True).start()
+    threading.Thread(target=advisories, daemon=True).start()
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain("/keys/intake.pem", "/keys/intake-key.pem")
     context.load_verify_locations("/lab/ca.pem")

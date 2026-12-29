@@ -1,0 +1,24 @@
+{
+  "zone": "apps",
+  "mode": "block",
+  "rules": [
+    {
+      "id": "ledger-from-users",
+      "owner": "ines",
+      "reason": "People open the ledger",
+      "from": "users",
+      "to": "ledger",
+      "port": 8443,
+      "ends": "+90 days"
+    },
+    {
+      "id": "ledger-administration",
+      "owner": "mei",
+      "reason": "Administrators work on the ledger's server through the gateway",
+      "from": "broker",
+      "to": "ledger",
+      "port": 22,
+      "ends": "+90 days"
+    }
+  ]
+}

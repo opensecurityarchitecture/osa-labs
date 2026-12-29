@@ -1,0 +1,3 @@
+[
+  {"host": "broker.osa.test", "from": "admin", "to": "ledger.osa.test", "port": 22, "why": "The broker reaches the server that SP-017's rule names. The approved rule opens it, not this line"}
+]

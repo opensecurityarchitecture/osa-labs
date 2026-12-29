@@ -15,13 +15,18 @@ from common import No, keep, keep_fresh, note, program_call, serve, signed, stam
 
 LIST, INVENTORY = Path("/list/allowed.json"), json.loads(Path("/inventory.json").read_text())
 CUT, ORDERS = Path("/state/cut-off.json"), "/evidence/orders.jsonl"
-held = json.loads(CUT.read_text()) if CUT.exists() else {}
+held, broken = json.loads(CUT.read_text()) if CUT.exists() else {}, []
 
 
 def allowed():
     text = LIST.read_bytes()
     if not signed(text, Path("/list/allowed.sig").read_text(), "/lab/manager.pub"):
-        raise No(403, "the list of automatic actions doesn't carry the manager's signature, so nothing is automatic")
+        why = "the list of automatic actions doesn't carry the manager's signature, so nothing is automatic"
+        if not broken:   # an alert of its own, once
+            broken.append(stamp())
+            tell("order-refused", why, program="isolation")
+        raise No(403, why)
+    broken.clear()
     return json.loads(text)
 
 

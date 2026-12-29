@@ -1,0 +1,15 @@
+{
+  "title": "Open the ledger to everybody",
+  "zone": "apps",
+  "add": [
+    {
+      "id": "ledger-for-everybody",
+      "owner": "paul",
+      "reason": "The reports read the month's entries",
+      "from": "any",
+      "to": "ledger",
+      "port": 8443,
+      "ends": "+90 days"
+    }
+  ]
+}

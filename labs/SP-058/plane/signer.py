@@ -15,9 +15,9 @@ from pathlib import Path
 
 from common import API, CODE, KEYS, Caller, Refused, fresh, plain
 
-REPO, BUILDER = "shop/price-list", "spiffe://osa.test/builder"
+BUILDER, OTHERS = "spiffe://osa.test/builder", {"releases"}   # the repository of the approvals has no program in it
 WORKFLOW = ".gitea/workflows/release.yml"
-LOG = Path("/evidence/signer.jsonl")
+LOG, signed = Path("/evidence/signer.jsonl"), set()
 
 
 def note(**what):
@@ -36,12 +36,12 @@ def tool(*args, **more):
     return got.stdout
 
 
-def sign(run):
+def sign(program, run):
     """The code server says which commit, workflow and branch a run belongs to. What the build says about itself isn't used."""
     version, commit = f"1.{run['run_number']}", run["head_sha"]
-    base = f"{CODE}api/packages/shop/generic/price-list/{version}/"
-    files = me.ask(f"{API}repos/{REPO}/actions/runs/{run['id']}/artifacts")["artifacts"]
-    archive = me.send(f"{API}repos/{REPO}/actions/artifacts/{next(f['id'] for f in files if f['name'] == 'release.tar.gz')}/zip")
+    base, repo = f"{CODE}api/packages/shop/generic/{program}/{version}/", f"shop/{program}"
+    files = me.ask(f"{API}repos/{repo}/actions/runs/{run['id']}/artifacts")["artifacts"]
+    archive = me.send(f"{API}repos/{repo}/actions/artifacts/{next(f['id'] for f in files if f['name'] == 'release.tar.gz')}/zip")
     digest = hashlib.sha256(archive).hexdigest()
     with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
@@ -50,31 +50,33 @@ def sign(run):
             tar.extractall(folder / "content", filter="data")
         tool("trivy", "rootfs", "--quiet", "--offline-scan", "--skip-db-update", "--skip-version-check", "--format", "cyclonedx", "--output", str(folder / "sbom.json"), str(folder / "content"), env={**os.environ, "HOME": "/tmp"})
         (folder / "provenance.json").write_text(json.dumps({
-            "buildDefinition": {"buildType": "https://osa.test/gitea-run/v1", "externalParameters": {"repository": REPO, "ref": "refs/heads/main", "workflow": WORKFLOW},
-                                "resolvedDependencies": [{"uri": f"git+{CODE}{REPO}", "digest": {"gitCommit": commit}}]},
+            "buildDefinition": {"buildType": "https://osa.test/gitea-run/v1", "externalParameters": {"repository": repo, "ref": "refs/heads/main", "workflow": WORKFLOW},
+                                "resolvedDependencies": [{"uri": f"git+{CODE}{repo}", "digest": {"gitCommit": commit}}]},
             "runDetails": {"builder": {"id": BUILDER}, "metadata": {"invocationId": str(run["id"]), "startedOn": run["started_at"], "finishedOn": run["completed_at"]}}}))
         env = {**os.environ, "HOME": "/tmp", "VAULT_ADDR": KEYS.removesuffix("/v1/"), "VAULT_CACERT": "/lab/ca.pem", "VAULT_NAMESPACE": "workloads", "VAULT_TOKEN": token()}
         for kind, what in (("provenance", "slsaprovenance1"), ("sbom", "cyclonedx")):
             tool("cosign", "attest-blob", "--yes", "--key", "hashivault://release", "--use-signing-config=false", "--tlog-upload=false", "--predicate", str(folder / f"{kind}.json"), "--type", what,
                  "--bundle", str(folder / f"{kind}.sig.json"), str(folder / "release.tar.gz"), env=env)
-        if has(version, "release.tar.gz"):  # left by a signer that was stopped halfway
+        if has(program, version, "release.tar.gz"):  # left by a signer that was stopped halfway
             me.send(base.rstrip("/"), "DELETE")
         for file in ("release.tar.gz", "sbom.json", "sbom.sig.json", "provenance.sig.json"):
             me.put(base + file, (folder / file).read_bytes())
-    note(release=version, commit=commit, sha256=digest, run=run["id"])
-    print(f"signed release {version} from commit {commit[:10]}", flush=True)
+    note(program=program, release=version, commit=commit, sha256=digest, run=run["id"])
+    print(f"signed release {version} of {program} from commit {commit[:10]}", flush=True)
 
 
 def work():
-    done = {v for n, v in me.packages("shop") if n == "price-list" and has(v, "provenance.sig.json")}
-    for run in me.ask(f"{API}repos/{REPO}/actions/runs?status=success&branch=main&limit=20")["workflow_runs"]:
-        if f"1.{run['run_number']}" not in done and run["event"] == "push" and run["path"].split("@")[0].endswith("release.yml"):
-            sign(run)
+    done = {(n, v) for n, v in me.packages("shop") if (n, v) in signed or has(n, v, "provenance.sig.json")}
+    signed.update(done)
+    for program in sorted({r["name"] for r in me.ask(f"{API}orgs/shop/repos?limit=50")} - OTHERS):
+        for run in me.ask(f"{API}repos/shop/{program}/actions/runs?status=success&branch=main&limit=20")["workflow_runs"]:
+            if (program, f"1.{run['run_number']}") not in done and run["event"] == "push" and run["path"].split("@")[0].endswith("release.yml"):
+                sign(program, run)
 
 
-def has(version, file):
+def has(program, version, file):
     try:
-        me.send(f"{CODE}api/packages/shop/generic/price-list/{version}/{file}", "HEAD")
+        me.send(f"{CODE}api/packages/shop/generic/{program}/{version}/{file}", "HEAD")
         return True
     except Refused:
         return False

@@ -75,7 +75,7 @@ def k(*args, stdin=None):
 
 
 def record(step, what, ok, got, control=None):
-    got = re.sub(r"\s+", " ", str(got))[:230]
+    got = re.sub(r"\s+", " ", str(got))[:600]
     OUT.append({"step": step, "test": what, "pass": bool(ok) and control is not False, "control": control, "got": got})
 
 
@@ -275,8 +275,14 @@ def settings():
 def certificates():
     """Two callers that the network lets through, because they carry the label of a workload on the allow-list."""
     step, host = "Call another service", "records.team-records.svc.cluster.local"
-    k("apply", "-f", "-", stdin=pod("probe-who", "team-shop", labels="{app: orders}") + "---\n" + pod("probe-bare", "team-shop", labels='{app: orders, sidecar.istio.io/inject: "false"}'))
-    k("-n", "team-shop", "wait", "--for=condition=Ready", "pod/probe-who", "pod/probe-bare", "--timeout=50s")
+    both = pod("probe-who", "team-shop", labels="{app: orders}") + "---\n" + pod("probe-bare", "team-shop", labels='{app: orders, sidecar.istio.io/inject: "false"}')
+    # Istio's webhook adds the certificate's side of a pod, and the cluster refuses the pod when that webhook doesn't answer in time.
+    # A controller would ask again, so this does too. What the cluster said the first time stays in the evidence.
+    made, until = k("apply", "-f", "-", stdin=both), time.time() + 40
+    while "not found" in k("-n", "team-shop", "get", "pod", "probe-who", "probe-bare", "--no-headers") and time.time() < until:
+        time.sleep(3)
+        made += " | asked again: " + k("apply", "-f", "-", stdin=both)
+    ready = k("-n", "team-shop", "wait", "--for=condition=Ready", "pod/probe-who", "pod/probe-bare", "--timeout=50s")
     # A new pod's first call sometimes gets no answer, so ask again for up to 20 seconds. An open door still fails the check.
     who, until = "", time.time() + 20
     while "403" not in who and "open" not in who and time.time() < until:
@@ -284,8 +290,8 @@ def certificates():
     bare = connect("team-shop", "probe-bare", host, 8080)
     k("-n", "team-shop", "delete", "pod", "probe-who", "probe-bare", "--grace-period=0", "--force")
     listed = connect("team-shop", "deploy/orders", host, 8080) == "open"
-    record(step, "a caller with a certificate, whose identity isn't on the list", "403" in who, who, listed)
-    record(step, "a caller with no certificate", "closed" in bare and "Timeout" not in bare, bare, listed)
+    record(step, "a caller with a certificate, whose identity isn't on the list", "403" in who, f"{who} | the cluster said: {made} | {ready}", listed)
+    record(step, "a caller with no certificate", "closed" in bare and "Timeout" not in bare, f"{bare} | the cluster said: {made} | {ready}", listed)
 
 
 def isolated():

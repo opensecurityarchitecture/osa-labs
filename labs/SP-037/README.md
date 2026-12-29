@@ -47,7 +47,7 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | Way in | Address | What it is |
 | --- | --- | --- |
 | The desk | `https://access.osa.test:8443` | The command `access` asks for a system, approves a request, opens a session and closes it |
-| The broker | `broker.osa.test, port 22` | The one address that administers all three systems. It gives nobody a shell of its own |
+| The broker | `broker.osa.test`, port 22 | The one address that administers all three systems. It gives nobody a shell of its own |
 | Requests | `~/.osa-labs/evidence/sp-037/access/requests.jsonl` | Who asked for which system, with which ticket, who approved it, and every refusal with its reason |
 | Recordings | `~/.osa-labs/evidence/sp-037/recordings/recordings/` | Each session in asciinema's format, with a file of checksums beside it |
 | Calls to the duty analyst | `~/.osa-labs/evidence/sp-037/recordings/alerts.jsonl` | Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests |
@@ -87,7 +87,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## What is tested
 
-The last run was on 2026-12-28: 52 of 52 checks passed.
+The last run was on 2026-12-29: 52 of 52 checks passed.
 
 | Step of the pattern | Tested | Still to test |
 | --- | --- | --- |

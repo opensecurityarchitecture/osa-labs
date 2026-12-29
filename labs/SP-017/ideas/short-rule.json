@@ -1,0 +1,15 @@
+{
+  "title": "A test path for a week",
+  "zone": "build",
+  "add": [
+    {
+      "id": "short-path",
+      "owner": "noor",
+      "reason": "A test path that ends within the hour",
+      "from": "test-2",
+      "to": "test-1",
+      "port": 445,
+      "ends": "+95 seconds"
+    }
+  ]
+}

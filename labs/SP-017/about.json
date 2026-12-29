@@ -1,0 +1,15 @@
+{
+  "builds": "A policy manager for the lab's firewall. The rules are text in a repository, and go live after a check and a second person's approval. Eight machines in seven zones show what a rule lets through, over IPv4 and IPv6, and what it stops.",
+  "software": [
+    "nftables",
+    "Gitea",
+    "SPIRE",
+    "PostgreSQL"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "4 GB",
+    "disk": "7 GB",
+    "download": "550 MB"
+  }
+}

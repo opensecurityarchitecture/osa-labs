@@ -10,7 +10,7 @@
   soc state|end-sessions|isolate|release laptop-2    an order to the isolation controls
   soc isolated                     who is cut off now
   soc hunt "Accepted" --not " from [0-9]+.[0-9]+.50."    a search in the archive, with a regular expression. --in copy takes the test copy
-  soc change billing 30 new administrator            says that you'll work on a machine for 30 minutes
+  soc change billing 30 accounts new administrator   says that you'll work on the accounts of a machine for 30 minutes. The other kind of work is logging
   soc rule list | propose NAME | review N | approve N | merge N | edit NAME
 """
 
@@ -102,8 +102,8 @@ def main(what="", *words):
         return ask(f"{CONSOLE}/alerts/{words[0]}")
     if what == "decide" and len(words) > 1:
         return ask(f"{CONSOLE}/alerts/{words[0]}/decision", "POST", {"text": " ".join(words[1:])})
-    if what == "change" and len(words) > 2:
-        return ask(f"{CASES}/changes", "POST", {"machine": words[0], "minutes": words[1], "what": " ".join(words[2:])}, COMPANY)
+    if what == "change" and len(words) > 3:
+        return ask(f"{CASES}/changes", "POST", {"machine": words[0], "minutes": words[1], "kind": words[2], "what": " ".join(words[3:])}, COMPANY)
     if what == "hunt" and words:
         return hunt(words)
     if what == "rule" and words:

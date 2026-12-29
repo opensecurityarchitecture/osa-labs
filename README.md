@@ -8,15 +8,17 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 | Lab | Pattern | Steps tested | Checks passed | Last run | VM memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 58 of 58 | 2026-12-28 | 4 GB | 7 GB | 650 MB |
-| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
-| [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 51 of 51 | 2026-12-29 | 12 GB | 12 GB | 2.2 GB |
-| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-28 | 4 GB | 6 GB | 350 MB |
-| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-28 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
-| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-28 | 4 GB | 5 GB | 350 MB |
-| [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-28 | 4 GB | 6 GB | 550 MB |
-| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-28 | 8 GB | 30 GB | 1.8 GB |
-| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-28 | 4 GB | 6 GB | 450 MB |
+| [SP-008](labs/SP-008/) | [Public Web Server](https://www.opensecurityarchitecture.org/patterns/sp-008/) | 8 in full, 8 in part, of 16 | 80 of 80 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
+| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 58 of 58 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
+| [SP-017](labs/SP-017/) | [Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) | 7 in full, 7 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
+| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
+| [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 55 of 55 | 2026-12-29 | 12 GB | 12 GB | 2.2 GB |
+| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 350 MB |
+| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-29 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
+| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-29 | 4 GB | 5 GB | 350 MB |
+| [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
+| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-29 | 8 GB | 30 GB | 1.8 GB |
+| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-29 | 4 GB | 6 GB | 450 MB |
 
 <!-- end -->
 
@@ -44,12 +46,13 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 ./lab down             # remove the lab and its keys. The downloads stay
 ```
 
-`./lab help` lists every command. Two options add tools beside any lab that has something for them:
+`./lab help` lists every command. These add tools beside any lab that has something for them:
 
 | Command | Adds | Download |
 | --- | --- | --- |
 | `./lab up SP-059 --with soc` | [The virtual SOC](soc/): Wazuh with our detection rules, and attacks to run with `./lab detect`. Needs 5 GB of memory more | 1.5 GB |
 | `./lab kali` | A Kali Linux workstation in the Outside zone, with a dozen of its tools and no way to the internet or the VM | 200 MB |
+| `./lab kali --at users` | The same workstation as an unknown machine in another zone: `users`, `dmz`, `build` or any other that is up | |
 | `./lab kali --desktop` | The same workstation with a desktop and Firefox, over VNC on a Unix socket that only your SSH account can open | 175 MB |
 
 ## Combine labs
@@ -84,18 +87,20 @@ Run `up` again and it repairs what is missing. Name another lab and it joins the
 
 |  | Adds | On a VM of its own | At most, during its checks |
 | --- | --- | --- | --- |
-| Ubuntu and Docker | 0.8 GB |  |  |
+| Ubuntu and Docker | 0.9 GB |  |  |
+| [SP-008](labs/SP-008/) | 0.2 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
 | [SP-010](labs/SP-010/) | 1.0 GB | 1.8 GB, with SP-057 | 2.0 GB |
-| [SP-028](labs/SP-028/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
-| [SP-031](labs/SP-031/) | 0.3 GB | 5.6 GB, with SP-057, SP-058 and the virtual SOC | 6.0 GB |
+| [SP-017](labs/SP-017/) | 0.2 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
+| [SP-028](labs/SP-028/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.6 GB |
+| [SP-031](labs/SP-031/) | 0.3 GB | 5.7 GB, with SP-057, SP-058 and the virtual SOC | 6.1 GB |
 | [SP-037](labs/SP-037/) | 0.1 GB | 1.1 GB, with SP-057 | 1.2 GB |
 | [SP-040](labs/SP-040/) | 0.1 GB | 0.9 GB | 1.0 GB |
 | [SP-057](labs/SP-057/) | 0.2 GB | 1.0 GB | 1.1 GB |
-| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.8 GB |
-| [SP-059](labs/SP-059/) | 2.8 GB | 3.6 GB | 3.9 GB |
-| [SP-071](labs/SP-071/) | 0.2 GB | 1.1 GB, with SP-057 | 1.3 GB |
-| [The virtual SOC](soc/) | 4.3 GB |  |  |
-| All of it at once | 10.2 GB |  |  |
+| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.7 GB |
+| [SP-059](labs/SP-059/) | 3.0 GB | 3.7 GB | 4.0 GB |
+| [SP-071](labs/SP-071/) | 0.2 GB | 1.2 GB, with SP-057 | 1.3 GB |
+| [The virtual SOC](soc/) | 4.4 GB |  |  |
+| All of it at once | 10.7 GB |  |  |
 
 The first two columns are with nobody at work. Measured on 2026-12-29, on 16 GB of memory.
 
@@ -116,23 +121,30 @@ Read from the row to the column: SP-058 needs SP-057.
 
 <!-- together -->
 
-|  | SP-010 | SP-028 | SP-031 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [SP-010](labs/SP-010/) |  | · | · | · | · | ● | · | · | · |
-| [SP-028](labs/SP-028/) | · |  | · | · | · | ● | ● | · | · |
-| [SP-031](labs/SP-031/) | · | · |  | · | · | ● | ● | · | · |
-| [SP-037](labs/SP-037/) | · | · | · |  | · | ● | · | · | · |
-| [SP-040](labs/SP-040/) | · | · | · | · |  | · | · | · | · |
-| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ |
-| [SP-058](labs/SP-058/) | · | ○ | ○ | · | · | ● |  | · | · |
-| [SP-059](labs/SP-059/) | · | · | · | · | · | +9 | · |  | · |
-| [SP-071](labs/SP-071/) | · | · | · | · | · | ● | · | · |  |
+|  | SP-008 | SP-010 | SP-017 | SP-028 | SP-031 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [SP-008](labs/SP-008/) |  | · | · | · | · | · | · | ● | ● | · | · |
+| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ● | · | · | · |
+| [SP-017](labs/SP-017/) | · | · |  | · | · | +6 | · | ● | ● | · | · |
+| [SP-028](labs/SP-028/) | · | · | · |  | · | · | · | ● | ● | · | · |
+| [SP-031](labs/SP-031/) | · | · | · | · |  | · | · | ● | ● | · | · |
+| [SP-037](labs/SP-037/) | · | · | +6 | · | · |  | · | ● | · | · | · |
+| [SP-040](labs/SP-040/) | · | · | · | · | · | · |  | · | · | · | · |
+| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ |
+| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | ○ | · | · | ● |  | · | · |
+| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | +9 | · |  | · |
+| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | ● | · | · |  |
 
 ### Interfaces between labs
 
 | Lab | With | How | Interface | What it does there |
 | --- | --- | --- | --- | --- |
+| [SP-008](labs/SP-008/) | SP-057 | requires | SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
+| [SP-008](labs/SP-008/) | SP-058 | requires | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
 | [SP-010](labs/SP-010/) | SP-057 | requires | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
+| [SP-017](labs/SP-017/) | SP-057 | requires | SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
+| [SP-017](labs/SP-017/) | SP-058 | requires | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
+| [SP-017](labs/SP-017/) | SP-037 | extends, 6 of 6 checks pass | `ledger.osa.test:22` | SP-037's broker becomes the one way to a server's administration port. SP-017's rule for that port names the broker, so the firewall turns away an administrator's own computer and every other machine in the administration zone. |
 | [SP-028](labs/SP-028/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
 | [SP-028](labs/SP-028/) | SP-058 | requires | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 | [SP-031](labs/SP-031/) | SP-057 | requires | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
@@ -169,6 +181,12 @@ The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org
 
 The container `osa-firewall` has `.1` in every zone and routes between them, with a default policy of drop. Replies to an accepted connection pass. ICMP echo follows the same list between server zones, and is dropped from Outside and Users. No zone has a route to the internet or to the VM. Traffic inside a zone doesn't cross the firewall. `./lab network` prints each accepted connection with its packet count.
 
+Each zone has an IPv6 network as well, `fd77:0:0:<octet>::/64`, and each machine the same last number in both. The labs open their connections over IPv4, and every other packet is dropped over both.
+
+`./lab reach` tests all of this. It puts an unknown machine in each zone, tries every port that something listens on and 19 usual ones, over IPv4 and IPv6, and compares the answers with the `connections.json` files. A way through that no file lists is a finding, and so is a listed connection that is dropped.
+
+[SP-017's lab](labs/SP-017/) puts a policy manager in charge of its own eight machines. Their rules are text in a repository, each with an owner, a reason and an end date. While that lab is up, machines in the Users zone reach the firewall and none of their neighbours, as on a switch with protected ports.
+
 `LAB_NET=10.99 ./lab up SP-057` moves 10.77.0.0/16 when it clashes with a network of yours. SP-059's pods and services have networks of their own, 10.78.0.0/16 and 10.79.0.0/16, behind the worker node.
 
 ### Names and addresses
@@ -186,6 +204,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.10.20` | `intake.osa.test` | SP-058 | The way in for packages: checksum, scan and approval |
 | `10.77.10.30` | `www.osa.test` | SP-040 | The public site (nginx) |
 | `10.77.10.31` | `payments.osa.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
+| `10.77.10.50` | `store.osa.test` | SP-008 | The edge of the shop's website: TLS and a limit for each client (nginx) |
 | `10.77.10.40` | `login.osa.test` | SP-010 | Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration |
 | `10.77.40.10` | `keys.osa.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
 | `10.77.40.20` | `identity.osa.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
@@ -198,11 +217,18 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.40.81` | `sign-in-server.osa.test` | SP-010 | Keycloak itself, which only the door in front of it calls |
 | `10.77.40.90` | `people.osa.test` | SP-010 | The people service: accounts, roles, approvals and reviews |
 | `10.77.40.100` | `cases.osa.test` | SP-031 | The case system, where an incident begins |
+| `10.77.40.110` | `updates.osa.test` | SP-017 | The update server, with signed packages |
 | `10.77.50.40` | `broker.osa.test` | SP-037 | OpenSSH: the jump host that records each session |
 | `10.77.50.60` | `emergency.osa.test` | SP-037 | The workstation beside the safe, for emergency accounts |
 | `10.77.50.70` | `platform-watch.osa.test` | SP-031 | The program that watches the monitoring itself |
+| `10.77.50.80` | `policy.osa.test` | SP-017 | The policy manager: checks and signs the rules of the zones |
+| `10.77.50.1` | `zone-firewall.osa.test` | SP-017 | The program on the firewall that loads the approved rules |
 | `10.77.30.10` | `db.osa.test` | SP-057 | PostgreSQL: the records |
 | `10.77.30.20` | `records.osa.test` | SP-057 | The records service, over mutual TLS |
+| `10.77.30.30` | `ledger-db.osa.test` | SP-017 | PostgreSQL: the ledger, behind a firewall of its own |
+| `10.77.30.40` | `store-db.osa.test` | SP-008 | PostgreSQL: the website's customers and orders |
+| `10.77.30.41` | `pictures.osa.test` | SP-008 | The pictures that customers send, apart from the website |
+| `10.77.30.31` | `reports.osa.test` | SP-017 | The ledger database's neighbour, which makes the monthly reports |
 | `10.77.20.10` | `cluster.osa.test` | SP-059 | The control plane of SP-059's cluster, with its API |
 | `10.77.20.20` | `orders.osa.test` | SP-057 | The orders service, over mutual TLS |
 | `10.77.20.30` | `till.osa.test` | SP-058 | The till, which verifies a release before it runs it |
@@ -213,9 +239,16 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.20.80` | `leave.osa.test` | SP-010 | The leave system |
 | `10.77.20.90` | `expenses.osa.test` | SP-010 | The expense claims |
 | `10.77.20.100` | `billing.osa.test` | SP-031 | A server that the company can't do without, reached over SSH |
+| `10.77.20.110` | `ledger.osa.test` | SP-017 | The ledger that people open from their desks |
+| `10.77.20.120` | `shopfront.osa.test` | SP-008 | The shop's website, which answers the edge alone |
+| `10.77.20.121` | `deployer.osa.test` | SP-008 | The program that checks a release and puts it live |
 | `10.77.70.50` | `laptop-1.osa.test` | SP-037 | A tier 2 system, reached over SSH |
-| `10.77.70.51` | `laptop-2.osa.test` | SP-031 | Ana's laptop, reached over SSH |
+| `10.77.70.51` | `laptop-2.osa.test` | SP-031 | Ana's laptop. Administrators reach it over SSH |
+| `10.77.70.60` | `desktop-1.osa.test` | SP-017 | An office computer |
+| `10.77.70.61` | `desktop-2.osa.test` | SP-017 | Another office computer |
 | `10.77.110.10` | `controller.osa.test` | SP-040 | An old controller that speaks RSA only |
+| `10.77.110.60` | `test-2.osa.test` | SP-017 | A test machine, with no passwords on it |
+| `10.77.100.60` | `test-1.osa.test` | SP-017 | A test machine, with no passwords on it |
 | `10.77.60.1` | `isolation.osa.test` | SP-031 | The isolation controls, on the firewall itself |
 | `10.77.60.10` | `collector.osa.test` | SP-031 | Fluent Bit: every record comes in here |
 | `10.77.60.11` | `arrivals.osa.test` | SP-031 | The program that counts what each source sends |
@@ -225,7 +258,10 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.60.20` | `oversight.osa.test` | SP-071 | The program that compares rights with what was approved |
 | `10.77.60.40` | `recordings.osa.test` | SP-037 | The store for session recordings |
 | `10.77.60.50` | `identity-watch.osa.test` | SP-010 | The program that reads the sign-in records and raises alerts |
+| `10.77.60.60` | `flow-records.osa.test` | SP-017 | The records of the traffic between zones |
+| `10.77.60.70` | `site-events.osa.test` | SP-008 | What the website reports, and its alerts |
 | `10.77.90.10` | `archive.osa.test` | SP-031 | Versity S3 Gateway: the copy of the logs that nobody can delete |
+| `10.77.90.20` | `backup.osa.test` | SP-008 | The copies of the website's database |
 
 <!-- end -->
 

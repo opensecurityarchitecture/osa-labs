@@ -20,6 +20,7 @@
       "source": "https://github.com/openbao/openbao",
       "licence": "MPL-2.0",
       "tried_in": [
+        "SP-008",
         "SP-028",
         "SP-037",
         "SP-057",
@@ -32,7 +33,9 @@
       "source": "https://github.com/spiffe/spire",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-008",
         "SP-010",
+        "SP-017",
         "SP-028",
         "SP-031",
         "SP-037",
@@ -64,6 +67,8 @@
       "source": "https://github.com/go-gitea/gitea",
       "licence": "MIT",
       "tried_in": [
+        "SP-008",
+        "SP-017",
         "SP-028",
         "SP-031",
         "SP-058",
@@ -203,7 +208,9 @@
       "source": "https://github.com/postgres/postgres",
       "licence": "PostgreSQL",
       "tried_in": [
+        "SP-008",
         "SP-010",
+        "SP-017",
         "SP-057",
         "SP-059"
       ]
@@ -263,6 +270,7 @@
       "source": "https://github.com/aquasecurity/trivy",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-008",
         "SP-058"
       ]
     },
@@ -276,6 +284,7 @@
       "source": "https://github.com/sigstore/cosign",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-008",
         "SP-028",
         "SP-058",
         "SP-059"
@@ -300,6 +309,7 @@
       "name": "nftables",
       "licence": "part of Linux",
       "tried_in": [
+        "SP-017",
         "SP-031"
       ]
     },
