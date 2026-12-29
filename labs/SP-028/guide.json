@@ -1,8 +1,8 @@
 {
   "title": "Secure DevOps Pipeline",
   "people": [
-    {"who": "ana", "desk": "pipeline", "may": "Propose a change to the shop's program or to production, and see what the gate says about it"},
-    {"who": "ravi", "desk": "pipeline", "may": "The same, and here Ravi reviews Ana's changes"},
+    {"who": "ana", "desk": "pipeline", "may": "Propose a change to the shop's program or to production, and read the gate's findings"},
+    {"who": "ravi", "desk": "pipeline", "may": "Propose the same changes as Ana, and review Ana's"},
     {"who": "mei", "desk": "pipeline", "may": "Approve changes to workflow files, and change a setting by hand at production's console"},
     {"who": "noor", "desk": "pipeline", "may": "Change the list of approved actions, with Omar's review"},
     {"who": "ines", "desk": "pipeline", "may": "Approve a major release, which is a change to production's settings"},
@@ -11,9 +11,9 @@
   "entryPoints": [
     {"name": "The desk", "at": "https://code.osa.test:8443", "how": "./lab as ana pipeline changes", "about": "The command `pipeline` proposes and reviews changes, and shows runs, alerts and production"},
     {"name": "Production's console", "at": "https://production.osa.test:8443", "how": "./lab as mei pipeline production", "about": "The settings, the release that runs and the ones that are blocked"},
-    {"name": "The gate's answers", "at": "{lab}/evidence/sp-028/gate/gate.jsonl", "how": "tail -3 {lab}/evidence/sp-028/gate/gate.jsonl", "about": "Each change it looked at, the answer and the reason"},
-    {"name": "Statements about jobs", "at": "{lab}/evidence/sp-028/tokens/tokens.jsonl", "how": "tail -2 {lab}/evidence/sp-028/tokens/tokens.jsonl", "about": "Which job asked for a statement, and whether it got one"},
-    {"name": "Production's record", "at": "{lab}/evidence/sp-028/production/production.jsonl", "how": "tail -2 {lab}/evidence/sp-028/production/production.jsonl", "about": "Each sign-in, change and refusal, with the job or the person behind it"},
+    {"name": "Gate decisions", "at": "{lab}/evidence/sp-028/gate/gate.jsonl", "how": "tail -3 {lab}/evidence/sp-028/gate/gate.jsonl", "about": "Each change it looked at, the answer and the reason"},
+    {"name": "Job identity log", "at": "{lab}/evidence/sp-028/tokens/tokens.jsonl", "how": "tail -2 {lab}/evidence/sp-028/tokens/tokens.jsonl", "about": "Which job asked for a statement, and whether it got one"},
+    {"name": "Production audit log", "at": "{lab}/evidence/sp-028/production/production.jsonl", "how": "tail -2 {lab}/evidence/sp-028/production/production.jsonl", "about": "Each sign-in, change and refusal, with the job or the person behind it"},
     {"name": "The archive", "at": "{lab}/evidence/sp-028/archive/", "how": "ls {lab}/evidence/sp-028/archive/runs/shop-infrastructure", "about": "A copy of every run with its log, the events at the code server's door, and the alerts"}
   ],
   "try": [

@@ -7,54 +7,54 @@ It builds [SP-037 Privileged User Management](https://www.opensecurityarchitectu
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first download is about 350 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 350 MB.
 
 ```
 ./lab install SP-037
 ./lab up SP-037
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-037` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-037` runs this lab's alone.
+`./lab up SP-037` starts SP-057 first. `./lab test` runs the checks of both labs, and `./lab test SP-037` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Ask for access to one system at a time, and open the session that was granted. Mei holds no password and no lasting key |
+| Mei | Platform Engineer | `./lab as mei` | Request access to one system at a time, and open the session that was granted. Mei holds no password and no permanent key |
 | Ana | Developer | `./lab as ana` | Approve requests for `server-1`, and open a case for a supplier there |
-| Ravi | Developer | `./lab as ravi` | The same for `laptop-1` |
-| Noor | Security Architect | `./lab as noor` | Approve requests for the directory, together with Omar, and open a locked account again |
-| Omar | Security Operations | `./lab as omar` | Close every session of an account and lock it, and play a recording with the number of a case |
+| Ravi | Developer | `./lab as ravi` | Approve requests for `laptop-1`, and open a case for a supplier there |
+| Noor | Security Architect | `./lab as noor` | Approve requests for the directory, together with Omar, and unlock an account |
+| Omar | Security Operations | `./lab as omar` | Close every session of an account and lock it, and play a recording by its case number |
 | Tom | Supplier Engineer | `./lab as tom` | Work on one system for one case, once an employee has opened it |
-| Nia | Key Custodian | `./lab as nia` | Take an emergency account from the safe, and reach the systems when the broker is down |
-| Sol | Key Custodian | `./lab as sol` | The same, from a second safe |
+| Nia | Key Custodian | `./lab as nia` | Take an emergency account from the first safe, and reach the systems while the broker is down |
+| Sol | Key Custodian | `./lab as sol` | Take an emergency account from the second safe, and reach the systems while the broker is down |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The desk | `https://access.osa.test:8443` | The command `access` asks for a system, approves a request, opens a session and closes it |
 | The broker | `broker.osa.test`, port 22 | The one address that administers all three systems. It gives nobody a shell of its own |
-| Requests | `~/.osa-labs/evidence/sp-037/access/requests.jsonl` | Who asked for which system, with which ticket, who approved it, and every refusal with its reason |
-| Recordings | `~/.osa-labs/evidence/sp-037/recordings/recordings/` | Each session in asciinema's format, with a file of checksums beside it |
-| Calls to the duty analyst | `~/.osa-labs/evidence/sp-037/recordings/alerts.jsonl` | Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests |
+| Access requests | `~/.osa-labs/evidence/sp-037/access/requests.jsonl` | Who asked for which system, with which ticket, who approved it, and every refusal with its reason |
+| Session recordings | `~/.osa-labs/evidence/sp-037/recordings/recordings/` | Each session in asciinema's format, with a file of checksums beside it |
+| Alerts to the duty analyst | `~/.osa-labs/evidence/sp-037/recordings/alerts.jsonl` | Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as mei access ask server-1 4700` | A refusal. Ticket 4700 was closed last month |
 | `./lab as mei access ask server-1 4711` | A number, and the owner who can approve it |
@@ -67,11 +67,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as ana access invite tom server-1 4712 && ./lab as tom access visit id` | Tom works on the shop's server for an hour, and is recorded like everybody else |
 | `./lab as nia access emergency directory hostname; sleep 3; tail -1 ${LAB_HOME:-~/.osa-labs}/evidence/sp-037/recordings/alerts.jsonl` | Access without the broker, and an alert within seconds |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Administration | `access.osa.test` | 8443 | Administrators ask for access from their workstations, and the broker looks up what was granted |
 | Users | `access.osa.test` | 8443 | Owners approve requests for their systems, and open a case for a supplier |
@@ -85,11 +85,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `emergency.osa.test` | `server-1.osa.test` | 22 | Emergency access when the broker is down |
 | `emergency.osa.test` | `laptop-1.osa.test` | 22 | Emergency access when the broker is down |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 52 of 52 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Protect the access platform | in part | A hardware module for the master key, and a FIDO2 key for each administrator |
 | Separate administration by tier | in part | A cloud console |
@@ -108,7 +108,7 @@ The last run was on 2026-12-29: 52 of 52 checks passed.
 | Open emergency access | in part | Two safes, two hardware keys, and a drill without the office network |
 | Restore the access platform | in part | Clean servers, and the key service's own backup, which SP-056's lab will cover |
 
-## Good to know
+## Notes
 
 - The directory is tier 0, so it takes both of its owners: `./lab as mei access ask directory 4714`, then `./lab as noor access approve last` and `./lab as omar access approve last`.
 - Twenty requests in ten minutes lock the account. Noor opens it again: `./lab as noor access unlock mei`.

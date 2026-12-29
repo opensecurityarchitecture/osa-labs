@@ -1,19 +1,19 @@
 # The virtual SOC
 
-The tools of a security operations team, in containers beside a lab. Run an attack, see what the records show, write a rule, and check that the rule finds the attack and stays quiet on an ordinary day.
+The tools of a security operations team, in containers beside a lab. Run an attack, read the records it leaves, write a detection rule, and test the rule against the attack and against ordinary activity.
 
 ```
 ./lab up SP-059 --with soc     # the lab, with the virtual SOC beside it
 ./lab soc                      # load the rules again after you change one
-./lab detect                   # run the lab's attacks and time each finding
-./lab detect --quiet 600       # ten minutes of ordinary work, which should give no findings
+./lab detect                   # run the lab's attacks and measure the time to detection
+./lab detect --quiet 600       # ten minutes of ordinary activity, with no findings expected
 ```
 
 The console is at `https://localhost:8443` on the VM, user `admin`. The first start prints where the password is. To open the console from your own machine, use an SSH tunnel: `ssh -L 8443:localhost:8443 <your VM>`. The first start downloads about 1.5 GB.
 
-## What runs
+## Components
 
-| Part | What it does | Memory |
+| Component | Function | Memory |
 |---|---|---|
 | [Wazuh](https://wazuh.com) 5.0.0 database | Keeps the records and runs the rules once a minute | 3.3 GB |
 | Wazuh manager | Reads each record and sorts its fields | 0.5 GB |
@@ -35,7 +35,7 @@ A detection is a folder in the lab's `detections/`:
 
 `./lab soc` loads your changes. Wazuh takes about two minutes to make new rules active. `decoders/` says which fields of each record Wazuh keeps, and `load.py` translates the names in a rule.
 
-## Good to know
+## Notes
 
 - Records arrive in batches about 20 seconds apart, and the rules run once a minute. Expect a finding within two minutes.
 - `kubectl exec` is recorded with the verb "get" since Kubernetes 1.30, and with "create" before that. A rule that names one verb finds only one of the two.

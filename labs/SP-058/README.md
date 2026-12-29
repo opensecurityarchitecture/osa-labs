@@ -7,61 +7,61 @@ It builds [SP-058 Software Supply Chain](https://www.opensecurityarchitecture.or
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first download is about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 550 MB.
 
 ```
 ./lab install SP-058
 ./lab up SP-058
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-058` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-058` runs this lab's alone.
+`./lab up SP-058` starts SP-057 first. `./lab test` runs the checks of both labs, and `./lab test SP-058` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 
-## Serves
+## Required by
 
-These labs require this one. `./lab up` starts it for them:
+These labs require this one, and `./lab up` starts it for them:
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-008 Public Web Server](../SP-008/) | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
 | [SP-017 Network Zones and Segmentation](../SP-017/) | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
 | [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 | [SP-031 Security Monitoring and Response](../SP-031/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Ask for packages from outside, propose a change, and ask the till to run a release |
-| Ravi | Developer | `./lab as ravi` | The same, and here Ravi reviews Ana's changes and approves the releases |
+| Ana | Developer | `./lab as ana` | Request packages from outside, propose a change, and ask the till to run a release |
+| Ravi | Developer | `./lab as ravi` | Request packages from outside, propose a change, review Ana's changes, and approve the releases |
 | Noor | Security Architect | `./lab as noor` | Change the rules for software from outside, with Omar's review |
-| Omar | Security Operations | `./lab as omar` | Hold advisories against every release, and block a component |
+| Omar | Security Operations | `./lab as omar` | Check advisories against every release, and block a component |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The desk | `https://code.osa.test:8443` | The command `release` asks for packages, proposes and reviews changes, approves releases and runs them |
-| The way in for packages | `~/.osa-labs/evidence/sp-058/intake.jsonl` | Each package that somebody asked for, the answer and the reason |
-| The signer's record | `~/.osa-labs/evidence/sp-058/signer.jsonl` | Each release it signed, with the commit and the checksum |
-| The till's record | `~/.osa-labs/evidence/sp-058/till.jsonl` | Each release somebody wanted to run, and why it did or didn't |
-| The code server's door | `~/.osa-labs/evidence/sp-058/door/door.jsonl` | Each call, with who made it. A list of every install of a package comes from here |
+| Package intake log | `~/.osa-labs/evidence/sp-058/intake.jsonl` | Each package that somebody asked for, the answer and the reason |
+| Signing log | `~/.osa-labs/evidence/sp-058/signer.jsonl` | Each release it signed, with the commit and the checksum |
+| Release verification log | `~/.osa-labs/evidence/sp-058/till.jsonl` | Each release somebody wanted to run, and why it did or didn't |
+| Code server access log | `~/.osa-labs/evidence/sp-058/door/door.jsonl` | Each call, with who made it. A list of every install of a package comes from here |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as ana release fetch greeting 1.4.0` | It passes, and our own registry has a copy |
 | `./lab as ana release fetch greeting 1.5.0` | A refusal. The rules ask for seven days |
@@ -74,11 +74,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as ravi release approve last && ./lab as ana release run last` | The till checks the signature, the builder and the source, and then runs it |
 | `./lab as omar release contains greeting` | Every release that has it, from the signed parts lists |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Users | `code.osa.test` | 8443 | Developers propose and review changes, and approve releases |
 | Users | `intake.osa.test` | 8443 | Developers ask for a package from outside |
@@ -90,11 +90,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Build machines | `code.osa.test` | 8444 | A build fetches its source and its components, and hands in what it made |
 | `till.osa.test` | `code.osa.test` | 8443 | The till fetches a release with its signature and its approval |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 33 of 33 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Set rules for outside software | in full |  |
 | Fetch a package | in part | A real malware scanner. This one knows a single harmless test line |

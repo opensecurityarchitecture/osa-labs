@@ -7,34 +7,34 @@ It builds [SP-059 Container Platform](https://www.opensecurityarchitecture.org/p
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 8 GB of memory and 30 GB of free disk. The first download is about 1.8 GB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 8 GB of memory and 30 GB of free disk. The first run downloads about 1.8 GB.
 
 ```
 ./lab install SP-059
 ./lab up SP-059            # or: ./lab up SP-059 --with soc
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | See the shop team's workloads and logs. Changes go through Git |
-| Ravi | Developer | `./lab as ravi` | See the records team's workloads and logs. Changes go through Git |
-| Mei | Platform Engineer | `./lab as mei` | Do anything in the cluster, as its administrator |
-| Omar | Security Operations | `./lab as omar` | See every team's workloads, and change a pod's labels to isolate it |
-| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit holds a stolen key of the shop's orders service, and sees how far it goes |
+| Ana | Developer | `./lab as ana` | Read the shop team's workloads and logs. Changes go through Git |
+| Ravi | Developer | `./lab as ravi` | Read the records team's workloads and logs. Changes go through Git |
+| Mei | Platform Engineer | `./lab as mei` | Administer the whole cluster |
+| Omar | Security Operations | `./lab as omar` | Read every team's workloads, and change a pod's labels to isolate it |
+| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit holds a stolen credential of the shop's orders service, and tests how far it reaches |
 | Lea | Customer | `./lab as lea` | Open the shop's page |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The shop | `https://shop.osa.test:<port>/` | The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team |
 | The internet | `https://shop.osa.test:30443/` | Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance |
@@ -42,11 +42,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | The registry | `localhost:5001` | Holds the signed images, and the releases that Flux brings into the cluster. No password |
 | The virtual SOC | `https://localhost:8443` | The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password |
 | Falco's events | `~/.osa-labs/evidence/events/falco.jsonl` | What programs do inside the containers |
-| The audit log | `~/.osa-labs/evidence/audit/audit.log` | Who asked the cluster for what |
+| Kubernetes audit log | `~/.osa-labs/evidence/audit/audit.log` | Who asked the cluster for what |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as lea` | A page with 25 records, so the whole chain works |
 | `./lab as ana get pods` | The shop's pods |
@@ -57,11 +57,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as kit -n team-records get secrets` | A refusal. The virtual SOC finds the attempt |
 | `./lab kali nmap -Pn -n -p 22,443,2379,6443,10250,30443 shop.osa.test` | One open port, the shop's entrance. The first run makes the workstation, which takes a few minutes |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Users | `cluster.osa.test` | 6443 | The teams ask the cluster's API, each person with an account of their own |
 | Administration | `cluster.osa.test` | 6443 | The platform team runs the cluster through the same API |
@@ -70,9 +70,9 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## Attacks and detections
 
-`./lab up SP-059 --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and times how long its rule takes to find it.
+`./lab up SP-059 --with soc` adds [the virtual SOC](../../soc/). `./lab detect` runs each attack and measures the time to detection.
 
-| The rule finds | It watches | In `detections/` |
+| Detection rule | Log source | Folder in `detections/` |
 | --- | --- | --- |
 | Workload changed by hand | The cluster's audit log | `change-outside-git` |
 | Command run in a container through the cluster | The cluster's audit log | `command-in-a-container` |
@@ -87,7 +87,7 @@ Kit broke into the shop's orders service and took the key of its account. Kit tr
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/stolen-key/attack.json) and [`defence.json`](scenarios/stolen-key/defence.json). [`attack-flow.json`](scenarios/stolen-key/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/).
 
-| Step of the attack | Who, and where | Why | Known as |
+| Step of the attack | Persona and location | Purpose | ATT&CK technique |
 | --- | --- | --- | --- |
 | See what the stolen key may do | `kit` | Every account may ask this about itself. The answer shows Kit where to try next | [T1613](https://attack.mitre.org/techniques/T1613/) Container and Resource Discovery |
 | Ask for the records team's secrets | `kit` | The password of the customer database is one of them | [T1552.007](https://attack.mitre.org/techniques/T1552/007/) Container API |
@@ -97,7 +97,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Read the records as the orders service does | `kit`, the breached service | The orders service may call the records service, so Kit can too, from inside it. Kit goes on for three minutes, or until three calls in a row fail | [T1213](https://attack.mitre.org/techniques/T1213/) Data from Information Repositories |
 | Try the stolen key again | `kit` | Out of the service, Kit still has the key. This step fails when the cluster no longer knows it | [T1078](https://attack.mitre.org/techniques/T1078/) Valid Accounts |
 
-How the attack can end:
+Possible outcomes of the attack:
 
 - Kit has the records team's secrets. Check the roles of the workload accounts
 - Kit is inside the records service. Check who may start commands in a pod
@@ -107,7 +107,7 @@ How the attack can end:
 - Kit is out of the service, and the stolen key still works. The service was isolated, and its key wasn't replaced
 - Kit is shut out. The service is isolated and its key is replaced
 
-| Step of the defence | Who, and where | Why | Step of the pattern |
+| Step of the defence | Persona and location | Purpose | Pattern step |
 | --- | --- | --- | --- |
 | Wait for the alert | `omar`, the virtual SOC | Our workloads never ask for a secret of another team, so one request is enough | Events and the audit log reach the SOC, and an alert comes |
 | Find the workload behind the account | `omar` | The alert names the account orders. This lists the pods that run with it | Find the workload first |
@@ -118,7 +118,7 @@ How the attack can end:
 | Open the shop as a customer | `lea` | The shop should show its 25 records again, from the clean pod | The shop answers |
 | Remove the isolated pod | `mei` | The evidence is kept, so the breached pod can go | A clean copy has taken over |
 
-How the defence can end:
+Possible outcomes of the defence:
 
 - No alert came. Look in the audit log for the account orders, and mend the rule
 - Call the service owner. A step failed, so people decide what comes next
@@ -130,17 +130,17 @@ How the defence can end:
 
 The last run was on 2026-12-29: 9 of 9 checks passed.
 
-| What it shows | How |
+| Control | Checks |
 | --- | --- |
 | The key stays in the key service | The cluster's machine can use the key and can't read it. Nor can it reach the identity service's signing keys. The machine's settings hold no key for the database |
 | The key service records its use | Each time the cluster starts, the key service writes down that it unwrapped the key |
 | The key service goes down | A cluster that is running carries on. And so do the services in it. After its next restart the cluster can read no secret. A key service that has started and isn't open yet changes nothing. When two custodians have opened it, the cluster reads its secrets again |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 37 of 37 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Build a hardened platform | in full |  |
 | Separate each team's workloads | in full |  |
@@ -158,7 +158,7 @@ The last run was on 2026-12-29: 37 of 37 checks passed.
 | Isolate the compromised workload | in part | A copy of memory and disk |
 | Rebuild the cluster from code | in part | Restoring a data volume from a backup |
 
-## Good to know
+## Notes
 
 - Kubernetes adds network policies together. A deny-all policy isolates nothing while another policy allows the traffic. The test for "Isolate the compromised workload" shows it, and then shows what works: remove the labels that the allow policies match, and cut the connections already open.
 - All three machines share one kernel, because they are containers. Falco therefore reports each event three times.

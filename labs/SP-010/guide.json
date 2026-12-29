@@ -1,22 +1,22 @@
 {
   "title": "Identity Management",
   "people": [
-    {"who": "hana", "desk": "office", "may": "Hire somebody, give them another job, and end a contract"},
-    {"who": "paul", "desk": "office", "may": "Approve access for the roles in the applications, confirm who lost their keys, and review who may do what"},
-    {"who": "noor", "desk": "office", "may": "Approve access for security, and read the register of every identity"},
-    {"who": "dora", "desk": "office", "may": "Start the replacement of a lost sign-in method, and no more than that"},
-    {"who": "ana", "desk": "office", "may": "Ask for leave, and ask for more access"},
-    {"who": "ravi", "desk": "office", "may": "The same"},
-    {"who": "zoe", "desk": "office", "may": "The same, once Hana has made the record"},
+    {"who": "hana", "desk": "office", "may": "Register a new employee, change a job, and end a contract"},
+    {"who": "paul", "desk": "office", "may": "Approve access to the roles in the applications, confirm the identity of somebody who lost their keys, and review access rights"},
+    {"who": "noor", "desk": "office", "may": "Approve access to security roles, and read the register of every identity"},
+    {"who": "dora", "desk": "office", "may": "Start the replacement of a lost sign-in method. The manager confirms it"},
+    {"who": "ana", "desk": "office", "may": "Request leave, and request more access"},
+    {"who": "ravi", "desk": "office", "may": "Request leave, and request more access"},
+    {"who": "zoe", "desk": "office", "may": "Request leave and more access, once Hana has registered Zoe"},
     {"who": "idris", "desk": "office", "may": "Change the sign-in service, from the administrators' zone and with both keys. The private halves of the signing keys stay hidden here too"},
-    {"who": "omar", "desk": "office", "may": "Read what the watch found, and take the case"},
-    {"who": "vera", "desk": "office", "may": "Sign in at the firm of accountants, and read the expense claims with that"},
-    {"who": "kit", "desk": "office", "may": "Put up a copy of the sign-in page, on an address that looks like ours"}
+    {"who": "omar", "desk": "office", "may": "Read the identity alerts, and take the case"},
+    {"who": "vera", "desk": "office", "may": "Sign in at the partner, a firm of accountants, and read the expense claims with that account"},
+    {"who": "kit", "desk": "office", "may": "Run a phishing copy of the sign-in page, at a look-alike address"}
   ],
   "entryPoints": [
     {"name": "The desk", "at": "office, on every desk", "how": "./lab as hana office help", "about": "The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there"},
     {"name": "Sign-in", "at": "https://login.osa.test:8443", "how": "./lab as ana office open leave", "about": "Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone"},
-    {"name": "Who has what, and why", "at": "{lab}/evidence/sp-010/people.jsonl", "how": "tail -n 3 {lab}/evidence/sp-010/people.jsonl", "about": "Each account made and closed, and each role given and taken away, with the reason"},
+    {"name": "Access register", "at": "{lab}/evidence/sp-010/people.jsonl", "how": "tail -n 3 {lab}/evidence/sp-010/people.jsonl", "about": "Each account created and closed, and each role granted and removed, with the reason"},
     {"name": "Sign-ins and changes", "at": "{lab}/evidence/sp-010/sign-ins.jsonl", "how": "tail -n 3 {lab}/evidence/sp-010/sign-ins.jsonl {lab}/evidence/sp-010/changes.jsonl", "about": "What the sign-in service recorded, with the person and the address"},
     {"name": "Alerts", "at": "{lab}/evidence/sp-010/alerts.jsonl", "how": "./lab as omar office alerts", "about": "A new partner, a new signing key, a change to how people sign in, and a watch that sees nothing"}
   ],

@@ -7,54 +7,54 @@ It builds [SP-028 Secure DevOps Pipeline](https://www.opensecurityarchitecture.o
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first download is about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 550 MB.
 
 ```
 ./lab install SP-028
 ./lab up SP-028
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-028` starts SP-057 and SP-058 first, and `./lab test` runs the checks of all. `./lab test SP-028` runs this lab's alone.
+`./lab up SP-028` starts SP-057 and SP-058 first. `./lab test` runs the checks of all these labs, and `./lab test SP-028` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
 | [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Propose a change to the shop's program or to production, and see what the gate says about it |
-| Ravi | Developer | `./lab as ravi` | The same, and here Ravi reviews Ana's changes |
+| Ana | Developer | `./lab as ana` | Propose a change to the shop's program or to production, and read the gate's findings |
+| Ravi | Developer | `./lab as ravi` | Propose the same changes as Ana, and review Ana's |
 | Mei | Platform Engineer | `./lab as mei` | Approve changes to workflow files, and change a setting by hand at production's console |
 | Noor | Security Architect | `./lab as noor` | Change the list of approved actions, with Omar's review |
 | Ines | Service Owner | `./lab as ines` | Approve a major release, which is a change to production's settings |
 | Omar | Security Operations | `./lab as omar` | Read the archive's alerts, stop the whole pipeline, and block a release in production |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The desk | `https://code.osa.test:8443` | The command `pipeline` proposes and reviews changes, and shows runs, alerts and production |
 | Production's console | `https://production.osa.test:8443` | The settings, the release that runs and the ones that are blocked |
-| The gate's answers | `~/.osa-labs/evidence/sp-028/gate/gate.jsonl` | Each change it looked at, the answer and the reason |
-| Statements about jobs | `~/.osa-labs/evidence/sp-028/tokens/tokens.jsonl` | Which job asked for a statement, and whether it got one |
-| Production's record | `~/.osa-labs/evidence/sp-028/production/production.jsonl` | Each sign-in, change and refusal, with the job or the person behind it |
+| Gate decisions | `~/.osa-labs/evidence/sp-028/gate/gate.jsonl` | Each change it looked at, the answer and the reason |
+| Job identity log | `~/.osa-labs/evidence/sp-028/tokens/tokens.jsonl` | Which job asked for a statement, and whether it got one |
+| Production audit log | `~/.osa-labs/evidence/sp-028/production/production.jsonl` | Each sign-in, change and refusal, with the job or the person behind it |
 | The archive | `~/.osa-labs/evidence/sp-028/archive/` | A copy of every run with its log, the events at the code server's door, and the alerts |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as ana pipeline propose 'Use a handy action' .gitea/workflows/handy.yml=@/dev/stdin < labs/SP-028/seed/by-tag.yml && sleep 5 && ./lab as ana pipeline changes` | The gate refuses it. A tag can be moved to other code, and a commit can't |
 | `./lab as ana pipeline propose '[routine] weekly backups' 'settings.json=@/dev/stdin' < labs/SP-028/seed/weekly.json && ./lab as ravi pipeline review last` | Ravi's approval isn't enough. The settings are the service owner's |
@@ -65,11 +65,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as omar pipeline stop 'an exercise'` | No workflow starts, no job gets a statement, and production ends every session |
 | `./lab as omar pipeline start` | Statements signed with the old key are worth nothing |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Build machines | `tokens.osa.test` | 8443 | A job swaps its own token for a statement of which job it is |
 | Build machines | `production.osa.test` | 8443 | A job signs in to production with that statement |
@@ -79,11 +79,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `production.osa.test` | `tokens.osa.test` | 8443 | Production asks for the key that statements are signed with |
 | `production.osa.test` | `code.osa.test` | 8443 | Production fetches a release with its signature and its approval |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 52 of 52 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Restrict pipeline changes | in full |  |
 | Approve and pin every action | in part | A lock file for the actions that an action calls. This lab's one action calls none |

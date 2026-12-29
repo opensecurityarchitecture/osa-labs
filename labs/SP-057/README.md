@@ -7,21 +7,21 @@ It builds [SP-057 Workload Identity and Secrets](https://www.opensecurityarchite
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 5 GB of free disk. The first download is about 350 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 5 GB of free disk. The first run downloads about 350 MB.
 
 ```
 ./lab install SP-057
 ./lab up SP-057
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
-## Serves
+## Required by
 
-These labs require this one. `./lab up` starts it for them:
+These labs require this one, and `./lab up` starts it for them:
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-008 Public Web Server](../SP-008/) | SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
 | [SP-010 Identity Management](../SP-010/) | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
@@ -32,36 +32,36 @@ These labs require this one. `./lab up` starts it for them:
 | [SP-058 Software Supply Chain](../SP-058/) | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 | [SP-071 Critical Role Separation](../SP-071/) | `keys.osa.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Run the area of the key service where workloads get their passwords, its rules included. Changing the root key or a signing key takes two custodians |
-| Nia | Key Custodian | `./lab as nia` | Open the key service after a restart, together with a second custodian. Nia's part of the key is in `/part` |
-| Sol | Key Custodian | `./lab as sol` | The same as Nia, with another part |
-| Omar | Security Operations | `./lab as omar` | Cut off an identity, and take back every password it was given |
-| Ravi | Developer | `./lab as ravi` | See which passwords exist. The records service reads them, and Ravi doesn't |
-| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit has a container among the applications, and tries to pass for a service |
+| Mei | Platform Engineer | `./lab as mei` | Administer the area of the key service where workloads get their passwords, its rules included. Changing the root key or a signing key takes two custodians |
+| Nia | Key Custodian | `./lab as nia` | Unseal the key service after a restart, together with a second custodian. Nia's share of the key is in `/part` |
+| Sol | Key Custodian | `./lab as sol` | Unseal the key service after a restart, together with a second custodian. Sol's share of the key is in `/part` |
+| Omar | Security Operations | `./lab as omar` | Revoke an identity, and every password that it was given |
+| Ravi | Developer | `./lab as ravi` | List the passwords that exist. The records service can read them, and Ravi can't |
+| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit controls a container in the Applications zone, and tries to impersonate a service |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The key service | `https://keys.osa.test:8200` | OpenBao, from the administration zone. Each person signs in with a certificate |
 | The orders job | `orders.osa.test` | Asks for the records every five seconds, and prints what it gets |
 | The records service | `https://records.osa.test:8443` | Answers callers with an identity from the lab, from the applications zone |
 | The identity service | `identity.osa.test:8081` | SPIRE. The command lists each workload that may have an identity |
-| The register | `~/.osa-labs/sp-057/register.json` | Each workload with its owner, its purpose and its review date |
-| Calls to the records service | `~/.osa-labs/evidence/sp-057/calls.jsonl` | Who called, from which address, and the answer |
-| The key service's log | `~/.osa-labs/evidence/keys/audit.log` | Each sign-in and each use of a key or a password |
+| Workload register | `~/.osa-labs/sp-057/register.json` | Each workload with its owner, its purpose and its review date |
+| Records service access log | `~/.osa-labs/evidence/sp-057/calls.jsonl` | Who called, from which address, and the answer |
+| Key service audit log | `~/.osa-labs/evidence/keys/audit.log` | Each sign-in and each use of a key or a password |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `docker logs --tail 1 osa-sp-057-orders-1` | 25 records, read without a stored password |
 | `docker exec osa-sp-057-orders-1 python /service.py call GET /records` | The records, because the orders service is on the list |
@@ -71,11 +71,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as omar bao lease revoke -prefix database/creds/records` | The job goes on reading its records with a new account |
 | `./lab network` | Each open connection with a count, and the number of packets refused |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Applications | `identity.osa.test` | 8081 | The agent on the applications' machine proves the machine, and collects identities for its services |
 | Applications | `records.osa.test` | 8443 | The orders service reads the customer records |
@@ -83,11 +83,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `keys.osa.test` | `db.osa.test` | 5432 | The key service makes and removes database accounts |
 | Administration | `keys.osa.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 30 of 30 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Create the root key | in part | A hardware security module, and a witness or a video |
 | Protect the signing keys | in part | A FIPS 140-3 module, and a change of key on its schedule |
@@ -103,7 +103,7 @@ The last run was on 2026-12-29: 30 of 30 checks passed.
 | Search for leaked secrets | in part | Images and logs, and the alert to the owner |
 | Disable the compromised identity | in full |  |
 
-## Good to know
+## Notes
 
 - Whoever writes the rules can reach what the rules protect. Mei can't touch the root key or the signing keys, but can write a rule that lets Mei read a database password. Both commands are in the key service's log. `./lab up SP-071` closes the gap: Mei then asks for a new rule, and the system's owner approves it.
 - A thief who copies both the certificate and the key from a service can use them from the applications zone until they run out, which takes at most five minutes. A key that can't leave its machine would stop that too.
