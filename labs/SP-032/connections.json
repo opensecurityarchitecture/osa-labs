@@ -1,0 +1,10 @@
+[
+  {"from": "users", "to": "portal.osa.test", "port": 8443, "why": "People open the staff portal"},
+  {"from": "users", "to": "legacy-gateway.osa.test", "port": 8443, "why": "People open the old payroll, through the gateway alone"},
+  {"from": "admin", "to": "portal.osa.test", "port": 8443, "why": "Identity administrators read which applications people asked for"},
+  {"from": "apps", "host": "legacy-gateway.osa.test", "to": "payroll-old.osa.test", "port": 8443, "why": "The gateway passes on who is signed in. No other machine reaches the old payroll"},
+  {"from": "shared", "host": "sign-in-server.osa.test", "to": "portal.osa.test", "port": 8443, "why": "The sign-in service says that a session has ended"},
+  {"from": "shared", "host": "sign-in-server.osa.test", "to": "legacy-gateway.osa.test", "port": 8443, "why": "The same"},
+  {"from": "admin", "to": "code.osa.test", "port": 8443, "why": "Identity administrators propose and approve settings, and the program that carries them out reads them"},
+  {"from": "security", "to": "signin-config.osa.test", "port": 8443, "why": "Security operations end somebody's sessions and tokens"}
+]

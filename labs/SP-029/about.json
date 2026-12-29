@@ -1,0 +1,5 @@
+{
+  "builds": "One gateway in front of four applications that nobody reaches directly. A decision point answers for each person, computer and application, device management reports on the computers, and a grant lasts 15 minutes.",
+  "software": ["Keycloak", "Gitea", "SPIRE", "nftables"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "6 GB", "disk": "9 GB", "download": "950 MB"}
+}

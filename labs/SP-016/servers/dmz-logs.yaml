@@ -1,0 +1,7 @@
+# In the security zone: takes records from a sender with a certificate of the lab, and writes them down. It has no way to read or delete
+service: {flush: 1, log_level: warn}
+pipeline:
+  inputs:
+    - {name: forward, listen: 0.0.0.0, port: 24224, tls: on, tls.verify: on, tls.verify_client_cert: on, tls.ca_file: /lab/ca.pem, tls.crt_file: /keys/dmz-logs.pem, tls.key_file: /keys/dmz-logs-key.pem}
+  outputs:
+    - {name: file, match: "*", path: /records, file: records.jsonl, format: plain}

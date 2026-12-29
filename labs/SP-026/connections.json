@@ -1,0 +1,15 @@
+[
+  {"from": "outside", "to": "checkout.osa.test", "port": 8443, "why": "Customers open the payment page"},
+  {"from": "dmz", "to": "card-payments.osa.test", "port": 8443, "why": "The payment page passes a card on", "host": "checkout.osa.test"},
+  {"from": "users", "to": "card-payments.osa.test", "port": 8443, "why": "The till passes a terminal's sealed message on", "host": "counter.osa.test"},
+  {"from": "admin", "to": "card-payments.osa.test", "port": 8443, "why": "The service owner reads the payments and refunds one, from an administrator's workstation"},
+  {"from": "cards", "to": "shopfront.osa.test", "port": 8444, "why": "The payment service asks the shop what an order costs", "host": "card-payments.osa.test"},
+  {"from": "cards", "to": "bank.osa.test", "port": 8443, "why": "The payment service asks the bank", "host": "card-payments.osa.test"},
+  {"from": "cards", "to": "keys.osa.test", "port": 8200, "why": "The vault and the payment service use keys that never leave the key service"},
+  {"from": "shared", "to": "vault-db.osa.test", "port": 5432, "why": "The key service makes and removes the vault's database accounts", "host": "keys.osa.test"},
+  {"from": "cards", "to": "card-log.osa.test", "port": 8443, "why": "The vault and the payment service send their records"},
+  {"from": "dmz", "to": "card-log.osa.test", "port": 8443, "why": "The payment page sends its records", "host": "checkout.osa.test"},
+  {"from": "users", "to": "card-log.osa.test", "port": 8443, "why": "The till sends its records", "host": "counter.osa.test"},
+  {"from": "security", "to": "card-archive.osa.test", "port": 8443, "why": "The card log writes to its store, and an analyst searches it"},
+  {"from": "security", "to": "checkout.osa.test", "port": 8443, "why": "The page watch reads the payment page as a customer gets it", "host": "page-watch.osa.test"}
+]

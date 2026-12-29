@@ -1,0 +1,125 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-032 Modern Authentication
+
+One way to sign in for a new application, an API and an old one. People use a passkey on a computer that the company manages, tokens stay on the server and are bound to a key, and two people decide about every change to the sign-in service.
+
+It builds [SP-032 Modern Authentication](https://www.opensecurityarchitecture.org/patterns/sp-032/) with Keycloak, Gitea, nginx and SPIRE.
+
+## Start
+
+Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 9 GB of free disk. The first run downloads about 900 MB.
+
+```
+./lab install SP-032
+./lab up SP-032
+./lab guide                # personas, entry points and exercises, with this VM's addresses
+./lab test
+./lab down
+```
+
+## Requires
+
+`./lab up SP-032` starts SP-010, SP-057 and SP-058 first. `./lab test` runs the checks of all these labs, and `./lab test SP-032` runs this lab's checks only.
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-010 Identity Management](../SP-010/) | `login.osa.test:8444`, `partner.osa.test:8443`, `people.osa.test:8443`, image `osa-people:lab` | The sign-in service with its people, passkeys, partner and watch. SP-032 adds applications, a check of the device and emergency accounts to the same realm |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `portal`, `records-api`, `legacy-gateway`, `payroll-old`, `signin-config` | SPIRE issues the identities of the portal, the API, the gateway and the old payroll. The lab's certificate authority signs people's certificates |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server holds the approved settings of the sign-in service, and a second person approves each change there |
+
+## Required by
+
+These labs require this one, and `./lab up` starts it for them:
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-029 Zero Trust Architecture](../SP-029/) | `signin-config.osa.test:8443`, image `osa-signin:lab` | The sign-in service with its approved settings, and the staff with their passkeys. This lab proposes the gateway there, and a second person approves it |
+| [SP-030 API Security](../SP-030/) | image `osa-signin:lab` | The sign-in service with its approved settings. This lab proposes three applications there, and a second person approves them |
+
+## Personas
+
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
+
+| Persona | Role | Sign in | Rights in this lab |
+| --- | --- | --- | --- |
+| Ana | Developer | `./lab as ana` | Open the portal and the old payroll, and request another application |
+| Ravi | Developer | `./lab as ravi` | Open the portal and the old payroll, and request another application |
+| Ines | Service Owner | `./lab as ines` | Propose a change to what an application may request |
+| Idris | Identity Administrator | `./lab as idris` | Read the requests, propose settings and approve other people's. Idris has read-only access to the sign-in service itself |
+| Noor | Security Architect | `./lab as noor` | Approve settings, as the second person |
+| Omar | Security Operations | `./lab as omar` | Read the alerts, end a person's sessions and disable an account |
+
+## Entry points
+
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
+
+| Entry point | Address | Description |
+| --- | --- | --- |
+| The desk | `sso`, on every desk | The command `sso` is a browser on a computer that the company manages, with that person's passkey. OWN=1 in front of ./lab takes a computer of their own |
+| The portal | `https://portal.osa.test:8443` | A web application that keeps its tokens on the server and calls the records API for whoever is signed in |
+| The old payroll | `https://legacy-gateway.osa.test:8443` | An application that can't sign people in. The gateway does that, and signs a statement for each call |
+| Approved settings | `https://code.osa.test:8443/identity/settings` | Each application, what it may ask for, the partners and the administrators' rights, as text that two people agree on |
+| Alerts | `~/.osa-labs/evidence/sp-032/alerts.jsonl` | A new scope or partner with its approver, a change that went around the approval, and each use of an emergency account |
+
+## Exercises
+
+| Command | Expected result |
+| --- | --- |
+| `for p in ana ravi ines idris noor; do ./lab as $p office enrol; done` | A passkey and a spare key for each of them, made with the code on their phone |
+| `./lab as ana sso open portal /records` | One sign-in with the passkey, and records that the portal fetched from the API for Ana |
+| `./lab as ana sso session` | Session cookies that no script can read. The tokens are on the server |
+| `OWN=1 ./lab as ana sso open portal` | The passkey is right and the computer isn't known, so the portal stays closed |
+| `OWN=1 ./lab as ana sso open payroll` | The same refusal. The gateway has the same rules |
+| `./lab as ana sso ask mail-helper mail.read "It would sort my mail for me" && ./lab as idris sso requests` | A request that waits for an identity administrator. Nobody can say yes to it alone |
+| `./lab as ines sso propose travel add salaries.read "Travel shows the daily rate" && ./lab as noor sso approve last && sleep 8 && ./lab as omar sso alerts` | An alert that names the application, the scope, who asked and who approved |
+| `./lab as idris sh -c 'openssl ecparam -name secp384r1 -genkey -noout \| openssl ec -pubout 2>/dev/null \| sso trust auditors https://login.auditors.example osa.test "They read the claims"' && ./lab as noor sso approve last` | The check on the change fails, so nobody can approve it |
+| `./lab as ana sso open portal > /dev/null && ./lab as omar sso revoke ana` | Every session and token of Ana's ends. The list shows Ana's ways to sign in, to go through with them |
+| `SAFE=1 ./lab as idris sso emergency 1 && sleep 12 && ./lab as omar sso alerts` | Two keys from the safe open the administration, and Omar has an alert |
+
+With this lab up, [SP-010 Identity Management](../SP-010/) gives another answer to: Trust a new partner.
+
+## Network connections
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+
+| Source | Destination | Port | Purpose |
+| --- | --- | --- | --- |
+| Users | `portal.osa.test` | 8443 | People open the staff portal |
+| Users | `legacy-gateway.osa.test` | 8443 | People open the old payroll, through the gateway alone |
+| Administration | `portal.osa.test` | 8443 | Identity administrators read which applications people asked for |
+| `legacy-gateway.osa.test` | `payroll-old.osa.test` | 8443 | The gateway passes on who is signed in. No other machine reaches the old payroll |
+| `sign-in-server.osa.test` | `portal.osa.test` | 8443 | The sign-in service says that a session has ended |
+| `sign-in-server.osa.test` | `legacy-gateway.osa.test` | 8443 | The same |
+| Administration | `code.osa.test` | 8443 | Identity administrators propose and approve settings, and the program that carries them out reads them |
+| Security | `signin-config.osa.test` | 8443 | Security operations end somebody's sessions and tokens |
+
+## Test coverage
+
+The last run was on 2026-12-29: 70 of 70 checks passed.
+
+| Pattern step | Coverage | Outstanding |
+| --- | --- | --- |
+| Protect the identity provider | in part | A hardware module for the signing keys, and a computer kept for administration alone |
+| Register the application | in full |  |
+| Turn off legacy sign-in | in part | Plain LDAP and NTLM, which nothing in the lab speaks yet |
+| Request a sign-in | in full |  |
+| Sign in with a passkey | in part | The same with a browser and a hardware key. A program that keeps the browser's rules stands in here |
+| Check the device and the risk | in part | The device's own state, such as a missing update, and the risk of the sign-in |
+| Accept a partner's sign-in | in full |  |
+| Confirm the user's identity | in full |  |
+| Start a session | in part | A real browser, with a hostile script in the page |
+| Call the API | in full |  |
+| Open a legacy application | in full |  |
+| Pass on the user's identity | in part | Kerberos delegation, which a directory from Microsoft has |
+| Report sign-ins and changes | in part | The SIEM, which SP-031's lab brings |
+| Revoke sessions and tokens | in full |  |
+| End the application sessions | in full |  |
+| Restore sign-in after an outage | in part | The drill every 90 days |
+
+## Notes
+
+- The settings are in `identity/settings` on the code server. What somebody changes in Keycloak itself is put back within about ten seconds, with an alert. The check of the device and the emergency accounts are made by `setup.py`, and nothing watches those two yet.
+- Once this lab is up, Idris can only look at the sign-in service. SP-010's own command for a new partner is refused then, and `sso trust` takes its place.
+- A program stands in for the browser. It keeps the rules for passkeys and cookies, and it can't show what a real browser does with a hostile script.
+- The certificate on a managed device is a file here. In production it sits in the device's security chip, and the device's state is checked as well.
+- Put new keys in the safe after each use of an emergency account: delete `~/.osa-labs/sp-032/safe/emergency-1` and run `./lab up SP-032` again.

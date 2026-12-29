@@ -1,0 +1,11 @@
+{
+  "title": "Let good customers order all day",
+  "files": {
+    "orders.py": [
+      [
+        "        if used > rule[\"day\"]:",
+        "        if used > rule[\"day\"] * 1000:"
+      ]
+    ]
+  }
+}

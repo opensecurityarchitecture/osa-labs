@@ -94,7 +94,7 @@ class Stop(urllib.request.HTTPRedirectHandler):
 class Browser:
     """`until` is an address where it stops and reads what was sent there, as a program on the same machine would."""
 
-    def __init__(self, trust="/lab/trust.pem", keys=None, mine=None, until=None):
+    def __init__(self, trust="/lab/trust.pem", keys=None, mine=None, until=None, managed=None, shown=()):
         self.keys, self.seen, self.until, self.asks = keys or Keys(), [], until, 0
         self.cookies = LWPCookieJar(str(self.keys.folder / "cookies"))
         try:
@@ -104,6 +104,8 @@ class Browser:
         self.opener = self.firm = self.wire(trust)
         if mine:   # a certificate from somebody's own firm is shown to that firm's sign-in service, and to nobody else
             self.firm = self.wire(trust, mine)
+        self.known = self.wire(trust, managed) if managed else self.opener   # and the certificate of a managed device to ours, and to the names in `shown`
+        self.shown = {"login.osa.test", *shown}
 
     def wire(self, trust, mine=None):
         context = ssl.create_default_context(cafile=trust)
@@ -121,7 +123,8 @@ class Browser:
             if self.until and url.startswith(self.until):
                 return 0, url, ""
             request = urllib.request.Request(url, data=urllib.parse.urlencode(form).encode() if form is not None else None, headers={"Accept": "text/html, */*;q=0.5"})
-            through = self.firm if urllib.parse.urlsplit(url).hostname == "partner.osa.test" else self.opener
+            host = urllib.parse.urlsplit(url).hostname
+            through = self.firm if host == "partner.osa.test" else self.known if host in self.shown else self.opener
             try:
                 with through.open(request, timeout=30) as answer:
                     return answer.status, url, answer.read().decode(errors="replace")

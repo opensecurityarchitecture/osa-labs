@@ -1,0 +1,15 @@
+{
+  "scopes": {
+    "records.read": {"api": "records-api", "says": "Read the office's records"},
+    "salaries.read": {"api": "records-api", "says": "Read the salary of the person who is signed in"}
+  },
+  "applications": {
+    "portal": {"owner": "ines", "address": "https://portal.osa.test:8443", "scopes": ["records.read", "salaries.read"], "roles": ["identity-admin"]},
+    "payroll": {"owner": "ines", "address": "https://legacy-gateway.osa.test:8443", "scopes": [], "roles": []},
+    "travel": {"owner": "ines", "address": "https://travel.osa.test:8443", "scopes": ["records.read"], "roles": []}
+  },
+  "partners": {
+    "partner": {"issuer": "https://partner.osa.test:8443", "domain": "accountants.example", "role": "expenses-look"}
+  },
+  "administrators": ["view-realm", "view-users", "view-clients", "view-events", "view-identity-providers", "view-authorization", "query-users", "query-groups", "query-clients"]
+}

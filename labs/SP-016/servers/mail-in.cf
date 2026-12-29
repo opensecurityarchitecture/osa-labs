@@ -1,0 +1,37 @@
+compatibility_level = 3.11
+maillog_file = /log/mail.log
+maillog_file_prefixes = /log
+inet_protocols = ipv4
+# Names come from the lab's own list
+smtp_host_lookup = native
+smtp_dns_support_level = disabled
+smtpd_tls_loglevel = 1
+smtpd_tls_mandatory_protocols = >=TLSv1.2
+smtpd_tls_CAfile = /lab/ca.pem
+smtp_tls_CAfile = /lab/ca.pem
+smtp_tls_mandatory_protocols = >=TLSv1.2
+message_size_limit = 1000000
+disable_vrfy_command = yes
+smtpd_helo_required = yes
+smtpd_banner = $myhostname ESMTP
+queue_run_delay = 10s
+minimal_backoff_time = 10s
+maximal_backoff_time = 30s
+mydestination =
+local_recipient_maps =
+alias_maps =
+# From outside, for our own domain and its known people. Refused at the door: other domains, unknown people and the EICAR text
+myhostname = mail-in.osa.test
+smtpd_tls_chain_files = /keys/mail-in-key.pem, /keys/mail-in.pem
+smtpd_tls_security_level = may
+smtp_tls_chain_files = /keys/mail-in-key.pem, /keys/mail-in.pem
+mynetworks = 127.0.0.0/8
+relay_domains = osa.test
+relay_recipient_maps = inline:{ ana@osa.test=ok, ines@osa.test=ok }
+transport_maps = inline:{ { osa.test = smtp:[mailbox.osa.test]:25 } }
+smtp_tls_security_level = secure
+smtp_tls_secure_cert_match = mailbox.osa.test
+smtpd_recipient_restrictions = reject_unauth_destination, reject_unlisted_recipient, permit
+smtpd_client_message_rate_limit = 30
+smtpd_client_event_limit_exceptions =
+body_checks = regexp:{ {/EICAR-STANDARD-ANTIVIRUS-TEST-FILE/ REJECT the attachment is a virus} }

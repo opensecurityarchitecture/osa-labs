@@ -1,0 +1,5 @@
+{
+  "builds": "One way to sign in for a new application, an API and an old one. People use a passkey on a computer that the company manages, tokens stay on the server and are bound to a key, and two people decide about every change to the sign-in service.",
+  "software": ["Keycloak", "Gitea", "nginx", "SPIRE"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "6 GB", "disk": "9 GB", "download": "900 MB"}
+}

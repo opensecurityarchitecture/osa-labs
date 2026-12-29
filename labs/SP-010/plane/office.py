@@ -31,11 +31,12 @@ import json
 import os
 import re
 import secrets
+import shutil
 import sys
 import urllib.parse
 from pathlib import Path
 
-from device import Browser, Stopped, words
+from device import Browser, Keys, Stopped, words
 from keycloak import LOGIN, REALM, Refused, plainly, send
 
 ADMIN = "https://login.osa.test:8444"
@@ -72,7 +73,8 @@ def do(app, action, /, **body):
 
 
 def enrol(code=None):
-    who, browser, used = os.environ["WHO"], Browser(), Path("/device/last-code")
+    """New passkeys are made in a folder of their own, and take the place of the old ones once they're registered. A code that is refused changes nothing."""
+    who, device, used = os.environ["WHO"], Path("/device"), Path("/device/last-code")
     phone = Path("/phone/messages").read_text() if Path("/phone/messages").exists() else ""
     code = code or (re.findall(r"your code is (\w+)", phone) or [None])[-1]
     if not code:
@@ -81,19 +83,34 @@ def enrol(code=None):
     if used.exists() and used.read_text() == code:
         print("your passkey is on this device already, and your spare key works too")
         return 0
+    new, old = device / "new", list(device.glob("*.json"))
+    shutil.rmtree(new, ignore_errors=True)
+    new.mkdir(mode=0o700)
+    browser, made = Browser(keys=Keys(new)), False
     try:
-        browser.keys.clear()
         browser.cookies.clear()
         status, _, text = browser.visit("https://people.osa.test:8443/enrol", name=who, code=code)
-        if status == 200:
+        made = status == 200
+        if made:
             status, _, text = browser.visit("https://people.osa.test:8443/spare", spare=True)
         if status == 200:
             used.write_text(code)
             print("your passkey is on this device, and your spare key works too. Put the spare somewhere safe")
             return 0
         return say(status, text)
+    except Stopped:
+        if made or not old:
+            raise
+        print("refused: that code is no longer good. The passkeys on this device are as they were")
+        return 1
     finally:
         browser.close()
+        if made:
+            for file in old:
+                file.unlink()
+            for file in new.iterdir():
+                file.replace(device / file.name)
+        shutil.rmtree(new, ignore_errors=True)
 
 
 def rights():

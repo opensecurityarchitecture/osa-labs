@@ -1,0 +1,3 @@
+{
+  "outer-firewall": {"owner": "nils", "purpose": "Loads the approved rules that cross the outer firewall", "environment": "lab", "image": "osa-zones:lab"}
+}

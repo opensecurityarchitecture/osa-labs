@@ -1,0 +1,497 @@
+{
+  "pattern": "SP-030",
+  "when": "2026-12-29",
+  "nginx": "1.30.9",
+  "squid": "7.8",
+  "keycloak": "26.8.4",
+  "gitea": "28.5.0",
+  "postgresql": "18",
+  "passed": 71,
+  "checks": 71,
+  "complete": true,
+  "steps": [
+    {
+      "id": "rules",
+      "step": "Define and test access rules",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a change that drops the owner's check from an order: the build tries it and fails, so nobody can approve it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a change that lets customers give themselves a refund: the build says no",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a change that opens an operation to callers without a token: the build says no, and so does the register",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a sound change passes both, and the one who asked can't approve it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a second person approves it, and the gateway and the service have the new contract within seconds",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "step": "Register the API",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "every operation at the gateway is in the register, with an owner, its callers and an end date",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a contract without an owner, without callers or past its end date doesn't go live",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a route that somebody adds on the gateway itself is gone again within seconds, with an alert",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "harden",
+      "step": "Harden and patch the gateway",
+      "tested": "in part",
+      "waits": "A critical fix that is in within hours, and a list of the websites that a browser may call from",
+      "checks": [
+        {
+          "test": "a method that the contract doesn't list is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "no administration, status page or inner address answers from the internet",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a reply gives away no version of the server",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "TLS 1.1 is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the port where the contract arrives doesn't answer from outside",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve each client",
+      "tested": "in part",
+      "waits": "An agreement with each client's owner",
+      "checks": [
+        {
+          "test": "each client has an owner and its own scopes in the approved settings",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the shop's app asks for the warehouse's scope, which its registration leaves out: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the warehouse's program can't ask for the customers' scope either",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and a password in place of its key gives nothing",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "token",
+      "step": "Get a short-lived token",
+      "tested": "in part",
+      "waits": "A real phone, whose security chip keeps the key",
+      "checks": [
+        {
+          "test": "the token lasts a quarter of an hour at most, is for this API alone and names the key that it goes with",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "without a proof of the key, the token opens nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Kit has a copy of the token and a key of their own: refused, and the record says why",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a sign-in code works once",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and only with the verifier that the app kept to itself (PKCE)",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "step": "Check the token and the limits",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a token with another name in it, and one without a signature: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a call sent a second time, word for word, is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and so is a proof that was made for another call",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a body with one field too many, one too few or a value of another kind doesn't get in",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nor does a body that is too large, or a question that the contract doesn't have",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a genuine token of the portal's, made for another API, opens nothing here",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a client that uses up its calls for the minute is told how long to wait",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "forward",
+      "step": "Forward accepted requests",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "with the gateway's own certificate and no statement for the call, the service refuses",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a statement signed with another key, for another operation or past its time: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each statement works once",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "from outside, from the office and from the rest of the DMZ, the service's port doesn't answer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a program that may reach the port is refused by its certificate",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the service knows the person, the client and the call, and nothing that the caller wrote about themselves",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "authorise",
+      "step": "Check each operation and record",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a customer calls the service desk's operation: refused. Dora at the help desk may",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the desk's right to refund gives it no way to read as a customer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nor may the customer's app say that an order was sent",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Milo's order and one that doesn't exist look the same to Lea",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and the record tells the two apart",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a list holds the caller's own orders and nobody else's",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "cap",
+      "step": "Limit each business function",
+      "tested": "in part",
+      "waits": "A second factor above the limit",
+      "checks": [
+        {
+          "test": "one customer places small orders until the day's limit, and the next one is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "with an alert that names the customer and the operation",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the same customer can still read",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "step": "Read only the fields needed",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "SQL text in the two free fields comes back word for word and does nothing",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "in the other fields it doesn't fit the contract",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the service's own account can't drop a table, make one, change a price or delete an order",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "outbound",
+      "step": "Restrict outbound calls",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "asked for the cloud's metadata address, the API fetches nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a listed host that sends it on to that address: the API doesn't follow",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a listed name that leads to a private address, a host that isn't listed, our own machines and another port: all refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each try raises an alert with the person and the client",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the service itself has no way out around the proxy",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "step": "Call an external API",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a supplier's reply that is too large gives a safe error",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a rate that is text, and one below nothing: the same",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a supplier that takes too long or sends a page in place of a picture: the same",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the supplier wants our key for its rates, and the key goes along with no address that a caller gave",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "answer",
+      "step": "Return the permitted fields",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a record comes back with the contract's fields alone, though the table has more",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a fault in the database gives the caller a number to quote, and no trace of what broke",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "errors have one form, the one of RFC 9457",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a reply with a field that the contract doesn't have stays at the gateway",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report unusual calls",
+      "tested": "in part",
+      "waits": "The SIEM, which SP-031's lab brings",
+      "checks": [
+        {
+          "test": "a program goes through 200 records in order: an alert names the client, the records and where from",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each call is on record with its client, operation, record and decision, and no token",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and a client that is refused again and again has an alert of its own",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "retire",
+      "step": "Retire the old version",
+      "tested": "in part",
+      "waits": "A name server that has forgotten the old name, which SP-016's lab brings",
+      "checks": [
+        {
+          "test": "a call for the old host name leads nowhere",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a call to the version that has ended is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each reply says when the version in use was given notice, and when it ends",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "revoke",
+      "step": "Revoke the stolen token",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Omar closes the shop's app: its access token stops at the gateway at once, though its time isn't up",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "its refresh token gives nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and nobody signs in with it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "once it's open again a new sign-in works, and the old token stays shut",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody but security operations can do that",
+          "pass": true,
+          "control": true
+        }
+      ]
+    }
+  ]
+}

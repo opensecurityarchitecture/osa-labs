@@ -1,0 +1,5 @@
+{
+  "builds": "A payment page apart from the shop, card systems in a zone of their own, a token vault, a till with a card terminal and a bank outside. The shop of SP-008 sells, and never sees a card. The lab uses published test card numbers alone, and passing it isn't an assessment against PCI DSS.",
+  "software": ["OpenBao", "PostgreSQL", "Versity S3 Gateway", "SPIRE", "nftables"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "4 GB", "disk": "8 GB", "download": "600 MB"}
+}

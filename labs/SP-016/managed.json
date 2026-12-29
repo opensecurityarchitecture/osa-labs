@@ -1,0 +1,15 @@
+{
+  "two firewalls": true,
+  "machines": [
+    "front.osa.test",
+    "mail-in.osa.test",
+    "name-server.osa.test",
+    "web-proxy.osa.test",
+    "resolver.osa.test",
+    "mail-out.osa.test",
+    "enquiries.osa.test",
+    "mailbox.osa.test",
+    "dmz-logs.osa.test"
+  ],
+  "no peers": []
+}

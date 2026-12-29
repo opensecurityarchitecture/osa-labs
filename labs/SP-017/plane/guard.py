@@ -43,11 +43,11 @@ while True:
     try:
         found = []
         for name in ("tried", "tried6"):
-            listed = json.loads(nft("-j", "list", "set", "inet", "host", name))["nftables"]
+            listed, before, stood[name] = json.loads(nft("-j", "list", "set", "inet", "host", name))["nftables"], stood.get(name, {}), {}   # what the firewall forgot, this forgets
             for item in next(x["set"] for x in listed if "set" in x).get("elem", []):
                 source, port = item["elem"]["val"]["concat"]
-                if (count := item["elem"]["counter"]["packets"]) != stood.get((source, port)):
-                    stood[source, port] = count
+                stood[name][source, port] = count = item["elem"]["counter"]["packets"]
+                if count != before.get((source, port)):
                     found.append({"time": stamp(), "from": known.get(source, source), "to": "ledger-db", "address": source, "port": port, "answer": "refused by the database's own firewall"})
         if found:
             program_call("https://flow-records.osa.test:8443/records", "POST", found)

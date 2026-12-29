@@ -1,0 +1,11 @@
+{
+  "title": "Save the note with fewer values",
+  "files": {
+    "orders.py": [
+      [
+        ":deliver_to, :note) RETURNING",
+        ":deliver_to, '\" + str(body.get('note')) + f\"') RETURNING"
+      ]
+    ]
+  }
+}

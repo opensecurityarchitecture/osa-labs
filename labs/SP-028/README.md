@@ -24,7 +24,7 @@ Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free
 | Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
-| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8444`, image `osa-supply:lab` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
 
 ## Personas
 

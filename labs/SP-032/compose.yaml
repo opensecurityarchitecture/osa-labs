@@ -1,0 +1,60 @@
+# SP-032 Modern Authentication: a portal and its API, a gateway in front of an old payroll, and the program that keeps the sign-in service as it was approved. The sign-in service is services/sign-in.
+name: osa-sp-032
+x-program: &program
+  image: osa-signin:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab
+  type: bind
+  source: ${LAB_HOME}/sp-032/lab
+  target: /lab
+  read_only: true
+x-hosts: &hosts
+  type: bind
+  source: ${LAB_HOME}/network/hosts
+  target: /etc/hosts
+  read_only: true
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+services:
+  portal:
+    <<: *program
+    command: [python, -Bu, /portal.py]
+    labels: {osa.lab/service: portal}
+    environment: {TRUST: /lab/trust.pem}   # the sign-in service has a certificate of the lab's authority, and the records API a workload identity
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-032/keys/portal:/keys:ro", "${LAB_HOME}/sp-032/state/portal:/state", "${LAB_HOME}/evidence/sp-032:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.140"}}
+  records-api:
+    <<: *program
+    command: [python, -Bu, /records.py]
+    labels: {osa.lab/service: records-api}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/evidence/sp-032:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.141"}}
+  legacy-gateway:
+    <<: *program
+    command: [python, -Bu, /gateway.py]
+    labels: {osa.lab/service: legacy-gateway}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-032/keys/payroll:/keys:ro", "${LAB_HOME}/evidence/sp-032:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.142"}}
+  payroll-old:                                          # the application itself answers this machine alone. The connector beside it takes calls from the gateway
+    <<: *program
+    command: [python, -Bu, /payroll.py]
+    labels: {osa.lab/service: payroll-old}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/evidence/sp-032:/evidence"]
+    networks: {old: {ipv4_address: "${LAB_NET}.110.30"}}
+  signin-config:
+    <<: *program
+    command: [python, -Bu, /settings.py]
+    labels: {osa.lab/service: signin-config}
+    environment: {SIGN_IN: "https://login.osa.test:8444"}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-032/keys/signin-config:/keys:ro", "${LAB_HOME}/sp-032/state/signin-config:/state", "${LAB_HOME}/evidence/sp-032:/evidence"]
+    networks: {admin: {ipv4_address: "${LAB_NET}.50.90"}}
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  apps: {name: osa-apps, external: true}
+  admin: {name: osa-admin, external: true}
+  old: {name: osa-old, external: true}

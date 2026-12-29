@@ -23,8 +23,16 @@ Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free
 
 | Lab | Interface | Purpose |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
-| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | image `osa-service:lab`, SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8444`, image `osa-supply:lab` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
+
+## Required by
+
+These labs require this one, and `./lab up` starts it for them:
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-026 PCI Full Environment](../SP-026/) | `shopfront.osa.test:8444` | The shop sells, and says what an order costs. A customer pays on SP-026's own page, so the shop never sees a card. Changes to the shop take its release route |
 
 ## Personas
 

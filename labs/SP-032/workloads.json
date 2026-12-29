@@ -1,0 +1,7 @@
+{
+  "portal": {"owner": "ines", "purpose": "The staff portal, which calls the records API for whoever is signed in", "environment": "lab", "image": "osa-signin:lab"},
+  "records-api": {"owner": "ravi", "purpose": "Records and salaries, each behind a scope of its own", "environment": "lab", "image": "osa-signin:lab"},
+  "legacy-gateway": {"owner": "ines", "purpose": "Signs people in for the old payroll", "environment": "lab", "image": "osa-signin:lab"},
+  "payroll-old": {"owner": "paul", "purpose": "The old payroll and its connector", "environment": "lab", "image": "osa-signin:lab"},
+  "signin-config": {"owner": "idris", "purpose": "Keeps the sign-in service as two people approved it", "environment": "lab", "image": "osa-signin:lab"}
+}

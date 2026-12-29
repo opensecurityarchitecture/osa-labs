@@ -1,0 +1,6 @@
+{
+  "scopes": {},
+  "applications": {
+    "access-gateway": {"owner": "noor", "address": "https://access-gateway.osa.test:8443", "scopes": [], "roles": ["staff"]}
+  }
+}

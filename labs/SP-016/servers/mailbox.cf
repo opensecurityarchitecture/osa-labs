@@ -1,0 +1,41 @@
+compatibility_level = 3.11
+maillog_file = /log/mail.log
+maillog_file_prefixes = /log
+inet_protocols = ipv4
+# Names come from the lab's own list
+smtp_host_lookup = native
+smtp_dns_support_level = disabled
+smtpd_tls_loglevel = 1
+smtpd_tls_mandatory_protocols = >=TLSv1.2
+smtpd_tls_CAfile = /lab/ca.pem
+smtp_tls_CAfile = /lab/ca.pem
+smtp_tls_mandatory_protocols = >=TLSv1.2
+message_size_limit = 1000000
+disable_vrfy_command = yes
+smtpd_helo_required = yes
+smtpd_banner = $myhostname ESMTP
+queue_run_delay = 10s
+minimal_backoff_time = 10s
+maximal_backoff_time = 30s
+mydestination =
+local_recipient_maps =
+alias_maps =
+# Inside: takes mail from the relay in the DMZ alone, by its certificate, and keeps it
+myhostname = mailbox.osa.test
+smtpd_tls_chain_files = /keys/mailbox-key.pem, /keys/mailbox.pem
+smtp_tls_chain_files = /keys/mailbox-key.pem, /keys/mailbox.pem
+smtpd_tls_security_level = encrypt
+smtpd_tls_ask_ccert = yes
+smtpd_tls_fingerprint_digest = sha256
+relay_clientcerts = texthash:/accept/relays
+mynetworks =
+smtpd_recipient_restrictions = permit_tls_clientcerts, reject
+virtual_mailbox_domains = osa.test
+virtual_mailbox_base = /mail
+virtual_mailbox_maps = inline:{ ana@osa.test=ana/, ines@osa.test=ines/ }
+virtual_uid_maps = static:10001
+virtual_gid_maps = static:10001
+# What it sends goes out by the one way
+relayhost = [mail-out.osa.test]:25
+smtp_tls_security_level = secure
+smtp_tls_secure_cert_match = mail-out.osa.test

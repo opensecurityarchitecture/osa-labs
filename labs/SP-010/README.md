@@ -23,7 +23,16 @@ Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free
 
 | Lab | Interface | Purpose |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | image `osa-service:lab`, SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
+
+## Required by
+
+These labs require this one, and `./lab up` starts it for them:
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-030 API Security](../SP-030/) | `login.osa.test:8443`, `people.osa.test:8443` | The customers with their passkeys, and the service desk |
+| [SP-032 Modern Authentication](../SP-032/) | `login.osa.test:8444`, `partner.osa.test:8443`, `people.osa.test:8443`, image `osa-people:lab` | The sign-in service with its people, passkeys, partner and watch. SP-032 adds applications, a check of the device and emergency accounts to the same realm |
 
 ## Personas
 
@@ -104,7 +113,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## Test coverage
 
-The last run was on 2026-12-29: 58 of 58 checks passed.
+The last run was on 2026-12-29: 61 of 61 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

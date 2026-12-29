@@ -1,0 +1,5 @@
+{
+  "builds": "An API for a shop's orders, from its contract to its alerts. One file says who may use each operation and whose records it opens. The gateway, the service and the build all hold calls to that file.",
+  "software": ["nginx", "Squid", "PostgreSQL", "Keycloak", "Gitea", "SPIRE"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "6 GB", "disk": "9 GB", "download": "950 MB"}
+}

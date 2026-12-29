@@ -1,0 +1,34 @@
+{
+  "levels": {
+    "basic": {"signin": ["passkey"], "report minutes": 0, "medium risk": "yes", "seconds": 900},
+    "sensitive": {"signin": ["passkey"], "report minutes": 60, "medium risk": "fresh sign-in", "seconds": 900}
+  },
+  "applications": {
+    "plans": {
+      "owner": "ines", "holds": "confidential", "level": "sensitive",
+      "read": ["ana", "noor", "hana"],
+      "change": ["noor"]
+    },
+    "news": {
+      "owner": "paul", "holds": "internal", "level": "basic",
+      "read": ["role:staff"],
+      "change": ["hana"]
+    },
+    "trial": {
+      "owner": "mei", "holds": "nothing", "level": "basic", "seconds": 20,
+      "read": ["role:staff"],
+      "change": []
+    },
+    "repairs": {
+      "owner": "mei", "holds": "internal", "level": "sensitive",
+      "read": ["mei"],
+      "change": ["mei"]
+    }
+  },
+  "emergency": {
+    "accounts": ["emergency-1", "emergency-2"],
+    "devices": ["mei.devices.osa.test"],
+    "applications": ["repairs"],
+    "seconds": 900
+  }
+}

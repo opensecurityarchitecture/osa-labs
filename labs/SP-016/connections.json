@@ -1,0 +1,5 @@
+[
+  {"from": "admin", "to": "outer-firewall.osa.test", "port": 8445, "why": "The policy manager sends the approved rules to the second firewall as well", "host": "policy.osa.test"},
+  {"from": "security", "to": "outer-firewall.osa.test", "port": 8445, "why": "Security operations cuts a server off on both firewalls"},
+  {"from": "edge", "to": "flow-records.osa.test", "port": 8443, "why": "The outer firewall sends its records", "host": "outer-firewall.osa.test"}
+]

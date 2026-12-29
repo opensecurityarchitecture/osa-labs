@@ -1,0 +1,146 @@
+# SP-016 DMZ Module: two firewalls with a DMZ between them, one server for each job in it, and nothing else that can call the internet.
+name: osa-sp-016
+x-safe: &safe
+  image: osa-dmz:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777"]
+x-mail: &mail                                             # Postfix starts as root, and gives each of its parts an account of its own
+  <<: *safe
+  user: "0:${LAB_GID}"
+  read_only: false
+  cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, NET_BIND_SERVICE, KILL]
+x-names: &names
+  <<: *safe
+  cap_add: [NET_BIND_SERVICE]
+  sysctls: {net.ipv4.ip_unprivileged_port_start: "0"}
+  tmpfs: ["/tmp:mode=1777", "/run/unbound:mode=1777"]
+x-shipper: &shipper
+  image: fluent/fluent-bit:5.2.2@sha256:eea52a2acac36efb36a1c19b14adce3b739ac2fe75aaa1a2cb6947a314db4caa
+  restart: unless-stopped
+  user: "${LAB_UID}:${LAB_GID}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  command: [/fluent-bit/bin/fluent-bit, -c, /conf/shipper.yaml]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-016/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-servers: &servers {type: bind, source: ./servers, target: /servers, read_only: true}
+x-conf: &conf {type: bind, source: ./servers, target: /conf, read_only: true}
+x-me: &me {type: bind, source: "${LAB_HOME}/sp-016/keys/shipper", target: /keys, read_only: true}
+services:
+  outer-firewall:                                         # on the outer firewall itself, the same program as on the inner one
+    <<: *safe
+    image: osa-zones:lab
+    command: [python, -Bu, /zone_firewall.py]
+    environment: {OUTER: "yes", NAME: outer-firewall}
+    labels: {osa.lab/service: outer-firewall}
+    user: "0:${LAB_GID}"
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    tmpfs: ["/tmp:mode=1777", "/run/id:mode=0700"]
+    network_mode: container:osa-outer
+    volumes: ["${LAB_HOME}/sp-017/lab:/lab:ro", *hosts, "${LAB_HOME}/network/addresses.json:/addresses.json:ro", {type: volume, source: identity, target: /run/spire, read_only: true}, "${LAB_HOME}/evidence/sp-016/outer:/evidence", "${LAB_HOME}/sp-016/state/outer:/state"]
+  front:
+    image: owasp/modsecurity-crs:4.32.0-nginx-alpine-202612220412@sha256:1975f5078f8758c757e9bd5ec246a53f1583eb6199bc9f8da4003a354239abdc
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    group_add: ["${LAB_GID}"]
+    environment:
+      BACKEND: https://enquiries.osa.test:8443
+      SERVER_NAME: front.osa.test
+      SSL_PORT: "8443 ssl; listen [::]:8443"             # the image's own file has one line for the port, and it knows IPv4 alone
+      SSL_REDIRECT_PORT: "8443"
+      PROXY_SSL: "on"
+      PROXY_SSL_VERIFY: "on"
+      PROXY_SSL_SERVER_NAME: "on"
+      PROXY_SSL_CA_CERT_FILE: /lab/ca.pem
+      SSL_CERT_FILE: /etc/nginx/conf/proxy.crt
+      SSL_CERT_KEY_FILE: /etc/nginx/conf/proxy.key
+      SSL_OCSP_STAPLING: "off"
+      NGINX_WORKER_PROCESSES: "2"
+      ACCESSLOG: /log/access.log
+      ERRORLOG: /log/error.log
+      MODSEC_AUDIT_LOG: /log/audit.log
+      MODSEC_AUDIT_LOG_PARTS: AFHZ                        # the image's own choice keeps headers and bodies, so passwords and card numbers would land in the log
+      MODSEC_REQ_BODY_LIMIT: "1048576"
+    healthcheck: {test: [CMD, curl, -sfko, /dev/null, "https://127.0.0.1:8443/healthz"], interval: 10s, timeout: 5s, retries: 3}   # the image's own takes its port from SSL_PORT
+    volumes: [*lab, *hosts, "./servers/front-limits.conf:/etc/nginx/conf.d/limits.conf:ro", "./servers/front-rules.conf:/opt/owasp-crs/rules/REQUEST-890-LAB.conf:ro",
+      "${LAB_HOME}/sp-016/keys/front/front.pem:/etc/nginx/conf/proxy.crt:ro", "${LAB_HOME}/sp-016/keys/front/front-key.pem:/etc/nginx/conf/proxy.key:ro", "${LAB_HOME}/sp-016/log/front:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.70", ipv6_address: "fd77:0:0:10::70"}}
+  mail-in:
+    <<: *mail
+    command: [/start.sh, mail, mail-in]
+    volumes: [*lab, *hosts, *servers, "${LAB_HOME}/sp-016/keys/mail-in:/keys:ro", "${LAB_HOME}/sp-016/log/mail-in:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.71", ipv6_address: "fd77:0:0:10::71"}}
+  web-proxy:
+    <<: *safe
+    command: [/start.sh, squid]
+    tmpfs: ["/tmp:mode=1777", "/run/squid:mode=1777"]
+    volumes: [*lab, *hosts, *servers, "${LAB_HOME}/sp-016/keys/web-proxy:/keys:ro", "${LAB_HOME}/sp-016/lists:/lists:ro", "${LAB_HOME}/sp-016/log/web-proxy:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.72", ipv6_address: "fd77:0:0:10::72"}}
+  resolver:
+    <<: *names
+    command: [/start.sh, names, resolver]
+    volumes: [*hosts, *servers, "${LAB_HOME}/sp-016/keys/resolver:/keys:ro", "${LAB_HOME}/sp-016/log/resolver:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.73", ipv6_address: "fd77:0:0:10::73"}}
+  mail-out:
+    <<: *mail
+    command: [/start.sh, mail, mail-out]
+    volumes: [*lab, *hosts, *servers, "${LAB_HOME}/sp-016/keys/mail-out:/keys:ro", "${LAB_HOME}/sp-016/accept:/accept:ro", "${LAB_HOME}/sp-016/log/mail-out:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.74", ipv6_address: "fd77:0:0:10::74"}}
+  name-server:
+    <<: *names
+    command: [/start.sh, names, name-server]
+    volumes: [*hosts, *servers, "${LAB_HOME}/sp-016/zones/ours:/zones:ro", "${LAB_HOME}/sp-016/log/name-server:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.75", ipv6_address: "fd77:0:0:10::75"}}
+  front-shipper: {<<: *shipper, environment: {NAME: front}, network_mode: "service:front", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/front:/log:ro", "${LAB_HOME}/sp-016/buffer/front:/buffer"]}
+  mail-in-shipper: {<<: *shipper, environment: {NAME: mail-in}, network_mode: "service:mail-in", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/mail-in:/log:ro", "${LAB_HOME}/sp-016/buffer/mail-in:/buffer"]}
+  web-proxy-shipper: {<<: *shipper, environment: {NAME: web-proxy}, network_mode: "service:web-proxy", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/web-proxy:/log:ro", "${LAB_HOME}/sp-016/buffer/web-proxy:/buffer"]}
+  resolver-shipper: {<<: *shipper, environment: {NAME: resolver}, network_mode: "service:resolver", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/resolver:/log:ro", "${LAB_HOME}/sp-016/buffer/resolver:/buffer"]}
+  mail-out-shipper: {<<: *shipper, environment: {NAME: mail-out}, network_mode: "service:mail-out", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/mail-out:/log:ro", "${LAB_HOME}/sp-016/buffer/mail-out:/buffer"]}
+  name-server-shipper: {<<: *shipper, environment: {NAME: name-server}, network_mode: "service:name-server", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/name-server:/log:ro", "${LAB_HOME}/sp-016/buffer/name-server:/buffer"]}
+  enquiries:
+    <<: *safe
+    command: [python, -Bu, /enquiries.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-016/keys/enquiries:/keys:ro", "${LAB_HOME}/sp-016/accept:/accept:ro", "${LAB_HOME}/evidence/sp-016/enquiries:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.130", ipv6_address: "fd77:0:0:20::130"}}
+  mailbox:
+    <<: *mail
+    command: [/start.sh, mail, mailbox]
+    volumes: [*lab, *hosts, *servers, "mail:/mail", "${LAB_HOME}/sp-016/keys/mailbox:/keys:ro", "${LAB_HOME}/sp-016/accept:/accept:ro", "${LAB_HOME}/sp-016/log/mailbox:/log"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.131", ipv6_address: "fd77:0:0:20::131"}}
+  dmz-logs:
+    <<: *shipper
+    command: [/fluent-bit/bin/fluent-bit, -c, /conf/dmz-logs.yaml]
+    volumes: [*lab, *conf, "${LAB_HOME}/sp-016/keys/dmz-logs:/keys:ro", "${LAB_HOME}/evidence/sp-016/records:/records"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.90", ipv6_address: "fd77:0:0:60::90"}}
+  dmz-watch:
+    <<: *safe
+    command: [python, -Bu, /watch.py]
+    network_mode: none
+    volumes: ["${LAB_HOME}/evidence/sp-016/records:/records:ro", "${LAB_HOME}/sp-017/records:/flows:ro", "${LAB_HOME}/evidence/sp-017:/policy:ro", "${LAB_HOME}/evidence/sp-016/alerts:/evidence"]
+  internet:
+    <<: *safe
+    command: [python, -Bu, /internet.py]
+    sysctls: {net.ipv4.ip_unprivileged_port_start: "0"}
+    volumes: ["${LAB_HOME}/sp-016/keys/internet:/keys:ro", "${LAB_HOME}/evidence/sp-016/internet:/log"]
+    networks: {outside: {ipv4_address: 203.0.113.70, ipv6_address: "fd77:0:0:203::70"}}
+  internet-names:
+    <<: *names
+    command: [unbound, -d, -c, /servers/internet-names.conf]
+    sysctls: !reset null
+    network_mode: "service:internet"
+    volumes: [*servers, "${LAB_HOME}/sp-016/zones/internet:/zones:ro"]
+volumes:
+  mail:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  outside: {name: osa-outside, external: true}
+  dmz: {name: osa-dmz, external: true}
+  apps: {name: osa-apps, external: true}
+  security: {name: osa-security, external: true}

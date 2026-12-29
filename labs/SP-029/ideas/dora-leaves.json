@@ -1,0 +1,11 @@
+{
+  "title": "Dora no longer works on the plans",
+  "files": {
+    "policy.json": [
+      [
+        "\"read\": [\"ana\", \"noor\", \"hana\", \"dora\"],",
+        "\"read\": [\"ana\", \"noor\", \"hana\"],"
+      ]
+    ]
+  }
+}

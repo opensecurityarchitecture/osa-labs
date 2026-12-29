@@ -1,0 +1,12 @@
+{
+  "scopes": {
+    "orders.read": {"api": "orders-api", "says": "Read the orders that this person may see"},
+    "orders.write": {"api": "orders-api", "says": "Place and change orders for this person"},
+    "orders.send": {"api": "orders-api", "says": "Say that an order has left the warehouse"}
+  },
+  "applications": {
+    "shop-app": {"kind": "phone", "owner": "ines", "address": "https://shop-app.osa.test:8443", "scopes": ["orders.read", "orders.write"], "roles": ["customer"]},
+    "help-desk": {"owner": "ines", "address": "https://help-desk.osa.test:8443", "scopes": ["orders.read", "orders.write"], "roles": ["service-desk"]},
+    "warehouse": {"kind": "program", "owner": "ines", "scopes": ["orders.send"]}
+  }
+}

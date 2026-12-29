@@ -100,7 +100,7 @@ def merge(which):
                 return
             got = said(sha)
             wrong = [f"{name}: {why}" for name, (state, why) in got.items() if state in ("failure", "error")]
-            if error.code != 405 or wrong:
+            if wrong or not (error.code == 405 or error.code == 409 and "status check" in error.text.lower()):
                 raise SystemExit("it stays out. " + ("; ".join(wrong) or plain(error.text)[:200])) from None
             if got.get("gate", ("",))[0] == "pending" and all(state == "success" for name, (state, _) in got.items() if name != "gate"):
                 time.sleep(3)  # the gate may not have seen this approval yet

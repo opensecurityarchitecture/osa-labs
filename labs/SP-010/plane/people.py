@@ -21,6 +21,7 @@ me, busy = Client("people-service", key="/keys/key.pem"), threading.RLock()
 # A service that was rebuilt starts empty, and its record doesn't. The numbers of the requests go on from there, so that one number never names two approvals
 last = max(map(int, re.findall(r'"event": "access asked for", "id": (\d+)', Path(LOG).read_text() if Path(LOG).exists() else "")), default=0)
 book = json.loads(BOOK.read_text()) if BOOK.exists() else {"records": {}, "requests": [], "grants": [], "resets": {}, "codes": {}, "reviews": {}}
+book.setdefault("owed", {})   # changes that aren't complete, and whether a first code is among them. The daily round finishes what something cut off
 
 
 def scim(path, method="GET", body=None):
@@ -107,8 +108,20 @@ def in_apps(who, now):
                 program_call(f"https://{name}.osa.test:8443/scim/v2/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": who, "active": wanted})
 
 
+def owe(who, code=False):
+    """A change begins. It stays in the book until every step is done."""
+    one = book["owed"].setdefault(who, {"code": False, "tries": 0})
+    one["code"] |= code
+    keep(BOOK, book)
+    return one
+
+
 def give(who, wanted, why):
-    """The old roles go first, then every session, and only then do the new ones come."""
+    """The old roles go first, then every session, and only then do the new ones come. An application may be away for a moment, so a later try goes on from
+    here: every application hears of it, and somebody new gets the code."""
+    change = owe(who)
+    change["tries"] += 1
+    again = change["tries"] > 1
     ident, now = account(who), roles(who)
     old, new = sorted(set(now) - set(wanted)), sorted(set(wanted) - set(now))
     for name in by_hand(old + new):
@@ -117,12 +130,18 @@ def give(who, wanted, why):
     for name in old:
         patch(f"/Groups/{group(name)}", ("remove", f'members[value eq "{ident}"]'))
         note(LOG, event="role taken away", who=who, role=name, why=why)
-    if old:
+    if old or again and not change["code"]:
         sign_out(who)
     for name in new:
         patch(f"/Groups/{group(name)}", ("add", "members", [{"value": ident}]))
         note(LOG, event="role given", who=who, role=name, why=why)
     in_apps(who, wanted)
+    if change["code"]:
+        code(who, first=True)
+    if again:
+        note(LOG, event="finished what was cut off", who=who, why=why)
+    del book["owed"][who]
+    keep(BOOK, book)
 
 
 def due(who):
@@ -154,21 +173,20 @@ def bring_up_to_date(who):
         return close(who, "the contract ended") if ident and not record.get("closed") else None
     if record["start"] > today:
         return None   # the account comes on the first day
+    first = not ident or not me.admin(f"/users/{ident}")["enabled"]
+    if first:
+        owe(who, code=True)
     if not ident:
-        first, last = (record["name"].split(" ", 1) + [""])[:2]
+        name, family = (record["name"].split(" ", 1) + [""])[:2]
         kind = COMPANY["kinds"][record["kind"]]
-        scim("/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User", URN], "userName": who, "active": True, "name": {"givenName": first, "familyName": last or "Lab"},
+        scim("/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User", URN], "userName": who, "active": True, "name": {"givenName": name, "familyName": family or "Lab"},
                                 "emails": [{"value": f"{who}@{'customers.example' if record['kind'] == 'customer' else 'osa.test'}", "primary": True}],
                                 URN: {"kind": record["kind"], "source": kind["source"], "owner": record["manager"], "basis": kind["basis"]}})
         note(LOG, event="account made", who=who, kind=record["kind"], source=kind["source"])
-        give(who, due(who), "the job: " + record["job"])
-        code(who, first=True)
-    elif not me.admin(f"/users/{ident}")["enabled"]:
+    elif first:
         patch(f"/Users/{ident}", ("replace", "active", True))
         note(LOG, event="account open again", who=who, kind=record["kind"])
-        give(who, due(who), "the job: " + record["job"])
-        code(who, first=True)
-    elif (apart := set(roles(who)) ^ set(due(who))) - by_hand(apart):
+    if first or who in book["owed"] or (apart := set(roles(who)) ^ set(due(who))) - by_hand(apart):
         give(who, due(who), "the job: " + record["job"])
     return None
 
@@ -183,6 +201,7 @@ def close(who, why):
         patch(f"/Groups/{group(name)}", ("remove", f'members[value eq "{ident}"]'))
     drop(who, "password", "webauthn", "webauthn-passwordless")
     book["records"][who]["closed"] = stamp()
+    book["owed"].pop(who, None)
     note(LOG, event="account closed", who=who, why=why, seconds=round(time.time() - begun, 1))
 
 
@@ -321,12 +340,19 @@ def daily():
                 for who in [w for w, until in book["codes"].items() if until < time.time()]:
                     drop(who, "password")
                     del book["codes"][who]
+                for who in [w for w in book["codes"] if book["records"].get(w, {}).get("kind") == "customer"]:   # a customer's phone reaches the sign-in service alone, so nobody tells this program
+                    if {"webauthn", "webauthn-passwordless"} <= {c["type"] for c in me.admin(f"/users/{account(who)}/credentials")}:
+                        drop(who, "password")
+                        del book["codes"][who]
+                        note(LOG, event="sign-in methods made", who=who)
                 for who in {g["who"] for g in book["grants"] if g["until"] <= time.time()}:
                     book["grants"] = [g for g in book["grants"] if g["until"] > time.time()]
                     give(who, due(who), "the time that was approved is over")
                 for who, record in list(book["records"].items()):
                     if (record.get("end", "9") <= stamp()[:10] and not record.get("closed")) or (record["start"] == stamp()[:10] and not record.get("closed") and not account(who)):
                         bring_up_to_date(who)
+                for who in list(book["owed"]):
+                    bring_up_to_date(who)
                 keep(BOOK, book)
         except Exception as error:   # whatever it is, the next round comes
             print("daily round:", type(error).__name__, error, flush=True)

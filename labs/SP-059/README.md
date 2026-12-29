@@ -37,7 +37,7 @@ The personas are shared across all labs. In this lab they have the following rig
 | Entry point | Address | Description |
 | --- | --- | --- |
 | The shop | `https://shop.osa.test:<port>/` | The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team |
-| The internet | `https://shop.osa.test:30443/` | Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance |
+| The internet | `https://shop.osa.test:30443/` | Kit's workstation, with a dozen of Kali's tools. It stands in the external network zone and reaches the shop's entrance |
 | The cluster | `https://127.0.0.1:6443` | The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key |
 | The registry | `localhost:5001` | Holds the signed images, and the releases that Flux brings into the cluster. No password |
 | The virtual SOC | `https://localhost:8443` | The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password |

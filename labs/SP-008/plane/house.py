@@ -10,6 +10,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import ssl
 import sys
 import threading
@@ -123,11 +124,23 @@ class Door(BaseHTTPRequestHandler):
         pass
 
 
+def readers():
+    """The programs that a lab on top of this one lets ask for the price of an order."""
+    file = Path("/keys/readers")
+    return file.read_text().split() if file.exists() else []
+
+
 class Desk(Door):
     def answer(self):
-        who = person(self.connection.getpeercert())
+        shown = self.connection.getpeercert()
+        who = person(shown)
+        # A program has a workload identity, and a person a certificate of the lab's own authority. Neither passes for the other
+        program = next((name.removeprefix("spiffe://osa.test/") for kind, name in shown.get("subjectAltName", ()) if kind == "URI"), None)
+        if program in readers() and self.command == "GET" and re.fullmatch(r"/orders/\d{1,9}", self.path):   # a payment service asks here what an order costs
+            row = house.run("SELECT total FROM purchase WHERE id = :id", id=int(self.path[8:]))
+            return self.give(200 if row else 404, {"Content-Type": "application/json"}, json.dumps({"order": self.path[8:], "pence": row[0][0]} if row else {"why": "no such order"}).encode())
         house.event("administration", customer=who, client=self.client_address[0], asked=self.path[:60])
-        if who != "mei" or self.command != "GET":
+        if program or who != "mei" or self.command != "GET":
             return self.give(403, {"Content-Type": "application/json"}, b'{"refused": "this page is for the administrator"}')
         body = {**json.loads(NOW.read_text()), "started": STARTED, "customers": house.run("SELECT count(*) FROM customer")[0][0], "sessions": house.run("SELECT count(*) FROM session")[0][0]}
         self.give(200, {"Content-Type": "application/json"}, json.dumps(body).encode())
@@ -192,7 +205,7 @@ if __name__ == "__main__":
     shop = code.Shop(house)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain("/keys/shopfront.pem", "/keys/shopfront-key.pem")
-    context.load_verify_locations("/lab/ca.pem")
+    context.load_verify_locations("/lab/trust.pem")
     context.verify_mode, context.minimum_version = ssl.CERT_REQUIRED, ssl.TLSVersion.TLSv1_3
     for job in (lambda: [time.sleep(60) or next(renew) for _ in iter(int, 1)], house.send_events, lambda: watch(release), Server(("", 8444), Desk).serve_forever):
         threading.Thread(target=job, daemon=True).start()

@@ -23,8 +23,16 @@ Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free
 
 | Lab | Interface | Purpose |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | image `osa-service:lab`, SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
 | [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
+
+## Required by
+
+These labs require this one, and `./lab up` starts it for them:
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-016 DMZ Module](../SP-016/) | `policy.osa.test:8443`, image `osa-zones:lab` | The register of rules, with its two people, decides for both firewalls. The policy manager signs one set, and each firewall loads its part |
 
 ## Personas
 
@@ -87,7 +95,7 @@ The last run was on 2026-12-29: 6 of 6 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-29: 52 of 52 checks passed.
+The last run was on 2026-12-29: 53 of 53 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

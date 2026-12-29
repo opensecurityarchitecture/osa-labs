@@ -1,0 +1,3 @@
+SP-032 The sign-in service with its approved settings, and the staff with their passkeys. This lab proposes the gateway there, and a second person approves it
+SP-057 SPIRE issues the identities of the programs. The lab's certificate authority signs the rest
+SP-058 The code server holds the access policy, a second person approves each change, and its build machine tries every refusal

@@ -4,8 +4,8 @@
   "nftables": "1.1.7",
   "gitea": "28.5.0",
   "spire": "1.17.0",
-  "passed": 52,
-  "checks": 52,
+  "passed": 53,
+  "checks": 53,
   "complete": true,
   "steps": [
     {
@@ -287,6 +287,11 @@
           "test": "a server that contacts one it has never used is an alert with both names, within seconds",
           "pass": true,
           "control": null
+        },
+        {
+          "test": "one refused packet, and the same again after the firewall forgot the first, are two records",
+          "pass": true,
+          "control": true
         },
         {
           "test": "the first contact of two servers is an alert even when a rule allows it",

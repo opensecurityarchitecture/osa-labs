@@ -23,7 +23,7 @@ Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free
 
 | Lab | Interface | Purpose |
 | --- | --- | --- |
-| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 
 ## Required by
 
@@ -31,10 +31,14 @@ These labs require this one, and `./lab up` starts it for them:
 
 | Lab | Interface | Purpose |
 | --- | --- | --- |
-| [SP-008 Public Web Server](../SP-008/) | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
+| [SP-008 Public Web Server](../SP-008/) | `code.osa.test:8444`, image `osa-supply:lab` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
+| [SP-016 DMZ Module](../SP-016/) | `code.osa.test:8443` | The rules are files on the code server |
 | [SP-017 Network Zones and Segmentation](../SP-017/) | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
-| [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-028 Secure DevOps Pipeline](../SP-028/) | `code.osa.test:8444`, image `osa-supply:lab` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-029 Zero Trust Architecture](../SP-029/) | `code.osa.test:8443`, `code.osa.test:8444` | The code server holds the access policy, a second person approves each change, and its build machine tries every refusal |
+| [SP-030 API Security](../SP-030/) | `code.osa.test:8444`, `code.osa.test:8443` | The code server holds the contract, a second person approves each change, and its build machine tries every refusal |
 | [SP-031 Security Monitoring and Response](../SP-031/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
+| [SP-032 Modern Authentication](../SP-032/) | `code.osa.test:8443` | The code server holds the approved settings of the sign-in service, and a second person approves each change there |
 
 ## Personas
 

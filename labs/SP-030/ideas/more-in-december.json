@@ -1,0 +1,11 @@
+{
+  "title": "Allow thirty orders a day in December",
+  "files": {
+    "openapi.json": [
+      [
+        "\"record\": \"own\", \"day\": 20",
+        "\"record\": \"own\", \"day\": 30"
+      ]
+    ]
+  }
+}

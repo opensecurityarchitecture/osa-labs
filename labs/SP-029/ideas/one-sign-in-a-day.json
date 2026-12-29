@@ -1,0 +1,11 @@
+{
+  "title": "Give out grants for a whole day",
+  "files": {
+    "policy.json": [
+      [
+        "\"report minutes\": 60, \"medium risk\": \"fresh sign-in\", \"seconds\": 900",
+        "\"report minutes\": 60, \"medium risk\": \"fresh sign-in\", \"seconds\": 86400"
+      ]
+    ]
+  }
+}

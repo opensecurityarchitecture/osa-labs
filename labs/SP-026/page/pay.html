@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pay for order {order}</title>
+<link rel="stylesheet" href="/pay.css">
+<script src="/pay.js" integrity="sha384-WaLfMBa8I2qdWHqCDCxeRWW0yQNfP/mFdQ5qvQ1Z99HEaVneB27i0Dby+VW4glS9" crossorigin="anonymous" defer></script>
+</head>
+<body>
+<main>
+<h1>Pay for order {order}</h1>
+<p>Amount: {amount}</p>
+<form method="post" action="/pay" autocomplete="on">
+<input type="hidden" name="order" value="{order}">
+<input type="hidden" name="pence" value="{pence}">
+<label>Card number <input name="number" inputmode="numeric" autocomplete="cc-number" required maxlength="23"></label>
+<label>Expiry date, MM/YY <input name="expiry" autocomplete="cc-exp" required maxlength="5"></label>
+<label>Security code <input name="code" inputmode="numeric" autocomplete="cc-csc" required maxlength="4"></label>
+<p id="wrong" role="alert"></p>
+<button>Pay {amount}</button>
+</form>
+<p>This is a lab. Use one of the published test numbers that <code>./lab guide</code> gives.</p>
+</main>
+</body>
+</html>

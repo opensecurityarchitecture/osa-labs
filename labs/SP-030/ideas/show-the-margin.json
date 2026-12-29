@@ -1,0 +1,11 @@
+{
+  "title": "Show what we earn on an order",
+  "files": {
+    "orders.py": [
+      [
+        "deliver_to, note\"   #",
+        "deliver_to, note, margin\"   #"
+      ]
+    ]
+  }
+}

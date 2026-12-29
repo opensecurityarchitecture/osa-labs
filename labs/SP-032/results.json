@@ -1,0 +1,490 @@
+{
+  "pattern": "SP-032",
+  "when": "2026-12-29",
+  "keycloak": "26.8.4",
+  "gitea": "28.5.0",
+  "spire": "1.17.0",
+  "passed": 70,
+  "checks": 70,
+  "complete": true,
+  "steps": [
+    {
+      "id": "protect",
+      "step": "Protect the identity provider",
+      "tested": "in part",
+      "waits": "A hardware module for the signing keys, and a computer kept for administration alone",
+      "checks": [
+        {
+          "test": "one administrator asks for the signing key: the private half stays hidden",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and adds a partner alone: refused, although the same account may look",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the way there is a proposal, and whoever wrote it can't approve it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a partner that somebody with every right adds around the approval is switched off, with an alert",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "step": "Register the application",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a user opens an application that isn't on the list: refused, and nobody asks the user to agree to anything",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the user's request goes to an identity administrator, who sees the scope and the reason",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "other users don't see these requests",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an application that somebody registers around the approval is switched off, with an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the check before an approval refuses a wildcard address, an unknown scope, an administrator with every right, a missing key and an unknown setting",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "legacy-off",
+      "step": "Turn off legacy sign-in",
+      "tested": "in part",
+      "waits": "Plain LDAP and NTLM, which nothing in the lab speaks yet",
+      "checks": [
+        {
+          "test": "a user name and a password sent by an application: refused, whatever the password is",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a code to type in on another device: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "no application in the realm may use either way",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "step": "Request a sign-in",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a request with another address to come back to: refused, and there is no code",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a request without a PKCE challenge: refused, and there is no code",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a request with a challenge that isn't hashed: refused, and there is no code",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a request that wasn't sent ahead, but stands in the browser's address: no code",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the reference to a request is good once",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the portal takes no answer to a question that this browser didn't ask",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "passkey",
+      "step": "Sign in with a passkey",
+      "tested": "in part",
+      "waits": "The same with a browser and a hardware key. A program that keeps the browser's rules stands in here",
+      "checks": [
+        {
+          "test": "one sign-in with a passkey opens the portal",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "on a copy of the sign-in page at another address, the device has no passkey to offer",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "evaluate",
+      "step": "Check the device and the risk",
+      "tested": "in part",
+      "waits": "The device's own state, such as a missing update, and the risk of the sign-in",
+      "checks": [
+        {
+          "test": "a passkey on a computer that the company manages opens the portal",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same passkey on a computer of Ana's own: refused, after the passkey was accepted",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and the refusal is on record, with the application and the address",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "on Ravi's computer: refused, since it belongs to somebody else",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a browser that only writes Ana's certificate into a header, without its key: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody reaches the sign-in service behind its door, where such a header would count",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "partner",
+      "step": "Accept a partner's sign-in",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the partner's service says that its user has an address of ours: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a proposal for a partner that speaks for our own domain can't be approved",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "somebody opens the partner to every domain in the sign-in service itself: put back, with an alert",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "step": "Confirm the user's identity",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the portal gets a statement with no signature (alg none): refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the portal gets a good one that was issued for the payroll: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the portal gets one in which the name was changed: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the portal gets one that answers another sign-in: refused",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "step": "Start a session",
+      "tested": "in part",
+      "waits": "A real browser, with a hostile script in the page",
+      "checks": [
+        {
+          "test": "after the sign-in no page and no cookie of the portal holds a token",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the session cookie is for this host alone, over TLS, out of a script's reach, and stays home when another site calls",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "step": "Call the API",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a stolen token with a proof from the thief's own key: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the token alone, as a bearer token: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the token without a proof: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a proof that was made for another call: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a token without the scope for salaries: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a proof is good once: the replay is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the same good token at another API, the leave system: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the token names one API and the two scopes, lasts 15 minutes at most and is bound to a key",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "open-legacy",
+      "step": "Open a legacy application",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the old payroll opens after the same sign-in, and knows who is there",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "from a computer that nobody manages: refused, in the same words as for the portal",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "pass-on",
+      "step": "Pass on the user's identity",
+      "tested": "in part",
+      "waits": "Kerberos delegation, which a directory from Microsoft has",
+      "checks": [
+        {
+          "test": "straight to the old payroll, from an office computer and from the portal beside the gateway: no connection",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the application itself answers its own machine alone, even when the gateway asks",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a forged header, from the gateway's own machine: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a good statement without the gateway's certificate: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a statement signed with another key: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a statement that has run out: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the same statement a second time: refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a forged header beside a good statement counts for nothing",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report sign-ins and changes",
+      "tested": "in part",
+      "waits": "The SIEM, which SP-031's lab brings",
+      "checks": [
+        {
+          "test": "whoever asks for the new scope can't approve it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a test application gets a new scope: an alert names the application, the scope, who asked and who approved",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and the sign-in service has it from then on",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a scope that somebody adds around the approval is taken away again, with an alert",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "revoke",
+      "step": "Revoke sessions and tokens",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Omar ends Ana's sign-in, and sees the ways to sign in that Ana has",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the refresh token from before gives an error",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the next application Ana opens asks for a sign-in, and so does the one that was open",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an office computer has no way to that service",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "step": "End the application sessions",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a sign-out that the sign-in service didn't sign ends nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Ravi's account is closed while the portal is open: the next page asks for a sign-in",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and the passkey opens nothing any more",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "once the account is open again, so is the portal",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "restore",
+      "step": "Restore sign-in after an outage",
+      "tested": "in part",
+      "waits": "The drill every 90 days",
+      "checks": [
+        {
+          "test": "the partner's service and the check of devices are down: nobody signs in, and an emergency account does",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "its use raises an alert with the account and the address",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "without the safe there is no key for it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "both accounts have two keys and no password",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "after the outage everybody signs in as before",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

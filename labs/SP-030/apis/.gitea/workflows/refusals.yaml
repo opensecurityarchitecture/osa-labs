@@ -1,0 +1,14 @@
+# Every change to the contract or its code is tried on a clean machine: each operation, as everybody who may not use it.
+name: contract
+on: {pull_request: {}}
+jobs:
+  refusals:
+    runs-on: clean
+    env: {TOKEN: "${{ github.token }}", SHA: "${{ github.event.pull_request.head.sha }}"}
+    steps:
+      - name: Get the source
+        run: |
+          git clone -q "https://x:$TOKEN@code.osa.test:8444/apis/orders.git" . && git checkout -q "$SHA"
+      - name: Try every refusal in the contract
+        run: |
+          python -B tests.py

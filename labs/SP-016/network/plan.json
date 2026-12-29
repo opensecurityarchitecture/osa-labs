@@ -1,0 +1,14 @@
+{
+  "may call out": ["web-proxy", "resolver", "mail-out"],
+  "machines": {
+    "front": {"zone": "dmz", "owner": "ines", "does": "The reverse proxy, with the web application firewall", "harm": "Customers can't reach us"},
+    "mail-in": {"zone": "dmz", "owner": "mei", "does": "Takes mail from outside", "harm": "Mail from outside waits at the sender"},
+    "name-server": {"zone": "dmz", "owner": "mei", "does": "Answers the world about our public names", "harm": "Nobody finds our services"},
+    "web-proxy": {"zone": "dmz", "owner": "mei", "does": "The way out for web traffic", "harm": "No updates and no suppliers' sites"},
+    "resolver": {"zone": "dmz", "owner": "mei", "does": "Looks up names outside", "harm": "The web proxy finds nothing"},
+    "mail-out": {"zone": "dmz", "owner": "mei", "does": "Sends mail outside", "harm": "Mail to outside waits"},
+    "enquiries": {"zone": "apps", "owner": "ines", "does": "Takes the enquiries from the web", "harm": "Enquiries are lost"},
+    "mailbox": {"zone": "apps", "owner": "mei", "does": "Keeps everybody's mail", "harm": "Nobody can read mail"},
+    "dmz-logs": {"zone": "security", "owner": "omar", "does": "Keeps the records of the DMZ's servers", "harm": "Nobody sees an attack on them"}
+  }
+}

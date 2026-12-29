@@ -1,0 +1,83 @@
+# SP-029 Zero Trust Architecture: one gateway for every application, a decision point that answers it, device management, and applications that nobody reaches directly.
+name: osa-sp-029
+x-program: &program
+  image: osa-zero:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-029/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+services:
+  access-gateway:
+    <<: *program
+    command: [python, -Bu, /access_gateway.py]
+    environment: {TRUST: /lab/trust.pem}
+    labels: {osa.lab/service: access-gateway}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-029/keys/gateway:/keys:ro", "${LAB_HOME}/sp-029/state/gateway:/state", "${LAB_HOME}/evidence/sp-029:/evidence"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.82"}}
+  decision-point:
+    <<: *program
+    command: [python, -Bu, /decide.py]
+    labels: {osa.lab/service: decision-point}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-029/state/decision:/state", "${LAB_HOME}/evidence/sp-029:/evidence"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.120"}}
+  device-health:
+    <<: *program
+    command: [python, -Bu, /health.py]
+    labels: {osa.lab/service: device-health}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-029/keys/health:/keys:ro", "${LAB_HOME}/sp-029/state/health:/state", "${LAB_HOME}/evidence/sp-029:/evidence"]
+    networks: {admin: {ipv4_address: "${LAB_NET}.50.92"}}
+  plans:                                                # the application answers this machine alone, and the connector beside it is the only way in
+    <<: *program
+    command: [python, -Bu, /applications.py]
+    environment: {APPS: plans}
+    labels: {osa.lab/service: plans}
+    volumes: [*lab, *hosts, *identity]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.160"}}
+  plans-connector:
+    <<: *program
+    command: [python, -Bu, /connector.py]
+    environment: {ME: plans}
+    labels: {osa.lab/service: plans}
+    network_mode: service:plans
+    depends_on: [plans]
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-029/state/plans:/state", "${LAB_HOME}/evidence/sp-029:/evidence"]
+  office-apps:
+    <<: *program
+    command: [python, -Bu, /applications.py]
+    environment: {APPS: "news trial repairs"}
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.161"}}
+  office-connector:
+    <<: *program
+    command: [python, -Bu, /connector.py]
+    environment: {ME: office-apps}
+    labels: {osa.lab/service: office-apps}
+    network_mode: service:office-apps
+    depends_on: [office-apps]
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-029/state/office:/state", "${LAB_HOME}/evidence/sp-029:/evidence"]
+  plans-data:
+    <<: *program
+    command: [python, -Bu, /plans_data.py]
+    labels: {osa.lab/service: plans-data}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-029/state/data:/state", "${LAB_HOME}/evidence/sp-029:/evidence"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.60"}}
+  decision-log:                                         # no other program can write to this store, or read it
+    <<: *program
+    command: [python, -Bu, /logbook.py]
+    labels: {osa.lab/service: decision-log}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/evidence/sp-029/store:/store"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.100"}}
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  dmz: {name: osa-dmz, external: true}
+  apps: {name: osa-apps, external: true}
+  data: {name: osa-data, external: true}
+  shared: {name: osa-shared, external: true}
+  admin: {name: osa-admin, external: true}
+  security: {name: osa-security, external: true}

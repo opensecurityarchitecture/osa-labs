@@ -1,0 +1,11 @@
+{
+  "title": "Let everybody read the plans",
+  "files": {
+    "policy.json": [
+      [
+        "\"read\": [\"ana\", \"noor\", \"hana\"],",
+        "\"read\": [\"role:staff\"],"
+      ]
+    ]
+  }
+}

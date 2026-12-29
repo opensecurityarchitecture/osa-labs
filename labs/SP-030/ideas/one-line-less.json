@@ -1,0 +1,11 @@
+{
+  "title": "Read an order with one check less",
+  "files": {
+    "orders.py": [
+      [
+        " WHERE id = :number AND customer = :who\", number=number, who=who)",
+        " WHERE id = :number\", number=number)"
+      ]
+    ]
+  }
+}

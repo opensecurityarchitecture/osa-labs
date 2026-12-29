@@ -1,0 +1,14 @@
+# Every change to the access policy or its rules is tried on a clean machine: each application, as everybody who may not open it.
+name: policy
+on: {pull_request: {}}
+jobs:
+  tests:
+    runs-on: clean
+    env: {TOKEN: "${{ github.token }}", SHA: "${{ github.event.pull_request.head.sha }}"}
+    steps:
+      - name: Get the source
+        run: |
+          git clone -q "https://x:$TOKEN@code.osa.test:8444/access/policy.git" . && git checkout -q "$SHA"
+      - name: Try every refusal
+        run: |
+          python -B tests.py

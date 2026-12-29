@@ -1,0 +1,12 @@
+[
+  {"from": "outside", "to": "api.osa.test", "port": 8443, "why": "Customers' phones and the warehouse's system call the API"},
+  {"from": "users", "to": "api.osa.test", "port": 8443, "why": "The help desk's application calls the API for whoever is signed in"},
+  {"from": "dmz", "host": "api.osa.test", "to": "orders-api.osa.test", "port": 8443, "why": "The gateway passes a call on, with a statement that it signed. No other machine does"},
+  {"from": "apps", "host": "orders-api.osa.test", "to": "api-db.osa.test", "port": 5432, "why": "The orders API reads and writes orders"},
+  {"from": "apps", "host": "orders-api.osa.test", "to": "egress-proxy.osa.test", "port": 3128, "why": "The only way out for the orders API"},
+  {"from": "dmz", "host": "egress-proxy.osa.test", "to": "supplier.labs.test", "port": 8443, "why": "A supplier on the proxy's list"},
+  {"from": "admin", "host": "api-config.osa.test", "to": "api.osa.test", "port": 8444, "why": "The approved contract goes to the gateway"},
+  {"from": "admin", "host": "api-config.osa.test", "to": "orders-api.osa.test", "port": 8443, "why": "The same contract goes to the service"},
+  {"from": "users", "to": "api-config.osa.test", "port": 8443, "why": "The people who build and own the API compare the register with the gateway"},
+  {"from": "security", "to": "api.osa.test", "port": 8444, "why": "Security operations take back a client's tokens, or a person's"}
+]

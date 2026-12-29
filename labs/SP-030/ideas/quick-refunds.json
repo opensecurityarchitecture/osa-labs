@@ -1,0 +1,11 @@
+{
+  "title": "Let customers refund their own mistakes",
+  "files": {
+    "openapi.json": [
+      [
+        "\"x-rule\": {\"roles\": [\"service-desk\"], \"record\": \"any\"},\n               \"responses\"",
+        "\"x-rule\": {\"roles\": [\"customer\"], \"record\": \"any\"},\n               \"responses\""
+      ]
+    ]
+  }
+}

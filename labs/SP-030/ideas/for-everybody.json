@@ -1,0 +1,11 @@
+{
+  "title": "Show the rates without a sign-in",
+  "files": {
+    "openapi.json": [
+      [
+        "\"security\": [{\"token\": [\"orders.read\"]}], \"x-rule\": {\"roles\": [\"customer\", \"service-desk\"], \"record\": \"none\"}",
+        "\"security\": [], \"x-rule\": {\"record\": \"none\"}"
+      ]
+    ]
+  }
+}

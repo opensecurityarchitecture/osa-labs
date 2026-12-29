@@ -1,0 +1,38 @@
+{
+  "title": "Modern Authentication",
+  "people": [
+    {"who": "ana", "desk": "signin", "may": "Open the portal and the old payroll, and request another application"},
+    {"who": "ravi", "desk": "signin", "may": "Open the portal and the old payroll, and request another application"},
+    {"who": "ines", "desk": "signin", "may": "Propose a change to what an application may request"},
+    {"who": "idris", "desk": "signin", "may": "Read the requests, propose settings and approve other people's. Idris has read-only access to the sign-in service itself"},
+    {"who": "noor", "desk": "signin", "may": "Approve settings, as the second person"},
+    {"who": "omar", "desk": "signin", "may": "Read the alerts, end a person's sessions and disable an account"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "sso, on every desk", "how": "./lab as ana sso help", "about": "The command `sso` is a browser on a computer that the company manages, with that person's passkey. OWN=1 in front of ./lab takes a computer of their own"},
+    {"name": "The portal", "at": "https://portal.osa.test:8443", "how": "./lab as ana sso open portal", "about": "A web application that keeps its tokens on the server and calls the records API for whoever is signed in"},
+    {"name": "The old payroll", "at": "https://legacy-gateway.osa.test:8443", "how": "./lab as ana sso open payroll", "about": "An application that can't sign people in. The gateway does that, and signs a statement for each call"},
+    {"name": "Approved settings", "at": "https://code.osa.test:8443/identity/settings", "how": "./lab as ines sso apps", "about": "Each application, what it may ask for, the partners and the administrators' rights, as text that two people agree on"},
+    {"name": "Alerts", "at": "{lab}/evidence/sp-032/alerts.jsonl", "how": "./lab as omar sso alerts", "about": "A new scope or partner with its approver, a change that went around the approval, and each use of an emergency account"}
+  ],
+  "try": [
+    {"title": "Make the passkeys", "run": "for p in ana ravi ines idris noor; do ./lab as $p office enrol; done", "sees": "your spare key works too", "times": 5, "expect": "A passkey and a spare key for each of them, made with the code on their phone"},
+    {"title": "Open the portal", "run": "./lab as ana sso open portal /records", "sees": "Holiday calendar", "expect": "One sign-in with the passkey, and records that the portal fetched from the API for Ana"},
+    {"title": "Look for a token in the browser", "run": "./lab as ana sso session", "sees": "\"a script can read it\": false", "expect": "Session cookies that no script can read. The tokens are on the server"},
+    {"title": "Use a computer of your own", "run": "OWN=1 ./lab as ana sso open portal", "sees": "refused", "expect": "The passkey is right and the computer isn't known, so the portal stays closed"},
+    {"title": "Try the same with the old payroll", "run": "OWN=1 ./lab as ana sso open payroll", "sees": "refused", "expect": "The same refusal. The gateway has the same rules"},
+    {"title": "Ask for an application that isn't on the list", "run": "./lab as ana sso ask mail-helper mail.read \"It would sort my mail for me\" && ./lab as idris sso requests", "sees": "mail-helper", "expect": "A request that waits for an identity administrator. Nobody can say yes to it alone"},
+    {"title": "Give an application more", "run": "./lab as ines sso propose travel add salaries.read \"Travel shows the daily rate\" && ./lab as noor sso approve last && sleep 8 && ./lab as omar sso alerts", "sees": "an application was given a new scope", "expect": "An alert that names the application, the scope, who asked and who approved"},
+    {"title": "Trust a partner who claims our own people", "run": "./lab as idris sh -c 'openssl ecparam -name secp384r1 -genkey -noout | openssl ec -pubout 2>/dev/null | sso trust auditors https://login.auditors.example osa.test \"They read the claims\"' && ./lab as noor sso approve last", "sees": "may only speak for a domain of its own", "expect": "The check on the change fails, so nobody can approve it"},
+    {"title": "End somebody's sign-in", "run": "./lab as ana sso open portal > /dev/null && ./lab as omar sso revoke ana", "sees": "\"revoked\": \"ana\"", "expect": "Every session and token of Ana's ends. The list shows Ana's ways to sign in, to go through with them"},
+    {"title": "Use an emergency account", "run": "SAFE=1 ./lab as idris sso emergency 1 && sleep 12 && ./lab as omar sso alerts", "sees": "an emergency account signed in", "expect": "Two keys from the safe open the administration, and Omar has an alert"}
+  ],
+  "changes": {"SP-010": ["Trust a new partner"]},
+  "notes": [
+    "The settings are in `identity/settings` on the code server. What somebody changes in Keycloak itself is put back within about ten seconds, with an alert. The check of the device and the emergency accounts are made by `setup.py`, and nothing watches those two yet.",
+    "Once this lab is up, Idris can only look at the sign-in service. SP-010's own command for a new partner is refused then, and `sso trust` takes its place.",
+    "A program stands in for the browser. It keeps the rules for passkeys and cookies, and it can't show what a real browser does with a hostile script.",
+    "The certificate on a managed device is a file here. In production it sits in the device's security chip, and the device's state is checked as well.",
+    "Put new keys in the safe after each use of an emergency account: delete `~/.osa-labs/sp-032/safe/emergency-1` and run `./lab up SP-032` again."
+  ]
+}
