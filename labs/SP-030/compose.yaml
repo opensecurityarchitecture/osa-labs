@@ -1,0 +1,75 @@
+# SP-030 API Security: a gateway in the DMZ, the orders API and its database behind it, one way out for calls to suppliers, and the program that keeps the approved contract.
+name: osa-sp-030
+x-program: &program
+  image: osa-api:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-030/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+services:
+  gateway:
+    <<: *program
+    image: "${LAB_NGINX}"
+    entrypoint: [sh, /gateway/start.sh]
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: [*lab, *hosts, "./gateway:/gateway:ro", "${LAB_HOME}/sp-030/keys/api:/keys:ro", "${LAB_HOME}/sp-030/kept:/kept:ro", "${LAB_HOME}/evidence/sp-030/calls:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.80"}}
+  keeper:                                               # on the gateway's own machine, with its identity
+    <<: *program
+    command: [python, -Bu, /keeper.py]
+    labels: {osa.lab/service: api}
+    network_mode: service:gateway
+    depends_on: [gateway]
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-030/kept:/kept", "${LAB_HOME}/sp-030/state/keeper:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
+  egress-proxy:
+    <<: *program
+    entrypoint: [sh, -c, "sed s/SERVICE/${LAB_NET}.20.150/ /egress/squid.conf > /tmp/squid.conf && exec squid -N -f /tmp/squid.conf"]
+    volumes: ["${LAB_HOME}/sp-030/egress-hosts:/etc/hosts:ro", "./egress:/egress:ro", "${LAB_HOME}/evidence/sp-030/egress:/log"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.81"}}
+  orders-api:
+    <<: *program
+    command: [python, -Bu, /service.py]
+    environment: {PYTHONPATH: /apis}
+    labels: {osa.lab/service: orders-api}
+    volumes: [*lab, *hosts, *identity, "./apis:/apis:ro", "${LAB_HOME}/sp-030/keys/service:/keys:ro", "${LAB_HOME}/sp-030/state/service:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.150"}}
+  api-db:
+    image: "${LAB_POSTGRES}"
+    restart: unless-stopped
+    entrypoint: [sh, /lab/start.sh]
+    environment: {POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/run/tls:mode=0755"]
+    volumes: ["orders:/var/lib/postgresql", "./database:/lab:ro", "./database/orders.sh:/docker-entrypoint-initdb.d/orders.sh:ro", "./apis/schema.sql:/schema.sql:ro", "${LAB_HOME}/sp-030/keys/api-db:/keys:ro", *hosts]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.50"}}
+  api-config:
+    <<: *program
+    command: [python, -Bu, /config.py]
+    labels: {osa.lab/service: api-config}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-030/state/config:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
+    networks: {admin: {ipv4_address: "${LAB_NET}.50.91"}}
+  api-watch:                                            # reads the records, and needs no network for that
+    <<: *program
+    command: [python, -Bu, /watch.py]
+    network_mode: none
+    volumes: ["${LAB_HOME}/sp-030/state/watch:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
+  supplier:
+    <<: *program
+    command: [python, -Bu, /supplier.py]
+    volumes: ["${LAB_HOME}/sp-030/keys/supplier:/keys:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.80}}
+volumes:
+  orders:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  outside: {name: osa-outside, external: true}
+  dmz: {name: osa-dmz, external: true}
+  apps: {name: osa-apps, external: true}
+  data: {name: osa-data, external: true}
+  admin: {name: osa-admin, external: true}

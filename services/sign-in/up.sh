@@ -7,6 +7,7 @@ cert "$S/db/db" sign-in-db.osa.test serverAuth DNS:sign-in-db.osa.test
 cert "$S/server/server" sign-in-server.osa.test serverAuth DNS:sign-in-server.osa.test
 cert "$S/server/client" keycloak clientAuth DNS:sign-in-server.osa.test
 cert "$S/door/door" login.osa.test serverAuth DNS:login.osa.test
+authority "$S/devices" "managed devices"; cp "$S/devices.pem" "$S/door/"; cp "$S/devices.pem" "$S/server/trust/"   # a lab gives a certificate to each device that it manages
 for d in db server door server/trust; do cp "$C/ca.pem" "$S/$d/ca.pem"; done; cp "$C/identity-root.pem" "$S/server/trust/"   # a lab may add the authority of a partner here
 openssl pkcs8 -topk8 -nocrypt -outform DER -in "$S/server/client-key.pem" -out "$S/server/client-key.der"
 # The key with which the setup and each program sign in to Keycloak. Keycloak knows the public half

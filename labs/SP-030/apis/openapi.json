@@ -1,0 +1,52 @@
+{
+  "openapi": "3.1.1",
+  "info": {"title": "Orders", "version": "2", "description": "Customers place and follow orders. The warehouse says when an order is sent."},
+  "x-api": {"name": "orders", "owner": "ines", "data": "customer orders, with a delivery name", "audience": "orders-api", "callers": ["shop-app", "help-desk", "warehouse"], "quota": 120, "notice": "2026-12-01", "retires": "2028-12-31",
+            "before": {"path": "/v1", "ended": "2026-11-30"}},
+  "servers": [{"url": "https://api.osa.test:8443/v2"}],
+  "paths": {
+    "/orders": {
+      "get": {"operationId": "listOrders", "summary": "The caller's own orders", "security": [{"token": ["orders.read"]}], "x-rule": {"roles": ["customer"], "record": "own"},
+              "parameters": [{"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 50}}],
+              "responses": {"200": {"content": {"application/json": {"schema": {"type": "object", "properties": {"orders": {"type": "array", "items": {"$ref": "#/components/schemas/Order"}}}}}}}}},
+      "post": {"operationId": "placeOrder", "summary": "Place an order", "security": [{"token": ["orders.write"]}], "x-rule": {"roles": ["customer"], "record": "own", "day": 20},
+               "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["product", "quantity", "deliver_to"], "properties": {
+                 "product": {"type": "string", "pattern": "^[a-z]{2,20}$"}, "quantity": {"type": "integer", "minimum": 1, "maximum": 10}, "deliver_to": {"type": "string", "maxLength": 80}, "note": {"type": "string", "maxLength": 200}}}}}},
+               "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}}}}
+    },
+    "/orders/{order}": {
+      "parameters": [{"name": "order", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 999999999}}],
+      "get": {"operationId": "readOrder", "summary": "One order", "security": [{"token": ["orders.read"]}], "x-rule": {"roles": ["customer"], "record": "own"},
+              "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}}}}
+    },
+    "/orders/{order}/refund": {
+      "parameters": [{"name": "order", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 999999999}}],
+      "post": {"operationId": "refundOrder", "summary": "Give the money back", "security": [{"token": ["orders.write"]}], "x-rule": {"roles": ["service-desk"], "record": "any"},
+               "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Order"}}}}}}
+    },
+    "/orders/{order}/sent": {
+      "parameters": [{"name": "order", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 999999999}}],
+      "post": {"operationId": "markSent", "summary": "The warehouse has sent it", "security": [{"token": ["orders.send"]}], "x-rule": {"clients": ["warehouse"], "record": "any"},
+               "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["parcel"], "properties": {"parcel": {"type": "string", "pattern": "^[A-Z0-9]{6,20}$"}}}}}},
+               "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Sent"}}}}}}
+    },
+    "/orders/{order}/picture": {
+      "parameters": [{"name": "order", "in": "path", "required": true, "schema": {"type": "integer", "minimum": 1, "maximum": 999999999}}],
+      "post": {"operationId": "addPicture", "summary": "Fetch a picture of the delivery from the carrier's address", "security": [{"token": ["orders.write"]}], "x-rule": {"roles": ["customer"], "record": "own"},
+               "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["address"], "properties": {"address": {"type": "string", "maxLength": 200, "pattern": "^https?://"}}}}}},
+               "responses": {"200": {"content": {"application/json": {"schema": {"type": "object", "properties": {"kept": {"type": "integer"}}}}}}}}
+    },
+    "/rates/{currency}": {
+      "parameters": [{"name": "currency", "in": "path", "required": true, "schema": {"type": "string", "pattern": "^[A-Z]{3}$"}}],
+      "get": {"operationId": "readRate", "summary": "Today's rate, from the supplier", "security": [{"token": ["orders.read"]}], "x-rule": {"roles": ["customer", "service-desk"], "record": "none"},
+              "responses": {"200": {"content": {"application/json": {"schema": {"type": "object", "properties": {"currency": {"type": "string"}, "rate": {"type": "number"}}}}}}}}
+    }
+  },
+  "components": {
+    "securitySchemes": {"token": {"type": "http", "scheme": "DPoP", "description": "A token from login.osa.test for orders-api, with a proof of the key that it is bound to (RFC 9449)"}},
+    "schemas": {
+      "Order": {"type": "object", "properties": {"order": {"type": "integer"}, "product": {"type": "string"}, "quantity": {"type": "integer"}, "total": {"type": "integer"}, "state": {"type": "string"}, "deliver_to": {"type": "string"}, "note": {"type": "string"}}},
+      "Sent": {"type": "object", "properties": {"order": {"type": "integer"}, "state": {"type": "string"}, "parcel": {"type": "string"}}}
+    }
+  }
+}

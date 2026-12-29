@@ -1,0 +1,3 @@
+SP-017 The register of rules, with its two people, decides for both firewalls. The policy manager signs one set, and each firewall loads its part
+SP-057 The lab's certificate authority, and SPIRE for the program on the outer firewall
+SP-058 The rules are files on the code server

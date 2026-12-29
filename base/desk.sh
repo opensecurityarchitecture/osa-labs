@@ -12,6 +12,11 @@
 #   monitor     a desk with the monitoring team's command and that person's own certificate from the monitoring platform. Mei and Ana have a key for SSH there, and Ana sits at the laptop itself
 #   zones       a desk with the network team's command, and one that tries a connection. Ana's is an office computer in the users' zone
 #   shop        the website: a customer's browser for Lea and Kit, and the commands `site` and `release` for the people who run it
+#   signin      a browser on a computer that the company manages, and the command for the settings of the sign-in service. OWN=1 takes a computer of their own
+#   api         the shop's app on a customer's phone, the warehouse's program, or the command for the API's contract. It depends on the person
+#   work        a computer with the applications that open through one gateway. It has the company's certificate, except for Kit's. AWAY=1 puts it outside
+#   cards       the payment lab: a browser that pays for Lea, the till and its card terminal for Paul, the payments for Ines, the alerts and records for Omar
+#   dmz         a desk with the command for the DMZ, and the network team's two. Lea is outside, Ana at an office computer, and Omar has the records
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
@@ -61,6 +66,33 @@ case $DESK in
     [ -z "${AWAY:-}" ] || ZONE=osa-outside
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" \
       -v "$L/lab:/lab:ro" -v "$L/devices/$WHO:/device" -v "$L/phones/$WHO:/phone:ro" "${M[@]}" osa-people:lab "$@" ;;
+  signin) L=$LAB_HOME/sp-032; ZONE=osa-users; M=(); case $WHO in idris) ZONE=osa-admin ;; omar) ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-032:/evidence:ro") ;; esac
+    [ ! -f "$KEYS/people/$WHO.pem" ] || M+=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro")
+    [ -n "${OWN:-}" ] || [ ! -d "$L/managed/$WHO" ] || M+=(-v "$L/managed/$WHO:/managed:ro")
+    [ -z "${SAFE:-}" ] || [ "$WHO" != idris ] || M+=(-v "$L/safe:/safe:ro")
+    [ ! -d "$LAB_HOME/sp-010/phones/$WHO" ] || M+=(-v "$LAB_HOME/sp-010/phones/$WHO:/phone:ro")
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" \
+      -v "$L/lab:/lab:ro" -v "$LAB_HOME/sp-010/devices/$WHO:/device" "${M[@]}" osa-signin:lab "$@" ;;
+  api) L=$LAB_HOME/sp-030; ZONE=osa-users; M=()
+    case $WHO in
+      lea) ZONE=osa-outside; M=(-v "$LAB_HOME/sp-010/devices/lea:/device" -v "$LAB_HOME/sp-010/phones/lea:/phone:ro") ;;
+      tom) ZONE=osa-outside; M=(-v "$L/keys/warehouse:/warehouse:ro") ;;
+      kit) ZONE=osa-outside; T=$LAB_HOME/sp-010/devices/lea/shop-app/tokens; [ ! -f "$T" ] || M=(-v "$T:/stolen/tokens:ro") ;;   # a copy of what Lea's app sent. The key that goes with it isn't here
+      omar) ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-030:/evidence:ro" -v "$KEYS/people/omar.pem:/me.pem:ro" -v "$KEYS/people/omar-key.pem:/me-key.pem:ro") ;;
+      *) M=(-v "$LAB/ideas:/ideas:ro" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro") ;;
+    esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -v "$L/lab:/lab:ro" "${M[@]}" osa-api:lab "$@" ;;
+  work) L=$LAB_HOME/sp-029; ZONE=osa-users; M=(-v "$LAB/ideas:/ideas:ro")
+    case $WHO in
+      omar) ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-029:/evidence:ro") ;;
+      mei) ZONE=osa-admin; M+=(-v "$L/safe:/emergency:ro") ;;   # the two emergency keys. A company keeps them in a safe
+      kit) ZONE=osa-outside; T=$LAB_HOME/sp-010/devices/ana/cookies; M=(); [ ! -f "$T" ] || M=(-v "$T:/stolen/cookies:ro") ;;   # a copy of Ana's sessions, on another computer
+    esac
+    [ -z "${AWAY:-}" ] || ZONE=osa-outside
+    [ "$WHO" = kit ] || M+=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" -v "$LAB_HOME/sp-010/devices/$WHO:/device")
+    [ ! -d "$L/managed/$WHO" ] || M+=(-v "$L/managed/$WHO:/managed:ro")
+    [ "$WHO" = kit ] || [ ! -d "$LAB_HOME/sp-010/phones/$WHO" ] || M+=(-v "$LAB_HOME/sp-010/phones/$WHO:/phone:ro")
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" -v "$L/lab:/lab:ro" "${M[@]}" osa-zero:lab "$@" ;;
   monitor) L=$LAB_HOME/sp-031; ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-031:/evidence:ro"); [ "$WHO" != mei ] || ZONE=osa-admin; [ "$WHO" != ana ] || ZONE=container:osa-sp-031-laptop-2-1   # Ana sits at the laptop itself
     [ ! -f "$L/people/$WHO.pem" ] || M+=(-v "$L/people/$WHO.pem:/me.pem:ro" -v "$L/people/$WHO-key.pem:/me-key.pem:ro" -v "$KEYS/people/$WHO.pem:/company.pem:ro" -v "$KEYS/people/$WHO-key.pem:/company-key.pem:ro")
     [ ! -f "$L/ssh/$WHO" ] || M+=(-v "$L/ssh/$WHO:/ssh-key:ro" -v "$L/ssh/passwd-$WHO:/etc/passwd:ro")
@@ -69,6 +101,16 @@ case $DESK in
   zones) L=$LAB_HOME/sp-017; ZONE=osa-admin; M=(-v "$LAB/ideas:/ideas:ro"); case $WHO in omar) ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-017:/evidence:ro") ;; ines) ZONE=osa-users ;; ana) ZONE=osa-users; M=(-v "$L/secret/ana:/password:ro") ;; esac
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" -v "$LAB_HOME/network/addresses.json:/addresses.json:ro" \
       -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "${M[@]}" osa-zones:lab "$@" ;;
+  cards) L=$LAB_HOME/sp-026; ZONE=osa-admin; M=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro")
+    case $WHO in
+      lea) ZONE=osa-outside; M=(-v "$LAB_HOME/sp-008/devices/lea:/device") ;;
+      paul) ZONE=container:osa-sp-026-counter-1; M+=(-v "$L/terminals:/device:ro" -v "$L/first/terminals.pem:/acquirer.pem:ro") ;;   # Paul stands at the till itself
+      omar) ZONE=osa-security; M+=(-v "$LAB_HOME/evidence/sp-026/log:/evidence:ro" -v "$L/archive/reader.key:/reader.key:ro") ;;
+    esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" "${M[@]}" osa-cards:lab "$@" ;;
+  dmz) ZONE=osa-admin; M=(); case $WHO in lea) ZONE=osa-outside ;; ana) ZONE=osa-users ;; omar) ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-016:/evidence:ro") ;; esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$LAB_HOME/sp-016/lab:/lab:ro" -v "$LAB_HOME/network/addresses.json:/addresses.json:ro" \
+      -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "${M[@]}" osa-dmz:lab "$@" ;;
   shop) L=$LAB_HOME/sp-008; ZONE=osa-users; M=(-e PROGRAM=shopfront -e RUNS_AT=https://deployer.osa.test:8443/ -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" -v "$LAB/ideas:/ideas:ro")
     case $WHO in lea|kit) ZONE=osa-outside; M=(-v "$L/devices/$WHO:/device") ;; mei) ZONE=osa-admin; M+=(-v "$L/rules:/rules") ;; omar) ZONE=osa-security; M+=(-v "$LAB_HOME/evidence/sp-008/events:/events:ro") ;; esac
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab/ca.pem:/lab/ca.pem:ro" "${M[@]}" osa-shop:lab "$@" ;;

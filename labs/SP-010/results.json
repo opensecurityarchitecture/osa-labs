@@ -4,8 +4,8 @@
   "keycloak": "26.8.4",
   "postgresql": "18",
   "spire": "1.17.0",
-  "passed": 58,
-  "checks": 58,
+  "passed": 61,
+  "checks": 61,
   "complete": true,
   "steps": [
     {
@@ -79,6 +79,11 @@
           "test": "and with that they can use the leave system and no other",
           "pass": true,
           "control": null
+        },
+        {
+          "test": "an application is away while somebody starts: the code comes once it is back, and it works",
+          "pass": true,
+          "control": true
         },
         {
           "test": "somebody who starts tomorrow has no account today",
@@ -284,6 +289,11 @@
       "waits": "",
       "checks": [
         {
+          "test": "an application that was away hears of the new job when it is back",
+          "pass": true,
+          "control": true
+        },
+        {
           "test": "the old role goes before the new one comes, in the directory's own record",
           "pass": true,
           "control": true
@@ -353,6 +363,11 @@
           "test": "and new ones do",
           "pass": true,
           "control": null
+        },
+        {
+          "test": "a code that is refused leaves the passkeys on the device as they were",
+          "pass": true,
+          "control": true
         }
       ]
     },

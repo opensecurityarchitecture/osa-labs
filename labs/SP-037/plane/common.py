@@ -31,8 +31,18 @@ def identity(folder):
     return f"{folder}/svid.0.pem", f"{folder}/svid.0.key"
 
 
+def still_connected():
+    """A program beside another shares its network. When that one starts again, this one is left with a network that leads nowhere, so it stops, and starts again in the new one."""
+    while True:
+        time.sleep(3)
+        if set(os.listdir("/sys/class/net")) <= {"lo"}:
+            print("the network of this machine is gone", flush=True)
+            os._exit(1)
+
+
 def keep_fresh(folder="/run/id"):
     """Waits for the first identity, and then renews it each minute."""
+    threading.Thread(target=still_connected, daemon=True).start()
     while True:
         try:
             pair = identity(folder)

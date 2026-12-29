@@ -278,6 +278,13 @@ def recorded():
     got = knock("test-1", "reports", 5432)
     heard = wait(lambda: alerts(began, "A server tried a connection that no rule names", **{"from": "test-1", "to": "reports"}))
     record(step, "a server that contacts one it has never used is an alert with both names, within seconds", got.startswith("dropped") and heard, heard)
+    found = lambda: flows(began, **{"from": "test-1", "to": "reports", "port": 514})
+    said = on("test-1", "python", "-c", ONE_PACKET)
+    once = len(wait(found))
+    firewall("flush", "set", "inet", "lab", "refused")   # what the firewall does by itself after two quiet minutes
+    time.sleep(3)
+    said += on("test-1", "python", "-c", ONE_PACKET)
+    record(step, "one refused packet, and the same again after the firewall forgot the first, are two records", wait(lambda: len(found()) == 2, 15), f"{said} {found()}", once == 1)
     run("docker", "exec", "osa-sp-017-flow-records-1", "sh", "-c", "echo '[]' > /state/pairs.json")
     run("docker", "restart", "-t", "2", "osa-sp-017-flow-records-1")
     wait(lambda: isinstance(zones("omar", "flows"), list))
@@ -292,6 +299,8 @@ def recorded():
     record(step, "a firewall administrator can read the records and can't delete one, and the try is an alert", "refused 403" in tried and heard, f"{tried} {heard}", "read" in tried)
 
 
+
+ONE_PACKET = "import socket; socket.socket(type=socket.SOCK_DGRAM).sendto(b'x', ('reports.osa.test', 514))"
 DELETE = """
 import sys
 sys.path.insert(0, "/")

@@ -1,0 +1,33 @@
+{
+  "title": "DMZ Module",
+  "people": [
+    {"who": "lea", "desk": "dmz", "may": "Use the company's public services from outside: send a question with a file, and write an email"},
+    {"who": "ana", "desk": "dmz", "may": "Use an office computer: open an approved site through the web proxy"},
+    {"who": "noor", "desk": "dmz", "may": "Propose a service for the DMZ, and read the register of published services"},
+    {"who": "nils", "desk": "dmz", "may": "Approve a published service, and reload the approved firewall rules"},
+    {"who": "omar", "desk": "dmz", "may": "Read the alerts and the DMZ's logs, and isolate a server on both firewalls"}
+  ],
+  "entryPoints": [
+    {"name": "The public site", "at": "https://front.osa.test:8443", "how": "./lab as lea dmz ask 'Do you open on Sunday?'", "about": "The reverse proxy, with OWASP's Core Rule Set. The application behind it takes requests from this proxy alone"},
+    {"name": "Register of published services", "at": "https://code.osa.test:8443/network/rules", "how": "./lab as nils dmz published", "about": "Every service that the outside can reach, with its owner and its end date. SP-017's policy manager signs one set of rules, and each firewall loads its part"},
+    {"name": "Outbound proxy", "at": "https://web-proxy.osa.test:3129", "how": "./lab as ana dmz open https://supplier.test/", "about": "The web proxy, for office computers with a device certificate. A server uses port 3128, where the proxy opens the TLS"},
+    {"name": "DMZ logs", "at": "{lab}/evidence/sp-016/records/records.jsonl", "how": "./lab as omar dmz find REJECT", "about": "What every server of the DMZ sent out. The alerts are in the folder beside it"}
+  ],
+  "try": [
+    {"title": "Ask a question, then send a virus", "run": "./lab as lea dmz ask 'Do you open on Sunday?'; ./lab as lea dmz ask 'A file for you' --virus", "sees": "\"answer\": 403", "expect": "200 for the question, and 403 for the EICAR test file. The application's log has the first one alone"},
+    {"title": "Write to Ana", "run": "./lab as lea dmz mail ana@osa.test 'Good morning'; ./lab as lea dmz mail nobody@osa.test 'Good morning'", "sees": "\"taken\": false", "expect": "The relay takes the first message. It turns the second away at the door, because it knows who works here"},
+    {"title": "List what is published", "run": "./lab as nils dmz published", "sees": "names-from-outside", "expect": "Four rules, each with an owner, a reason and an end date"},
+    {"title": "Open a site, with the proxy and without", "run": "./lab as ana dmz open https://supplier.test/; ./lab as ana dmz open https://supplier.test/ --direct", "sees": "no page", "expect": "The page comes through the proxy. The direct way ends at the inner firewall"},
+    {"title": "Open a site that nobody approved", "run": "./lab as ana dmz open https://unlisted.test/", "sees": "403", "expect": "The proxy says no, and writes it down"},
+    {"title": "Open a site whose name was tampered with", "run": "./lab as ana dmz open https://broken.test/; ./lab as omar dmz alerts", "sees": "a name with a bad signature", "expect": "No page: the resolver checks the signature on the name (DNSSEC), and Omar has an alert"},
+    {"title": "Cut a server off", "run": "./lab as omar dmz isolate mail-in an exercise; ./lab as omar dmz release mail-in", "sees": "outer-firewall", "expect": "Both firewalls answer within a second. Open sessions end, and the other servers keep running"},
+    {"title": "Look from everywhere", "run": "./lab reach", "sees": "The network is what the register says", "expect": "An unknown machine stands in each zone, the one between the firewalls included, and tries every port"},
+    {"title": "Rebuild the reverse proxy", "run": "./lab rebuild SP-016", "sees": "with a new key and a new certificate", "expect": "The application refuses the old certificate from that moment"}
+  ],
+  "notes": [
+    "The internet here is one container of the lab. It has a supplier's site, one that nobody approved, one with an expired certificate, a mail server and a name server. Nothing in this lab calls the real internet.",
+    "The image's own audit log keeps the headers and bodies of refused requests, so passwords and card numbers can land in it. This lab leaves both out. The log also quotes the text that a rule matched, so the shipper beside the proxy blanks it. `labs/SP-016/servers/shipper.yaml` has the few lines that do it.",
+    "One rule finds the EICAR text in uploads and mail. In production a scanner does that work.",
+    "With this lab up, the lab network has two firewalls for every lab. `./lab down` brings the single one back."
+  ]
+}

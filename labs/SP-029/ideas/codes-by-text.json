@@ -1,0 +1,11 @@
+{
+  "title": "Accept a code by text message as well",
+  "files": {
+    "policy.json": [
+      [
+        "\"sensitive\": {\"signin\": [\"passkey\"]",
+        "\"sensitive\": {\"signin\": [\"passkey\", \"sms\"]"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "pay.js": {
+    "sha384": "WaLfMBa8I2qdWHqCDCxeRWW0yQNfP/mFdQ5qvQ1Z99HEaVneB27i0Dby+VW4glS9",
+    "owner": "ana",
+    "why": "Takes the spaces out of the card number and notices a typing error"
+  }
+}

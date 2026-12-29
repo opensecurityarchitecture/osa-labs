@@ -1,0 +1,11 @@
+{
+  "title": "Take the owner off the plans",
+  "files": {
+    "policy.json": [
+      [
+        "\"owner\": \"ines\", ",
+        ""
+      ]
+    ]
+  }
+}

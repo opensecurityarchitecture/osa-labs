@@ -1,0 +1,2 @@
+SP-008 The shop sells, and says what an order costs. A customer pays on SP-026's own page, so the shop never sees a card. Changes to the shop take its release route
+SP-057 The key service stands in for the hardware module: its keys can't be taken out, and two custodians set them up. SPIRE issues the identities of the payment programs

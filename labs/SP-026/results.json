@@ -1,0 +1,313 @@
+{
+  "pattern": "SP-026",
+  "when": "2026-12-29",
+  "postgresql": "18.7",
+  "openbao": "2.7.4",
+  "versity s3 gateway": "1.12.0",
+  "passed": 35,
+  "checks": 35,
+  "complete": true,
+  "steps": [
+    {
+      "id": "scope",
+      "step": "Map where card data goes",
+      "tested": "in part",
+      "waits": "The yearly review with its diagrams, and card numbers on paper",
+      "checks": [
+        {
+          "test": "no card number in any lab's databases, logs, backups or program output, after a payment with one",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an identifier or a serial number that looks like a card number isn't taken for one",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "less",
+      "step": "Keep less card data",
+      "tested": "in part",
+      "waits": "The list of who does what at each provider",
+      "checks": [
+        {
+          "test": "the security code is nowhere after the payment",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a number past its date is gone, and one that is due tomorrow stays",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate the card systems",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an unknown machine in four zones reaches no card system",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "every open port of the network is on the register",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "step": "Enter the card number",
+      "tested": "in part",
+      "waits": "A real browser. The lab's own follows the page's policy the way a browser does",
+      "checks": [
+        {
+          "test": "the policy keeps an added script from running, and the approved one runs",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the page watch raises an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the policy names scripts by digest and allows nothing else",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "step": "Send the payment",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "TLS 1.1 is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an altered amount is refused, and the shop's own passes",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the altered amount is an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody pays for the same order twice",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "tap",
+      "step": "Tap or insert the card",
+      "tested": "in part",
+      "waits": "A reader that the PCI council approved. The lab's is a program",
+      "checks": [
+        {
+          "test": "the till sees the amount and nothing of the card",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a terminal that isn't on the register is refused, and that is an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the same message again is refused, and so is one with another amount",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Request the bank's approval",
+      "tested": "in part",
+      "waits": "A PIN, and a real bank",
+      "checks": [
+        {
+          "test": "the bank approves, and the payment has a token and the last four digits",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "when the bank says no, nothing of the card is kept",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the bank answers nobody without a certificate of its own",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "step": "Encrypt the stored card number",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a database account reads ciphertext and the last four digits",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a number that somebody moved to another token can't be opened",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "step": "Keep keys in secure hardware",
+      "tested": "in part",
+      "waits": "A hardware module. The lab's key service is software with the same rules",
+      "checks": [
+        {
+          "test": "one custodian alone gets nowhere",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "two custodians together can't take the key out either",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "two custodians replace the key, and a number from before still opens",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the next number is under the new key",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "token",
+      "step": "Replace card numbers with tokens",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a caller that isn't on the list gets no number, and that is an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a caller on the list gets ten a minute, and then none",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "signin",
+      "step": "Single access route",
+      "tested": "not tested",
+      "waits": "The gateway, which SP-037's lab builds",
+      "checks": []
+    },
+    {
+      "id": "work",
+      "step": "Make approved changes",
+      "tested": "not tested",
+      "waits": "Changes to the payment programs. SP-008's lab takes those to the shop through a review and a signature",
+      "checks": []
+    },
+    {
+      "id": "log",
+      "step": "Send logs to a separate store",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a payment is in the store that keeps records for twelve months",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a record from eleven months ago is found",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the store's own administrator can't delete a record, and the try is an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the log refuses a record with a card number in it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "step": "Investigate unusual activity",
+      "tested": "in part",
+      "waits": "A sign-in at an odd hour, and a person who looks the same day",
+      "checks": [
+        {
+          "test": "Omar's desk has the alerts of this run, and none with a card number",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "step": "Scan, test and patch",
+      "tested": "in part",
+      "waits": "The scan by an approved vendor, and the fix of a flaw in the payment programs",
+      "checks": [
+        {
+          "test": "a scan from outside finds one open port on the payment page",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "step": "Notify the bank immediately",
+      "tested": "in part",
+      "waits": "A person at a bank, and the card schemes",
+      "checks": [
+        {
+          "test": "the bank's emergency number answers, and the call is timed",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the bank has the call on its own record",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

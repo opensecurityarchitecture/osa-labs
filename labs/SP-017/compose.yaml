@@ -24,7 +24,7 @@ services:
     command: [python, -Bu, /policy.py]
     labels: {osa.lab/service: policy}
     environment: {DAY: "10"}
-    volumes: [*lab, *hosts, *identity, *evidence, "${LAB_HOME}/sp-017/state/policy:/state", "${LAB_HOME}/sp-017/keys/policy:/keys:ro"]
+    volumes: [*lab, *hosts, *identity, *evidence, "${LAB_HOME}/sp-017/state/policy:/state", "${LAB_HOME}/sp-017/keys/policy:/keys:ro", "${LAB_HOME}/sp-017/walls:/walls:ro"]
     networks: {admin: {ipv4_address: "${LAB_NET}.50.80"}}
   zone-firewall:                                        # on the firewall itself, so it's the one program that may change the firewall's rules
     <<: *program

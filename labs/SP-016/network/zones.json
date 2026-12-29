@@ -1,0 +1,24 @@
+{
+  "dmz": [
+    {"id": "enquiries-from-outside", "owner": "ines", "reason": "Customers ask us questions", "from": "outside", "to": "front", "port": 8443},
+    {"id": "mail-from-outside", "owner": "mei", "reason": "Others write to us", "from": "outside", "to": "mail-in", "port": 25},
+    {"id": "names-from-outside", "owner": "mei", "reason": "The world looks up our public names", "from": "outside", "to": "name-server", "port": 53, "over": "udp"},
+    {"id": "long-names-from-outside", "owner": "mei", "reason": "An answer too long for UDP comes over TCP", "from": "outside", "to": "name-server", "port": 53},
+    {"id": "mail-to-relay", "owner": "mei", "reason": "The mail server sends through the relay", "from": "mailbox", "to": "mail-out", "port": 25},
+    {"id": "office-to-web", "owner": "mei", "reason": "People open approved sites", "from": "users", "to": "web-proxy", "port": 3129},
+    {"id": "server-to-web", "owner": "ines", "reason": "The application fetches the supplier's price list", "from": "enquiries", "to": "web-proxy", "port": 3128}
+  ],
+  "apps": [
+    {"id": "front-to-enquiries", "owner": "ines", "reason": "The proxy passes checked requests on", "from": "front", "to": "enquiries", "port": 8443},
+    {"id": "mail-to-mailbox", "owner": "mei", "reason": "The relay passes checked mail on", "from": "mail-in", "to": "mailbox", "port": 25}
+  ],
+  "security": [
+    {"id": "dmz-records", "owner": "omar", "reason": "Every server of the DMZ sends its records", "from": "dmz", "to": "dmz-logs", "port": 24224}
+  ],
+  "outside": [
+    {"id": "proxy-to-web", "owner": "mei", "reason": "The one way out for web traffic", "from": "web-proxy", "to": "outside", "port": 443},
+    {"id": "resolver-to-names", "owner": "mei", "reason": "The one way out for name lookups", "from": "resolver", "to": "outside", "port": 53, "over": "udp"},
+    {"id": "resolver-to-long-names", "owner": "mei", "reason": "An answer too long for UDP comes over TCP", "from": "resolver", "to": "outside", "port": 53},
+    {"id": "relay-to-mail", "owner": "mei", "reason": "The one way out for mail", "from": "mail-out", "to": "outside", "port": 25}
+  ]
+}

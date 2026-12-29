@@ -1,0 +1,39 @@
+{
+  "title": "Zero Trust Architecture",
+  "people": [
+    {"who": "ana", "desk": "work", "may": "Read the confidential plans, the news and the trial application"},
+    {"who": "noor", "desk": "work", "may": "Read and change the plans. Noor approves changes to the access policy as the security architect"},
+    {"who": "ines", "desk": "work", "may": "Propose a change to the access policy, and approve somebody else's. Ines owns the plans"},
+    {"who": "hana", "desk": "work", "may": "Read the plans, and write the news"},
+    {"who": "dora", "desk": "work", "may": "Read the news. The policy doesn't name Dora for the plans"},
+    {"who": "mei", "desk": "work", "may": "Open the repair tools, also through the emergency accounts, and propose or approve policy changes"},
+    {"who": "omar", "desk": "work", "may": "Read every decision and alert, mark a computer as infected or lost, close sessions, and extend them in an outage"},
+    {"who": "kit", "desk": "work", "may": "Attack from outside, with a copy of Ana's session cookies and no company computer"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "work, on every desk", "how": "./lab as ana work help", "about": "The command `work` is a browser on a company computer, the computer's own health report, and the tools for the policy and for security operations. AWAY=1 in front of ./lab puts the computer outside the office"},
+    {"name": "The access gateway", "at": "https://access-gateway.osa.test:8443", "how": "./lab as ana work direct", "about": "The only way to the applications `plans`, `news`, `trial` and `repairs`, from the office and from outside"},
+    {"name": "The access policy", "at": "https://code.osa.test:8443/access/policy", "how": "./lab as ines work policy", "about": "The lists in `policy.json`, the rules that read them and the tests that every change has to pass"},
+    {"name": "Decision log", "at": "{lab}/evidence/sp-029/store/records.jsonl", "how": "./lab as omar work decisions 3", "about": "Each decision with the person, computer, application, signals and policy version, and each session that followed. Every line carries the hash of the line before it"},
+    {"name": "Alerts", "at": "{lab}/evidence/sp-029/store/alerts.jsonl", "how": "./lab as omar work alerts", "about": "An infected computer, a session that nobody decided about, a source that went quiet, a policy change and each use of an emergency account"}
+  ],
+  "try": [
+    {"title": "Make the passkeys", "run": "for p in ana noor hana dora ines mei; do ./lab as $p office enrol; done", "sees": "your spare key works too", "times": 6, "expect": "A passkey and a spare key for each of them, made with the code on their phone"},
+    {"title": "Open an application", "run": "./lab as ana work report > /dev/null; ./lab as ana work open plans", "sees": "Move the warehouse in May", "expect": "One sign-in with the passkey, a decision, and the plans that Ana may read"},
+    {"title": "Open one that the policy doesn't give you", "run": "./lab as dora work open plans; ./lab as omar work decisions 1", "sees": "\"decision\": false", "expect": "A refusal for Dora, and the decision in Omar's log with its reason"},
+    {"title": "Look for a way around the gateway", "run": "./lab as ana work direct", "sees": "plans-data:8443 no answer", "expect": "The applications, the data and the decision point don't answer a computer in the office"},
+    {"title": "Steal a session", "run": "./lab as ana work open news > /dev/null; ./lab as kit work stolen news", "sees": "show the certificate of a computer that we manage", "expect": "Kit has the cookies and not the computer, so the gateway refuses"},
+    {"title": "Stop the protection on a computer", "run": "./lab as ana work report --unwatched > /dev/null; ./lab as ana work open plans; ./lab as ana work open news; ./lab as ana work report > /dev/null", "sees": "The new warehouse opens in May", "expect": "The confidential plans are refused while the news still opens. A new report puts it right"},
+    {"title": "Infect a computer during a download", "run": "./lab as ana work download plans/1/drawing 40 & sleep 12; ./lab as omar work risk ana high; wait; ./lab as omar work risk ana low", "sees": "the download ended after", "expect": "The download stops within seconds of the mark, and Ana's sign-in ends as well"},
+    {"title": "Admit everybody", "run": "./lab as ines work propose admit-everybody \"It saves work\" > /dev/null; ./lab as noor work approve last; ./lab as ines work withdraw last", "sees": "fails the approved tests", "expect": "The build and the decision point both refuse the change, so nobody can approve it"},
+    {"title": "Give Dora the plans", "run": "./lab as ines work propose dora-joins \"Dora takes the calls about the move\" > /dev/null; ./lab as noor work approve last; sleep 8; ./lab as dora work report > /dev/null; ./lab as dora work open plans; ./lab as ines work propose dora-leaves \"The move is done\" > /dev/null; ./lab as noor work approve last", "sees": "\"plans\": []", "expect": "The application opens for Dora seconds after the approval. The list is empty, since no plan names Dora as a reader. The second change closes the application again"},
+    {"title": "Use an emergency account", "run": "./lab as mei work emergency emergency-1 repairs; sleep 2; ./lab as omar work alerts 3", "sees": "somebody used the emergency way", "expect": "The repair tools open without the decision point and without the sign-in service, and Omar has an alert"}
+  ],
+  "notes": [
+    "The gateway, the decision point and the connectors are small programs that you can read. The decision point answers the AuthZEN interface, so a product that speaks it could take its place.",
+    "The rules are written in Python, and a language with fewer powers is safer for them. The decision point holds the key that signs grants, so it tries a proposed list with the approved rules, and a proposal's own code runs on the build machine alone until somebody approves it.",
+    "The key of a computer's certificate is a file here, and whoever copies the file has the computer. In production the key is made in the TPM or the secure enclave and stays there.",
+    "The health report comes from the computer itself, signed with its key. In production the management and EDR products say these things, since a computer that somebody took over can sign anything.",
+    "Put new keys in the safe after each use of an emergency account: delete `~/.osa-labs/sp-029/safe/emergency-1.*` and run `./lab up SP-029` again."
+  ]
+}

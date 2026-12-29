@@ -9,6 +9,7 @@ The lab network: one zone for each kind of system, the same in every lab, and on
 
 A lab lists each connection it needs in connections.json, with the reason. Everything else between two zones is closed, over IPv4 and IPv6.
 A lab with a managed.json has machines whose traffic SP-017's policy manager decides. Until it has loaded an approved rule, all of it is dropped.
+A lab with "two firewalls" in its managed.json puts a second one between the outside and the first, with rules of its own. The small zone `edge` joins them.
 A zone has no way out to the internet, and no way to this machine. LAB_NET changes 10.77 when it clashes with a network of yours.
 """
 
@@ -23,12 +24,12 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
-    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110).items()}}
+    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120).items()}}
 NUMBER = {zone: "203" if zone == "outside" else net.rsplit(".", 1)[1] for zone, net in ZONES.items()}   # in IPv6, the zone 10.77.20 is fd77:0:0:20
 NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
     line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
 IMAGE = next(line for line in (ROOT / "base/images.txt").read_text().splitlines() if line.startswith("python:"))
-FIREWALL = "osa-firewall"
+FIREWALL, OUTER = "osa-firewall", "osa-outer"
 
 
 def six(name):
@@ -43,9 +44,9 @@ def run(*args, stdin=None, fine=False):
     return out.stdout.strip()
 
 
-def inside(*args, stdin=None, fine=False):
+def inside(*args, stdin=None, fine=False, wall=FIREWALL):
     """Runs a command of this machine in the firewall's own network, so the firewall itself needs no rights and no tools."""
-    pid = run("docker", "inspect", "-f", "{{.State.Pid}}", FIREWALL)
+    pid = run("docker", "inspect", "-f", "{{.State.Pid}}", wall)
     return run("sudo", "nsenter", "-t", pid, "-n", *args, stdin=stdin, fine=fine)
 
 
@@ -54,7 +55,8 @@ def up(labs):
     managed = [json.loads(file.read_text()) for lab in labs if (file := ROOT / "labs" / lab / "managed.json").exists()]
     # An entry without a "to" makes a zone that reaches nothing: the place to try a door from the wrong side
     zones = {z for c in wanted for z in ((c["from"], NAMES[c["to"]][0]) if "to" in c else (c["from"],))} | {NAMES[name][0] for m in managed for name in m["machines"]}
-    zones = sorted(zones, key=list(ZONES).index)
+    two = any(m.get("two firewalls") for m in managed)
+    zones = sorted(zones | ({"outside", "edge"} if two else set()), key=list(ZONES).index)
     there = run("docker", "network", "ls", "--filter", "label=osa.lab/zone", "--format", "{{.Name}}").split()
     for zone in zones:
         if f"osa-{zone}" not in there:
@@ -69,24 +71,45 @@ def up(labs):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "hosts").write_text("127.0.0.1 localhost\n" + "".join(f"{address} {name}\n" for name, (_, address) in NAMES.items()))
     (folder / "addresses.json").write_text(json.dumps({"zones": {z: [f"{net}.0/24", f"fd77:0:0:{NUMBER[z]}::/64"] for z, net in ZONES.items()}, "machines": {name: [NAMES[name][1], six(name)] for name in NAMES}}, indent=1) + "\n")
-    if run("docker", "inspect", "-f", "{{.State.Running}}", FIREWALL, fine=True) != "true":
-        run("docker", "rm", "-f", FIREWALL, fine=True)
-        run("docker", "run", "-d", "--name", FIREWALL, "--network", f"osa-{zones[0]}", "--ip", f"{ZONES[zones[0]]}.2", "--sysctl", "net.ipv4.ip_forward=1", "--sysctl", "net.ipv6.conf.all.forwarding=1",
-            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--init", IMAGE, "sleep", "infinity")
-    joined = json.loads(run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", FIREWALL))
-    for zone in zones:
-        if f"osa-{zone}" not in joined:
-            run("docker", "network", "connect", "--ip", f"{ZONES[zone]}.2", f"osa-{zone}", FIREWALL)
-    inside("nft", "-f", "-", stdin=rules(wanted, [name for m in managed for name in m["machines"]]))  # the rules first, so that nothing passes before they stand
-    for link in json.loads(inside("ip", "-j", "-4", "addr")):
-        for local in [a["local"] for a in link["addr_info"] if a["local"].endswith(".2")]:
-            inside("ip", "addr", "replace", f"{local.rsplit('.', 1)[0]}.1/24", "dev", link["ifname"])
-            zone = next(z for z, net in ZONES.items() if net == local.rsplit(".", 1)[0])
-            inside("ip", "-6", "addr", "replace", f"fd77:0:0:{NUMBER[zone]}::1/64", "dev", link["ifname"], "nodad")
-    for family in ("-4", "-6"):
-        inside("ip", family, "route", "del", "default", fine=True)
+    machines = [name for m in managed for name in m["machines"]]
+    if two:
+        run("docker", "network", "disconnect", "osa-outside", FIREWALL, fine=True)   # from now on the second firewall stands there
+        firewall(OUTER, ["outside", "edge"], rules([c for c in wanted if "to" in c and "outside" in ends(c) or c.get("to") == "outer-firewall.osa.test"], machines, at={"edge"}))
+        firewall(FIREWALL, [z for z in zones if z != "outside"], rules(wanted, machines, at=set(zones) - {"outside", "edge"}))
+        outside, edge = ZONES["outside"], ZONES["edge"]
+        for wall, there, way in ((FIREWALL, (f"{outside}.0/24", f"fd77:0:0:{NUMBER['outside']}::/64"), 1), (OUTER, (f"{NET}.0.0/16", "fd77::/48"), 3)):
+            inside("ip", "route", "replace", there[0], "via", f"{edge}.{way}", wall=wall)
+            inside("ip", "-6", "route", "replace", there[1], "via", f"fd77:0:0:{NUMBER['edge']}::{way}", wall=wall)
+    else:
+        firewall(FIREWALL, zones, rules(wanted, machines, at=set(zones)))
     peers(sorted({zone for m in managed for zone in m["no peers"]}))
     print(f"the lab network is up: {', '.join(zones)}, with {sum("to" in c for c in wanted)} open connections")
+
+
+def ends(connection):
+    return connection["from"], NAMES[connection["to"]][0]
+
+
+def firewall(wall, zones, text):
+    """A container that holds the first address of each zone and passes on what its rules name. On the edge the outer firewall has the first address, and the inner one the third."""
+    at = {zone: 3 if (wall, zone) == (FIREWALL, "edge") else 1 for zone in zones}
+    if run("docker", "inspect", "-f", "{{.State.Running}}", wall, fine=True) != "true":
+        run("docker", "rm", "-f", wall, fine=True)
+        run("docker", "run", "-d", "--name", wall, "--network", f"osa-{zones[0]}", "--ip", f"{ZONES[zones[0]]}.{at[zones[0]] + 1}", "--sysctl", "net.ipv4.ip_forward=1", "--sysctl", "net.ipv6.conf.all.forwarding=1",
+            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--init", IMAGE, "sleep", "infinity")
+    joined = json.loads(run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", wall))
+    for zone in zones:
+        if f"osa-{zone}" not in joined:
+            run("docker", "network", "connect", "--ip", f"{ZONES[zone]}.{at[zone] + 1}", f"osa-{zone}", wall)
+    inside("nft", "-f", "-", stdin=text, wall=wall)  # the rules first, so that nothing passes before they stand
+    for link in json.loads(inside("ip", "-j", "-4", "addr", wall=wall)):
+        for net, last in [a["local"].rsplit(".", 1) for a in link["addr_info"]]:
+            zone = next((z for z, there in ZONES.items() if there == net), None)
+            if zone in at and int(last) == at[zone] + 1:   # Docker keeps the first address for itself, so it's added here
+                inside("ip", "addr", "replace", f"{net}.{at[zone]}/24", "dev", link["ifname"], wall=wall)
+                inside("ip", "-6", "addr", "replace", f"fd77:0:0:{NUMBER[zone]}::{at[zone]}/64", "dev", link["ifname"], "nodad", wall=wall)
+    for family in ("-4", "-6"):
+        inside("ip", family, "route", "del", "default", fine=True, wall=wall)
 
 
 def peers(zones):
@@ -102,13 +125,15 @@ def peers(zones):
         run("sudo", "nft", "-f", "-", stdin="table bridge osa_peers {\n chain forward {\n  type filter hook forward priority 0; policy accept;\n" + "\n".join(lines) + "\n }\n}\n")
 
 
-def rules(wanted, managed=()):
+def rules(wanted, managed=(), at=()):
+    """What a firewall lets through. `at` names the zones where it holds the first address, so a connection to that address ends on the firewall itself."""
+    wanted = [c for c in wanted if "to" in c]
     lines = [f'ip saddr {NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24"} ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c.get("host", c["from"])} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c]
     # As in many organisations, ping passes between the server zones and is dropped from outside and from the users' zone. Error messages that belong to a connection always pass
     pairs = dict.fromkeys((c.get("host", c["from"]), NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24", c["to"]) for c in wanted if "to" in c and c["from"] not in ("outside", "users"))
     lines += [f'ip saddr {source} ip daddr {NAMES[to][1]} icmp type echo-request counter accept comment "{who} to {to}: ping"' for who, source, to in pairs]
     # A machine that is cut off comes before the open connections, so those end as well. The isolation controls sit on the firewall itself, and still reach the machine
-    own = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if "to" in c and NAMES[c["to"]][1].endswith(".1")]
+    own = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if NAMES[c["to"]][1].endswith(".1") and NAMES[c["to"]][0] in at]
     chosen = [f"  {family} {side} @{name} jump managed" for family, name in (("ip", "managed"), ("ip6", "managed6")) for side in ("saddr", "daddr")] if managed else []
     sets = [f" set managed {{ type ipv4_addr; elements = {{ {', '.join(NAMES[n][1] for n in managed)} }} }}", f" set managed6 {{ type ipv6_addr; elements = {{ {', '.join(map(six, managed))} }} }}",
             ' chain managed {\n  counter drop comment "no approved rules yet"\n }'] if managed else []
@@ -144,14 +169,23 @@ def join(lab):
         sys.exit(f"these machines didn't join the lab network: {', '.join(waiting)}")
 
 
+def walls():
+    """The firewalls that run, from the inside out."""
+    return [wall for wall in (FIREWALL, OUTER) if run("docker", "inspect", "-f", "{{.State.Running}}", wall, fine=True) == "true"]
+
+
 def show():
-    for rule in (r["rule"] for r in json.loads(inside("nft", "-j", "list", "table", "inet", "lab"))["nftables"] if "comment" in r.get("rule", {})):
-        used = next(e["counter"]["packets"] for e in rule["expr"] if "counter" in e)
-        print(f"{used:>7}  {rule['comment']}")
+    there = walls()
+    for wall in there:
+        if len(there) > 1:
+            print(f"{'the inner firewall' if wall == FIREWALL else 'the outer firewall'}")
+        for rule in (r["rule"] for r in json.loads(inside("nft", "-j", "list", "table", "inet", "lab", wall=wall))["nftables"] if "comment" in r.get("rule", {})):
+            used = next(e["counter"]["packets"] for e in rule["expr"] if "counter" in e)
+            print(f"{used:>7}  {rule['comment']}")
 
 
 def down():
-    run("docker", "rm", "-f", FIREWALL, fine=True)
+    run("docker", "rm", "-f", FIREWALL, OUTER, fine=True)
     run("sudo", "nft", "delete", "table", "bridge", "osa_peers", fine=True)
     for desk in run("docker", "ps", "-aq", "--filter", "label=osa.lab/desk").split():
         run("docker", "rm", "-f", desk, fine=True)

@@ -16,10 +16,15 @@ from pathlib import Path
 import rules
 from common import No, keep, keep_fresh, note, program_call, serve, stamp
 
-REPO, WALL, RECORDS = "https://code.osa.test:8443/api/v1/repos/network/rules", "https://zone-firewall.osa.test:8445", "https://flow-records.osa.test:8443/records"
+REPO, RECORDS = "https://code.osa.test:8443/api/v1/repos/network/rules", "https://flow-records.osa.test:8443/records"
 DAY, STATE, LOG = float(os.environ.get("DAY", "10")), Path("/state/policy.json"), "/evidence/policy.jsonl"
+WALL, WALLS = "https://zone-firewall.osa.test:8445", Path("/walls")   # a lab with a second firewall puts its address in a file here
 state = json.loads(STATE.read_text()) if STATE.exists() else {"main": None, "tried": [], "serial": 0, "sets": [], "told": [], "gone": []}
 turn = threading.RLock()
+
+
+def walls():
+    return [WALL] + [file.read_text().strip() for file in sorted(WALLS.glob("*"))]
 
 
 def text_of(path, commit):
@@ -53,7 +58,8 @@ def send(new):
     signature = base64.b64encode(subprocess.run(["openssl", "dgst", "-sha384", "-sign", "/keys/policy.key"], input=raw, capture_output=True, check=True).stdout).decode()
     keep(Path("/evidence/approved.json"), new)   # for whoever tests the network against its register
     Path("/evidence/approved.sig").write_text(signature)
-    return program_call(f"{WALL}/rules", "POST", raw, {"X-Signature": signature})
+    for wall in walls():
+        program_call(f"{wall}/rules", "POST", raw, {"X-Signature": signature})
 
 
 def publish(plan, zones, commit, why, who=None):
@@ -102,12 +108,16 @@ def each_day():
                 note("/evidence/notices.jsonl", to=rule["owner"], rule=rule["id"], says=f"This rule ends on {rule['ends']}. Ask for a new date if the connection is still needed", reason=rule["reason"])
             if left <= 0 and key not in state["gone"]:
                 state["gone"] = [*state["gone"], key][-200:]
-                program_call(f"{WALL}/again", "POST", {})
+                for wall in walls():
+                    program_call(f"{wall}/again", "POST", {})
                 note("/evidence/notices.jsonl", to=rule["owner"], rule=rule["id"], says="This rule has ended, and its connection is closed", reason=rule["reason"])
-    found = program_call(f"{WALL}/live")
-    if not found["as approved"] and found["serial"] == live["serial"]:
-        program_call(RECORDS, "POST", [{"time": stamp(), "event": "The live rules differ from the approved ones", "only live": found["only live"], "only approved": found["only approved"]}])
-        note(LOG, did="compared", differs=True, only_live=found["only live"], only_approved=found["only approved"])
+    for wall in walls():
+        found = program_call(f"{wall}/live")
+        if found["serial"] != live["serial"]:
+            send(live)   # a firewall that joined later, or missed the last set
+        elif not found["as approved"]:
+            program_call(RECORDS, "POST", [{"time": stamp(), "event": "The live rules differ from the approved ones", "firewall": wall[8:].split(".")[0], "only live": found["only live"], "only approved": found["only approved"]}])
+            note(LOG, did="compared", firewall=wall, differs=True, only_live=found["only live"], only_approved=found["only approved"])
 
 
 def answer(call):
@@ -116,7 +126,7 @@ def answer(call):
         raise No(403, "the policy manager talks to people. The firewall takes its rules from here")
     if (call.method, call.path) == ("GET", "/rules"):
         now = datetime.datetime.now(datetime.timezone.utc)
-        return [{"rule": r["id"], "from": r["from"], "to": r["to"], "port": r["port"], "owner": r["owner"], "reason": r["reason"], "ends": r["ends"], "days left": max(0, (rules.when(r["ends"]) - now).days)}
+        return [{"rule": r["id"], "from": r["from"], "to": r["to"], "port": r["port"], "over": r.get("over", "tcp"), "owner": r["owner"], "reason": r["reason"], "ends": r["ends"], "days left": max(0, (rules.when(r["ends"]) - now).days)}
                 for z in (state["sets"][-1]["zones"] if state["sets"] else {}).values() for r in z["rules"]]
     if (call.method, call.path) == ("GET", "/plan"):
         return state["sets"][-1]["plan"]["machines"]
@@ -140,7 +150,8 @@ def answer(call):
             raise No(403, f"{who} doesn't change the network's rules")
         with turn:
             if call.path == "/again":
-                program_call(f"{WALL}/again", "POST", {})
+                for wall in walls():
+                    program_call(f"{wall}/again", "POST", {})
                 note(LOG, did="loaded again", who=who)
                 return {"live": state["serial"]}
             before = next((s for s in reversed(state["sets"][:-1]) if s["commit"] != state["sets"][-1]["commit"]), None)
@@ -160,7 +171,7 @@ def rounds():
         try:
             with turn:
                 follow()
-                if not ready and state["sets"] and program_call(f"{WALL}/live")["serial"] == state["serial"]:
+                if not ready and state["sets"] and all(program_call(f"{wall}/live")["serial"] == state["serial"] for wall in walls()):
                     ready = True
                     print("policy is ready", flush=True)
                 if time.time() - last >= DAY:

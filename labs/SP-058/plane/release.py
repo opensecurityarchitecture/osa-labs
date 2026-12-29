@@ -113,7 +113,7 @@ def review(which):
             me.ask(f"{API}repos/{REPO}/pulls/{which}/merge", "POST", {"Do": "merge", "head_commit_id": pull["head"]["sha"]})
             break
         except Refused as error:
-            if error.code != 405 or not re.search("try again|status check", error.text.lower()):
+            if error.code not in (405, 409) or not re.search("try again|status check", error.text.lower()):
                 raise
             failed = [s for s in me.ask(f"{API}repos/{REPO}/commits/{pull['head']['sha']}/status").get("statuses") or [] if s["status"] in ("failure", "error")]
             if failed:

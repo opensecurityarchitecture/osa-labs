@@ -10,7 +10,7 @@
   ],
   "entryPoints": [
     {"name": "The shop", "at": "https://shop.osa.test:{port}/", "how": "curl --resolve shop.osa.test:{port}:{ip} --cacert {lab}/keys/entrance.crt https://shop.osa.test:{port}/", "about": "The single way in from outside. It shows a page of the web service, which asks the orders service, which asks the records team"},
-    {"name": "The internet", "at": "https://shop.osa.test:30443/", "how": "./lab kali curl -sk https://shop.osa.test:30443/", "about": "Kit's workstation, with a dozen of Kali's tools. It stands outside the lab and reaches the shop's entrance"},
+    {"name": "The internet", "at": "https://shop.osa.test:30443/", "how": "./lab kali curl -sk https://shop.osa.test:30443/", "about": "Kit's workstation, with a dozen of Kali's tools. It stands in the external network zone and reaches the shop's entrance"},
     {"name": "The cluster", "at": "https://127.0.0.1:6443", "how": "./lab as ana get pods", "about": "The Kubernetes API. Each person signs in as themselves, and Kit with the stolen key"},
     {"name": "The registry", "at": "localhost:5001", "how": "curl localhost:5001/v2/_catalog", "about": "Holds the signed images, and the releases that Flux brings into the cluster. No password"},
     {"name": "The virtual SOC", "at": "https://localhost:8443", "how": "grep ADMIN {lab}/soc/credentials/indexer.env", "about": "The SIEM's console, for a lab started with `--with soc`. The user is admin, and `./lab guide` shows how to read the password"},

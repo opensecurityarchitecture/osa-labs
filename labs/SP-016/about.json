@@ -1,0 +1,21 @@
+{
+  "builds": "A DMZ between two firewalls, each with its own part of one approved set of rules. In it stand a reverse proxy with OWASP's Core Rule Set, two mail relays, a web proxy, a DNSSEC resolver and a name server for the public names. Behind it are an application and a mail server, and outside it is a small internet of the lab's own.",
+  "software": [
+    "nftables",
+    "ModSecurity",
+    "OWASP Core Rule Set",
+    "nginx",
+    "Postfix",
+    "Squid",
+    "Unbound",
+    "Fluent Bit",
+    "SPIRE",
+    "Gitea"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "4 GB",
+    "disk": "7 GB",
+    "download": "650 MB"
+  }
+}

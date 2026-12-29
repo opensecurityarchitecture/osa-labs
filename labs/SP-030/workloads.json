@@ -1,0 +1,5 @@
+{
+  "api": {"owner": "mei", "purpose": "The API gateway, and the program beside it that keeps its contract and its list of what was taken back", "environment": "lab", "image": "osa-api:lab"},
+  "orders-api": {"owner": "ravi", "purpose": "The orders API, which answers the gateway alone", "environment": "lab", "image": "osa-api:lab"},
+  "api-config": {"owner": "ines", "purpose": "Hands the approved contract to the gateway and the service", "environment": "lab", "image": "osa-api:lab"}
+}

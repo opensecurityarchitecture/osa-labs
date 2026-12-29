@@ -2,6 +2,8 @@
 
 import base64
 import json
+import os
+import socket
 import ssl
 import subprocess
 import tempfile
@@ -30,8 +32,18 @@ def fetch():
     return got.returncode == 0
 
 
+def still_connected():
+    """A program beside another shares its network. When that one starts again, this one is left with a network that leads nowhere, so it stops, and starts again in the new one."""
+    while True:
+        time.sleep(3)
+        if set(os.listdir("/sys/class/net")) <= {"lo"}:
+            print("the network of this machine is gone", flush=True)
+            os._exit(1)
+
+
 def keep_fresh():
     """Waits for the first identity, and then renews it each minute."""
+    threading.Thread(target=still_connected, daemon=True).start()
     while not fetch():
         time.sleep(2)
     threading.Thread(target=lambda: [time.sleep(60) or fetch() for _ in iter(int, 1)], daemon=True).start()
@@ -54,7 +66,7 @@ class Call:
 
     def __init__(self, handler, body):
         where = urllib.parse.urlsplit(handler.path)
-        self.method, self.path, self.address = handler.command, where.path, handler.client_address[0]
+        self.method, self.path, self.address = handler.command, where.path, handler.client_address[0].removeprefix("::ffff:")
         self.query = dict(urllib.parse.parse_qsl(where.query))
         shown = handler.connection.getpeercert() or {}
         self.program = next((v.removeprefix("spiffe://osa.test/") for k, v in shown.get("subjectAltName", ()) if k == "URI"), None)
@@ -94,7 +106,7 @@ def serve(answer, pair=PAIR, callers="/lab/trust.pem", port=8443):
             pass
 
     class Server(ThreadingHTTPServer):
-        daemon_threads = True
+        daemon_threads, address_family = True, socket.AF_INET6   # which takes IPv4 as well
 
         def get_request(self):   # the certificate changes every few minutes, so read it for each connection
             wire, address = self.socket.accept()

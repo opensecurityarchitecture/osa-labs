@@ -1,0 +1,86 @@
+# SP-026 PCI Full Environment: a payment page in the DMZ, the card systems in a zone of their own, a till with a card terminal, a bank outside, and a log that nobody can shorten.
+name: osa-sp-026
+x-safe: &safe
+  image: osa-cards:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-026/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+services:
+  checkout:
+    <<: *safe
+    command: [python, -Bu, /checkout.py]
+    labels: {osa.lab/service: checkout}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-026/page:/page:ro", "./page/inventory.json:/inventory.json:ro", "${LAB_HOME}/sp-026/keys/checkout:/keys:ro"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.60"}}
+  card-payments:
+    <<: *safe
+    command: [python, -Bu, /payments.py]
+    labels: {osa.lab/service: card-payments}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-026/list:/list:ro", "${LAB_HOME}/sp-026/keys/card-payments:/keys:ro", "${LAB_HOME}/sp-026/state:/state"]
+    networks: {cards: {ipv4_address: "${LAB_NET}.80.10"}}
+  vault:
+    <<: *safe
+    command: [python, -Bu, /vault.py]
+    labels: {osa.lab/service: vault}
+    volumes: [*lab, *hosts, *identity, "./callers.json:/callers.json:ro"]
+    networks: {cards: {ipv4_address: "${LAB_NET}.80.20"}}
+  vault-db:
+    image: "${LAB_POSTGRES}"
+    restart: unless-stopped
+    entrypoint: [sh, /lab/start.sh]
+    environment: {POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/run/tls:mode=0755"]
+    volumes: ["vault:/var/lib/postgresql", "./database:/lab:ro", "./database/vault.sh:/docker-entrypoint-initdb.d/vault.sh:ro", "${LAB_HOME}/sp-026/keys/vault-db:/keys:ro", *hosts]
+    networks: {cards: {ipv4_address: "${LAB_NET}.80.21"}}
+  counter:
+    <<: *safe
+    command: [python, -Bu, /counter.py]
+    labels: {osa.lab/service: counter}
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/evidence/sp-026/till:/evidence"]
+    networks: {users: {ipv4_address: "${LAB_NET}.70.80"}}
+  bank:
+    <<: *safe
+    command: [python, -Bu, /bank.py]
+    volumes: [*hosts, "${LAB_HOME}/sp-026/keys/bank:/keys:ro", "${LAB_HOME}/evidence/sp-026/bank:/log"]
+    networks: {outside: {ipv4_address: 203.0.113.60}}
+  card-log:
+    <<: *safe
+    command: [python, -Bu, /logbook.py]
+    labels: {osa.lab/service: card-log}
+    env_file: ["${LAB_HOME}/sp-026/archive/writer.env"]
+    volumes: [*lab, *hosts, *identity, "${LAB_HOME}/evidence/sp-026/log:/evidence", "${LAB_HOME}/sp-026/archive/log:/archive-log:ro"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.80"}}
+  page-watch:
+    <<: *safe
+    command: [python, -Bu, /watch.py]
+    labels: {osa.lab/service: page-watch}
+    volumes: [*lab, *hosts, *identity, "./page/inventory.json:/inventory.json:ro", "${LAB_HOME}/evidence/sp-026/watch:/evidence"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.81"}}
+  card-archive:
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    restart: unless-stopped
+    user: "${LAB_UID}:${LAB_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ["${LAB_HOME}/sp-026/archive/keeper.env"]
+    command: [--port, ":8443", --cert, /keys/card-archive.pem, --key, /keys/card-archive-key.pem, --region, lab, --iam-dir, /data/iam, --access-log, /log/messages, posix, --versioning-dir, /data/versions, /data/buckets]
+    volumes: [*hosts, "${LAB_HOME}/sp-026/archive/keys:/keys:ro", "${LAB_HOME}/sp-026/archive/data:/data", "${LAB_HOME}/sp-026/archive/log:/log"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.30"}}
+volumes:
+  vault:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  outside: {name: osa-outside, external: true}
+  dmz: {name: osa-dmz, external: true}
+  users: {name: osa-users, external: true}
+  security: {name: osa-security, external: true}
+  cards: {name: osa-cards, external: true}
+  recovery: {name: osa-recovery, external: true}

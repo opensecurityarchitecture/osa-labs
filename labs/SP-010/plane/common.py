@@ -1,6 +1,7 @@
 """What the programs of this lab share: an identity of their own, calls between programs, and a server that knows who is calling."""
 
 import json
+import os
 import ssl
 import subprocess
 import threading
@@ -28,20 +29,30 @@ def fetch():
     return got.returncode == 0
 
 
+def still_connected():
+    """A program beside another shares its network. When that one starts again, this one is left with a network that leads nowhere, so it stops, and starts again in the new one."""
+    while True:
+        time.sleep(3)
+        if set(os.listdir("/sys/class/net")) <= {"lo"}:
+            print("the network of this machine is gone", flush=True)
+            os._exit(1)
+
+
 def keep_fresh():
     """Waits for the first identity, and then renews it each minute."""
+    threading.Thread(target=still_connected, daemon=True).start()
     while not fetch():
         time.sleep(2)
     threading.Thread(target=lambda: [time.sleep(60) or fetch() for _ in iter(int, 1)], daemon=True).start()
 
 
-def program_call(url, method="GET", body=None):
+def program_call(url, method="GET", body=None, timeout=15):
     """A call from one program to another, each with its own certificate."""
     context = ssl.create_default_context(cafile="/lab/trust.pem")
     context.load_cert_chain(*PAIR)
     request = urllib.request.Request(url, method=method, data=json.dumps(body).encode() if body is not None else None, headers={"Content-Type": "application/scim+json"})
     try:
-        with urllib.request.urlopen(request, context=context, timeout=15) as answer:
+        with urllib.request.urlopen(request, context=context, timeout=timeout) as answer:
             return json.loads(answer.read() or b"{}")
     except urllib.error.HTTPError as error:
         raise No(error.code, error.read().decode(errors="replace")[:300]) from None
@@ -56,15 +67,18 @@ class Call:
         self.query = dict(urllib.parse.parse_qsl(where.query))
         shown = handler.connection.getpeercert() or {}
         self.program = next((v.removeprefix("spiffe://osa.test/") for k, v in shown.get("subjectAltName", ()) if k == "URI"), None)
-        self.person = None if self.program else next((v for part in shown.get("subject", ()) for k, v in part if k == "commonName"), None)
+        self.device = next((v for k, v in shown.get("subjectAltName", ()) if k == "DNS" and v.endswith(".devices.osa.test")), None)
+        self.serial = shown.get("serialNumber")
+        self.person = None if self.program or self.device else next((v for part in shown.get("subject", ()) for k, v in part if k == "commonName"), None)   # a computer's certificate names its user, and doesn't speak for them
+        self.headers = handler.headers
         self.cookies = dict(p.strip().split("=", 1) for p in (handler.headers.get("Cookie") or "").split(";") if "=" in p)
         self.bearer = (handler.headers.get("Authorization") or "").removeprefix("Bearer ") or None
         kind = handler.headers.get("Content-Type") or ""
         self.body = dict(urllib.parse.parse_qsl(body.decode())) if "form-urlencoded" in kind else json.loads(body) if body else {}
 
 
-def serve(answer, pair=PAIR, callers="/lab/identity-root.pem"):
-    """`answer(call)` returns what goes back, alone or with a code and headers. A refusal is an exception."""
+def serve(answer, pair=PAIR, callers="/lab/identity-root.pem", port=8443):
+    """`answer(call)` returns what goes back, alone or with a code and headers. A refusal is an exception. A generator's pieces go out one by one, until it ends."""
     class Handler(BaseHTTPRequestHandler):
         timeout = 60
 
@@ -81,12 +95,19 @@ def serve(answer, pair=PAIR, callers="/lab/identity-root.pem"):
             except OSError as error:
                 print("error:", type(error).__name__, error, flush=True)
                 code, said = 503, {"why": "a service this one needs doesn't answer"}
-            data = said.encode() if isinstance(said, str) else json.dumps(said, indent=1).encode() if said is not None else b""
+            flows = hasattr(said, "__next__")
+            data = b"" if flows else said.encode() if isinstance(said, str) else json.dumps(said, indent=1).encode() if said is not None else b""
             self.send_response(code)
-            for name, value in {"Content-Type": "application/json", "Content-Length": str(len(data)), "Cache-Control": "no-store", **more}.items():
+            for name, value in {"Content-Type": "application/json", **({} if flows else {"Content-Length": str(len(data))}), "Cache-Control": "no-store", **more}.items():
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
+            if flows:   # no length was said, so the end of the connection is the end of the answer
+                try:
+                    for piece in said:
+                        self.wfile.write(piece)
+                finally:
+                    said.close()
         do_GET = do_POST = do_PATCH = do_DELETE = handle_one
 
         def log_message(self, *_):
@@ -106,7 +127,7 @@ def serve(answer, pair=PAIR, callers="/lab/identity-root.pem"):
 
         def handle_error(self, request, client_address):
             pass
-    Server(("", 8443), Handler).serve_forever()
+    Server(("", port), Handler).serve_forever()
 
 
 def stamp(when=None):

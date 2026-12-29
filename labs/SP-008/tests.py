@@ -322,7 +322,11 @@ def query():
     works = inside("shopfront", "python", "-B", "/house.py", "try", "SELECT count(*) FROM product")
     record(step, "the shop's own account can't change a table, a price or an account", all(t.startswith("refused:") for t in tries.values()), tries, "done: [[4]]" in works)
     who = sql("SELECT count(*), max(extract(epoch FROM rolvaliduntil - now())) <= 305 FROM pg_roles r JOIN pg_auth_members m ON m.member = r.oid WHERE m.roleid = 'shop_app'::regrole AND r.rolcanlogin AND r.rolname <> 'keys' AND r.rolvaliduntil IS NOT NULL")
-    record(step, "each account ends after five minutes, and the connection is encrypted", who.endswith("|t") and sql("SELECT bool_and(ssl) FROM pg_stat_ssl JOIN pg_stat_activity USING (pid) WHERE usename LIKE 'v-%'") == "t", who)
+    links = []
+    while not links or (links[-1].startswith("0|") and len(links) < 6):   # the shop may be changing its account just now, and has no line open for a moment
+        visit("kit", "search", "tea")
+        links.append(sql("SELECT count(*), bool_and(ssl) FROM pg_stat_ssl JOIN pg_stat_activity USING (pid) WHERE usename LIKE 'v-%'"))
+    record(step, "each account ends after five minutes, and the connection is encrypted", who.endswith("|t") and links[-1].endswith("|t") and not any(one.endswith("|f") for one in links), (who, links))
     return name
 
 

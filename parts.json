@@ -1,5 +1,5 @@
 {
-  "about": "How a lab simulates each kind of part that OSA's patterns share. The ids are those of part-types.json in osa-data. `mark` is `real` when the lab runs working software of that kind, `stand-in` when a small service or a software copy answers in its place, and `exercise` when people play it through at a table. `with` names what we suggest, `runs` says what the lab does with it, and `not_shown` says what the result leaves open. A first pass of 27 December 2026: a product with `tried_in` runs in that lab, and the others are suggestions.",
+  "about": "How a lab simulates each kind of part that OSA's patterns share. The ids are those of part-types.json in osa-data. `mark` is `real` when the lab runs working software of that kind, `stand-in` when a small service or a software copy answers in its place, and `exercise` when people play it through at a table. `with` names what we suggest, `runs` says what the lab does with it, and `not_shown` says what the result leaves open. A first pass of 27 December 2026: a product with `tried_in` runs in that lab, where it does what `does` says, and the others are suggestions.",
   "checked": "2026-12-27",
   "products": {
     "keycloak": {
@@ -7,8 +7,12 @@
       "source": "https://github.com/keycloak/keycloak",
       "licence": "Apache-2.0",
       "tried_in": [
-        "SP-010"
-      ]
+        "SP-010",
+        "SP-029",
+        "SP-030",
+        "SP-032"
+      ],
+      "does": "Sign-in service: OpenID Connect, passkeys and account provisioning"
     },
     "openldap": {
       "name": "OpenLDAP",
@@ -21,12 +25,14 @@
       "licence": "MPL-2.0",
       "tried_in": [
         "SP-008",
+        "SP-026",
         "SP-028",
         "SP-037",
         "SP-057",
         "SP-058",
         "SP-071"
-      ]
+      ],
+      "does": "Key service: secrets, signing keys, database accounts and SSH certificates"
     },
     "spire": {
       "name": "SPIRE",
@@ -35,14 +41,20 @@
       "tried_in": [
         "SP-008",
         "SP-010",
+        "SP-016",
         "SP-017",
+        "SP-026",
         "SP-028",
+        "SP-029",
+        "SP-030",
         "SP-031",
+        "SP-032",
         "SP-037",
         "SP-057",
         "SP-058",
         "SP-071"
-      ]
+      ],
+      "does": "Gives each program an identity, as a short-lived SPIFFE certificate"
     },
     "istio": {
       "name": "Istio",
@@ -50,7 +62,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Service mesh and cluster entrance, with mutual TLS and access rules"
     },
     "coraza": {
       "name": "Coraza with the OWASP Core Rule Set",
@@ -68,12 +81,17 @@
       "licence": "MIT",
       "tried_in": [
         "SP-008",
+        "SP-016",
         "SP-017",
         "SP-028",
+        "SP-029",
+        "SP-030",
         "SP-031",
+        "SP-032",
         "SP-058",
         "SP-071"
-      ]
+      ],
+      "does": "Code server with reviews, protected branches, build jobs and packages"
     },
     "registry": {
       "name": "Distribution registry",
@@ -81,7 +99,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Container image registry"
     },
     "flux": {
       "name": "Flux",
@@ -89,7 +108,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Applies the cluster's approved configuration from Git"
     },
     "falco": {
       "name": "Falco",
@@ -97,7 +117,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Reports suspicious behaviour inside containers"
     },
     "wazuh": {
       "name": "Wazuh",
@@ -106,7 +127,8 @@
       "tried_in": [
         "SP-031",
         "SP-059"
-      ]
+      ],
+      "does": "SIEM: collects the records and searches them with detection rules"
     },
     "suricata": {
       "name": "Suricata",
@@ -119,7 +141,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Network policies in the cluster"
     },
     "openssh": {
       "name": "OpenSSH",
@@ -128,7 +151,8 @@
       "tried_in": [
         "SP-031",
         "SP-037"
-      ]
+      ],
+      "does": "Remote administration, with certificates"
     },
     "warpgate": {
       "name": "Warpgate",
@@ -146,7 +170,8 @@
       "licence": "Apache-2.0",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Container platform"
     },
     "playwright": {
       "name": "Playwright",
@@ -211,9 +236,12 @@
         "SP-008",
         "SP-010",
         "SP-017",
+        "SP-026",
+        "SP-030",
         "SP-057",
         "SP-059"
-      ]
+      ],
+      "does": "Database"
     },
     "coredns": {
       "name": "CoreDNS",
@@ -223,7 +251,11 @@
     "unbound": {
       "name": "Unbound",
       "source": "https://github.com/NLnetLabs/unbound",
-      "licence": "BSD-3-Clause"
+      "licence": "BSD-3-Clause",
+      "tried_in": [
+        "SP-016"
+      ],
+      "does": "DNS resolver"
     },
     "rspamd": {
       "name": "Rspamd",
@@ -272,12 +304,17 @@
       "tried_in": [
         "SP-008",
         "SP-058"
-      ]
+      ],
+      "does": "Scans images and packages for known vulnerabilities"
     },
     "openssl": {
       "name": "OpenSSL",
       "source": "https://github.com/openssl/openssl",
-      "licence": "Apache-2.0"
+      "licence": "Apache-2.0",
+      "does": "Post-quantum key exchange and signatures",
+      "tried_in": [
+        "SP-040"
+      ]
     },
     "cosign": {
       "name": "Cosign",
@@ -288,7 +325,8 @@
         "SP-028",
         "SP-058",
         "SP-059"
-      ]
+      ],
+      "does": "Signs releases and checks the signatures"
     },
     "freeradius": {
       "name": "FreeRADIUS",
@@ -309,16 +347,23 @@
       "name": "nftables",
       "licence": "part of Linux",
       "tried_in": [
+        "SP-016",
         "SP-017",
-        "SP-031"
-      ]
+        "SP-026",
+        "SP-029",
+        "SP-030",
+        "SP-031",
+        "SP-032"
+      ],
+      "does": "Firewall between the network zones"
     },
     "conntrack": {
       "name": "conntrack",
       "licence": "part of Linux",
       "tried_in": [
         "SP-059"
-      ]
+      ],
+      "does": "Cuts the open connections of an isolated workload"
     },
     "docker": {
       "name": "Docker",
@@ -346,7 +391,10 @@
       "name": "Our outside party",
       "licence": "this repository",
       "tried_in": [
-        "SP-010"
+        "SP-010",
+        "SP-016",
+        "SP-026",
+        "SP-030"
       ]
     },
     "lab-agent": {
@@ -357,7 +405,11 @@
       "name": "Our browser with passkeys",
       "licence": "this repository",
       "tried_in": [
-        "SP-010"
+        "SP-010",
+        "SP-026",
+        "SP-029",
+        "SP-030",
+        "SP-032"
       ]
     },
     "fluent-bit": {
@@ -365,15 +417,87 @@
       "source": "https://github.com/fluent/fluent-bit",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-016",
         "SP-031"
-      ]
+      ],
+      "does": "Ships logs"
     },
     "versitygw": {
       "name": "Versity S3 Gateway",
       "source": "https://github.com/versity/versitygw",
       "licence": "Apache-2.0",
       "tried_in": [
+        "SP-026",
         "SP-031"
+      ],
+      "does": "S3 storage with object lock, for records that nobody may change"
+    },
+    "owasp-crs": {
+      "name": "ModSecurity with the OWASP Core Rule Set",
+      "source": "https://github.com/coreruleset/modsecurity-crs-docker",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-016"
+      ],
+      "does": "Web application firewall"
+    },
+    "squid": {
+      "name": "Squid",
+      "source": "https://github.com/squid-cache/squid",
+      "licence": "GPL-2.0",
+      "tried_in": [
+        "SP-016",
+        "SP-030"
+      ],
+      "does": "Outbound proxy with a list of allowed sites"
+    },
+    "postfix": {
+      "name": "Postfix",
+      "source": "https://github.com/vdukhovni/postfix",
+      "licence": "IPL-1.0 or EPL-2.0",
+      "tried_in": [
+        "SP-016"
+      ],
+      "does": "Mail relay"
+    },
+    "lab-decision-point": {
+      "name": "Our decision point, which speaks AuthZEN",
+      "licence": "this repository",
+      "tried_in": [
+        "SP-029"
+      ]
+    },
+    "lab-access-gateway": {
+      "name": "Our access gateway with outbound connectors",
+      "licence": "this repository",
+      "tried_in": [
+        "SP-029"
+      ]
+    },
+    "nginx": {
+      "name": "nginx",
+      "source": "https://github.com/nginx/nginx",
+      "licence": "BSD-2-Clause",
+      "does": "Web server, reverse proxy and API gateway",
+      "tried_in": [
+        "SP-008",
+        "SP-010",
+        "SP-016",
+        "SP-028",
+        "SP-030",
+        "SP-032",
+        "SP-040",
+        "SP-058",
+        "SP-071"
+      ]
+    },
+    "kyverno": {
+      "name": "Kyverno",
+      "source": "https://github.com/kyverno/kyverno",
+      "licence": "Apache-2.0",
+      "does": "Admission rules in the cluster, such as signed images only",
+      "tried_in": [
+        "SP-059"
       ]
     }
   },
@@ -382,6 +506,7 @@
       "mark": "real",
       "with": [
         "istio",
+        "lab-access-gateway",
         "opa"
       ],
       "runs": "Asks for a decision on every connection"
@@ -397,6 +522,7 @@
     "access-policy": {
       "mark": "real",
       "with": [
+        "lab-decision-point",
         "opa"
       ],
       "runs": "The rules as code, with tests of their own"
@@ -484,6 +610,7 @@
     "api-gateway": {
       "mark": "real",
       "with": [
+        "nginx",
         "istio"
       ],
       "runs": "Checks tokens, forms and limits"
@@ -681,6 +808,7 @@
     "egress-proxy": {
       "mark": "real",
       "with": [
+        "squid",
         "istio"
       ],
       "runs": "One way out, to the hosts on its list"
@@ -812,6 +940,7 @@
     "mail-gateway": {
       "mark": "real",
       "with": [
+        "postfix",
         "rspamd"
       ],
       "runs": "Checks made-up mail on its way in",
@@ -820,6 +949,7 @@
     "mail-system": {
       "mark": "real",
       "with": [
+        "postfix",
         "stalwart"
       ],
       "runs": "Mailboxes for the test users"
@@ -938,6 +1068,7 @@
     "policy-decision-point": {
       "mark": "real",
       "with": [
+        "lab-decision-point",
         "opa"
       ],
       "runs": "Decides each request, and records why"
@@ -1112,6 +1243,7 @@
     "web-application-firewall": {
       "mark": "real",
       "with": [
+        "owasp-crs",
         "coraza"
       ],
       "runs": "The OWASP rules in front of the web page"

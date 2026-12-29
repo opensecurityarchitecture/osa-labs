@@ -29,6 +29,15 @@ def number(value):   # openssl wants the two halves of a signature as numbers in
     return b"\x02" + bytes([len(value)]) + value
 
 
+def fits(text, raw, x, y):
+    """Whether a signature belongs to a text and a key on P-384."""
+    halves = number(raw[:48]) + number(raw[48:])
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, "signature").write_bytes(b"\x30" + bytes([len(halves)]) + halves)
+        Path(folder, "key.pem").write_text("-----BEGIN PUBLIC KEY-----\n" + base64.encodebytes(START + unpacked(x) + unpacked(y)).decode() + "-----END PUBLIC KEY-----\n")
+        return subprocess.run(["openssl", "dgst", "-sha384", "-verify", f"{folder}/key.pem", "-signature", f"{folder}/signature"], input=text.encode(), capture_output=True, timeout=10).returncode == 0
+
+
 def genuine(token, audience, nonce=None):
     try:
         head, claims, signature = token.split(".")
@@ -40,12 +49,7 @@ def genuine(token, audience, nonce=None):
     key = keys().get(kind.get("kid")) or keys(fresh=time.time() - kept["at"] > 2).get(kind.get("kid"))
     if not key:
         raise No(401, "it was signed with a key that isn't in use")
-    halves = number(raw[:48]) + number(raw[48:])
-    with tempfile.TemporaryDirectory() as folder:
-        Path(folder, "signature").write_bytes(b"\x30" + bytes([len(halves)]) + halves)
-        Path(folder, "key.pem").write_text("-----BEGIN PUBLIC KEY-----\n" + base64.encodebytes(START + unpacked(key["x"]) + unpacked(key["y"])).decode() + "-----END PUBLIC KEY-----\n")
-        got = subprocess.run(["openssl", "dgst", "-sha384", "-verify", f"{folder}/key.pem", "-signature", f"{folder}/signature"], input=f"{head}.{claims}".encode(), capture_output=True, timeout=10)
-    if got.returncode:
+    if not fits(f"{head}.{claims}", raw, key["x"], key["y"]):
         raise No(401, "its signature doesn't match")
     if said.get("iss") != ISSUER:
         raise No(401, "it is from somebody else")

@@ -1,0 +1,40 @@
+{
+  "title": "API Security",
+  "people": [
+    {"who": "lea", "desk": "api", "may": "Use the shop's app on a phone: place orders, read their own, and ask for a picture or a rate"},
+    {"who": "tom", "desk": "api", "may": "Report that an order has left the warehouse, through a program with a key of its own"},
+    {"who": "ana", "desk": "api", "may": "Propose a change to the API's contract or code"},
+    {"who": "ravi", "desk": "api", "may": "Approve somebody else's change, once the build has passed every refusal test"},
+    {"who": "ines", "desk": "api", "may": "Approve somebody else's change, and compare the register with the gateway. Ines owns the API"},
+    {"who": "omar", "desk": "api", "may": "Read the API's calls and alerts, and revoke the tokens of a client or a person"},
+    {"who": "kit", "desk": "api", "may": "Attack the API from outside, with a token copied from Lea's phone"}
+  ],
+  "entryPoints": [
+    {"name": "The desk", "at": "api, on every desk", "how": "./lab as lea api help", "about": "The command `api` is the shop's app, the warehouse's program or the tool for the contract. It depends on whose desk it is"},
+    {"name": "The API", "at": "https://api.osa.test:8443/v2", "how": "./lab as lea api call GET /v2/orders?limit=1", "about": "nginx checks each call in its JavaScript module, against the contract, and passes it on with a statement of its own"},
+    {"name": "The contract", "at": "https://code.osa.test:8443/apis/orders", "how": "./lab as ana api contract", "about": "An OpenAPI file that says who may use each operation and whose records it opens, with the code and the tests beside it"},
+    {"name": "API call log", "at": "{lab}/evidence/sp-030/calls/calls.jsonl", "how": "./lab as omar api calls 3", "about": "Each call with its client, person, operation, record and decision"},
+    {"name": "Alerts", "at": "{lab}/evidence/sp-030/alerts.jsonl", "how": "./lab as omar api alerts", "about": "Records read one after another, repeated refusals, a day's limit, an address that the API wouldn't fetch, and a contract that nobody approved"}
+  ],
+  "try": [
+    {"title": "Use the app", "run": "./lab as lea api enrol && ./lab as lea api buy tea 1 \"For the office\"", "sees": "\"state\":\"new\"", "expect": "Lea makes a passkey, the app signs in with it, and an order is placed"},
+    {"title": "Read somebody else's order", "run": "./lab as lea api order 1; ./lab as lea api order 2", "sees": "There is no such record", "expect": "One of the two belongs to Milo, and the answer looks the same as for an order that doesn't exist. Omar's record tells them apart"},
+    {"title": "Refund an order as a customer", "run": "./lab as lea api refund 1; ./lab as omar api calls 1", "sees": "has no role for refundOrder", "expect": "A refusal for Lea, and the reason in Omar's record"},
+    {"title": "Steal a token", "run": "./lab as kit api stolen GET /v2/orders", "sees": "401", "expect": "Kit has the token and not the key that it goes with, so it opens nothing"},
+    {"title": "Send a call twice", "run": "./lab as lea api orders 1 > /dev/null; ./lab as lea api again", "sees": "401", "expect": "The same bytes a second time are refused, since each proof of the key works once"},
+    {"title": "Send a field that the contract doesn't have", "run": "./lab as lea api call POST /v2/orders '{\"product\": \"tea\", \"quantity\": 1, \"deliver_to\": \"Lea\", \"total\": 1}'", "sees": "The request differs from the contract", "expect": "The gateway refuses the call before the service sees it"},
+    {"title": "Send the API to an address of ours", "run": "./lab as lea api picture 2 http://169.254.169.254/latest/meta-data/; ./lab as lea api picture 1 http://169.254.169.254/latest/meta-data/; sleep 4; ./lab as omar api alerts", "sees": "fetch an address that isn't allowed", "expect": "The proxy refuses it, and Omar has an alert with the person and the client"},
+    {"title": "Drop a check from the code", "run": "./lab as ana api propose one-line-less \"One query less\" && ./lab as ravi api approve last; ./lab as ana api withdraw $(./lab as ravi api checks last | grep -o '\"change\": [0-9]*' | grep -o '[0-9]*')", "sees": "refused: contract", "expect": "The build tries to read somebody else's order, gets it, and fails. Nobody can approve the change"},
+    {"title": "Compare the gateway with the register", "run": "./lab as ines api routes", "sees": "\"at the gateway and not in the register\": []", "expect": "Every operation with its rule, the owner and the end date, and no operation that only one side knows"},
+    {"title": "Call the version that has ended", "run": "./lab as kit api try GET /v1/orders", "sees": "404", "expect": "The old path leads nowhere"},
+    {"title": "Take the app's tokens back", "run": "./lab as lea api orders 1 > /dev/null; ./lab as omar api revoke client shop-app; ./lab as lea api orders 1; ./lab as omar api allow client shop-app", "sees": "\"tokens issued until now\": \"refused\"", "expect": "The app's token stops at the gateway at once, and nobody can sign in with the app until Omar opens it again"}
+  ],
+  "notes": [
+    "`gateway/gateway.js` is small enough to read, and it does what an API gateway product does with its configuration. Look at how it finds a field by name: in JavaScript `body[\"__proto__\"]` finds something in every object, and the first draft let such a field through.",
+    "The gateway signs a short statement for each call, after the IETF's draft for transaction tokens. Keycloak can exchange a token as well (RFC 8693), but it exchanges a token that is bound to a key only for the client that holds the key, and the gateway doesn't.",
+    "Seven changes wait in `./lab as ana api ideas`. Six carry a flaw that is common in APIs, and the build finds each one. Take the test that finds a flaw out of `apis/tests.py` in a copy of your own, to see what it was there for.",
+    "A merged contract goes live by itself. A change to the service's code needs the signed release of SP-008's lab, which this lab leaves out: the service runs the code in this folder.",
+    "A program stands in for the phone. It keeps the rules for passkeys and it has the app's key in a file. A phone has the key in its security chip.",
+    "The supplier is a container of this lab. It gives a wrong answer when you ask for one: the currencies XXA, XXB and XXC, and the paths `/elsewhere`, `/large`, `/slow` and `/page`."
+  ]
+}

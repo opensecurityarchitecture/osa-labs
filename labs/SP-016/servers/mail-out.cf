@@ -1,0 +1,35 @@
+compatibility_level = 3.11
+maillog_file = /log/mail.log
+maillog_file_prefixes = /log
+inet_protocols = ipv4
+# Names come from the lab's own list
+smtp_host_lookup = native
+smtp_dns_support_level = disabled
+smtpd_tls_loglevel = 1
+smtpd_tls_mandatory_protocols = >=TLSv1.2
+smtpd_tls_CAfile = /lab/ca.pem
+smtp_tls_CAfile = /lab/ca.pem
+smtp_tls_mandatory_protocols = >=TLSv1.2
+message_size_limit = 1000000
+disable_vrfy_command = yes
+smtpd_helo_required = yes
+smtpd_banner = $myhostname ESMTP
+queue_run_delay = 10s
+minimal_backoff_time = 10s
+maximal_backoff_time = 30s
+mydestination =
+local_recipient_maps =
+alias_maps =
+# To the outside, for the mail server alone, by its certificate
+myhostname = mail-out.osa.test
+smtpd_tls_chain_files = /keys/mail-out-key.pem, /keys/mail-out.pem
+smtpd_tls_security_level = encrypt
+smtpd_tls_ask_ccert = yes
+smtpd_tls_fingerprint_digest = sha256
+relay_clientcerts = texthash:/accept/mailbox
+mynetworks =
+smtpd_relay_restrictions = permit_tls_clientcerts, reject
+smtpd_recipient_restrictions = permit_tls_clientcerts, reject
+transport_maps = inline:{ { supplier.test = smtp:[internet.osa.test]:25 } }
+default_transport = error:this lab writes to supplier.test alone
+smtp_tls_security_level = may

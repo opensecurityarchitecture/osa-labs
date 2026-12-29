@@ -1,10 +1,12 @@
 # OSA labs
 
-Reference builds and tests for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). Each lab builds one pattern from code on a single Linux VM and runs the test that the pattern gives for each of its steps. All labs share one network, one set of personas and one set of services, so you can combine them into a larger environment.
+Reference builds and tests for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). Each lab builds one pattern from code on a single Linux VM and runs the test that the pattern gives for each of its steps. The parts of the pattern run as representative open-source products, such as Kubernetes, Keycloak, nginx, Squid and Wazuh, and a small program of our own stands in where a lab needs one. All labs share one network, one set of personas and one set of services, so you can combine them into a larger environment.
 
 | Use | What you do | Start with |
 | --- | --- | --- |
 | Validate a pattern | Run the test for each step, change a setting and see which checks fail | `./lab test` |
+| Refine an implementation design | Change a product, a rule or a connection, run the same tests again, and settle the design before you build it | `./lab up` and `./lab test` after each change |
+| Learn a product | Run and secure Kubernetes, Keycloak, nginx, Squid and others in a typical enterprise configuration, with network zones, single sign-on, certificates and central logs | `./lab guide`, with a lab from [Products](#products) |
 | Test detection and response | Run attacks, measure the time to detection, tune the rules and practise the response | `./lab detect`, with [the virtual SOC](soc/) |
 | Run a CTF or an adversary simulation | Set a red team or a scripted attacker against your defenders. AI agents on either side are planned | `./lab play` and `./lab invite`, in [Scenarios](#scenarios) |
 
@@ -15,10 +17,15 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 | Lab | Pattern | Steps tested | Checks passed | Last run | VM memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [SP-008](labs/SP-008/) | [Public Web Server](https://www.opensecurityarchitecture.org/patterns/sp-008/) | 8 in full, 8 in part, of 16 | 80 of 80 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
-| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 58 of 58 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
-| [SP-017](labs/SP-017/) | [Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) | 7 in full, 7 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
+| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 61 of 61 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
+| [SP-016](labs/SP-016/) | [DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/) | 8 in full, 8 in part, of 16 | 53 of 53 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
+| [SP-017](labs/SP-017/) | [Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) | 7 in full, 7 in part, of 16 | 53 of 53 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
+| [SP-026](labs/SP-026/) | [PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/) | 5 in full, 9 in part, of 16 | 35 of 35 | 2026-12-29 | 4 GB | 8 GB | 600 MB |
 | [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
+| [SP-029](labs/SP-029/) | [Zero Trust Architecture](https://www.opensecurityarchitecture.org/patterns/sp-029/) | 9 in full, 7 in part, of 16 | 77 of 77 | 2026-12-29 | 6 GB | 9 GB | 950 MB |
+| [SP-030](labs/SP-030/) | [API Security](https://www.opensecurityarchitecture.org/patterns/sp-030/) | 10 in full, 6 in part, of 16 | 71 of 71 | 2026-12-29 | 6 GB | 9 GB | 950 MB |
 | [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 55 of 55 | 2026-12-29 | 12 GB | 12 GB | 2.2 GB |
+| [SP-032](labs/SP-032/) | [Modern Authentication](https://www.opensecurityarchitecture.org/patterns/sp-032/) | 8 in full, 8 in part, of 16 | 70 of 70 | 2026-12-29 | 6 GB | 9 GB | 900 MB |
 | [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-29 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-29 | 4 GB | 5 GB | 350 MB |
@@ -29,6 +36,43 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 <!-- end -->
 
 "In full" means that every part of the step's test ran against real software. "In part" means that some of it is outstanding, and the lab's README says what. `results.json` in each lab lists every check.
+
+## Products
+
+The products that run in the labs, and the labs that run them. Each lab holds the whole configuration as code, so you can read a setting beside the running product, change it and run the tests again. The labs run one small copy of each product: take sizing and high availability from the product's own documentation.
+
+<!-- products -->
+
+| Product | What it does in the labs | Licence | Labs |
+| --- | --- | --- | --- |
+| [Calico](https://github.com/projectcalico/calico) | Network policies in the cluster | Apache-2.0 | [SP-059](labs/SP-059/) |
+| conntrack | Cuts the open connections of an isolated workload | part of Linux | [SP-059](labs/SP-059/) |
+| [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 | [SP-008](labs/SP-008/), [SP-028](labs/SP-028/), [SP-058](labs/SP-058/), [SP-059](labs/SP-059/) |
+| [Distribution registry](https://github.com/distribution/distribution) | Container image registry | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [Falco](https://github.com/falcosecurity/falco) | Reports suspicious behaviour inside containers | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [Fluent Bit](https://github.com/fluent/fluent-bit) | Ships logs | Apache-2.0 | [SP-016](labs/SP-016/), [SP-031](labs/SP-031/) |
+| [Flux](https://github.com/fluxcd/flux2) | Applies the cluster's approved configuration from Git | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT | [SP-008](labs/SP-008/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [Istio](https://github.com/istio/istio) | Service mesh and cluster entrance, with mutual TLS and access rules | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 | [SP-010](labs/SP-010/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/) |
+| [Kubernetes in kind](https://github.com/kubernetes-sigs/kind) | Container platform | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [Kyverno](https://github.com/kyverno/kyverno) | Admission rules in the cluster, such as signed images only | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [ModSecurity with the OWASP Core Rule Set](https://github.com/coreruleset/modsecurity-crs-docker) | Web application firewall | Apache-2.0 | [SP-016](labs/SP-016/) |
+| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/) |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-028](labs/SP-028/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/), [SP-040](labs/SP-040/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 | [SP-008](labs/SP-008/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [OpenSSH](https://github.com/openssh/openssh-portable) | Remote administration, with certificates | BSD, and freer | [SP-031](labs/SP-031/), [SP-037](labs/SP-037/) |
+| [OpenSSL](https://github.com/openssl/openssl) | Post-quantum key exchange and signatures | Apache-2.0 | [SP-040](labs/SP-040/) |
+| [Postfix](https://github.com/vdukhovni/postfix) | Mail relay | IPL-1.0 or EPL-2.0 | [SP-016](labs/SP-016/) |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-030](labs/SP-030/), [SP-057](labs/SP-057/), [SP-059](labs/SP-059/) |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [Squid](https://github.com/squid-cache/squid) | Outbound proxy with a list of allowed sites | GPL-2.0 | [SP-016](labs/SP-016/), [SP-030](labs/SP-030/) |
+| [Trivy](https://github.com/aquasecurity/trivy) | Scans images and packages for known vulnerabilities | Apache-2.0 | [SP-008](labs/SP-008/), [SP-058](labs/SP-058/) |
+| [Unbound](https://github.com/NLnetLabs/unbound) | DNS resolver | BSD-3-Clause | [SP-016](labs/SP-016/) |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/) |
+| [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest | [SP-031](labs/SP-031/), [SP-059](labs/SP-059/) |
+
+<!-- end -->
 
 ## Requirements
 
@@ -57,8 +101,8 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 | Command | Adds | Download |
 | --- | --- | --- |
 | `./lab up SP-059 --with soc` | [The virtual SOC](soc/): Wazuh with our detection rules, and attacks to run with `./lab detect`. Needs 5 GB of memory more | 1.5 GB |
-| `./lab kali` | A Kali Linux workstation in the Outside zone, with a dozen of its tools and no way to the internet or the VM | 200 MB |
-| `./lab kali --at users` | The same workstation as an unknown machine in another zone: `users`, `dmz`, `build` or any other that is up | |
+| `./lab kali` | A Kali Linux workstation in the external network zone (Outside), with a dozen of its tools and no way to the internet or the VM | 200 MB |
+| `./lab kali --at users` | The same workstation as an unknown machine in an internal zone: `users`, `dmz`, `build` or any other that is up | |
 | `./lab kali --desktop` | The same workstation with a desktop and Firefox, over VNC on a Unix socket that only your SSH account can open | 175 MB |
 
 ## Combine labs
@@ -87,26 +131,31 @@ Run `up` again to repair a lab, or with another lab's name to add it to the ones
 
 ### Memory
 
-"VM memory" in the first table is the size of a VM for that lab alone. On 28 December 2026 each lab's checks used at most about half of it. Those figures aren't additive, because each includes Ubuntu and the labs that it requires. To size a VM for several labs, add up the "Adds" column below: Ubuntu's row, each lab that you start, and each lab that those require, counted once. Leave headroom for the checks and the desks. We test on 16 GB.
+"VM memory" in the first table is the size of a VM for that lab alone. In our last runs the checks of a lab used between 30% and 60% of it. Those figures aren't additive, because each includes Ubuntu and the labs that it requires. To size a VM for several labs, add up the "Adds" column below: Ubuntu's row, each lab that you start, and each lab that those require, counted once. Leave headroom for the checks and the desks. We test on 16 GB.
 
 <!-- memory -->
 
 |  | Adds | Alone on a VM | Peak, during its checks |
 | --- | --- | --- | --- |
 | Ubuntu and Docker | 0.9 GB |  |  |
-| [SP-008](labs/SP-008/) | 0.2 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
-| [SP-010](labs/SP-010/) | 1.0 GB | 1.8 GB, with SP-057 | 2.0 GB |
+| [SP-008](labs/SP-008/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
+| [SP-010](labs/SP-010/) | 1.0 GB | 1.9 GB, with SP-057 | 2.1 GB |
+| [SP-016](labs/SP-016/) | 0.3 GB | 1.8 GB, with SP-017, SP-057 and SP-058 | 2.4 GB |
 | [SP-017](labs/SP-017/) | 0.2 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
+| [SP-026](labs/SP-026/) | 0.2 GB | 1.6 GB, with SP-008, SP-057 and SP-058 | 2.2 GB |
 | [SP-028](labs/SP-028/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.6 GB |
+| [SP-029](labs/SP-029/) | 0.2 GB | 2.4 GB, with SP-010, SP-032, SP-057 and SP-058 | 2.9 GB |
+| [SP-030](labs/SP-030/) | 0.2 GB | 2.4 GB, with SP-010, SP-032, SP-057 and SP-058 | 2.7 GB |
 | [SP-031](labs/SP-031/) | 0.3 GB | 5.7 GB, with SP-057, SP-058 and the virtual SOC | 6.1 GB |
+| [SP-032](labs/SP-032/) | 0.1 GB | 2.2 GB, with SP-010, SP-057 and SP-058 | 2.6 GB |
 | [SP-037](labs/SP-037/) | 0.1 GB | 1.1 GB, with SP-057 | 1.2 GB |
 | [SP-040](labs/SP-040/) | 0.1 GB | 0.9 GB | 1.0 GB |
 | [SP-057](labs/SP-057/) | 0.2 GB | 1.0 GB | 1.1 GB |
-| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.7 GB |
-| [SP-059](labs/SP-059/) | 3.0 GB | 3.7 GB | 4.0 GB |
+| [SP-058](labs/SP-058/) | 0.2 GB | 1.3 GB, with SP-057 | 1.7 GB |
+| [SP-059](labs/SP-059/) | 2.6 GB | 3.7 GB | 4.0 GB |
 | [SP-071](labs/SP-071/) | 0.2 GB | 1.2 GB, with SP-057 | 1.3 GB |
-| [The virtual SOC](soc/) | 4.4 GB |  |  |
-| Everything at once | 10.7 GB |  |  |
+| [The virtual SOC](soc/) | 3.6 GB |  |  |
+| Everything at once | 10.5 GB |  |  |
 
 The first two columns were measured with the labs idle. Measured on 2026-12-29, on a VM with 16 GB of memory.
 
@@ -127,38 +176,58 @@ Read from the row to the column: SP-058 requires SP-057.
 
 <!-- together -->
 
-|  | SP-008 | SP-010 | SP-017 | SP-028 | SP-031 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [SP-008](labs/SP-008/) |  | · | · | · | · | · | · | ● | ● | · | · |
-| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ● | · | · | · |
-| [SP-017](labs/SP-017/) | · | · |  | · | · | +6 | · | ● | ● | · | · |
-| [SP-028](labs/SP-028/) | · | · | · |  | · | · | · | ● | ● | · | · |
-| [SP-031](labs/SP-031/) | · | · | · | · |  | · | · | ● | ● | · | · |
-| [SP-037](labs/SP-037/) | · | · | +6 | · | · |  | · | ● | · | · | · |
-| [SP-040](labs/SP-040/) | · | · | · | · | · | · |  | · | · | · | · |
-| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ |
-| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | ○ | · | · | ● |  | · | · |
-| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | +9 | · |  | · |
-| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | ● | · | · |  |
+|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | ● | ● | · | · |
+| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | ● | · | · | · |
+| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | ● | ● | · | · |
+| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | +6 | · | ● | ● | · | · |
+| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | ● | · | · | · |
+| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | ● | ● | · | · |
+| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | ● | ● | · | · |
+| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | ● | ● | · | · |
+| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | ● | ● | · | · |
+| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | ● | ● | · | · |
+| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · |  | · | ● | · | · | · |
+| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · |
+| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ |
+| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | ● |  | · | · |
+| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · |
+| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  |
 
 ### Interfaces between labs
 
 | Lab | With | How | Interface | Purpose |
 | --- | --- | --- | --- | --- |
-| [SP-008](labs/SP-008/) | SP-057 | requires | SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
-| [SP-008](labs/SP-008/) | SP-058 | requires | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
-| [SP-010](labs/SP-010/) | SP-057 | requires | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
-| [SP-017](labs/SP-017/) | SP-057 | requires | SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
+| [SP-008](labs/SP-008/) | SP-057 | requires | image `osa-service:lab`, SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
+| [SP-008](labs/SP-008/) | SP-058 | requires | `code.osa.test:8444`, image `osa-supply:lab` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
+| [SP-010](labs/SP-010/) | SP-057 | requires | image `osa-service:lab`, SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
+| [SP-016](labs/SP-016/) | SP-017 | requires | `policy.osa.test:8443`, image `osa-zones:lab` | The register of rules, with its two people, decides for both firewalls. The policy manager signs one set, and each firewall loads its part |
+| [SP-016](labs/SP-016/) | SP-057 | requires | SPIFFE identities for `outer-firewall` | The lab's certificate authority, and SPIRE for the program on the outer firewall |
+| [SP-016](labs/SP-016/) | SP-058 | requires | `code.osa.test:8443` | The rules are files on the code server |
+| [SP-017](labs/SP-017/) | SP-057 | requires | image `osa-service:lab`, SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
 | [SP-017](labs/SP-017/) | SP-058 | requires | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
 | [SP-017](labs/SP-017/) | SP-037 | extends, 6 of 6 checks pass | `ledger.osa.test:22` | SP-037's broker becomes the one way to a server's administration port. SP-017's rule for that port names the broker, so the firewall turns away an administrator's own computer and every other machine in the administration zone. |
+| [SP-026](labs/SP-026/) | SP-008 | requires | `shopfront.osa.test:8444` | The shop sells, and says what an order costs. A customer pays on SP-026's own page, so the shop never sees a card. Changes to the shop take its release route |
+| [SP-026](labs/SP-026/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `checkout`, `counter`, `card-payments`, `vault`, `card-log`, `page-watch` | The key service stands in for the hardware module: its keys can't be taken out, and two custodians set them up. SPIRE issues the identities of the payment programs |
 | [SP-028](labs/SP-028/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `gate`, `tokens`, `production`, `archive` | OpenBao's transit engine signs the statement that each job gets from the token service. SPIRE issues the identities of the lab's services |
-| [SP-028](labs/SP-028/) | SP-058 | requires | `code.osa.test:8444` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
-| [SP-031](labs/SP-031/) | SP-057 | requires | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
+| [SP-028](labs/SP-028/) | SP-058 | requires | `code.osa.test:8444`, image `osa-supply:lab` | Its Gitea holds the code of the pipeline and runs the jobs. Its signer signs the releases, and its package registry holds them |
+| [SP-029](labs/SP-029/) | SP-032 | requires | `signin-config.osa.test:8443`, image `osa-signin:lab` | The sign-in service with its approved settings, and the staff with their passkeys. This lab proposes the gateway there, and a second person approves it |
+| [SP-029](labs/SP-029/) | SP-057 | requires | SPIFFE identities for `access-gateway`, `decision-point`, `device-health`, `plans`, `office-apps`, `plans-data`, `decision-log` | SPIRE issues the identities of the programs. The lab's certificate authority signs the rest |
+| [SP-029](labs/SP-029/) | SP-058 | requires | `code.osa.test:8443`, `code.osa.test:8444` | The code server holds the access policy, a second person approves each change, and its build machine tries every refusal |
+| [SP-030](labs/SP-030/) | SP-032 | requires | image `osa-signin:lab` | The sign-in service with its approved settings. This lab proposes three applications there, and a second person approves them |
+| [SP-030](labs/SP-030/) | SP-010 | requires | `login.osa.test:8443`, `people.osa.test:8443` | The customers with their passkeys, and the service desk |
+| [SP-030](labs/SP-030/) | SP-057 | requires | SPIFFE identities for `api`, `orders-api`, `api-config` | SPIRE issues the identities of the gateway, the service and the program that keeps the contract. The lab's certificate authority signs the rest |
+| [SP-030](labs/SP-030/) | SP-058 | requires | `code.osa.test:8444`, `code.osa.test:8443` | The code server holds the contract, a second person approves each change, and its build machine tries every refusal |
+| [SP-031](labs/SP-031/) | SP-057 | requires | image `osa-service:lab`, SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
 | [SP-031](labs/SP-031/) | SP-058 | requires | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
-| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
-| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
+| [SP-032](labs/SP-032/) | SP-010 | requires | `login.osa.test:8444`, `partner.osa.test:8443`, `people.osa.test:8443`, image `osa-people:lab` | The sign-in service with its people, passkeys, partner and watch. SP-032 adds applications, a check of the device and emergency accounts to the same realm |
+| [SP-032](labs/SP-032/) | SP-057 | requires | SPIFFE identities for `portal`, `records-api`, `legacy-gateway`, `payroll-old`, `signin-config` | SPIRE issues the identities of the portal, the API, the gateway and the old payroll. The lab's certificate authority signs people's certificates |
+| [SP-032](labs/SP-032/) | SP-058 | requires | `code.osa.test:8443` | The code server holds the approved settings of the sign-in service, and a second person approves each change there |
+| [SP-037](labs/SP-037/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-058](labs/SP-058/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 | [SP-059](labs/SP-059/) | SP-057 | extends, 9 of 9 checks pass | `keys.osa.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. |
-| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.osa.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
+| [SP-071](labs/SP-071/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
 <!-- end -->
 
@@ -172,7 +241,7 @@ The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org
 
 | Zone | Subnet | Contents |
 | --- | --- | --- |
-| Outside | 203.0.113.0/24 | Customers, partners and attackers |
+| Outside | 203.0.113.0/24 | The external network: customers, partners and attackers |
 | DMZ | 10.77.10.0/24 | Web servers, web application firewall, mail gateway |
 | Applications | 10.77.20.0/24 | Business services and jobs |
 | Data | 10.77.30.0/24 | Databases, and the services in front of them |
@@ -205,13 +274,26 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | --- | --- | --- | --- |
 | `203.0.113.30` | `public.osa.test` | SP-058 | A package registry on the internet, with good and bad packages (nginx) |
 | `203.0.113.40` | `partner.osa.test` | SP-010 | The firm of accountants, a partner with a sign-in service of its own |
+| `203.0.113.80` | `supplier.labs.test` | SP-030 | A supplier's API on the lab's internet, which can misbehave when a test asks for it |
 | `203.0.113.50` | `login.labs.test` | SP-010 | Kit's copy of the sign-in page, on an address that looks like ours |
+| `203.0.113.60` | `bank.osa.test` | SP-026 | The bank that approves a card payment, with a certificate authority of its own |
+| `203.0.113.70` | `internet.osa.test` | SP-016 | What stands in for the internet: three sites, a mail server and a name server |
 | `10.77.10.10` | `shop.osa.test` | SP-059 | Istio's entrance to the cluster |
 | `10.77.10.20` | `intake.osa.test` | SP-058 | The way in for packages: checksum, scan and approval |
 | `10.77.10.30` | `www.osa.test` | SP-040 | The public site (nginx) |
 | `10.77.10.31` | `payments.osa.test` | SP-040 | An interface for partners, with post-quantum key exchange only (nginx) |
 | `10.77.10.50` | `store.osa.test` | SP-008 | The edge of the shop's website: TLS and a limit for each client (nginx) |
+| `10.77.10.80` | `api.osa.test` | SP-030 | The API gateway: nginx, with the checks of each call in its JavaScript module |
+| `10.77.10.81` | `egress-proxy.osa.test` | SP-030 | Squid: the only way out for the orders API, to a short list of hosts |
+| `10.77.10.82` | `access-gateway.osa.test` | SP-029 | One way in to every application: a computer, a person and a grant for each |
 | `10.77.10.40` | `login.osa.test` | SP-010 | Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration |
+| `10.77.10.60` | `checkout.osa.test` | SP-026 | The payment page, apart from the shop |
+| `10.77.10.70` | `front.osa.test` | SP-016 | The reverse proxy, with OWASP's Core Rule Set (nginx and ModSecurity) |
+| `10.77.10.71` | `mail-in.osa.test` | SP-016 | Takes mail from outside (Postfix) |
+| `10.77.10.72` | `web-proxy.osa.test` | SP-016 | The way out for web traffic (Squid) |
+| `10.77.10.73` | `resolver.osa.test` | SP-016 | Looks up names outside, and checks their signatures (Unbound) |
+| `10.77.10.74` | `mail-out.osa.test` | SP-016 | Sends mail outside (Postfix) |
+| `10.77.10.75` | `name-server.osa.test` | SP-016 | Answers the world about our public names (Unbound) |
 | `10.77.40.10` | `keys.osa.test` | SP-057 | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
 | `10.77.40.20` | `identity.osa.test` | SP-057 | SPIRE server and agent: X.509 identities for workloads |
 | `10.77.40.30` | `critical.osa.test` | SP-071 | Gitea, where a critical action is asked for and approved |
@@ -221,6 +303,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.40.60` | `access.osa.test` | SP-037 | The service that takes requests for access |
 | `10.77.40.70` | `tokens.osa.test` | SP-028 | The token service: a build job's statement for a credential that lasts minutes |
 | `10.77.40.81` | `sign-in-server.osa.test` | SP-010 | Keycloak itself, which only the door in front of it calls |
+| `10.77.40.120` | `decision-point.osa.test` | SP-029 | Decides who may open which application, on which computer, and signs the grants |
 | `10.77.40.90` | `people.osa.test` | SP-010 | The people service: accounts, roles, approvals and reviews |
 | `10.77.40.100` | `cases.osa.test` | SP-031 | The case system, where an incident begins |
 | `10.77.40.110` | `updates.osa.test` | SP-017 | The update server, with signed packages |
@@ -228,13 +311,19 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.50.60` | `emergency.osa.test` | SP-037 | The workstation beside the safe, for emergency accounts |
 | `10.77.50.70` | `platform-watch.osa.test` | SP-031 | The program that watches the monitoring itself |
 | `10.77.50.80` | `policy.osa.test` | SP-017 | The policy manager: checks and signs the rules of the zones |
+| `10.77.50.91` | `api-config.osa.test` | SP-030 | The program that keeps the gateway on the approved contract |
+| `10.77.50.92` | `device-health.osa.test` | SP-029 | The inventory of computers, their reports, and what security operations say about them |
+| `10.77.50.90` | `signin-config.osa.test` | SP-032 | The program that keeps the sign-in service as two people approved it |
+| `10.77.120.1` | `outer-firewall.osa.test` | SP-016 | The same program on the outer firewall, which stands between the outside and the DMZ |
 | `10.77.50.1` | `zone-firewall.osa.test` | SP-017 | The program on the firewall that loads the approved rules |
 | `10.77.30.10` | `db.osa.test` | SP-057 | PostgreSQL: the records |
 | `10.77.30.20` | `records.osa.test` | SP-057 | The records service, over mutual TLS |
 | `10.77.30.30` | `ledger-db.osa.test` | SP-017 | PostgreSQL: the ledger, behind a firewall of its own |
 | `10.77.30.40` | `store-db.osa.test` | SP-008 | PostgreSQL: the website's customers and orders |
+| `10.77.30.50` | `api-db.osa.test` | SP-030 | PostgreSQL: the orders behind the API |
 | `10.77.30.41` | `pictures.osa.test` | SP-008 | The pictures that customers send, apart from the website |
 | `10.77.30.31` | `reports.osa.test` | SP-017 | The ledger database's neighbour, which makes the monthly reports |
+| `10.77.30.60` | `plans-data.osa.test` | SP-029 | The data behind the plans, which answers one application |
 | `10.77.20.10` | `cluster.osa.test` | SP-059 | The control plane of SP-059's cluster, with its API |
 | `10.77.20.20` | `orders.osa.test` | SP-057 | The orders service, over mutual TLS |
 | `10.77.20.30` | `till.osa.test` | SP-058 | The till, which verifies a release before it runs it |
@@ -248,11 +337,24 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.20.110` | `ledger.osa.test` | SP-017 | The ledger that people open from their desks |
 | `10.77.20.120` | `shopfront.osa.test` | SP-008 | The shop's website, which answers the edge alone |
 | `10.77.20.121` | `deployer.osa.test` | SP-008 | The program that checks a release and puts it live |
+| `10.77.20.140` | `portal.osa.test` | SP-032 | The staff portal, which keeps its tokens on the server |
+| `10.77.20.141` | `records-api.osa.test` | SP-032 | The API behind the portal. A token there needs its key |
+| `10.77.20.150` | `orders-api.osa.test` | SP-030 | The orders API, which answers the gateway alone |
+| `10.77.20.160` | `plans.osa.test` | SP-029 | Confidential plans, which only the connector beside them reaches |
+| `10.77.20.161` | `office-apps.osa.test` | SP-029 | Three smaller applications with one connector |
+| `10.77.20.142` | `legacy-gateway.osa.test` | SP-032 | The gateway where people sign in to the old payroll |
+| `10.77.20.130` | `enquiries.osa.test` | SP-016 | The application behind the reverse proxy |
+| `10.77.20.131` | `mailbox.osa.test` | SP-016 | Everybody's mail (Postfix) |
 | `10.77.70.50` | `laptop-1.osa.test` | SP-037 | A tier 2 system, reached over SSH |
 | `10.77.70.51` | `laptop-2.osa.test` | SP-031 | Ana's laptop. Administrators reach it over SSH |
 | `10.77.70.60` | `desktop-1.osa.test` | SP-017 | An office computer |
 | `10.77.70.61` | `desktop-2.osa.test` | SP-017 | Another office computer |
+| `10.77.70.80` | `counter.osa.test` | SP-026 | The till at the counter, with a card terminal beside it |
+| `10.77.80.10` | `card-payments.osa.test` | SP-026 | The payment service |
+| `10.77.80.20` | `vault.osa.test` | SP-026 | The token vault, the one place with card numbers |
+| `10.77.80.21` | `vault-db.osa.test` | SP-026 | The vault's database, which holds them encrypted (PostgreSQL) |
 | `10.77.110.10` | `controller.osa.test` | SP-040 | An old controller that speaks RSA only |
+| `10.77.110.30` | `payroll-old.osa.test` | SP-032 | The old payroll, which believes any name it is given |
 | `10.77.110.60` | `test-2.osa.test` | SP-017 | A test machine, with no passwords on it |
 | `10.77.100.60` | `test-1.osa.test` | SP-017 | A test machine, with no passwords on it |
 | `10.77.60.1` | `isolation.osa.test` | SP-031 | The isolation controls, on the firewall itself |
@@ -266,8 +368,13 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.60.50` | `identity-watch.osa.test` | SP-010 | The program that reads the sign-in records and raises alerts |
 | `10.77.60.60` | `flow-records.osa.test` | SP-017 | The records of the traffic between zones |
 | `10.77.60.70` | `site-events.osa.test` | SP-008 | What the website reports, and its alerts |
+| `10.77.60.100` | `decision-log.osa.test` | SP-029 | The records of decisions and sessions, each line tied to the one before |
+| `10.77.60.80` | `card-log.osa.test` | SP-026 | The card log: every record of the payment programs comes in here |
+| `10.77.60.81` | `page-watch.osa.test` | SP-026 | The program that compares the payment page with its inventory of scripts |
+| `10.77.60.90` | `dmz-logs.osa.test` | SP-016 | Takes the records of the DMZ's servers (Fluent Bit) |
 | `10.77.90.10` | `archive.osa.test` | SP-031 | Versity S3 Gateway: the copy of the logs that nobody can delete |
 | `10.77.90.20` | `backup.osa.test` | SP-008 | The copies of the website's database |
+| `10.77.90.30` | `card-archive.osa.test` | SP-026 | Versity S3 Gateway: the card log's store, where a record stays for twelve months |
 
 <!-- end -->
 
@@ -337,7 +444,7 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 | `together.json` | Runs in which several labs passed all their checks side by side |
 | `memory.json` | What each lab has in memory, alone and beside the others. `base/alone.sh` and `python3 base/guide.py memory` measure it on a VM |
 | `people.json` | The personas that all labs share |
-| `parts.json` | For each kind of part in the patterns: the real software that a lab runs for it, a stand-in, or an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers |
+| `parts.json` | The products, with what each does in the labs. For each kind of part in the patterns: the real software that a lab runs for it, a stand-in, or an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers |
 
 `./lab readme` writes each lab's README, and the tables on this page, from these files. A check on GitHub fails when one is out of step.
 

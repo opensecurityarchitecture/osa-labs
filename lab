@@ -23,11 +23,12 @@ Use
   guide                      the lab's personas, entry points and exercises
   as ana                     sign in as a persona. Add a command to run only that: as ana get pods
   IN=SP-058 ./lab as ravi    with several labs up, the persona's desk in the lab you name, or in a lab that it requires
-  kali                       open the penetration tester's workstation, outside the lab. Add a command to run only that
-  kali --at ZONE             the same workstation as an unknown machine inside a zone: users, dmz, apps and so on
+  kali                       open the penetration tester's workstation, in the external network zone. Add a command to run only that
+  kali --at ZONE             the same workstation as an unknown machine in an internal zone: users, dmz, apps and so on
   kali --desktop             the same workstation with a desktop and a browser, seen through your own SSH connection
   invite ana "ssh-ed25519 …"  give another person one desk, with their own SSH key. Without a name it lists the invitations, and --end ends one
   reach [ZONE ...]           try every machine from every zone, and compare the answers with the register of open connections
+  scan                       with SP-026 up: look for card numbers in the databases, logs and backups of every lab
   network                    the allowed connections between the zones, each with its packet count
 
 Test
@@ -36,6 +37,7 @@ Test
   bench                      run the CIS Kubernetes Benchmark
   rebuild                    delete the lab and its keys, and build it again from code
   rebuild SP-008 [time]      delete the shop and its database, and restore the signed release and a backup
+  rebuild SP-016             delete the reverse proxy, and build it again with a new key and a new certificate
 
 Attack and detect
   soc                        start the virtual SOC beside the lab, or load its rules again after a change
@@ -59,19 +61,24 @@ containers() { [ ! -f "$ROOT/labs/$1/nodes.json" ]; }   # a lab of containers. T
 cluster() { for p in $(labs); do containers "$p" || { echo "$p"; return; }; done; echo "This needs a lab with a cluster, such as SP-059." >&2; exit 1; }
 declare -A ON=(   # a command that is on some desks only, and the kinds of desk that have it
   [access]="access"
+  [api]="api"
   [bao]="keys custodian"
   [critical]="critical"
   [crypto]="crypto"
-  [office]="office"
+  [dmz]="dmz"
+  [office]="office signin work"
+  [pci]="cards"
   [pipeline]="pipeline"
   [release]="supply pipeline shop"
   [site]="shop"
   [soc]="monitor"
-  [zones]="zones"
-  [try]="zones"
+  [sso]="signin"
+  [work]="work"
+  [zones]="zones dmz"
+  [try]="zones dmz"
   [install]="zones"
   [ledger]="zones"
-  [visit]="shop"
+  [visit]="shop cards"
 )
 for_cluster() { case $1 in kubectl|-n|-A|get|describe|logs|exec|create|apply|delete|edit|patch|scale|set|rollout|run|auth|label|annotate|debug|top|cp|port-forward) cluster >/dev/null 2>&1 ;; *) false ;; esac; }   # what kubectl takes as its first word, when a cluster is up
 watched() { for p in $(labs); do [ -d "$ROOT/labs/$p/detections" ] && { echo "$p"; return; }; done; echo "None of the labs that are up has detections yet." >&2; exit 1; }
@@ -142,6 +149,7 @@ case ${1:-} in
   play) exec python3 "$ROOT/base/play.py" "${@:2}" ;;
   network) exec python3 "$ROOT/base/network.py" show ;;
   reach) labs >/dev/null || exit 1; exec python3 "$ROOT/base/reach.py" "${@:2}" ;;
+  scan) [ -f "$LAB_HOME/sp-026/state/payments.json" ] || { echo "SP-026 looks for card numbers. Start it with: ./lab up SP-026" >&2; exit 1; }; exec bash "$ROOT/labs/SP-026/scan.sh" ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
   test) if [ -n "${2:-}" ]; then run_tests "$2"; else mapfile -t UP < <(labs); each run_tests && python3 "$ROOT/base/guide.py" together "${UP[@]}"; fi ;;
@@ -164,7 +172,8 @@ case ${1:-} in
         rm -rf "$LAB_HOME/people" "$LAB_HOME/keys" "$LAB_HOME/control" "$LAB_HOME/kubeconfig"
       fi
       docker rm -f osa-kali-desktop >/dev/null 2>&1; rm -rf "$LAB_HOME/kali/.screen"
-      if [ -d "$LAB_HOME/network" ]; then
+      # The same goes for the network: an older checkout may have taken the folder away and left the firewalls
+      if [ -d "$LAB_HOME/network" ] || [ -n "$(docker ps -aq --filter 'name=^osa-(firewall|outer)$'; docker network ls -q --filter label=osa.lab/zone)" ]; then
         for s in sign-in identity keys; do docker compose -f "$ROOT/services/$s/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; done; python3 "$ROOT/base/network.py" down
         sudo rm -rf "$LAB_HOME/network" "$LAB_HOME/keys-service" "$LAB_HOME/identity" "$LAB_HOME/sign-in" "$LAB_HOME"/sp-* "$LAB_HOME/evidence/keys" "$LAB_HOME/evidence/sign-in" "$LAB_HOME"/evidence/sp-*
       fi

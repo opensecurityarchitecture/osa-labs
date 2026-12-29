@@ -1,0 +1,30 @@
+{
+  "title": "PCI Full Environment",
+  "people": [
+    {"who": "lea", "desk": "cards", "may": "Buy in the shop with `visit`, and pay on the payment page with `pci pay`"},
+    {"who": "paul", "desk": "cards", "may": "Take a card payment at the counter, at the till with the terminal beside it"},
+    {"who": "ines", "desk": "cards", "may": "Own the card systems: read the payments, refund one, and call the bank in an emergency. Ines sees tokens, and never a card number"},
+    {"who": "omar", "desk": "cards", "may": "Read the alerts, and search twelve months of logs. Omar can't delete one"}
+  ],
+  "entryPoints": [
+    {"name": "The payment page", "at": "https://checkout.osa.test:8443/pay/1", "how": "./lab as lea pci pay 1", "about": "The page for order 1 of the shop. `pci pay` follows the page's policy as a browser does, and says which scripts ran"},
+    {"name": "The desk", "at": "pci, on every desk", "how": "./lab as ines pci help", "about": "The command `pci` pays, takes a card at the counter, reads the payments, calls the bank and searches the records"},
+    {"name": "Till log", "at": "{lab}/evidence/sp-026/till/till.jsonl", "how": "tail -n 1 {lab}/evidence/sp-026/till/till.jsonl", "about": "Everything the till ever receives. The card is in there, sealed by the terminal"},
+    {"name": "Alerts", "at": "{lab}/evidence/sp-026/log/alerts.jsonl", "how": "./lab as omar pci alerts", "about": "What the card log thinks a person should see"}
+  ],
+  "try": [
+    {"title": "Buy and pay", "run": "./lab as lea visit join lea$RANDOM; ./lab as lea visit buy 1 2; ./lab as lea pci pay 1", "sees": "scripts that ran", "expect": "The shop takes the order, and the payment page takes the card. Pay for order 1 again and the page says that it's paid"},
+    {"title": "Pay less", "run": "./lab as lea visit buy 2 1; ./lab as lea pci pay 2 --pence 1", "sees": "No payment was made", "expect": "The payment service asks the shop what order 2 costs, and refuses"},
+    {"title": "Take a card at the counter", "run": "./lab as paul pci tap 480; tail -n 1 {lab}/evidence/sp-026/till/till.jsonl", "sees": "\"sealed\"", "expect": "A payment, and a till that has seen the amount and a sealed message"},
+    {"title": "Bring your own terminal", "run": "./lab as paul pci tap 480 --serial T-9999", "sees": "isn't on the register", "expect": "A refusal, and an alert for Omar"},
+    {"title": "Read the vault as a thief would", "run": "docker exec osa-sp-026-vault-db-1 psql -U postgres vault -c 'SELECT * FROM card'", "sees": "vault:v", "expect": "A token, the last four digits, and ciphertext"},
+    {"title": "Look for card numbers everywhere", "run": "./lab scan", "sees": "no card numbers found", "expect": "It reads the databases, logs and backups of every lab that is up"},
+    {"title": "Refund a payment", "run": "./lab as ines pci refund PAY-1; ./lab as omar pci log find 'card number read'", "sees": "refund of PAY-1", "expect": "The payment service reads the number once more for the bank, and the vault writes down who asked and why"},
+    {"title": "Call the bank", "run": "./lab as ines pci breach 'an exercise: card numbers may be out'", "sees": "\"seconds\"", "expect": "The bank's answer, a case number and how long it took"}
+  ],
+  "notes": [
+    "Every card number here is a published test number that no bank ever issued: 4111 1111 1111 1111, 5555 5555 5555 4444 and 3782 822463 10005. Keep real cards out of the lab.",
+    "The key service stands in for a hardware security module. It follows the same rules, and it's software. Nia and Sol, the custodians of SP-057, set its keys up together, and neither can do it alone.",
+    "To see the payment page watched: add a script to `{lab}/sp-026/page/pay.html`, wait ten seconds and read Omar's alerts. `./lab up SP-026` puts the page right."
+  ]
+}

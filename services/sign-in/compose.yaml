@@ -32,6 +32,8 @@ services:
       KC_HTTPS_CERTIFICATE_KEY_FILE: /keys/server-key.pem
       KC_TRUSTSTORE_PATHS: /keys/trust
       KC_PROXY_HEADERS: xforwarded
+      KC_SPI_X509CERT_LOOKUP__PROVIDER: nginx                     # a device's certificate comes from the door, and is checked here as well
+      KC_SPI_X509CERT_LOOKUP__NGINX__SSL_CLIENT_CERT: ssl-client-cert
       KC_HEALTH_ENABLED: "true"
       KC_CACHE: local
       JAVA_OPTS_KC_HEAP: -Xms256m -Xmx768m

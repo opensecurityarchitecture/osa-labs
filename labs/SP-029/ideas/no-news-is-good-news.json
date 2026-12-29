@@ -1,0 +1,11 @@
+{
+  "title": "Let a computer in when its report is missing",
+  "files": {
+    "rules.py": [
+      [
+        "        if not report:\n            return no(\"this computer has sent no report on its health\")\n",
+        "        if not report:\n            report = {\"at\": now, \"patched\": True, \"encrypted\": True, \"watched\": True}\n"
+      ]
+    ]
+  }
+}

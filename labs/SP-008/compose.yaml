@@ -8,6 +8,7 @@ x-safe: &safe
   security_opt: ["no-new-privileges:true"]
   user: "${LAB_UID}:${LAB_GID}"
 x-ca: &ca {type: bind, source: "${LAB_HOME}/sp-008/lab/ca.pem", target: /lab/ca.pem, read_only: true}
+x-trust: &trust {type: bind, source: "${LAB_HOME}/sp-008/lab/trust.pem", target: /lab/trust.pem, read_only: true}   # the same authority, and the one for workload identities
 x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
 x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
 x-store: &store
@@ -28,7 +29,7 @@ services:
     image: osa-shopfront:lab
     labels: {osa.lab/service: shopfront}
     tmpfs: ["/tmp:mode=1777,noexec", "/run/id:uid=${LAB_UID},mode=0700"]
-    volumes: [*ca, *hosts, *identity, "${LAB_HOME}/sp-008/release:/release:ro", "${LAB_HOME}/sp-008/keys/shopfront:/keys:ro"]
+    volumes: [*ca, *trust, *hosts, *identity, "${LAB_HOME}/sp-008/release:/release:ro", "${LAB_HOME}/sp-008/keys/shopfront:/keys:ro"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.120"}}
   deployer:
     <<: *safe

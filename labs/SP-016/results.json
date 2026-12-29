@@ -1,0 +1,407 @@
+{
+  "pattern": "SP-016",
+  "when": "2026-12-29",
+  "core rule set": "4.32.0",
+  "nginx": "1.30.9",
+  "postfix": "3.11.8",
+  "squid": "7.8-VCS",
+  "unbound": "1.26.3",
+  "passed": 53,
+  "checks": 53,
+  "complete": true,
+  "steps": [
+    {
+      "id": "register",
+      "step": "Register each published service",
+      "tested": "in part",
+      "waits": "The data and the review date. The register has the owner, both ends, the port and the end date",
+      "checks": [
+        {
+          "test": "each published service has an owner, a reason and an end date",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a scan of every public address, TCP and UDP, finds what the register lists and nothing else",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "deny",
+      "step": "Deny all traffic by default",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "from outside, ports that no rule names, over IPv4",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "from a server of the DMZ, over IPv4",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "from outside, ports that no rule names, over IPv6",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "from a server of the DMZ, over IPv6",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the drops are on record, with the names of both machines",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "admit",
+      "step": "Admit published services only",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a flood from one address meets the limit",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "others are served meanwhile",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "TLS 1.1 is refused",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Check each request",
+      "tested": "in part",
+      "waits": "A scanner. The lab's rule looks for the EICAR text alone",
+      "checks": [
+        {
+          "test": "an ordinary question arrives at the application",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an upload of the EICAR file is refused, and the application never sees it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so is a question that carries an SQL injection",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a method, a path and a size that the application doesn't take stop at the proxy",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a malformed request gets an error from the proxy",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the firewall's log says why it refused, and leaves out what people typed",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "ordinary mail arrives in Ana's mailbox",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a virus, an unknown person and another domain are refused at the door",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "step": "Open one internal connection",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "from the reverse proxy, remote desktop and file sharing on the application's server are dropped",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each of them raises an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "identify",
+      "step": "Identify the calling server",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an internal computer without a certificate gets no answer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "another server's certificate, from the same authority, is refused",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "step": "Request an external site",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Ana opens an approved site through the proxy",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "without the proxy it opens neither by name nor by address",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a computer without a device certificate gets nothing from the proxy",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "allow",
+      "step": "Allow approved destinations only",
+      "tested": "in part",
+      "waits": "A scanner for the downloads that the proxy opens",
+      "checks": [
+        {
+          "test": "from an internal server, a site that isn't on its list is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "and the refusal is on record",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a question to a public DNS server is dropped, and on record",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a name with a good signature resolves, and one that was changed on the way doesn't",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the bad signature raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the proxy opens the server's TLS, so its certificate comes from the inspection authority",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "step": "Block other outbound traffic",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "from the reverse proxy, a website and a public DNS server don't answer",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "two drops, two alerts",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an outbound server leaves by its own port alone",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "mail to a supplier leaves through the outbound relay",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "leave",
+      "step": "Connect to the approved site",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a site with an expired certificate gives no page where the proxy opens the TLS",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nor where the TLS passes through and Ana's computer checks it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "signin",
+      "step": "Single access route",
+      "tested": "in part",
+      "waits": "The gateway itself, which SP-037's lab builds",
+      "checks": [
+        {
+          "test": "a firewall's management port doesn't answer to the internet, the DMZ or the office",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "harden",
+      "step": "Harden and patch each server",
+      "tested": "in part",
+      "waits": "A CIS Benchmark, and an urgent patch in a rehearsal",
+      "checks": [
+        {
+          "test": "each server listens for its one job",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each runs without the machine's administrator rights, and can't gain any",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "step": "Send logs out of the DMZ",
+      "tested": "in part",
+      "waits": "Syslog. The lab sends the same records with Fluent Bit's own protocol over TLS",
+      "checks": [
+        {
+          "test": "a server that stops sending its logs raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "its service goes on",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the records of that time arrive once the logs flow again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a server of the DMZ can't read or delete what it sent",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "watch",
+      "step": "Investigate unusual activity",
+      "tested": "in part",
+      "waits": "A case with a named analyst, which SP-031's lab has",
+      "checks": [
+        {
+          "test": "an outbound connection from a published server raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "so does a rule that somebody adds to the outer firewall by hand",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and Nils brings both firewalls back to the approved rules with one command",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate the compromised server",
+      "tested": "in part",
+      "waits": "A copy of the memory and the disk",
+      "checks": [
+        {
+          "test": "one order cuts a server off on both firewalls",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the open session ends, and no new one starts",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the other services keep running",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "and it works again after the release",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild from a clean image",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the reverse proxy comes back from its image, with a new certificate",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the application refuses the old certificate",
+          "pass": true,
+          "control": true
+        }
+      ]
+    }
+  ]
+}

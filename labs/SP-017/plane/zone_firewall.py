@@ -2,10 +2,13 @@
 
 It keeps the last approved rules on its own disk. So it goes on without the policy manager, and security operations can isolate a zone or load the approved
 rules here directly.
+
+Where there are two firewalls, this program runs on both. OUTER=yes makes it load the rules that cross the outer one: those with an end outside.
 """
 
 import hashlib
 import json
+import os
 import subprocess
 import threading
 import time
@@ -15,6 +18,7 @@ import rules
 from common import No, keep, keep_fresh, note, program_call, serve, signed, stamp
 
 APPROVED, CUT, LOG = Path("/state/approved.json"), Path("/state/cut-off.json"), "/evidence/firewall.jsonl"
+OUTER, NAME = bool(os.environ.get("OUTER")), os.environ.get("NAME", "zone-firewall")
 SECURITY, ANSWERS = {"omar"}, {"allowed": "allowed", "refused": "refused", "noticed": "let through, and no rule names it"}
 approved = json.loads(APPROVED.read_text()) if APPROVED.exists() else None
 cut_off = json.loads(CUT.read_text()) if CUT.exists() else {}
@@ -42,7 +46,7 @@ def shown():
 def load(why):
     global expected
     with loading:
-        nft("-f", "-", text=rules.nft(approved["set"], addresses(), cut_off))
+        nft("-f", "-", text=rules.nft(approved["set"], addresses(), cut_off, outer=OUTER))
         expected = shown()
     note(LOG, did="loaded", serial=approved["set"]["serial"], commit=approved["set"]["commit"], cut_off=sorted(cut_off), why=why)
 
@@ -85,13 +89,13 @@ def answer(call):
         return compare()
     if call.method == "POST" and call.path in ("/isolate", "/release") and who in SECURITY:
         zone, began = call.body["zone"], time.time()
-        if zone not in {m["zone"] for m in approved["set"]["plan"]["machines"].values() if m.get("managed", True)}:
-            raise No(404, f"no machine in {zone} is behind these rules")
+        if zone not in {n for name, m in approved["set"]["plan"]["machines"].items() if m.get("managed", True) for n in (name, m["zone"])}:
+            raise No(404, f"{zone} is no zone and no machine behind these rules")
         cut_off = {**cut_off, zone: {"by": who, "since": stamp(), "why": call.body.get("why", "")}} if call.path == "/isolate" else {z: v for z, v in cut_off.items() if z != zone}
         load(f"{who}: {call.path[1:]} {zone}. {call.body.get('why', '')}")
         keep(CUT, cut_off)
         stops = [f"{r['from']} to {r['to']}:{r['port']}, {r['reason']}" for r in rules.still_on(approved["set"])
-                 if zone in (approved["set"]["plan"]["machines"].get(r["from"], {}).get("zone", r["from"]), approved["set"]["plan"]["machines"][r["to"]]["zone"])]
+                 if zone in rules.ends(r, approved["set"]["plan"]["machines"])]
         return {"cut off": sorted(cut_off), "what stops" if call.path == "/isolate" else "what works again": stops, "seconds": round(time.time() - began, 2)}
     note(LOG, did="refused", who=who, asked=f"{call.method} {call.path}")
     raise No(403, "the firewall takes rules from the policy manager, and an isolation from security operations")
@@ -102,7 +106,10 @@ def names():
 
 
 def watch():
-    """Once a second: who talked to whom, and what was refused. A new rule set empties nothing, so each pair is counted from where it stood."""
+    """Once a second: who talked to whom, and what was refused. A new rule set empties nothing, so each pair is counted from where it stood.
+
+    The firewall forgets a pair after two quiet minutes. This program forgets it then too, or the same single packet tried again would look like no change.
+    """
     stood = {}
     while True:
         time.sleep(1)
@@ -114,14 +121,13 @@ def watch():
             known, found = names(), []
             for name, says in ANSWERS.items():
                 for end in ("", "6"):
-                    listed = json.loads(nft("-j", "list", "set", "inet", "lab", name + end))["nftables"]
+                    listed, before, stood[name + end] = json.loads(nft("-j", "list", "set", "inet", "lab", name + end))["nftables"], stood.get(name + end, {}), {}
                     for item in next(x["set"] for x in listed if "set" in x).get("elem", []):
                         source, target, proto, port = item["elem"]["val"]["concat"]
-                        count, key = item["elem"]["counter"]["packets"], (name, source, target, str(proto), port)
-                        if count != stood.get(key):
-                            if count < stood.get(key, 0) or key not in stood or name == "refused":
-                                found.append({"time": stamp(), "from": known.get(source, source), "to": known.get(target, target), "address": source, "port": port, "protocol": str(proto), "answer": says})
-                            stood[key] = count
+                        count, key = item["elem"]["counter"]["packets"], (source, target, str(proto), port)
+                        stood[name + end][key] = count
+                        if count != before.get(key) and (count < before.get(key, 0) or key not in before or name == "refused"):
+                            found.append({"time": stamp(), "from": known.get(source, source), "to": known.get(target, target), "address": source, "port": port, "protocol": str(proto), "answer": says})
             waiting.extend(found)
         except (OSError, KeyError, StopIteration, ValueError) as error:
             print("error:", type(error).__name__, str(error)[:200], flush=True)
@@ -147,5 +153,5 @@ if approved:
         print("error:", error, flush=True)
 for job in (watch, send):
     threading.Thread(target=job, daemon=True).start()
-print("zone-firewall is ready", flush=True)
+print(f"{NAME} is ready", flush=True)
 serve(answer, port=8445)

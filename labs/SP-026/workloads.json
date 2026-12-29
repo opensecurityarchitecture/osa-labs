@@ -1,0 +1,8 @@
+{
+  "checkout": {"owner": "ana", "purpose": "The payment page passes a card on to the payment service", "environment": "lab", "image": "osa-cards:lab"},
+  "counter": {"owner": "paul", "purpose": "The till starts a sale and passes a terminal's sealed message on", "environment": "lab", "image": "osa-cards:lab"},
+  "card-payments": {"owner": "ines", "purpose": "The payment service asks the bank, and gives the number to the vault", "environment": "lab", "image": "osa-cards:lab"},
+  "vault": {"owner": "ines", "purpose": "The token vault keeps the card numbers, encrypted", "environment": "lab", "image": "osa-cards:lab"},
+  "card-log": {"owner": "omar", "purpose": "The card log writes every record to a store where it can't be deleted", "environment": "lab", "image": "osa-cards:lab"},
+  "page-watch": {"owner": "omar", "purpose": "The page watch compares the payment page with the inventory of scripts", "environment": "lab", "image": "osa-cards:lab"}
+}

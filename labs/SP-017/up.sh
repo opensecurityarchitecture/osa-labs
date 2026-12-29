@@ -2,7 +2,7 @@
 # Builds SP-017 on top of SP-057 and SP-058. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-017; E=$LAB_HOME/evidence/sp-017; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,secret,packages,records,first,keys/{policy,ledger,ledger-db,updates},state/{policy,zone-firewall,flow-records}} "$E"
+. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,secret,packages,records,first,keys/{policy,ledger,ledger-db,updates},state/{policy,zone-firewall,flow-records},walls} "$E"
 for who in noor nils omar ines ana; do cert "$KEYS/people/$who" "$who" clientAuth "DNS:$who.people.osa.test"; done
 for name in ledger updates; do cert "$L/keys/$name/$name" "$name.osa.test" serverAuth "DNS:$name.osa.test"; done
 cert "$L/keys/ledger-db/db" ledger-db.osa.test serverAuth DNS:ledger-db.osa.test; cp "$C/identity-root.pem" "$L/keys/ledger-db/callers.pem"

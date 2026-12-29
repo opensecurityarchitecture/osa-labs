@@ -38,7 +38,7 @@ def look(record):
 
 def answer(call):
     who = call.program or call.person
-    if call.path == "/records" and call.method == "POST" and call.program in WRITERS:
+    if call.path == "/records" and call.method == "POST" and (call.program in WRITERS or str(call.program).endswith("-firewall")):
         with turn:
             for record in call.body:
                 note(RECORDS, **{**record, "sent by": call.program})

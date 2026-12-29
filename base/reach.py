@@ -17,7 +17,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from network import FIREWALL, HOME, NAMES, NUMBER, ROOT, ZONES, run
+from network import FIREWALL, HOME, NAMES, NUMBER, OUTER, ROOT, ZONES, run
 
 APPROVED = "an approved rule"   # of SP-017's policy manager, which names both ends and holds for IPv6 as well
 USUAL = [22, 23, 53, 80, 135, 139, 443, 445, 1433, 3306, 3389, 5432, 5900, 5985, 6443, 8080, 8443, 9200, 10250]
@@ -52,7 +52,9 @@ def machines():
     for box in json.loads(run("docker", "inspect", *ids)):
         held = [(n["IPAddress"], n["GlobalIPv6Address"]) for n in box["NetworkSettings"]["Networks"].values()]
         if box["Name"] == f"/{FIREWALL}":
-            held = [(f"{ZONES[z]}.1", f"fd77:0:0:{NUMBER[z]}::1") for z in zones_up()]
+            held = [(f"{ZONES[z]}.1", f"fd77:0:0:{NUMBER[z]}::1") for z in zones_up() if z != "edge"]
+        elif box["Name"] == f"/{OUTER}":
+            held = [(f"{ZONES['edge']}.1", f"fd77:0:0:{NUMBER['edge']}::1")]
         names = [(by_address[a], (a, b)) for a, b in held if a in by_address]
         if names:
             heard = run("sudo", "nsenter", "-t", str(box["State"]["Pid"]), "-n", "ss", "-ltnH").splitlines()

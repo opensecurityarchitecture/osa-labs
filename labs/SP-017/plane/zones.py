@@ -14,7 +14,7 @@
   zones live                        whether the firewall has what was approved
   zones again                       load the approved rules again
   zones rollback why                go back to the rules before, and open the pull request that says so in the repository
-  zones isolate ZONE why | release ZONE                        cut a zone off, straight at the firewall
+  zones isolate ZONE why | release ZONE                        cut a zone or one machine off, straight at the firewall
   zones load                        send the approved rules to the firewall yourself, when the policy manager can't
 """
 

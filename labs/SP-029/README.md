@@ -1,0 +1,131 @@
+<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->
+# SP-029 Zero Trust Architecture
+
+One gateway in front of four applications that nobody reaches directly. A decision point answers for each person, computer and application, device management reports on the computers, and a grant lasts 15 minutes.
+
+It builds [SP-029 Zero Trust Architecture](https://www.opensecurityarchitecture.org/patterns/sp-029/) with Keycloak, Gitea, SPIRE and nftables.
+
+## Start
+
+Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 9 GB of free disk. The first run downloads about 950 MB.
+
+```
+./lab install SP-029
+./lab up SP-029
+./lab guide                # personas, entry points and exercises, with this VM's addresses
+./lab test
+./lab down
+```
+
+## Requires
+
+`./lab up SP-029` starts SP-010, SP-032, SP-057 and SP-058 first. `./lab test` runs the checks of all these labs, and `./lab test SP-029` runs this lab's checks only.
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-032 Modern Authentication](../SP-032/) | `signin-config.osa.test:8443`, image `osa-signin:lab` | The sign-in service with its approved settings, and the staff with their passkeys. This lab proposes the gateway there, and a second person approves it |
+| [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `access-gateway`, `decision-point`, `device-health`, `plans`, `office-apps`, `plans-data`, `decision-log` | SPIRE issues the identities of the programs. The lab's certificate authority signs the rest |
+| [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443`, `code.osa.test:8444` | The code server holds the access policy, a second person approves each change, and its build machine tries every refusal |
+
+## Personas
+
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
+
+| Persona | Role | Sign in | Rights in this lab |
+| --- | --- | --- | --- |
+| Ana | Developer | `./lab as ana` | Read the confidential plans, the news and the trial application |
+| Noor | Security Architect | `./lab as noor` | Read and change the plans. Noor approves changes to the access policy as the security architect |
+| Ines | Service Owner | `./lab as ines` | Propose a change to the access policy, and approve somebody else's. Ines owns the plans |
+| Hana | Human Resources | `./lab as hana` | Read the plans, and write the news |
+| Dora | Service Desk | `./lab as dora` | Read the news. The policy doesn't name Dora for the plans |
+| Mei | Platform Engineer | `./lab as mei` | Open the repair tools, also through the emergency accounts, and propose or approve policy changes |
+| Omar | Security Operations | `./lab as omar` | Read every decision and alert, mark a computer as infected or lost, close sessions, and extend them in an outage |
+| Kit | Penetration Tester | `./lab as kit` | Attack from outside, with a copy of Ana's session cookies and no company computer |
+
+## Entry points
+
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
+
+| Entry point | Address | Description |
+| --- | --- | --- |
+| The desk | `work`, on every desk | The command `work` is a browser on a company computer, the computer's own health report, and the tools for the policy and for security operations. AWAY=1 in front of ./lab puts the computer outside the office |
+| The access gateway | `https://access-gateway.osa.test:8443` | The only way to the applications `plans`, `news`, `trial` and `repairs`, from the office and from outside |
+| The access policy | `https://code.osa.test:8443/access/policy` | The lists in `policy.json`, the rules that read them and the tests that every change has to pass |
+| Decision log | `~/.osa-labs/evidence/sp-029/store/records.jsonl` | Each decision with the person, computer, application, signals and policy version, and each session that followed. Every line carries the hash of the line before it |
+| Alerts | `~/.osa-labs/evidence/sp-029/store/alerts.jsonl` | An infected computer, a session that nobody decided about, a source that went quiet, a policy change and each use of an emergency account |
+
+## Exercises
+
+| Command | Expected result |
+| --- | --- |
+| `for p in ana noor hana dora ines mei; do ./lab as $p office enrol; done` | A passkey and a spare key for each of them, made with the code on their phone |
+| `./lab as ana work report > /dev/null; ./lab as ana work open plans` | One sign-in with the passkey, a decision, and the plans that Ana may read |
+| `./lab as dora work open plans; ./lab as omar work decisions 1` | A refusal for Dora, and the decision in Omar's log with its reason |
+| `./lab as ana work direct` | The applications, the data and the decision point don't answer a computer in the office |
+| `./lab as ana work open news > /dev/null; ./lab as kit work stolen news` | Kit has the cookies and not the computer, so the gateway refuses |
+| `./lab as ana work report --unwatched > /dev/null; ./lab as ana work open plans; ./lab as ana work open news; ./lab as ana work report > /dev/null` | The confidential plans are refused while the news still opens. A new report puts it right |
+| `./lab as ana work download plans/1/drawing 40 & sleep 12; ./lab as omar work risk ana high; wait; ./lab as omar work risk ana low` | The download stops within seconds of the mark, and Ana's sign-in ends as well |
+| `./lab as ines work propose admit-everybody "It saves work" > /dev/null; ./lab as noor work approve last; ./lab as ines work withdraw last` | The build and the decision point both refuse the change, so nobody can approve it |
+| `./lab as ines work propose dora-joins "Dora takes the calls about the move" > /dev/null; ./lab as noor work approve last; sleep 8; ./lab as dora work report > /dev/null; ./lab as dora work open plans; ./lab as ines work propose dora-leaves "The move is done" > /dev/null; ./lab as noor work approve last` | The application opens for Dora seconds after the approval. The list is empty, since no plan names Dora as a reader. The second change closes the application again |
+| `./lab as mei work emergency emergency-1 repairs; sleep 2; ./lab as omar work alerts 3` | The repair tools open without the decision point and without the sign-in service, and Omar has an alert |
+
+## Network connections
+
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+
+| Source | Destination | Port | Purpose |
+| --- | --- | --- | --- |
+| Outside | `access-gateway.osa.test` | 8443 | People open their applications from home and on the road |
+| Users | `access-gateway.osa.test` | 8443 | The same way from the office, with the same checks |
+| Administration | `access-gateway.osa.test` | 8443 | The same for administrators, and the emergency way |
+| `sign-in-server.osa.test` | `access-gateway.osa.test` | 8443 | The sign-in service says that a session has ended |
+| `decision-point.osa.test` | `access-gateway.osa.test` | 8444 | The decision point ends sessions, or asks for new decisions |
+| Security | `access-gateway.osa.test` | 8444 | Security operations read and close the open sessions |
+| `plans.osa.test` | `access-gateway.osa.test` | 8445 | The connector of the plans calls out for work |
+| `office-apps.osa.test` | `access-gateway.osa.test` | 8445 | The connector of the smaller applications does the same |
+| `access-gateway.osa.test` | `decision-point.osa.test` | 8443 | One question for each application, person and computer |
+| `access-gateway.osa.test` | `device-health.osa.test` | 8443 | The reports that computers sign go on to device management |
+| `device-health.osa.test` | `decision-point.osa.test` | 8443 | Signed events on the computers' health |
+| `plans.osa.test` | `decision-point.osa.test` | 8443 | The connector fetches the keys that sign grants |
+| `office-apps.osa.test` | `decision-point.osa.test` | 8443 | The same keys |
+| `plans-data.osa.test` | `decision-point.osa.test` | 8443 | The same keys, for the check of each record |
+| `plans.osa.test` | `plans-data.osa.test` | 8443 | The one application that may ask for the plans |
+| `decision-point.osa.test` | `signin-config.osa.test` | 8443 | The decision point ends the sign-in of whoever has an infected computer |
+| Security | `device-health.osa.test` | 8443 | Security operations mark a computer as infected or lost |
+| `access-gateway.osa.test` | `decision-log.osa.test` | 8443 | Records of sessions and requests |
+| `decision-point.osa.test` | `decision-log.osa.test` | 8443 | Records of every decision |
+| `device-health.osa.test` | `decision-log.osa.test` | 8443 | Records of reports and marks |
+| `plans.osa.test` | `decision-log.osa.test` | 8443 | Records of grants that a connector refused |
+| `office-apps.osa.test` | `decision-log.osa.test` | 8443 | The same |
+| `plans-data.osa.test` | `decision-log.osa.test` | 8443 | Records of what was read and refused |
+
+## Test coverage
+
+The last run was on 2026-12-29: 77 of 77 checks passed.
+
+| Pattern step | Coverage | Outstanding |
+| --- | --- | --- |
+| Set the access policy | in part | A rule in report-only mode before it counts, and rules in a language that can do nothing else |
+| Give each device an identity | in part | A TPM or secure enclave that keeps the key. Here it's a file, which can be copied |
+| Close the old network route | in part | A VPN to take away, which the lab never had |
+| Request the application | in full |  |
+| Sign in with a passkey | in part | The same with a browser and a hardware key |
+| Confirm the user's identity | in full |  |
+| Ask for a decision | in full |  |
+| Report the device's health | in part | An EDR and a management product. The computer reports on itself here |
+| Grant one session | in full |  |
+| Connect to one application | in full |  |
+| Call the data service | in full |  |
+| Record every decision | in part | The SIEM, which SP-031's lab brings |
+| End the open sessions | in full |  |
+| Limit sessions in an outage | in full |  |
+| Open emergency access | in part | A hardware key in a safe, and the drill with it |
+| Rebuild the decision point | in full |  |
+
+## Notes
+
+- The gateway, the decision point and the connectors are small programs that you can read. The decision point answers the AuthZEN interface, so a product that speaks it could take its place.
+- The rules are written in Python, and a language with fewer powers is safer for them. The decision point holds the key that signs grants, so it tries a proposed list with the approved rules, and a proposal's own code runs on the build machine alone until somebody approves it.
+- The key of a computer's certificate is a file here, and whoever copies the file has the computer. In production the key is made in the TPM or the secure enclave and stays there.
+- The health report comes from the computer itself, signed with its key. In production the management and EDR products say these things, since a computer that somebody took over can sign anything.
+- Put new keys in the safe after each use of an emergency account: delete `~/.osa-labs/sp-029/safe/emergency-1.*` and run `./lab up SP-029` again.

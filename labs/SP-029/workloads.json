@@ -1,0 +1,9 @@
+{
+  "access-gateway": {"owner": "mei", "purpose": "The one way to every application", "environment": "lab", "image": "osa-zero:lab"},
+  "decision-point": {"owner": "noor", "purpose": "Decides about each application, person and computer, and signs the grants", "environment": "lab", "image": "osa-zero:lab"},
+  "device-health": {"owner": "omar", "purpose": "The inventory of computers and their health", "environment": "lab", "image": "osa-zero:lab"},
+  "plans": {"owner": "ines", "purpose": "The application for confidential plans, and its connector", "environment": "lab", "image": "osa-zero:lab"},
+  "office-apps": {"owner": "mei", "purpose": "The connector of three smaller applications", "environment": "lab", "image": "osa-zero:lab"},
+  "plans-data": {"owner": "ines", "purpose": "The data behind the plans, for one application", "environment": "lab", "image": "osa-zero:lab"},
+  "decision-log": {"owner": "omar", "purpose": "The store of decisions and sessions, apart from the programs that make them", "environment": "lab", "image": "osa-zero:lab"}
+}

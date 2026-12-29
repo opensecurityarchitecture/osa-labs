@@ -1,0 +1,41 @@
+# Beside each server of the DMZ, in its network: reads the server's logs and sends them within seconds. What can't be sent waits on disk.
+service:
+  flush: 1
+  log_level: warn
+  storage.path: /buffer/chunks
+  storage.sync: normal
+  scheduler.base: 1
+  scheduler.cap: 5
+pipeline:
+  inputs:
+    - {name: tail, tag: logs, path: /log/*.log, db: /buffer/position.db, read_from_head: true, refresh_interval: 2, storage.type: filesystem}
+    # A sign of life, so that silence means something
+    - {name: dummy, tag: alive, dummy: '{"log": "alive"}', interval_sec: 5}
+  filters:
+    - {name: record_modifier, match: "*", record: ["host ${NAME}"]}
+    # A refusal quotes the text that a rule matched, and that can be a password or a card number. So the value stays behind, and the rule's name goes out.
+    # The web server's error log repeats the same text, and its line stays behind whole
+    - name: lua
+      match: logs
+      call: blank
+      code: |
+        local function without(line, name)
+          local out, at, open = {}, 1, '"' .. name .. '":"'
+          while true do
+            local _, last = line:find(open, at, true)
+            if not last then return table.concat(out) .. line:sub(at) end
+            out[#out + 1] = line:sub(at, last) .. "left out"
+            at = last + 1
+            while at <= #line and line:sub(at, at) ~= '"' do at = at + (line:sub(at, at) == "\\" and 2 or 1) end
+          end
+        end
+        function blank(tag, time, record)
+          local line = record["log"]
+          if type(line) ~= "string" then return 0, time, record end
+          if line:find("ModSecurity: ", 1, true) then return -1, time, record end
+          if not line:find('"transaction"', 1, true) then return 0, time, record end
+          record["log"] = without(without(line, "match"), "data")
+          return 1, time, record
+        end
+  outputs:
+    - {name: forward, match: "*", host: dmz-logs.osa.test, port: 24224, tls: on, tls.verify: on, tls.ca_file: /lab/ca.pem, tls.crt_file: /keys/shipper.pem, tls.key_file: /keys/shipper-key.pem, tls.vhost: dmz-logs.osa.test, net.keepalive_idle_timeout: 10, retry_limit: no_limits}

@@ -77,7 +77,7 @@ def show(lab, guide):
     up = (HOME / "current").read_text().split() if (HOME / "current").exists() else []
     print("\nExercises" + (f". Other labs are up as well, so start with: export IN={lab}" if set(up) - within(lab) else ""))
     for t in guide["try"]:
-        print(f"  {t['run']}\n      {t['expect']}")
+        print(f"  {t['run'].replace('{lab}', at['lab'])}\n      {t['expect']}")
     print(f"\nMore: labs/{lab}/README.md, and ./lab help for every command\n")
 
 
@@ -120,14 +120,22 @@ def logins(guide, stolen=False):
         key.unlink()
 
 
+def changed(lab):
+    """Exercises of a lab that come out differently while a higher lab is up. The higher one names them in its own guide.json, under `changes`."""
+    up = (HOME / "current").read_text().split() if (HOME / "current").exists() else []
+    return {title: other for other in up for title in json.loads((ROOT / "labs" / other / "guide.json").read_text()).get("changes", {}).get(lab, ())}
+
+
 def check(lab, guide):
-    wrong = 0
+    wrong, at, other = 0, addresses(lab), changed(lab)
     for t in guide["try"]:
-        got = subprocess.run(["bash", "-c", t["run"]], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "IN": lab})
-        ok = t["sees"].lower() in (got.stdout + got.stderr).lower()
+        if t["title"] in other:
+            print("skip |", t["title"], f"| {other[t['title']]} changes what happens here")
+            continue
+        got = subprocess.run(["bash", "-c", t["run"].replace("{lab}", at["lab"])], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "IN": lab})
+        ok = (got.stdout + got.stderr).lower().count(t["sees"].lower()) >= t.get("times", 1)   # `times` is for an exercise that several people do
         wrong += not ok
         print("pass" if ok else "FAIL", "|", t["run"], "" if ok else "| " + (got.stdout + got.stderr).strip()[:200])
-    at = addresses(lab)
     for e in guide["entryPoints"]:
         if "soc" in e["how"] and not (HOME / "soc").is_dir():
             continue
@@ -137,7 +145,7 @@ def check(lab, guide):
     return 1 if wrong else 0
 
 
-ZONES = {"outside": "Outside", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
+ZONES = {"outside": "Outside", "edge": "Between the firewalls", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
          "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems"}
 WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log", "linux": "The system logs of the machines"}
 
@@ -172,6 +180,15 @@ def addresses_of(folder):
     return {name for name, (_, address) in NAMES.items() if re.search(re.escape(address) + r"(?!\d)", text.replace("${LAB_NET}", "10.77"))} | set(machines)
 
 
+def stands_on(folder):
+    """Every lab that this one requires, and those that they require."""
+    return {y for x in needs_labs(folder) for y in {x, *stands_on(ROOT / "labs" / x)}}
+
+
+def listed(names):
+    return " and ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
+
+
 def owners():
     """Which lab runs what. A shared service belongs to the lab that starts it."""
     own = {}
@@ -194,6 +211,11 @@ def calls(folder, own):
             for lab in own.get(name, ()):
                 if folder.name not in own[name]:
                     found.setdefault(lab, {}).setdefault(f"`{name}:{port}`")
+    file = folder / "plane/Dockerfile"
+    for image in re.findall(r"^FROM (osa-[a-z]+):lab", file.read_text(), re.M) if file.exists() else ():   # the image of another lab that this one's starts from
+        for other in LABS:
+            if other != folder and re.search(rf"-t {image}:lab", (other / "up.sh").read_text()):
+                found.setdefault(other.name, {}).setdefault(f"image `{image}:lab`")
     if (folder / "workloads.json").exists() and folder.name not in own["identity.osa.test"]:
         programs = json.loads((folder / "workloads.json").read_text())
         found.setdefault(own["identity.osa.test"][0], {}).setdefault("SPIFFE identities for " + ", ".join(f"`{p}`" for p in programs))
@@ -301,6 +323,15 @@ def together():
     return table(["", *(f.name for f in LABS)], rows, ":-:") + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "Purpose"], how)
 
 
+def products():
+    """The products that run in the labs, and where. It stops when a lab names one that parts.json doesn't have there."""
+    all_of = [p for p in json.loads((ROOT / "parts.json").read_text())["products"].values() if p.get("does") and p.get("tried_in")]
+    if lost := [f"{f.name}: {name}" for f in LABS for name in json.loads((f / "about.json").read_text())["software"] if not any(name.casefold() in p["name"].casefold() and f.name in p["tried_in"] for p in all_of)]:
+        sys.exit("parts.json doesn't say what these do, or that they run in that lab: " + ", ".join(lost))
+    return table(["Product", "What it does in the labs", "Licence", "Labs"], [[f"[{p['name']}]({p['source']})" if "source" in p else p["name"], p["does"], p["licence"], ", ".join(f"[{lab}](labs/{lab}/)" for lab in p["tried_in"])]
+                                                                              for p in sorted(all_of, key=lambda p: p["name"].casefold())])
+
+
 def network_names():
     own = owners()
     for f in LABS:   # an address that a desk borrows for a moment
@@ -329,7 +360,7 @@ def page(folder):
         "## Start",
         f"Use a disposable VM with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first run downloads about {needs['download']}.",
         f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc and not brings_soc(lab) else "") + "\n./lab guide                # personas, entry points and exercises, with this VM's addresses\n./lab test\n./lab down\n```",
-        *(["## Requires", f"`./lab up {lab}` starts {' and '.join(under)} first. `./lab test` runs the checks of {'both labs' if len(under) == 1 else 'all these labs'}, and `./lab test {lab}` runs this lab's checks only.",
+        *(["## Requires", f"`./lab up {lab}` starts {listed(sorted(stands_on(folder)))} first. `./lab test` runs the checks of {'both labs' if len(stands_on(folder)) == 1 else 'all these labs'}, and `./lab test {lab}` runs this lab's checks only.",
            table(["Lab", "Interface", "Purpose"], [[named([x]), ", ".join(calls(folder, owners()).get(x, ())), why] for x, why in under.items()])] if under else []),
         *(["## Required by", "These labs require this one, and `./lab up` starts it for them:",
            table(["Lab", "Interface", "Purpose"], [[named([p]), ", ".join(calls(folder.parent / p, owners()).get(lab, ())), needs_labs(folder.parent / p)[lab]] for p in over])] if over else []),
@@ -340,7 +371,8 @@ def page(folder):
         "`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.",
         table(["Entry point", "Address", "Description"], [[e["name"], "`{}`{}{}".format(*fill(e["at"], generic).partition(", ")), e["about"]] for e in guide["entryPoints"]]),   # `soc`, on the desks of …
         "## Exercises",
-        table(["Command", "Expected result"], [[f"`{t['run']}`", t["expect"]] for t in guide["try"]]),
+        table(["Command", "Expected result"], [["`{}`".format(t["run"].replace("{lab}", generic["lab"])), t["expect"]] for t in guide["try"]]),
+        *(f"With this lab up, {named([p])} gives another answer to: {'; '.join(titles)}." for p, titles in guide.get("changes", {}).items()),
     ]
     if (folder / "connections.json").exists():
         parts += ["## Network connections",
@@ -388,7 +420,7 @@ def readme(check_only):
                      needs["memory"], needs["disk"], needs["download"]])
     main = (ROOT / "README.md").read_text()
     listed = main
-    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "VM memory", "Disk", "Download"], rows)), ("together", together()), ("memory", memory_table()), ("names", network_names())):
+    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "VM memory", "Disk", "Download"], rows)), ("products", products()), ("together", together()), ("memory", memory_table()), ("names", network_names())):
         listed, n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], listed, flags=re.S)
         if n != 1:
             sys.exit(f"README.md has no place for: {place}")

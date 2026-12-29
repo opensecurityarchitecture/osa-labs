@@ -21,7 +21,7 @@
     {"name": "Alerts", "at": "{lab}/evidence/sp-010/alerts.jsonl", "how": "./lab as omar office alerts", "about": "A new partner, a new signing key, a change to how people sign in, and a watch that sees nothing"}
   ],
   "try": [
-    {"title": "Make everybody's keys", "run": "for p in hana paul dora idris; do ./lab as $p office enrol; done", "sees": "your spare key works too", "expect": "A passkey on each device and a spare key, made with the code that came to each phone"},
+    {"title": "Make everybody's keys", "run": "for p in hana paul dora idris; do ./lab as $p office enrol; done", "sees": "your spare key works too", "times": 4, "expect": "A passkey on each device and a spare key, made with the code that came to each phone"},
     {"title": "Hire Zoe", "run": "./lab as hana office hire zoe Developer paul", "sees": "\"who\": \"zoe\"", "expect": "A new HR record. The account follows by itself"},
     {"title": "Zoe's first day", "run": "sleep 2; ./lab as zoe office enrol && ./lab as zoe office open leave", "sees": "\"you\": \"zoe\"", "expect": "Zoe is in the leave system. Look at `\"roles\"`: only `staff`"},
     {"title": "Ask for more", "run": "./lab as zoe office ask expenses-raise \"I travel to the customers\" 30 && ./lab as paul office approve last", "sees": "\"status\": \"approved\"", "expect": "A role for 30 days, with the reason and the approver on record"},
@@ -29,7 +29,7 @@
     {"title": "Sign in from outside without the spare key", "run": "AWAY=1 WITH=device ./lab as zoe office open expenses", "sees": "there is no passkey", "expect": "A refusal. From outside it takes the second key as well"},
     {"title": "Fall for a copy of the sign-in page", "run": "(./lab as kit timeout 25 relay > /dev/null 2>&1 &); sleep 6; ./lab as zoe office visit https://login.labs.test:8443/", "sees": "A browser refuses that", "expect": "The page is a perfect copy, and the passkey belongs to another address"},
     {"title": "Lose the keys", "run": "./lab as dora office reset zoe && ./lab as paul office confirm zoe", "sees": "the old keys of zoe no longer work", "expect": "A code on Zoe's registered phone, after the manager's yes"},
-    {"title": "Trust a new partner", "run": "./lab as idris office trust firm https://firm.example; sleep 9; ./lab as omar office alerts | grep -v GROUP | tail -1; ./lab as idris office distrust firm > /dev/null", "sees": "\"by\": \"idris\"", "expect": "An alert within seconds, with the name of whoever did it"},
+    {"title": "Trust a new partner", "run": "./lab as idris office trust firm https://firm.example; sleep 9; ./lab as omar office alerts | grep -v GROUP | tail -1; ./lab as idris office distrust firm > /dev/null", "sees": "the sign-in service was changed", "expect": "An alert within seconds, with the name of whoever did it"},
     {"title": "Zoe leaves", "run": "./lab as zoe office enrol && ./lab as zoe office open leave > /dev/null && ./lab as hana office end zoe > /dev/null && ./lab as zoe office open leave", "sees": "Unknown user", "expect": "The session has ended, the account is closed, and the sign-in service no longer knows Zoe's passkey"}
   ],
   "notes": [
