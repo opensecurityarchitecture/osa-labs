@@ -20,30 +20,30 @@ Build
   down                       delete the lab, the virtual SOC and their keys. The downloads stay
 
 Use
-  guide                      who is in the lab, how to get in, and what to try first
-  as ana                     sign in as one of its people. Add a command to run just that: as ana get pods
-  IN=SP-058 ./lab as ravi    with several labs up, the desk that person has in the lab you name, or in a lab that it stands on
-  kali                       open the penetration tester's workstation, outside the lab. Add a command to run just that
-  kali --at ZONE             the same from inside, on a machine that nobody knows: users, dmz, apps and so on
+  guide                      the lab's personas, entry points and exercises
+  as ana                     sign in as a persona. Add a command to run only that: as ana get pods
+  IN=SP-058 ./lab as ravi    with several labs up, the persona's desk in the lab you name, or in a lab that it requires
+  kali                       open the penetration tester's workstation, outside the lab. Add a command to run only that
+  kali --at ZONE             the same workstation as an unknown machine inside a zone: users, dmz, apps and so on
   kali --desktop             the same workstation with a desktop and a browser, seen through your own SSH connection
-  invite ana "ssh-ed25519 …"  let somebody else sit at one desk, with their own SSH key. No name lists them, and --end takes one back
+  invite ana "ssh-ed25519 …"  give another person one desk, with their own SSH key. Without a name it lists the invitations, and --end ends one
   reach [ZONE ...]           try every machine from every zone, and compare the answers with the register of open connections
-  network                    the connections between the lab's zones, and how often each was used
+  network                    the allowed connections between the zones, each with its packet count
 
 Test
-  test [SP-057]              run the pattern's tests and write results.json. With several labs up, name one to run only that
+  test [SP-057]              run the pattern's checks and write results.json. With several labs up, name one to run only its checks
   guide --check              run every example in the guide
   bench                      run the CIS Kubernetes Benchmark
-  rebuild                    throw the lab and its keys away, and build it again from code
-  rebuild SP-008 [time]      throw the shop and its database away, and put the signed release and a copy of the data back
+  rebuild                    delete the lab and its keys, and build it again from code
+  rebuild SP-008 [time]      delete the shop and its database, and restore the signed release and a backup
 
 Attack and detect
   soc                        start the virtual SOC beside the lab, or load its rules again after a change
-  detect [name]              run the lab's attacks and time how long the virtual SOC takes to find each one
-  detect --quiet 600         ten minutes of ordinary work, which should set nothing off
+  detect [name]              run the lab's attacks and measure the virtual SOC's time to detection
+  detect --quiet 600         ten minutes of ordinary activity, with no findings expected
   play                       the scenarios: an attack and its defence, as playbooks in CACAO 2.0
   play stolen-key            both sides at once. Name one side to play the other yourself, or add --by-hand to read its steps
-  breach                     a shell inside the service that the attacker broke into
+  breach                     a shell inside the compromised service
   alerts                     the virtual SOC's alerts of the last 15 minutes
 
 Write a lab
