@@ -7,57 +7,57 @@ It builds [SP-010 Identity Management](https://www.opensecurityarchitecture.org/
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first download is about 650 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 650 MB.
 
 ```
 ./lab install SP-010
 ./lab up SP-010
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-010` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-010` runs this lab's alone.
+`./lab up SP-010` starts SP-057 first. `./lab test` runs the checks of both labs, and `./lab test SP-010` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `people`, `hr`, `leave`, `expenses` | SPIRE issues the identities of the people service and the applications, which sign in to each other with them. The lab's certificate authority signs the certificates of the sign-in service |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Hana | Human Resources | `./lab as hana` | Hire somebody, give them another job, and end a contract |
-| Paul | Manager | `./lab as paul` | Approve access for the roles in the applications, confirm who lost their keys, and review who may do what |
-| Noor | Security Architect | `./lab as noor` | Approve access for security, and read the register of every identity |
-| Dora | Service Desk | `./lab as dora` | Start the replacement of a lost sign-in method, and no more than that |
-| Ana | Developer | `./lab as ana` | Ask for leave, and ask for more access |
-| Ravi | Developer | `./lab as ravi` | The same |
-| Zoe | New Starter | `./lab as zoe` | The same, once Hana has made the record |
+| Hana | Human Resources | `./lab as hana` | Register a new employee, change a job, and end a contract |
+| Paul | Manager | `./lab as paul` | Approve access to the roles in the applications, confirm the identity of somebody who lost their keys, and review access rights |
+| Noor | Security Architect | `./lab as noor` | Approve access to security roles, and read the register of every identity |
+| Dora | Service Desk | `./lab as dora` | Start the replacement of a lost sign-in method. The manager confirms it |
+| Ana | Developer | `./lab as ana` | Request leave, and request more access |
+| Ravi | Developer | `./lab as ravi` | Request leave, and request more access |
+| Zoe | New Starter | `./lab as zoe` | Request leave and more access, once Hana has registered Zoe |
 | Idris | Identity Administrator | `./lab as idris` | Change the sign-in service, from the administrators' zone and with both keys. The private halves of the signing keys stay hidden here too |
-| Omar | Security Operations | `./lab as omar` | Read what the watch found, and take the case |
-| Vera | Accountant | `./lab as vera` | Sign in at the firm of accountants, and read the expense claims with that |
-| Kit | Penetration Tester | `./lab as kit` | Put up a copy of the sign-in page, on an address that looks like ours |
+| Omar | Security Operations | `./lab as omar` | Read the identity alerts, and take the case |
+| Vera | Accountant | `./lab as vera` | Sign in at the partner, a firm of accountants, and read the expense claims with that account |
+| Kit | Penetration Tester | `./lab as kit` | Run a phishing copy of the sign-in page, at a look-alike address |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The desk | `office`, on every desk | The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there |
 | Sign-in | `https://login.osa.test:8443` | Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone |
-| Who has what, and why | `~/.osa-labs/evidence/sp-010/people.jsonl` | Each account made and closed, and each role given and taken away, with the reason |
+| Access register | `~/.osa-labs/evidence/sp-010/people.jsonl` | Each account created and closed, and each role granted and removed, with the reason |
 | Sign-ins and changes | `~/.osa-labs/evidence/sp-010/sign-ins.jsonl` | What the sign-in service recorded, with the person and the address |
 | Alerts | `~/.osa-labs/evidence/sp-010/alerts.jsonl` | A new partner, a new signing key, a change to how people sign in, and a watch that sees nothing |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `for p in hana paul dora idris; do ./lab as $p office enrol; done` | A passkey on each device and a spare key, made with the code that came to each phone |
 | `./lab as hana office hire zoe Developer paul` | A new HR record. The account follows by itself |
@@ -70,11 +70,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as idris office trust firm https://firm.example; sleep 9; ./lab as omar office alerts \| grep -v GROUP \| tail -1; ./lab as idris office distrust firm > /dev/null` | An alert within seconds, with the name of whoever did it |
 | `./lab as zoe office enrol && ./lab as zoe office open leave > /dev/null && ./lab as hana office end zoe > /dev/null && ./lab as zoe office open leave` | The session has ended, the account is closed, and the sign-in service no longer knows Zoe's passkey |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Users | `login.osa.test` | 8443 | People sign in |
 | Outside | `login.osa.test` | 8443 | People sign in from outside, and the partner's people come back from their own sign-in service |
@@ -102,11 +102,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `login.labs.test` | 8443 | A link in a message takes people to Kit's copy of the sign-in page |
 | Outside | `expenses.osa.test` | 8443 | Staff on the road and the accountants. The application checks every request itself |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 58 of 58 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Protect the identity platform | in part | A hardware module for the signing keys, and a second person for each change |
 | Set a source per identity type | in full |  |
@@ -125,7 +125,7 @@ The last run was on 2026-12-29: 58 of 58 checks passed.
 | Report sign-ins and changes | in part | The SIEM, which SP-031's lab will bring |
 | Restore the directory | in part | Kerberos and its krbtgt key, which a directory from Microsoft has. A copy on a medium of its own |
 
-## Good to know
+## Notes
 
 - Roles, owners, conflicts and what each job brings are in `company.json`. Change them there, and run `./lab up SP-010` again.
 - The setup of the sign-in service has a key of its own, in `~/.osa-labs/sign-in/setup`. In production, keep that key with two custodians, as in SP-057.

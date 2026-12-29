@@ -1,17 +1,17 @@
 {
   "title": "Security Monitoring and Response",
   "people": [
-    {"who": "omar", "desk": "monitor", "may": "Read the alerts, decide on each, search the archive, and give an order to the isolation controls"},
-    {"who": "yara", "desk": "monitor", "may": "Propose a detection rule, and take an alert that Omar doesn't answer"},
-    {"who": "grace", "desk": "monitor", "may": "Read what a machine may do alone. The list carries Grace's signature"},
-    {"who": "mei", "desk": "monitor", "may": "Sign in to both machines as their administrator, register a planned change, and answer when the platform itself fails"},
-    {"who": "ana", "desk": "monitor", "may": "Use the laptop. Whatever Ana does with administrator rights is on record"}
+    {"who": "omar", "desk": "monitor", "may": "Triage the alerts, search the archive, and order an isolation"},
+    {"who": "yara", "desk": "monitor", "may": "Propose a detection rule, and take over an alert that Omar doesn't answer"},
+    {"who": "grace", "desk": "monitor", "may": "Read the list of actions that a machine may take alone. It carries Grace's signature"},
+    {"who": "mei", "desk": "monitor", "may": "Administer both machines, register a planned change, and respond when the platform itself fails"},
+    {"who": "ana", "desk": "monitor", "may": "Use the laptop. Every command that Ana runs with administrator rights is on record"}
   ],
   "entryPoints": [
     {"name": "The desk", "at": "soc, on the desks of the monitoring team", "how": "./lab as omar soc alerts", "about": "The command `soc` signs in to the alert queue, the isolation controls, the cases and the archive, with a certificate that the company's sign-in knows nothing about"},
     {"name": "The detection engine", "at": "https://localhost:8443", "how": "./lab soc", "about": "Wazuh's own dashboard. Its rules come from the repository"},
-    {"name": "Every record", "at": "{lab}/evidence/sp-031/events.jsonl", "how": "tail -n 5 {lab}/evidence/sp-031/events.jsonl", "about": "What the machines sent, each with its own time and the time it arrived"},
-    {"name": "Orders and pages", "at": "{lab}/evidence/sp-031/", "how": "tail -n 3 {lab}/evidence/sp-031/orders.jsonl {lab}/evidence/sp-031/pages.jsonl", "about": "What the isolation controls were asked and what they answered, and who was called"}
+    {"name": "Raw records", "at": "{lab}/evidence/sp-031/events.jsonl", "how": "tail -n 5 {lab}/evidence/sp-031/events.jsonl", "about": "What the machines sent, each with its own time and the time it arrived"},
+    {"name": "Isolation orders and call-outs", "at": "{lab}/evidence/sp-031/", "how": "tail -n 3 {lab}/evidence/sp-031/orders.jsonl {lab}/evidence/sp-031/pages.jsonl", "about": "What the isolation controls were asked and what they answered, and who was called"}
   ],
   "try": [
     {"title": "Which machines send, and when last", "run": "./lab as omar soc sources", "sees": "\"owner\": \"ravi\"", "expect": "Three sources, each with an owner and a time of a few seconds ago"},

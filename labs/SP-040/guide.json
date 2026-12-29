@@ -1,11 +1,11 @@
 {
   "title": "Post-Quantum Cryptography and Quantum Readiness",
   "people": [
-    {"who": "mei", "desk": "crypto", "may": "Put a policy in force, scan every system and write the inventory"},
-    {"who": "ana", "desk": "crypto", "may": "Write backups, sign releases and install them"},
-    {"who": "nia", "desk": "crypto", "may": "Replace authorities, certificates and the keys that wrap the backups' keys"},
-    {"who": "omar", "desk": "crypto", "may": "See which key exchange each session used, and what a broken algorithm would expose"},
-    {"who": "noor", "desk": "crypto", "may": "Decide what moves next, from the inventory"},
+    {"who": "mei", "desk": "crypto", "may": "Apply a cryptography policy, scan every system, and write the inventory"},
+    {"who": "ana", "desk": "crypto", "may": "Write backups, and sign and install releases"},
+    {"who": "nia", "desk": "crypto", "may": "Replace certificate authorities, certificates and the keys that wrap the backups' keys"},
+    {"who": "omar", "desk": "crypto", "may": "Read which key exchange each session used, and what a broken algorithm would expose"},
+    {"who": "noor", "desk": "crypto", "may": "Decide from the inventory what migrates next"},
     {"who": "kit", "desk": "crypto", "may": "Connect from outside with any algorithm, through OpenSSL"}
   ],
   "entryPoints": [
@@ -13,8 +13,8 @@
     {"name": "Payments", "at": "https://payments.osa.test", "how": "./lab kali curl -sk https://payments.osa.test", "about": "Refuses a classical client after the move"},
     {"name": "The two policies", "at": "labs/SP-040/policy", "how": "cat labs/SP-040/policy/after.json", "about": "The one place that names algorithms. Every server's settings are written from it"},
     {"name": "The inventory (CBOM)", "at": "{lab}/evidence/sp-040/inventory/cbom.json", "how": "./lab as noor crypto rank", "about": "Each algorithm in use, with its system and owner, in CycloneDX's format"},
-    {"name": "The sessions", "at": "{lab}/evidence/sp-040/logs", "how": "./lab as omar crypto sessions", "about": "The key exchange that each client and server agreed"},
-    {"name": "The alerts", "at": "{lab}/evidence/sp-040/inventory/alerts.jsonl", "how": "ls {lab}/evidence/sp-040/inventory", "about": "Refused classical clients, strangers at the old system and refused releases"}
+    {"name": "Session log", "at": "{lab}/evidence/sp-040/logs", "how": "./lab as omar crypto sessions", "about": "The key exchange that each client and server agreed"},
+    {"name": "Alerts", "at": "{lab}/evidence/sp-040/inventory/alerts.jsonl", "how": "ls {lab}/evidence/sp-040/inventory", "about": "Refused classical clients, strangers at the old system and refused releases"}
   ],
   "try": [
     {"title": "See where the lab stands", "run": "./lab as mei crypto scan", "sees": "wrapped with", "expect": "Each system with its algorithms. The inventory is written from this"},

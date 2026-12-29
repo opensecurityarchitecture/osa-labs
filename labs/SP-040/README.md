@@ -7,45 +7,45 @@ It builds [SP-040 Post-Quantum Cryptography and Quantum Readiness](https://www.o
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first download is about 110 MB, and 200 MB more for Kit's workstation.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 110 MB, and 200 MB more for Kit's workstation.
 
 ```
 ./lab install SP-040
 ./lab up SP-040
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Put a policy in force, scan every system and write the inventory |
-| Ana | Developer | `./lab as ana` | Write backups, sign releases and install them |
-| Nia | Key Custodian | `./lab as nia` | Replace authorities, certificates and the keys that wrap the backups' keys |
-| Omar | Security Operations | `./lab as omar` | See which key exchange each session used, and what a broken algorithm would expose |
-| Noor | Security Architect | `./lab as noor` | Decide what moves next, from the inventory |
+| Mei | Platform Engineer | `./lab as mei` | Apply a cryptography policy, scan every system, and write the inventory |
+| Ana | Developer | `./lab as ana` | Write backups, and sign and install releases |
+| Nia | Key Custodian | `./lab as nia` | Replace certificate authorities, certificates and the keys that wrap the backups' keys |
+| Omar | Security Operations | `./lab as omar` | Read which key exchange each session used, and what a broken algorithm would expose |
+| Noor | Security Architect | `./lab as noor` | Decide from the inventory what migrates next |
 | Kit | Penetration Tester | `./lab as kit` | Connect from outside with any algorithm, through OpenSSL |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The public site | `https://www.osa.test` | Prefers hybrid key exchange after the move, and still answers a classical client |
 | Payments | `https://payments.osa.test` | Refuses a classical client after the move |
 | The two policies | `labs/SP-040/policy` | The one place that names algorithms. Every server's settings are written from it |
 | The inventory (CBOM) | `~/.osa-labs/evidence/sp-040/inventory/cbom.json` | Each algorithm in use, with its system and owner, in CycloneDX's format |
-| The sessions | `~/.osa-labs/evidence/sp-040/logs` | The key exchange that each client and server agreed |
-| The alerts | `~/.osa-labs/evidence/sp-040/inventory/alerts.jsonl` | Refused classical clients, strangers at the old system and refused releases |
+| Session log | `~/.osa-labs/evidence/sp-040/logs` | The key exchange that each client and server agreed |
+| Alerts | `~/.osa-labs/evidence/sp-040/inventory/alerts.jsonl` | Refused classical clients, strangers at the old system and refused releases |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as mei crypto scan` | Each system with its algorithms. The inventory is written from this |
 | `./lab as mei crypto apply after` | New settings and certificates for every server, without a restart |
@@ -56,11 +56,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as omar crypto exposed P-256` | Each place that depends on it, in seconds |
 | `./lab as mei crypto apply before` | The lab as it was, to try again |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Outside | `www.osa.test` | 443 | Customers read the public pages |
 | Outside | `payments.osa.test` | 443 | Partners send payments, with post-quantum key exchange only |
@@ -71,11 +71,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | Nothing |  | Security operations read the logs. They connect to nothing |
 | Old systems | Nothing |  | The old controller. It connects to nothing |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 34 of 34 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Find where cryptography is used | in part | Source code and SSH, which a scan of the network doesn't show |
 | Set the approved algorithms | in full |  |
@@ -94,7 +94,7 @@ The last run was on 2026-12-29: 34 of 34 checks passed.
 | Check a reported break | in part | An exercise with people: somebody brings a false claim, and the team decides that day |
 | Replace the exposed keys | in part | Clients that refuse a revoked certificate |
 
-## Good to know
+## Notes
 
 - A list with the hybrid group first isn't enough. OpenSSL 3.5 picks among the groups that the client already sent a key for, so a client that knows both and sent a key for X25519 stays on X25519. The slash in `X25519MLKEM768/X25519`, in `crypto.py`, puts the hybrid group in a tier of its own, and the server then asks the client for it. The lab's first test run found this.
 - The keys of the certificate authorities, the signing keys and the key that wraps the backups' keys are files on the VM. In production they stay in key hardware that lists ML-KEM and ML-DSA on its certificate.

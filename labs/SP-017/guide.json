@@ -1,17 +1,17 @@
 {
   "title": "Network Zones and Segmentation",
   "people": [
-    {"who": "noor", "desk": "zones", "may": "Propose and approve a rule, ask about a connection, and read the traffic"},
-    {"who": "nils", "desk": "zones", "may": "Propose and approve a rule, load the approved ones again, and go back to the ones before. Nils can't change a record"},
-    {"who": "omar", "desk": "zones", "may": "Read the traffic and its alerts, and cut a zone off at the firewall itself"},
-    {"who": "ines", "desk": "zones", "may": "Own the ledger, and hear when one of its rules ends"},
-    {"who": "ana", "desk": "zones", "may": "Use an office computer: open the ledger, install a signed package, and try what else answers"}
+    {"who": "noor", "desk": "zones", "may": "Propose and approve firewall rules, question a connection, and read the traffic records"},
+    {"who": "nils", "desk": "zones", "may": "Propose and approve firewall rules, reload the approved set, and roll back to the previous one. Nils can't change a traffic record"},
+    {"who": "omar", "desk": "zones", "may": "Read the traffic records and their alerts, and isolate a zone at the firewall itself"},
+    {"who": "ines", "desk": "zones", "may": "Own the ledger, and receive a notice when one of its rules is about to end"},
+    {"who": "ana", "desk": "zones", "may": "Use an office computer: open the ledger, install a signed package, and probe other systems"}
   ],
   "entryPoints": [
     {"name": "The desk", "at": "zones, on the desks of Noor, Nils, Omar and Ines", "how": "./lab as noor zones rules", "about": "The command `zones` signs in to the policy manager, the code server, the records and the firewall with that person's certificate"},
-    {"name": "The rules", "at": "https://code.osa.test:8443/network/rules", "how": "./lab as noor zones list", "about": "One file for each zone, beside the plan of the machines and their owners"},
+    {"name": "Firewall rules", "at": "https://code.osa.test:8443/network/rules", "how": "./lab as noor zones list", "about": "One file for each zone, beside the plan of the machines and their owners"},
     {"name": "The ledger", "at": "https://ledger.osa.test:8443", "how": "./lab as ana ledger", "about": "The application that people open from the users' zone. It asks who they are"},
-    {"name": "The traffic", "at": "{lab}/sp-017/records/records.jsonl", "how": "tail -n 3 {lab}/sp-017/records/records.jsonl", "about": "Every connection that the firewall let through or refused, with both names"}
+    {"name": "Flow records", "at": "{lab}/sp-017/records/records.jsonl", "how": "tail -n 3 {lab}/sp-017/records/records.jsonl", "about": "Every connection that the firewall let through or refused, with both names"}
   ],
   "try": [
     {"title": "Open the ledger, then its database", "run": "./lab as ana try ledger 8443; ./lab as ana try ledger-db 5432", "sees": "dropped on the way to ledger-db", "expect": "The ledger opens. Its database doesn't answer, because no rule leads there from a user's device"},

@@ -7,51 +7,51 @@ It builds [SP-017 Network Zones and Segmentation](https://www.opensecurityarchit
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first download is about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 550 MB.
 
 ```
 ./lab install SP-017
 ./lab up SP-017
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-017` starts SP-057 and SP-058 first, and `./lab test` runs the checks of all. `./lab test SP-017` runs this lab's alone.
+`./lab up SP-017` starts SP-057 and SP-058 first. `./lab test` runs the checks of all these labs, and `./lab test SP-017` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `policy`, `zone-firewall`, `flow-records`, `ledger`, `ledger-db-guard` | SPIRE issues the identities of the policy manager, the firewall's program, the records and the ledger. The lab's certificate authority signs the certificates of the servers and the people |
 | [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server keeps the network's rules: a rule goes live from the main branch, after a check and a second person's approval |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Noor | Security Architect | `./lab as noor` | Propose and approve a rule, ask about a connection, and read the traffic |
-| Nils | Network Administrator | `./lab as nils` | Propose and approve a rule, load the approved ones again, and go back to the ones before. Nils can't change a record |
-| Omar | Security Operations | `./lab as omar` | Read the traffic and its alerts, and cut a zone off at the firewall itself |
-| Ines | Service Owner | `./lab as ines` | Own the ledger, and hear when one of its rules ends |
-| Ana | Developer | `./lab as ana` | Use an office computer: open the ledger, install a signed package, and try what else answers |
+| Noor | Security Architect | `./lab as noor` | Propose and approve firewall rules, question a connection, and read the traffic records |
+| Nils | Network Administrator | `./lab as nils` | Propose and approve firewall rules, reload the approved set, and roll back to the previous one. Nils can't change a traffic record |
+| Omar | Security Operations | `./lab as omar` | Read the traffic records and their alerts, and isolate a zone at the firewall itself |
+| Ines | Service Owner | `./lab as ines` | Own the ledger, and receive a notice when one of its rules is about to end |
+| Ana | Developer | `./lab as ana` | Use an office computer: open the ledger, install a signed package, and probe other systems |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The desk | `zones`, on the desks of Noor, Nils, Omar and Ines | The command `zones` signs in to the policy manager, the code server, the records and the firewall with that person's certificate |
-| The rules | `https://code.osa.test:8443/network/rules` | One file for each zone, beside the plan of the machines and their owners |
+| Firewall rules | `https://code.osa.test:8443/network/rules` | One file for each zone, beside the plan of the machines and their owners |
 | The ledger | `https://ledger.osa.test:8443` | The application that people open from the users' zone. It asks who they are |
-| The traffic | `~/.osa-labs/sp-017/records/records.jsonl` | Every connection that the firewall let through or refused, with both names |
+| Flow records | `~/.osa-labs/sp-017/records/records.jsonl` | Every connection that the firewall let through or refused, with both names |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as ana try ledger 8443; ./lab as ana try ledger-db 5432` | The ledger opens. Its database doesn't answer, because no rule leads there from a user's device |
 | `./lab as ana try ledger 8443 6; ./lab as ana try ledger-db 5432 6` | The same two answers. A rule set that forgets IPv6 leaves a second way in |
@@ -62,11 +62,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as omar zones flows refused` | Who tried what, with the names of both machines |
 | `./lab as omar zones alerts` | A server that tried a door it has no rule for, an administration port tried from outside the gateway, and two servers that connect for the first time |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Administration | `code.osa.test` | 8443 | Architects and network administrators propose and approve rules |
 | Administration | `flow-records.osa.test` | 8443 | Architects and network administrators read the traffic |
@@ -81,15 +81,15 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 The last run was on 2026-12-29: 6 of 6 checks passed.
 
-| What it shows | How |
+| Control | Checks |
 | --- | --- |
 | Single access route | The broker reaches the server's administration port, and an administrator's own computer doesn't. The records name the broker as the one that connected. A connection through the broker raises no alarm about an administration port. The broker reaches the servers that a rule names, and no others. A zone that is cut off is closed to the broker as well. After the release the broker reaches it again |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 52 of 52 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | List what each system needs | in part | 60 days of records with a month-end. The lab has minutes |
 | Group systems into zones | in full |  |
@@ -108,7 +108,7 @@ The last run was on 2026-12-29: 52 of 52 checks passed.
 | Remove old rules | in part | Six months. A day in the lab lasts ten seconds |
 | Isolate the affected zone | in full |  |
 
-## Good to know
+## Notes
 
 - A day in the lab is ten seconds, so an owner hears 70 seconds before a rule ends. End dates are real times.
 - The firewall of the lab network does the work for every lab. SP-017's rules decide about SP-017's eight machines alone, so an exercise here cuts no other lab off. Until the first approved rules are loaded, those machines reach nothing.

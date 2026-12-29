@@ -1,6 +1,6 @@
 # OSA labs
 
-Reference builds and tests for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). Each lab builds one pattern from code on a single Linux VM and runs the test that the pattern gives for each of its steps. Labs share one network, one set of people and one set of services, so several of them make a larger environment.
+Reference builds and tests for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). Each lab builds one pattern from code on a single Linux VM and runs the test that the pattern gives for each of its steps. All labs share one network, one set of personas and one set of services, so you can combine them into a larger environment.
 
 ## Labs
 
@@ -22,17 +22,17 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 <!-- end -->
 
-"In full" means that every part of the step's test ran against real software. "In part" means that the lab's README names what is still to test. `results.json` in each lab has every check.
+"In full" means that every part of the step's test ran against real software. "In part" means that some of it is outstanding, and the lab's README says what. `results.json` in each lab lists every check.
 
 ## Requirements
 
 | | |
 | --- | --- |
-| Machine | A VM that you can throw away, and an account on it with sudo. We test every lab this way |
+| Machine | A disposable VM, and an account on it with sudo. We test every lab this way |
 | System | Ubuntu 24.04 LTS on x86-64 |
-| Size | The table above has the memory and disk for each lab. We test on 8 virtual CPUs and 16 GB of memory |
+| Size | The table above lists the memory and disk for each lab. We test on 8 virtual CPUs and 16 GB of memory |
 | Outbound | HTTPS to GitHub, `dl.k8s.io`, `istio.io`, the container registries, PyPI and Alpine's package mirror, for `install` and the first `up` |
-| Inbound | SSH for you. Keep every other port closed: the labs hold simple keys and services with known weaknesses |
+| Inbound | SSH from your own machine. Keep every other port closed: the labs contain test keys and services with known weaknesses |
 
 `./lab install` changes the VM itself in three ways: it installs `docker.io` and `docker-compose-v2` from Ubuntu's packages, adds your account to the `docker` group, and raises two inotify limits in `/etc/sysctl.d/90-osa-labs.conf`. Everything else a lab makes is in containers and in `~/.osa-labs`, and `./lab down` removes it.
 
@@ -41,12 +41,12 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 ```
 ./lab install SP-057   # tools and images, each checked against its pinned SHA-256
 ./lab up SP-057        # build, half a minute
-./lab guide            # people, entry points, first things to try
+./lab guide            # personas, entry points and exercises
 ./lab test             # every check, written to labs/SP-057/results.json
 ./lab down             # remove the lab and its keys. The downloads stay
 ```
 
-`./lab help` lists every command. These add tools beside any lab that has something for them:
+`./lab help` lists every command. These add tools to a lab:
 
 | Command | Adds | Download |
 | --- | --- | --- |
@@ -64,28 +64,28 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 ./lab up SP-058 SP-059     # starts SP-057, SP-058 and SP-059, in that order
 ./lab test                 # for each lab its own checks, then those of its pairs
 ./lab test SP-058          # the checks of one lab
-IN=SP-058 ./lab as ravi    # when a person has a desk in several labs, pick the lab. For all of a lab's examples: export IN=SP-058
+IN=SP-058 ./lab as ravi    # select the lab when a persona has a desk in several. For all of a lab's exercises: export IN=SP-058
 ```
 
-`up` works out the set in four steps, whatever order you name the labs in:
+`up` resolves the set in four steps. The order in which you name the labs makes no difference:
 
 1. It sorts them by number, and puts the labs that `uses.txt` names in front of the lab that requires them.
 2. It creates the zones that the set needs, and loads one nftables ruleset: the sum of every `connections.json` in the set. A connection that no lab lists is dropped. An entry with a `host` opens the way for that machine alone.
 3. It starts the labs of containers, then the one that builds a cluster. Each has fixed addresses, so a lab finds another by name.
 4. Where a lab has a folder `with/<other>` and the other is in the set, it applies that folder's configuration and connections as well.
 
-Run `up` again and it repairs what is missing. Name another lab and it joins the ones that are up, with two exceptions, for which you run `./lab down` first:
+Run `up` again to repair a lab, or with another lab's name to add it to the ones that are running. Two cases need `./lab down` first:
 
 - A cluster joins its neighbours while it's built, so name SP-059 and SP-057 together.
 - With SP-071 up, only its workflow may change the rules of the key service, so add it last or name everything at once.
 
 ### Memory
 
-"VM memory" in the first table is the size of a VM for that lab alone. On 28 December 2026 each lab's checks used at most about half of it. Those figures don't add up: each includes Ubuntu and the labs that it requires, and labs side by side share them. Add up the "Adds" column here instead: Ubuntu's row, each lab that you start, and each lab that those require, once. Leave some room for the checks and the desks. We test on 16 GB.
+"VM memory" in the first table is the size of a VM for that lab alone. On 28 December 2026 each lab's checks used at most about half of it. Those figures aren't additive, because each includes Ubuntu and the labs that it requires. To size a VM for several labs, add up the "Adds" column below: Ubuntu's row, each lab that you start, and each lab that those require, counted once. Leave headroom for the checks and the desks. We test on 16 GB.
 
 <!-- memory -->
 
-|  | Adds | On a VM of its own | At most, during its checks |
+|  | Adds | Alone on a VM | Peak, during its checks |
 | --- | --- | --- | --- |
 | Ubuntu and Docker | 0.9 GB |  |  |
 | [SP-008](labs/SP-008/) | 0.2 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
@@ -100,23 +100,23 @@ Run `up` again and it repairs what is missing. Name another lab and it joins the
 | [SP-059](labs/SP-059/) | 3.0 GB | 3.7 GB | 4.0 GB |
 | [SP-071](labs/SP-071/) | 0.2 GB | 1.2 GB, with SP-057 | 1.3 GB |
 | [The virtual SOC](soc/) | 4.4 GB |  |  |
-| All of it at once | 10.7 GB |  |  |
+| Everything at once | 10.7 GB |  |  |
 
-The first two columns are with nobody at work. Measured on 2026-12-29, on 16 GB of memory.
+The first two columns were measured with the labs idle. Measured on 2026-12-29, on a VM with 16 GB of memory.
 
 <!-- end -->
 
 ### Which labs work together
 
-Read from the row to the column: SP-058 needs SP-057.
+Read from the row to the column: SP-058 requires SP-057.
 
 | Symbol | Meaning |
 | :-: | --- |
-| ● | The row's lab requires the column's lab. `up` starts that one by itself |
-| ○ | The same relation from the other side: the row's lab serves the column's lab |
-| +9 | Each runs alone. Together, one uses the other's service, and that many more checks cover what only the pair can show |
-| · | They call nothing of each other's. Both passed all their checks side by side, in a run that `together.json` records |
-| ? | They call nothing of each other's, and no recorded run had both up. Their addresses are checked for clashes. `./lab test` with both up adds the run |
+| ● | The row's lab requires the column's lab, and `up` starts it automatically |
+| ○ | The column's lab requires the row's lab |
+| +9 | Optional integration. Each lab runs alone. Together, one uses the other's service, and that many additional checks cover the integration |
+| · | Independent, and tested side by side: both passed all their checks in a run that `together.json` records |
+| ? | Independent, and not yet tested side by side. Their addresses are checked for conflicts. `./lab test` with both up records the run |
 | ✕ | Both build a Kubernetes cluster, and a VM holds one |
 
 <!-- together -->
@@ -137,7 +137,7 @@ Read from the row to the column: SP-058 needs SP-057.
 
 ### Interfaces between labs
 
-| Lab | With | How | Interface | What it does there |
+| Lab | With | How | Interface | Purpose |
 | --- | --- | --- | --- | --- |
 | [SP-008](labs/SP-008/) | SP-057 | requires | SPIFFE identities for `shopfront`, `deployer` | The key service hands out the website's database accounts and keeps the secret behind its sessions. SPIRE issues the identities of the website and the deployer |
 | [SP-008](labs/SP-008/) | SP-058 | requires | `code.osa.test:8444` | The code server, the clean build machine and the signer make each release of the website, and the deployer checks the signature before it goes live |
@@ -156,7 +156,7 @@ Read from the row to the column: SP-058 needs SP-057.
 
 <!-- end -->
 
-`./lab readme` derives these tables from `uses.txt`, `with/`, `together.json`, `memory.json`, `connections.json`, `workloads.json`, the Compose files and the endpoints that each lab's code calls. It stops, and the check on GitHub fails, when a lab calls a service that its `uses.txt` leaves out, names a lab that it never calls, or claims an address that another lab has.
+`./lab readme` derives these tables from `uses.txt`, `with/`, `together.json`, `memory.json`, `connections.json`, `workloads.json`, the Compose files and the endpoints that each lab's code calls. It stops, and the check on GitHub fails, when a lab calls a service that its `uses.txt` leaves out, names a lab that it never calls, or claims an address that belongs to another lab.
 
 ## The lab network
 
@@ -164,30 +164,30 @@ Every machine and service has a name under `osa.test`, such as `shop.osa.test`. 
 
 The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/), [SP-017 Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) and [SP-026 PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/). Each is a Docker network named `osa-<zone>`, and the third octet says which.
 
-| Zone | Subnet | What is there |
+| Zone | Subnet | Contents |
 | --- | --- | --- |
 | Outside | 203.0.113.0/24 | Customers, partners and attackers |
 | DMZ | 10.77.10.0/24 | Web servers, web application firewall, mail gateway |
 | Applications | 10.77.20.0/24 | Business services and jobs |
 | Data | 10.77.30.0/24 | Databases, and the services in front of them |
 | Shared services | 10.77.40.0/24 | Keys, identities, sign-in, code |
-| Administration | 10.77.50.0/24 | The people who run the platform |
-| Security | 10.77.60.0/24 | The virtual SOC |
+| Administration | 10.77.50.0/24 | Administrators' workstations and the management services |
+| Security | 10.77.60.0/24 | Log collection, monitoring and response |
 | Users | 10.77.70.0/24 | Staff computers |
-| Card systems | 10.77.80.0/24 | Card data |
-| Recovery | 10.77.90.0/24 | The backup vault |
-| Build machines | 10.77.100.0/24 | Machines that run other people's code |
-| Old systems | 10.77.110.0/24 | Systems that can't be updated. Only their gateway may reach them |
+| Card systems | 10.77.80.0/24 | Systems that store or process card data |
+| Recovery | 10.77.90.0/24 | Backups and the log archive |
+| Build machines | 10.77.100.0/24 | Build runners, which execute third-party code |
+| Old systems | 10.77.110.0/24 | Legacy systems that can't be updated, reachable through their gateway only |
 
 The container `osa-firewall` has `.1` in every zone and routes between them, with a default policy of drop. Replies to an accepted connection pass. ICMP echo follows the same list between server zones, and is dropped from Outside and Users. No zone has a route to the internet or to the VM. Traffic inside a zone doesn't cross the firewall. `./lab network` prints each accepted connection with its packet count.
 
 Each zone has an IPv6 network as well, `fd77:0:0:<octet>::/64`, and each machine the same last number in both. The labs open their connections over IPv4, and every other packet is dropped over both.
 
-`./lab reach` tests all of this. It puts an unknown machine in each zone, tries every port that something listens on and 19 usual ones, over IPv4 and IPv6, and compares the answers with the `connections.json` files. A way through that no file lists is a finding, and so is a listed connection that is dropped.
+`./lab reach` verifies the network. It puts an unknown machine in each zone, tries every port that something listens on and 19 usual ones, over IPv4 and IPv6, and compares the answers with the `connections.json` files. An open path that no file lists is a finding, and so is a listed connection that is dropped.
 
 [SP-017's lab](labs/SP-017/) puts a policy manager in charge of its own eight machines. Their rules are text in a repository, each with an owner, a reason and an end date. While that lab is up, machines in the Users zone reach the firewall and none of their neighbours, as on a switch with protected ports.
 
-`LAB_NET=10.99 ./lab up SP-057` moves 10.77.0.0/16 when it clashes with a network of yours. SP-059's pods and services have networks of their own, 10.78.0.0/16 and 10.79.0.0/16, behind the worker node.
+`LAB_NET=10.99 ./lab up SP-057` moves 10.77.0.0/16 if it conflicts with one of your own networks. SP-059's pods and services have networks of their own, 10.78.0.0/16 and 10.79.0.0/16, behind the worker node.
 
 ### Names and addresses
 
@@ -195,7 +195,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 
 <!-- names -->
 
-| Address | Name | Lab | What answers |
+| Address | Name | Lab | Service |
 | --- | --- | --- | --- |
 | `203.0.113.30` | `public.osa.test` | SP-058 | A package registry on the internet, with good and bad packages (nginx) |
 | `203.0.113.40` | `partner.osa.test` | SP-010 | The firm of accountants, a partner with a sign-in service of its own |
@@ -326,11 +326,11 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 | `labs/SP-NNN/workloads.json` | The programs that get an identity, each with an owner and a purpose |
 | `labs/SP-NNN/with/SP-MMM/` | What the two add to each other, and the checks for it |
 | `labs/SP-NNN/scenarios/` | An attack and its defence, as playbooks |
-| `labs/SP-NNN/about.json`, `guide.json` | What it builds and needs, and its people, entry points and exercises |
+| `labs/SP-NNN/about.json`, `guide.json` | What it builds and requires, and its personas, entry points and exercises |
 | `labs/SP-NNN/results.json` | The last run: date, versions and every check |
 | `together.json` | Runs in which several labs passed all their checks side by side |
 | `memory.json` | What each lab has in memory, alone and beside the others. `base/alone.sh` and `python3 base/guide.py memory` measure it on a VM |
-| `people.json` | The cast that all labs share |
+| `people.json` | The personas that all labs share |
 | `parts.json` | For each kind of part in the patterns: the real software that a lab runs for it, a stand-in, or an exercise for people. `python3 coverage.py <path to osa-data>` counts how much of each pattern that covers |
 
 `./lab readme` writes each lab's README, and the tables on this page, from these files. A check on GitHub fails when one is out of step.

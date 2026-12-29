@@ -1,21 +1,21 @@
 {
   "title": "Privileged User Management",
   "people": [
-    {"who": "mei", "desk": "access", "may": "Ask for access to one system at a time, and open the session that was granted. Mei holds no password and no lasting key"},
+    {"who": "mei", "desk": "access", "may": "Request access to one system at a time, and open the session that was granted. Mei holds no password and no permanent key"},
     {"who": "ana", "desk": "access", "may": "Approve requests for `server-1`, and open a case for a supplier there"},
-    {"who": "ravi", "desk": "access", "may": "The same for `laptop-1`"},
-    {"who": "noor", "desk": "access", "may": "Approve requests for the directory, together with Omar, and open a locked account again"},
-    {"who": "omar", "desk": "access", "may": "Close every session of an account and lock it, and play a recording with the number of a case"},
+    {"who": "ravi", "desk": "access", "may": "Approve requests for `laptop-1`, and open a case for a supplier there"},
+    {"who": "noor", "desk": "access", "may": "Approve requests for the directory, together with Omar, and unlock an account"},
+    {"who": "omar", "desk": "access", "may": "Close every session of an account and lock it, and play a recording by its case number"},
     {"who": "tom", "desk": "access", "may": "Work on one system for one case, once an employee has opened it"},
-    {"who": "nia", "desk": "access", "may": "Take an emergency account from the safe, and reach the systems when the broker is down"},
-    {"who": "sol", "desk": "access", "may": "The same, from a second safe"}
+    {"who": "nia", "desk": "access", "may": "Take an emergency account from the first safe, and reach the systems while the broker is down"},
+    {"who": "sol", "desk": "access", "may": "Take an emergency account from the second safe, and reach the systems while the broker is down"}
   ],
   "entryPoints": [
     {"name": "The desk", "at": "https://access.osa.test:8443", "how": "./lab as mei access help", "about": "The command `access` asks for a system, approves a request, opens a session and closes it"},
     {"name": "The broker", "at": "broker.osa.test, port 22", "how": "./lab as mei access list", "about": "The one address that administers all three systems. It gives nobody a shell of its own"},
-    {"name": "Requests", "at": "{lab}/evidence/sp-037/access/requests.jsonl", "how": "tail -3 {lab}/evidence/sp-037/access/requests.jsonl", "about": "Who asked for which system, with which ticket, who approved it, and every refusal with its reason"},
-    {"name": "Recordings", "at": "{lab}/evidence/sp-037/recordings/recordings/", "how": "./lab as omar access recordings", "about": "Each session in asciinema's format, with a file of checksums beside it"},
-    {"name": "Calls to the duty analyst", "at": "{lab}/evidence/sp-037/recordings/alerts.jsonl", "how": "cat {lab}/evidence/sp-037/*/alerts.jsonl | tail -3", "about": "Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests"}
+    {"name": "Access requests", "at": "{lab}/evidence/sp-037/access/requests.jsonl", "how": "tail -3 {lab}/evidence/sp-037/access/requests.jsonl", "about": "Who asked for which system, with which ticket, who approved it, and every refusal with its reason"},
+    {"name": "Session recordings", "at": "{lab}/evidence/sp-037/recordings/recordings/", "how": "./lab as omar access recordings", "about": "Each session in asciinema's format, with a file of checksums beside it"},
+    {"name": "Alerts to the duty analyst", "at": "{lab}/evidence/sp-037/recordings/alerts.jsonl", "how": "cat {lab}/evidence/sp-037/*/alerts.jsonl | tail -3", "about": "Emergency access, a way around the broker, a certificate used in the wrong place, and too many requests"}
   ],
   "try": [
     {"title": "Ask without an open ticket", "run": "./lab as mei access ask server-1 4700", "sees": "isn't open", "expect": "A refusal. Ticket 4700 was closed last month"},

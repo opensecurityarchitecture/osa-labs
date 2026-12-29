@@ -7,51 +7,51 @@ It builds [SP-031 Security Monitoring and Response](https://www.opensecurityarch
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 12 GB of memory and 12 GB of free disk. The first download is about 2.2 GB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 12 GB of memory and 12 GB of free disk. The first run downloads about 2.2 GB.
 
 ```
 ./lab install SP-031
 ./lab up SP-031
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-031` starts SP-057 and SP-058 first, and `./lab test` runs the checks of all. `./lab test SP-031` runs this lab's alone.
+`./lab up SP-031` starts SP-057 and SP-058 first. `./lab test` runs the checks of all these labs, and `./lab test SP-031` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
 | [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Omar | Security Operations | `./lab as omar` | Read the alerts, decide on each, search the archive, and give an order to the isolation controls |
-| Yara | Detection Engineer | `./lab as yara` | Propose a detection rule, and take an alert that Omar doesn't answer |
-| Grace | Security Manager | `./lab as grace` | Read what a machine may do alone. The list carries Grace's signature |
-| Mei | Platform Engineer | `./lab as mei` | Sign in to both machines as their administrator, register a planned change, and answer when the platform itself fails |
-| Ana | Developer | `./lab as ana` | Use the laptop. Whatever Ana does with administrator rights is on record |
+| Omar | Security Operations | `./lab as omar` | Triage the alerts, search the archive, and order an isolation |
+| Yara | Detection Engineer | `./lab as yara` | Propose a detection rule, and take over an alert that Omar doesn't answer |
+| Grace | Security Manager | `./lab as grace` | Read the list of actions that a machine may take alone. It carries Grace's signature |
+| Mei | Platform Engineer | `./lab as mei` | Administer both machines, register a planned change, and respond when the platform itself fails |
+| Ana | Developer | `./lab as ana` | Use the laptop. Every command that Ana runs with administrator rights is on record |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The desk | `soc`, on the desks of the monitoring team | The command `soc` signs in to the alert queue, the isolation controls, the cases and the archive, with a certificate that the company's sign-in knows nothing about |
 | The detection engine | `https://localhost:8443` | Wazuh's own dashboard. Its rules come from the repository |
-| Every record | `~/.osa-labs/evidence/sp-031/events.jsonl` | What the machines sent, each with its own time and the time it arrived |
-| Orders and pages | `~/.osa-labs/evidence/sp-031/` | What the isolation controls were asked and what they answered, and who was called |
+| Raw records | `~/.osa-labs/evidence/sp-031/events.jsonl` | What the machines sent, each with its own time and the time it arrived |
+| Isolation orders and call-outs | `~/.osa-labs/evidence/sp-031/` | What the isolation controls were asked and what they answered, and who was called |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as omar soc sources` | Three sources, each with an owner and a time of a few seconds ago |
 | `./lab as mei ssh billing.osa.test doas usermod -aG wheel nobody; for i in $(seq 45); do ./lab as omar soc alerts \| grep 'Administrator rights' && break; sleep 3; done; ./lab as mei ssh billing.osa.test doas gpasswd -d nobody wheel` | One alert, about a minute later. `soc alert` with its number shows who did it, whose machine it is, and what that person may do |
@@ -62,11 +62,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as grace soc allowed` | A short list. Change a word in it, and nothing is automatic any more |
 | `./lab as omar soc hunt 'Accepted publickey' --not ' from [0-9]+.[0-9]+.50.'` | Who signed in from anywhere but the administrators' zone. Ana does, on her own laptop |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | `laptop-2.osa.test` | `collector.osa.test` | 24224 | The laptop sends its log |
 | `billing.osa.test` | `collector.osa.test` | 24224 | The billing server sends its log |
@@ -87,9 +87,9 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 ## Attacks and detections
 
-[The virtual SOC](../../soc/) comes with this lab. `./lab detect` runs each attack and times how long its rule takes to find it.
+[The virtual SOC](../../soc/) comes with this lab. `./lab detect` runs each attack and measures the time to detection.
 
-| The rule finds | It watches | In `detections/` |
+| Detection rule | Log source | Folder in `detections/` |
 | --- | --- | --- |
 | Administrator rights given | The system logs of the machines | `administrator-rights` |
 | Log archive tampered with | The system logs of the machines | `archive-tampering` |
@@ -100,11 +100,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Log source silent | The system logs of the machines | `source-silent` |
 | Test event | The system logs of the machines | `test-event` |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 55 of 55 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Choose what to record and detect | in part | The cost of each source |
 | Limit the automatic actions | in full |  |
@@ -123,7 +123,7 @@ The last run was on 2026-12-29: 55 of 55 checks passed.
 | Search for missed attacks | in part | Twelve months of logs |
 | Report a platform failure | in part | A telephone. A file stands in for it |
 
-## Good to know
+## Notes
 
 - The lab's hour is 40 seconds and its night is a minute, so that you can wait for them: a source is silent after 40 seconds, and the second person is called after 60.
 - The rules pipeline changes one rule at a time, so the others go on watching. On 28 December 2026 we sent an event every two seconds while a new rule went live, and the engine found all 68. Loading every rule afresh stops the engine for about a minute, and the pipeline does that only on its first load or after a failure.

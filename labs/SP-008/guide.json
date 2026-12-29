@@ -1,20 +1,20 @@
 {
   "title": "Public Web Server",
   "people": [
-    {"who": "lea", "desk": "shop", "may": "Use the shop from outside: join, sign in, buy, comment and send a picture"},
-    {"who": "kit", "desk": "shop", "may": "Test the shop from outside, as another customer and with the tools of the Kali workstation"},
-    {"who": "ana", "desk": "shop", "may": "Propose a change to the shop, and ask for a release to go live"},
+    {"who": "lea", "desk": "shop", "may": "Use the shop from outside: register, sign in, buy, comment and upload a picture"},
+    {"who": "kit", "desk": "shop", "may": "Attack the shop from outside, as another customer and with the tools of the Kali workstation"},
+    {"who": "ana", "desk": "shop", "may": "Propose a change to the shop, and request a release"},
     {"who": "ravi", "desk": "shop", "may": "Review Ana's changes, and approve a release"},
-    {"who": "noor", "desk": "shop", "may": "Own the threat model, and read what a build found"},
-    {"who": "mei", "desk": "shop", "may": "Run the shop: turn a path away at the edge, replace every key, and put a release live. Mei can't read a key"},
-    {"who": "omar", "desk": "shop", "may": "Read what the shop reports, and ask which programs have a component"}
+    {"who": "noor", "desk": "shop", "may": "Maintain the threat model, and read the findings of each build"},
+    {"who": "mei", "desk": "shop", "may": "Operate the shop: block a path at the edge, rotate every key, and put a release live. Mei can't read a key"},
+    {"who": "omar", "desk": "shop", "may": "Read the shop's security events, and list the programs that contain a component"}
   ],
   "entryPoints": [
     {"name": "The shop", "at": "https://store.osa.test:8443", "how": "./lab as lea visit", "about": "`visit` is a customer's browser for a terminal. It keeps the cookie and the authenticator app. From the Kali workstation, `curl` reaches the same address"},
     {"name": "The desk", "at": "site, on the desks of the people who run the shop", "how": "./lab as mei site status", "about": "The command `site` runs the shop. On the same desks, `release` takes a change to a signed release"},
     {"name": "The code", "at": "https://code.osa.test:8443/shop/shopfront", "how": "./lab as noor site threats", "about": "One Python file, its tests, its checks and its threat model"},
-    {"name": "The events", "at": "{lab}/evidence/sp-008/events/events.jsonl", "how": "tail -n 3 {lab}/evidence/sp-008/events/events.jsonl", "about": "Each sign-in, refusal and error that the shop reported"},
-    {"name": "The edge's log", "at": "{lab}/evidence/sp-008/edge/edge.jsonl", "how": "tail -n 3 {lab}/evidence/sp-008/edge/edge.jsonl", "about": "Each request, with its answer and the rule that turned it away"}
+    {"name": "Security events", "at": "{lab}/evidence/sp-008/events/events.jsonl", "how": "tail -n 3 {lab}/evidence/sp-008/events/events.jsonl", "about": "Each sign-in, refusal and error that the shop reported"},
+    {"name": "Edge access log", "at": "{lab}/evidence/sp-008/edge/edge.jsonl", "how": "tail -n 3 {lab}/evidence/sp-008/edge/edge.jsonl", "about": "Each request, with its answer and the rule that turned it away"}
   ],
   "try": [
     {"title": "Become a customer", "run": "./lab as lea visit join lea$RANDOM", "sees": "Your orders", "expect": "The shop gives you a secret for an authenticator app, and `visit` signs in with the password and the app's code"},

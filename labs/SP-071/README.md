@@ -7,52 +7,52 @@ It builds [SP-071 Critical Role Separation](https://www.opensecurityarchitecture
 
 ## Start
 
-You need a VM that you can throw away, with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first download is about 450 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 450 MB.
 
 ```
 ./lab install SP-071
 ./lab up SP-071
-./lab guide                # who is in the lab, the ways in with their addresses, and what to try
+./lab guide                # personas, entry points and exercises, with this VM's addresses
 ./lab test
 ./lab down
 ```
 
 ## Requires
 
-`./lab up SP-071` starts SP-057 first, and `./lab test` runs the checks of both. `./lab test SP-071` runs this lab's alone.
+`./lab up SP-071` starts SP-057 first. `./lab test` runs the checks of both labs, and `./lab test SP-071` runs this lab's checks only.
 
-| Lab | Interface | What it does there |
+| Lab | Interface | Purpose |
 | --- | --- | --- |
 | [SP-057 Workload Identity and Secrets](../SP-057/) | `keys.osa.test:8200`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
 
-## People
+## Personas
 
-The people are made up. Sign in as one of them to see the lab with their rights.
+The personas are shared across all labs. In this lab they have the following rights when you sign in:
 
-| Person | Role | Sign in | What they can do |
+| Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei, critical account | Critical Administrator | `./lab as mei-critical` | Ask for a change to the key service's rules, sign-ins and accounts, and lock an account. The account works on the critical workstation only |
-| Ines, critical account | Critical System Owner | `./lab as ines-critical` | See what a request changes, and approve it. Ines can't write a request or add to one |
+| Mei, critical account | Critical Administrator | `./lab as mei-critical` | Request a change to the key service's rules, sign-ins and accounts, and lock an account. The account works on the critical workstation only |
+| Ines, critical account | Critical System Owner | `./lab as ines-critical` | Read what a request changes, and approve it. Ines can't write a request or add to one |
 | Mei | Platform Engineer | `./lab as mei` | Mei's everyday account: read every rule, and change none |
 | Omar | Security Operations | `./lab as omar` | Stop all critical actions at the key service itself, and go on cutting off compromised services |
-| Nia | Key Custodian | `./lab as nia` | With Sol, put the gate in place and lift a freeze |
-| Sol | Key Custodian | `./lab as sol` | With Nia, the same |
+| Nia | Key Custodian | `./lab as nia` | Put the gate in place and lift a freeze, together with Sol |
+| Sol | Key Custodian | `./lab as sol` | Put the gate in place and lift a freeze, together with Nia |
 
-## Ways in
+## Entry points
 
-`./lab guide` prints each address and the command that opens it. All of them answer on the VM only.
+`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.
 
-| Way in | Address | What it is |
+| Entry point | Address | Description |
 | --- | --- | --- |
 | The critical workstation | `https://critical.osa.test:8443` | The command `critical` asks for a change, shows it, approves it and undoes it |
-| The records | `~/.osa-labs/evidence/sp-071/oversight/records.jsonl` | What the workflow was about to do, for whom, who approved it, and how it ended |
-| Calls to the duty analyst | `~/.osa-labs/evidence/sp-071/oversight/alerts.jsonl` | Refused attempts, new paths to a critical right, and rights used outside the workflow |
+| Action records | `~/.osa-labs/evidence/sp-071/oversight/records.jsonl` | What the workflow was about to do, for whom, who approved it, and how it ended |
+| Alerts to the duty analyst | `~/.osa-labs/evidence/sp-071/oversight/alerts.jsonl` | Refused attempts, new paths to a critical right, and rights used outside the workflow |
 | Paths to a critical right | `~/.osa-labs/evidence/sp-071/oversight/paths.json` | Who holds such a right, by which path, and whether the register lists it. Written every five seconds |
-| The door's log | `~/.osa-labs/evidence/sp-071/door/door.jsonl` | Each call to the workflow, with the certificate that made it |
+| Workflow access log | `~/.osa-labs/evidence/sp-071/door/door.jsonl` | Each call to the workflow, with the certificate that made it |
 
-## Try these first
+## Exercises
 
-| Run | Expect |
+| Command | Expected result |
 | --- | --- |
 | `./lab as mei bao policy delete records` | A refusal, although Mei runs the key service |
 | `./lab as mei-critical critical request "Accounts for the night shift" accounts/night-01.json='{"groups": [], "locked": false}'` | A number, and the request waits |
@@ -63,11 +63,11 @@ The people are made up. Sign in as one of them to see the lab with their rights.
 | `./lab as mei-critical critical undo last; sleep 5` | The account is gone again. An exact undo needs no second person, so a mistake is quickly put right |
 | `tail -20 ${LAB_HOME:-~/.osa-labs}/evidence/sp-071/oversight/alerts.jsonl` | Mei's attempt by hand, with the name, the time and the rule |
 
-## The network
+## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). These connections are open, and the firewall closes every other one. `./lab network` counts how often each was used.
+The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
-| From | To | Port | Why |
+| Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | Administration | `critical.osa.test` | 8443 | The critical administrator asks for a change, and the system's owner approves it |
 | `critical-workflow.osa.test` | `oversight.osa.test` | 8443 | The workflow writes down what it is about to do before it does it |
@@ -75,11 +75,11 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `oversight.osa.test` | `critical.osa.test` | 8443 | The oversight zone reads the register of critical roles |
 | Users | Nothing |  | Everyday computers. They reach neither the key service nor the workflow |
 
-## What is tested
+## Test coverage
 
 The last run was on 2026-12-29: 36 of 36 checks passed.
 
-| Step of the pattern | Tested | Still to test |
+| Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | List the critical roles | in full |  |
 | Map attack paths to the roles | in full |  |
@@ -98,7 +98,7 @@ The last run was on 2026-12-29: 36 of 36 checks passed.
 | Test from an ordinary account | in part | A person who tries it with nobody on duty told |
 | Rebuild the plane | in part | Clean computers, and a signed copy that nobody can change |
 
-## Good to know
+## Notes
 
 - To freeze every critical action, Omar takes away the workflow's own sign-in: `AREA= ./lab as omar bao delete auth/workflow/certs/critical-actions`, then `AREA= ./lab as omar bao lease revoke -prefix auth/workflow/login`. It works while the workflow and Gitea are down. `./lab up SP-071` lifts the freeze, with both custodians.
 - Some changes run without a second person, because waiting would do harm: five account locks an hour, and an exact return to the state before the last change. The next lock waits for an approval.
