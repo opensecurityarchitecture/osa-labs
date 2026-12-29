@@ -2,6 +2,12 @@
 
 Reference builds and tests for the patterns of [Open Security Architecture](https://www.opensecurityarchitecture.org). Each lab builds one pattern from code on a single Linux VM and runs the test that the pattern gives for each of its steps. All labs share one network, one set of personas and one set of services, so you can combine them into a larger environment.
 
+| Use | What you do | Start with |
+| --- | --- | --- |
+| Validate a pattern | Run the test for each step, change a setting and see which checks fail | `./lab test` |
+| Test detection and response | Run attacks, measure the time to detection, tune the rules and practise the response | `./lab detect`, with [the virtual SOC](soc/) |
+| Run a CTF or an adversary simulation | Set a red team or a scripted attacker against your defenders. AI agents on either side are planned | `./lab play` and `./lab invite`, in [Scenarios](#scenarios) |
+
 ## Labs
 
 <!-- labs -->
