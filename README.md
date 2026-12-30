@@ -524,6 +524,10 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 
 [Pattern Labs](https://www.opensecurityarchitecture.org/foundations/pattern-labs/) explains how to read the results and how we make a lab.
 
+## Contributing
+
+New detections, checks, events and playbooks are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says what to send with each, and the terms you agree to when you sign off a commit. You keep your copyright.
+
 ## Licence
 
 | What | Licence |
