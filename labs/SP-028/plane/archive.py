@@ -63,7 +63,7 @@ def copy_runs(repo):
             for key in [k for k in list(told) if k.startswith(DRIFT)]:   # the difference is gone, so when it comes back it's a new case
                 del told[key]
         elif compared and run["conclusion"] == "failure":
-            for line in re.findall(r"(\S[^\n]* in production, [^\n]* in the code)", log.decode(errors="replace")):
+            for line in re.findall(r"(\S[^\n]* in production, [^\n]* in the code[^\n]*)", log.decode(errors="replace")):
                 alert(DRIFT, difference=re.sub(r"^\S+Z ", "", line))
         elif run["conclusion"] == "failure" and run.get("head_branch") == "main" and run["event"] == "push":
             alert("a run on the main branch failed", repository=repo, run=ident, workflow=run["path"].split("@")[0])

@@ -9,7 +9,7 @@ The command at each desk for the infrastructure and its pipeline. It signs in wi
     pipeline merge last                     let a change in that has its approval
     pipeline runs                           the last runs of every workflow
     pipeline production                     what production runs, and its settings
-    pipeline set backups=none               change a setting by hand, at production's console
+    pipeline set backups=none ["why"]       change a setting by hand, at production's console
     pipeline alerts                         the archive's alerts, each with its analyst
     pipeline alerts --wait "WORDS" [SECONDS] [SINCE]    wait for a new alert with those words, and fail without one
     pipeline alerts --since 2026-12-30T09:00:00Z   the alerts from that time on
@@ -126,11 +126,11 @@ def production():
 
 
 def by_hand(*pairs):
-    want = {}
-    for pair in pairs:
+    want, why = {}, " ".join(p for p in pairs if "=" not in p)
+    for pair in (p for p in pairs if "=" in p):
         name, value = pair.split("=", 1)
         want[name] = json.loads(value) if re.match(r'[\[{"]', value) else value
-    print("production has it now:", json.dumps(me.ask(PRODUCTION + "settings", "POST", {"settings": want})["settings"]))
+    print("production has it now:", json.dumps(me.ask(PRODUCTION + "settings", "POST", {"settings": want, **({"why": why} if why else {})})["settings"]))
 
 
 def wait_for(read, words, seconds="120", since=""):

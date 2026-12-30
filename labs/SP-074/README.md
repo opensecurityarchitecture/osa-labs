@@ -23,12 +23,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Lea | Customer | `./lab as lea` | Book a stay, pay for it, and watch the page during a move |
-| Mei | Platform Engineer | `./lab as mei` | Run both sites: release a version, run the daily check, save and repair the old site's data, and restore a table. This everyday account can't order a move |
-| Ines | Service Owner | `./lab as ines` | Answer for the service: read its state, and decide whether saved bookings count |
-| Mei, critical account | Critical Administrator | `./lab as mei-critical` | Order a move or approve one, with a move key |
-| Ines, critical account | Critical System Owner | `./lab as ines-critical` | Order a move or approve one, as the second person |
-| Omar | Security Operations | `./lab as omar` | Read the alerts, the state and the record of every move |
+| Lea Byers | Customer | `./lab as lea` | Book a stay, pay for it, and watch the page during a move |
+| Mei Decker | Platform Engineer | `./lab as mei` | Run both sites: release a version, run the daily check, save and repair the old site's data, and restore a table. This everyday account can't order a move |
+| Ines Steward | Service Owner | `./lab as ines` | Answer for the service: read its state, and decide whether saved bookings count |
+| Mei Decker, critical account | Critical Administrator | `./lab as mei-critical` | Order a move or approve one, with a move key |
+| Ines Steward, critical account | Critical System Owner | `./lab as ines-critical` | Order a move or approve one, as the second person |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the alerts, the state and the record of every move |
 
 ## Entry points
 
@@ -121,6 +121,10 @@ It plays these threats of the pattern: Split brain: both sites accept writes. Co
 
 `./lab play site-cut-off --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
 
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 4 of 4 proofs held (alert 13 s, contained 33 s, normal work 89 s) | 0 of 4 proofs held |
+
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/site-cut-off/event.json) and [`defence.json`](scenarios/site-cut-off/defence.json).
 
 | Step of the event | Persona | Purpose | Pattern step | Measured |
@@ -142,6 +146,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Order the return | `mei-critical` | A planned move, with the traffic in stages | Order the move with two people |  |
 | Approve the return | `ines-critical` | Two people again | Order the move with two people |  |
 | Follow the return | `mei` | 5% of the traffic, 25%, and then all of it | Return in stages | Time to normal work |
+| See the changes reach the vault again | `mei` | A takeover can end the log that the vault follows. Then no new copy arrives, and the service works as if nothing were wrong | Keep earlier copies in a vault | Proof |
 | Count the front desk's bookings | The lab itself | Each number that North's front desk was given is there once, and no more | Stop writes at the old site, Return in stages | Proof |
 | Find the booking made at South | `lea` | It came back with the service | Return in stages | Proof |
 | Book once more | `lea` | The service takes bookings at North | Return in stages | Proof |

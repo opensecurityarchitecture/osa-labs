@@ -46,10 +46,10 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Request packages from outside, propose a change, and ask the till to run a release |
-| Ravi | Developer | `./lab as ravi` | Request packages from outside, propose a change, review Ana's changes, and approve the releases |
-| Noor | Security Architect | `./lab as noor` | Change the rules for software from outside, with Omar's review |
-| Omar | Security Operations | `./lab as omar` | Check advisories against every release, and block a component |
+| Ana Cody | Developer | `./lab as ana` | Request packages from outside, propose a change, and ask the till to run a release |
+| Ravi Fyles | Developer | `./lab as ravi` | Request packages from outside, propose a change, review Ana's changes, and approve the releases |
+| Noor Finch | Security Architect | `./lab as noor` | Change the rules for software from outside, with Omar's review |
+| Omar Vigil | Security Operations | `./lab as omar` | Check advisories against every release, and block a component |
 
 ## Entry points
 
@@ -103,6 +103,10 @@ It plays a threat of the pattern: A new flaw can't be located. The event is a fa
 `./lab play component-flaw` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play component-flaw event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play component-flaw --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 1 s, contained 3 s, normal work 18 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/component-flaw/event.json) and [`defence.json`](scenarios/component-flaw/defence.json).
 

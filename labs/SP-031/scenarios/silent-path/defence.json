@@ -1,0 +1,368 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--e25540ac-9f7f-5cdd-9dd7-1d997a61fac4",
+  "name": "Silent path: the response",
+  "description": "The alert is the same as for an agent that stopped. Omar asks the server team first, and the agent runs. The network team gives the server its way back, and the missing records arrive.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-031",
+    "silent-path",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-031",
+      "description": "Security Monitoring and Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+    },
+    {
+      "name": "OSA SP-031",
+      "external_id": "T-SMR-014",
+      "description": "A log source goes silent and nobody notices",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--e25540ac-9f7f-5cdd-9dd7-1d997a61fac4",
+  "workflow": {
+    "start--e25540ac-9f7f-5cdd-9dd7-1d997a61fac4": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--b696bb17-6fa0-58fb-b632-23bf348af5ee"
+    },
+    "action--b696bb17-6fa0-58fb-b632-23bf348af5ee": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "The server is quiet for 40 seconds, which stand for an hour here",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "silent",
+          "description": "Report silent log sources",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 160000,
+      "on_success": "action--c6c18e1d-407d-5376-b733-29aed450955c",
+      "on_failure": "end--c8270719-298d-58b8-ab59-ba107c454e24",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc alerts --wait 'no record from billing' 150 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f788faa6-85a6-57ee-bb40-36663d223d75"
+      ]
+    },
+    "action--c6c18e1d-407d-5376-b733-29aed450955c": {
+      "type": "action",
+      "name": "See whose server it is",
+      "description": "The alert names the owner, whom Omar calls",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "silent",
+          "description": "Report silent log sources",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        },
+        {
+          "name": "OSA SP-031",
+          "external_id": "enrich",
+          "description": "Add facts to each alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--f27e11ea-c2da-5709-a9d3-a86f0fb9dac0",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc alert \"$(soc alerts | awk '/billing +Log source silent/ { n = $1 } END { print n }')\" | grep -F 'owner is ravi'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f788faa6-85a6-57ee-bb40-36663d223d75"
+      ]
+    },
+    "action--f27e11ea-c2da-5709-a9d3-a86f0fb9dac0": {
+      "type": "action",
+      "name": "Look who is on the server",
+      "description": "The isolation controls sit on the firewall, so they still reach it. Nobody is signed in",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "isolate",
+          "description": "Save the state, then isolate",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--e057ad2e-fe8e-5e59-8127-7b8627b1d7ac",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "f=$(soc state billing | sed -n 's/.*\"saved\": \"\\(.*\\)\".*/\\1/p') && grep -F '\"signed in\": []' \"/evidence/state/$f\""
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f788faa6-85a6-57ee-bb40-36663d223d75"
+      ]
+    },
+    "action--e057ad2e-fe8e-5e59-8127-7b8627b1d7ac": {
+      "type": "action",
+      "name": "Ask whether the agent runs",
+      "description": "The server team looks at the machine itself. The agent runs, and can't reach the archive",
+      "timeout": 30000,
+      "on_success": "action--de1ef448-65e2-5887-8830-615639799802",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh agent"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--891c4ff1-8f7b-56da-964e-d90468061d12"
+      ]
+    },
+    "action--de1ef448-65e2-5887-8830-615639799802": {
+      "type": "action",
+      "name": "Give the server its way back",
+      "description": "The network team's work, which the lab does for them",
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--25b31bc9-abad-54fd-8f3e-7484a851f020",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cut billing.osa.test --mend"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--891c4ff1-8f7b-56da-964e-d90468061d12"
+      ]
+    },
+    "action--25b31bc9-abad-54fd-8f3e-7484a851f020": {
+      "type": "action",
+      "name": "Wait until the server is heard again",
+      "description": "Its open connection needs about as long to come back as it was away",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "silent",
+          "description": "Report silent log sources",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 280000,
+      "on_success": "action--046e0783-a809-5dba-8e47-0638e8d9e7d1",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until soc sources | grep -A5 -F '\"billing\"' | grep -F '\"quiet\": false'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f788faa6-85a6-57ee-bb40-36663d223d75"
+      ]
+    },
+    "action--046e0783-a809-5dba-8e47-0638e8d9e7d1": {
+      "type": "action",
+      "name": "Write down the decision",
+      "description": "With the true reason, for whoever reads the alert later",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "decide",
+          "description": "Decide on each alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--277b0083-adbd-5885-a46a-e1d5588638d1",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc decide \"$(soc alerts | awk '/billing +Log source silent/ { n = $1 } END { print n }')\" 'The server had lost its way to the archive. The agent ran all the time'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f788faa6-85a6-57ee-bb40-36663d223d75"
+      ]
+    },
+    "action--277b0083-adbd-5885-a46a-e1d5588638d1": {
+      "type": "action",
+      "name": "Count the ten payments",
+      "description": "Each one has arrived, with the time at which it happened",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "send",
+          "description": "Send logs off the system",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--f541d665-f42b-512f-bf93-35a684e3e725",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh count"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--891c4ff1-8f7b-56da-964e-d90468061d12"
+      ]
+    },
+    "action--f541d665-f42b-512f-bf93-35a684e3e725": {
+      "type": "action",
+      "name": "Find the decision beside the alert",
+      "description": "The next analyst sees what was wrong",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "decide",
+          "description": "Decide on each alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--a2887841-64aa-5cfc-8aa6-fdd1a714565a",
+      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc alert \"$(soc alerts | awk '/billing +Log source silent/ { n = $1 } END { print n }')\" | awk -F'\"' '$2 == \"at\" && $4 >= \"__round_begins__:value\" { now = 1 } /lost its way/ { said = 1 } END { exit !(now && said) }'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f788faa6-85a6-57ee-bb40-36663d223d75"
+      ]
+    },
+    "end--a2887841-64aa-5cfc-8aa6-fdd1a714565a": {
+      "type": "end",
+      "name": "No record is missing",
+      "description": "Find out who changed the network, and why nobody told security operations"
+    },
+    "end--c8270719-298d-58b8-ab59-ba107c454e24": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the list of sources, and at the time after which one counts as silent"
+    },
+    "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--f788faa6-85a6-57ee-bb40-36663d223d75": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f788faa6-85a6-57ee-bb40-36663d223d75"
+    },
+    "ssh--891c4ff1-8f7b-56da-964e-d90468061d12": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--f788faa6-85a6-57ee-bb40-36663d223d75": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

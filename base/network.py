@@ -27,10 +27,12 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
-    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120, north=130, south=140, third=150, backup=160, clean=170, assist=180).items()}}
+    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120, north=130, south=140, third=150, backup=160, clean=170, assist=180, response=190, agents=200).items()}}
 NUMBER = {zone: "203" if zone == "outside" else net.rsplit(".", 1)[1] for zone, net in ZONES.items()}   # in IPv6, the zone 10.77.20 is fd77:0:0:20
-NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
-    line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
+LISTED = [line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#")]
+NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in LISTED}
+if twice := sorted({name for _, _, name in LISTED if sum(name == other for _, _, other in LISTED) > 1}):
+    sys.exit(f"base/names.txt gives two addresses to {', '.join(twice)}")
 IMAGE = next(line for line in (ROOT / "base/images.txt").read_text().splitlines() if line.startswith("python:"))
 FIREWALL, OUTER = "osa-firewall", "osa-outer"
 

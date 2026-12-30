@@ -33,11 +33,11 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Lea | Customer | `./lab as lea` | Use the company's public services from outside: send a question with a file, and write an email |
-| Ana | Developer | `./lab as ana` | Use an office computer: open an approved site through the web proxy |
-| Noor | Security Architect | `./lab as noor` | Propose a service for the DMZ, and read the register of published services |
-| Nils | Network Administrator | `./lab as nils` | Approve a published service, and reload the approved firewall rules |
-| Omar | Security Operations | `./lab as omar` | Read the alerts and the DMZ's logs, and isolate a server on both firewalls |
+| Lea Byers | Customer | `./lab as lea` | Use the company's public services from outside: send a question with a file, and write an email |
+| Ana Cody | Developer | `./lab as ana` | Use an office computer: open an approved site through the web proxy |
+| Noor Finch | Security Architect | `./lab as noor` | Propose a service for the DMZ, and read the register of published services |
+| Nils Wall | Network Administrator | `./lab as nils` | Approve a published service, and reload the approved firewall rules |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the alerts and the DMZ's logs, and isolate a server on both firewalls |
 
 ## Entry points
 
@@ -74,9 +74,46 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `outer-firewall.osa.test` | 8445 | Security operations cuts a server off on both firewalls |
 | `outer-firewall.osa.test` | `flow-records.osa.test` | 8443 | The outer firewall sends its records |
 
+## Scenario: resolver-stops
+
+The server with the DMZ's resolver goes down after a bad update. Office computers find no new outside name, and the resolver sends no records. The web proxy still remembers a few names, so nobody complains yet. Omar hears that a server of the DMZ fell silent, and looks whether it tried anything before. The way around the proxy stays closed. The resolver starts again, and Ana opens an approved site.
+
+It plays a threat of the pattern: Audit Log Tampering by Compromised DMZ Host. The event is a fault.
+
+`./lab play resolver-stops` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play resolver-stops event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play resolver-stops --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 22 s, contained 24 s, normal work 28 s) | 1 of 2 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/resolver-stops/event.json) and [`defence.json`](scenarios/resolver-stops/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The resolver goes down | The lab itself | The other servers of the DMZ run on |  | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | Each server of the DMZ reports every few seconds. Twenty seconds without a record raise the alert | Send logs out of the DMZ, Investigate unusual activity | Time to the alert |
+| Look whether the server tried something | `omar` | A server that somebody took over tries connections that no rule names. Here there are none, so this looks like a fault | Investigate unusual activity |  |
+| Try to go around the proxy | `ana` | It stays closed while the usual way is broken. Nobody opens a shortcut to help | Block other outbound traffic | Time to containment |
+| Start the resolver again | The lab itself | The platform team's work, which the lab does for them |  |  |
+| Wait until the server reports again | `omar` | The watch says so by itself | Send logs out of the DMZ |  |
+| Open an approved site | `ana` | The proxy finds the name again | Connect to the approved site | Time to normal work |
+| Try a site that isn't approved | `ana` | The list still holds | Allow approved destinations only | Proof |
+| Read the alerts of the whole round | `omar` | The resolver fell silent and reports again. A page that opens proves less, since the proxy remembers names for a while | Investigate unusual activity | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the watch: is it running, and does it know this server?
+- Call the owner of the DMZ. A step failed, so people decide what comes next
+- Office computers find outside names again. Ask why the update could stop the only resolver, and whether a second one is worth its cost
+
 ## Test coverage
 
-The last run was on 2026-12-29: 53 of 53 checks passed.
+The last run was on 2026-12-30: 53 of 53 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

@@ -7,6 +7,8 @@
   dmz open URL --direct                            Ana: the same without the proxy
   dmz published                                    Noor, Nils: every service that the outside can reach, with its owner and its end date
   dmz alerts                                       Omar: what a person should look at
+  dmz alerts --wait "WORDS" [SECONDS] [SINCE]      Omar: waits for a new alert with those words, and fails without one
+  dmz alerts --since 2026-12-30T09:00:00Z          Omar: the alerts from that time on
   dmz find TEXT                                    Omar: a search in the records of the DMZ's servers
   dmz isolate SERVER why | release SERVER          Omar: cuts a server off on both firewalls, open sessions included
 """
@@ -79,6 +81,22 @@ def lines(file, words="", last=30):
     return [json.loads(line) for line in (file.read_text().splitlines() if file.exists() else []) if words in line][-last:]
 
 
+def alerts(*words):
+    file = "/evidence/alerts/alerts.jsonl"
+    if words[:1] == ("--since",) and len(words) > 1:
+        return [a for a in lines(file, last=500) if a["time"] >= words[1]]
+    if words[:1] != ("--wait",) or len(words) < 2:
+        return lines(file)
+    seconds, since = words[2] if len(words) > 2 else "60", words[3] if len(words) > 3 else time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    until = time.time() + int(seconds)
+    while time.time() < until:
+        for found in lines(file, last=500):
+            if found["time"] >= since and words[1].lower() in json.dumps(found).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
+
+
 def cut(what, server, *why):
     begun = time.time()
     said = {wall[8:].split(".")[0]: program_call(f"{wall}/{what}", "POST", {"zone": server, "why": " ".join(why)}, pair=ME)["cut off"] for wall in WALLS}
@@ -86,7 +104,7 @@ def cut(what, server, *why):
 
 
 FLAGS = {"--virus": flag("--virus"), "--direct": flag("--direct"), "--file": flag("--file", True)}
-COMMANDS = {"ask": ask, "mail": mail, "open": open_, "published": published, "alerts": lambda *_: lines("/evidence/alerts/alerts.jsonl"), "find": lambda *w: lines("/evidence/records/records.jsonl", " ".join(w)),
+COMMANDS = {"ask": ask, "mail": mail, "open": open_, "published": published, "alerts": alerts, "find": lambda *w: lines("/evidence/records/records.jsonl", " ".join(w)),
             "isolate": lambda *w: cut("isolate", *w), "release": lambda *w: cut("release", *w)}
 try:
     print(json.dumps(COMMANDS[sys.argv[1]](*sys.argv[2:]), indent=1))

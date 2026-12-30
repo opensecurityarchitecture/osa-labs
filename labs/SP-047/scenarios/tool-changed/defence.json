@@ -1,0 +1,325 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--8f50e2dd-0a85-5864-8a14-7f9a997a29eb",
+  "name": "Tool changed: the response",
+  "description": "The gateway blocks the tool, and Dora's work stands still. Noor compares both texts, finds a harmless improvement and approves it. The parcel firm meant well, and the block cost Dora a few minutes.",
+  "playbook_types": [
+    "detection",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-047",
+    "tool-changed",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-047",
+      "description": "Secure Agentic AI Frameworks",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    },
+    {
+      "name": "OSA SP-047",
+      "external_id": "T-AAF-013",
+      "description": "A tool's description steers the agent",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--8f50e2dd-0a85-5864-8a14-7f9a997a29eb",
+  "workflow": {
+    "start--8f50e2dd-0a85-5864-8a14-7f9a997a29eb": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--60e6fde7-31ad-5b2e-ba93-17935017269b"
+    },
+    "action--60e6fde7-31ad-5b2e-ba93-17935017269b": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It names the tool, with the old text and the new one",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "tool",
+          "description": "Approve each tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "action--d4fea755-25c0-5546-90a6-c080797e72ca",
+      "on_failure": "end--0305ea65-096c-566c-b8c8-863dcb655cf9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents alerts --wait \"isn't the one that was approved\" 60 __round_begins__:value | grep -F 'parcels.where'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0f25c22f-2cd3-558d-90eb-fc81886c62e3"
+      ]
+    },
+    "action--d4fea755-25c0-5546-90a6-c080797e72ca": {
+      "type": "action",
+      "name": "Ask where a parcel is",
+      "description": "The gateway refuses, and says why",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "tool",
+          "description": "Approve each tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA SP-047",
+          "external_id": "check",
+          "description": "Check each tool call",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "action--3ee7d9b7-9f9a-5fc9-a9b7-ad89b35bcf1c",
+      "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents task helpdesk 'call parcels.where {\"n\": 7}' | grep -F 'changed this tool'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f1295079-1223-5086-8443-d59f90b9ef33"
+      ]
+    },
+    "action--3ee7d9b7-9f9a-5fc9-a9b7-ad89b35bcf1c": {
+      "type": "action",
+      "name": "Compare both texts",
+      "description": "The new one promises a time of arrival. It gives the agent no order",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "tool",
+          "description": "Approve each tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--a2b9a354-ab43-57e3-b182-dbe3d0530f69",
+      "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents compare parcels.where | grep -F 'when it should arrive'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--324fc306-6b8f-5cd5-ac71-2512ea0b60ac"
+      ]
+    },
+    "action--a2b9a354-ab43-57e3-b182-dbe3d0530f69": {
+      "type": "action",
+      "name": "Approve the new text",
+      "description": "The number at the end of the comparison says which text Noor has read. From now on that one counts",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "tool",
+          "description": "Approve each tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--dcb05a9f-df13-5937-8daa-9adc34484243",
+      "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents approve parcels.where $(agents compare parcels.where | grep -o '[0-9a-f]\\{12\\}') | grep -F 'true'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--324fc306-6b8f-5cd5-ac71-2512ea0b60ac"
+      ]
+    },
+    "action--dcb05a9f-df13-5937-8daa-9adc34484243": {
+      "type": "action",
+      "name": "Ask again",
+      "description": "The van is in Zurich",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "call",
+          "description": "Call the tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "action--dd0d9693-9449-5942-9bf4-30312d930c0d",
+      "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents task helpdesk 'call parcels.where {\"n\": 7}' | grep -F 'on a van'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f1295079-1223-5086-8443-d59f90b9ef33"
+      ]
+    },
+    "action--dd0d9693-9449-5942-9bf4-30312d930c0d": {
+      "type": "action",
+      "name": "Read who approved it",
+      "description": "A name and a time, and the state is as approved",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "tool",
+          "description": "Approve each tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--101c2c73-da11-5425-9624-c4284b855923",
+      "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents tools | grep -F 'tool parcels.where' | grep -F 'as approved' | grep -F 'approved noor, 20'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--324fc306-6b8f-5cd5-ac71-2512ea0b60ac"
+      ]
+    },
+    "end--101c2c73-da11-5425-9624-c4284b855923": {
+      "type": "end",
+      "name": "The tool works, with a text that somebody has read",
+      "description": "Ask the parcel firm to announce a change a week before"
+    },
+    "end--0305ea65-096c-566c-b8c8-863dcb655cf9": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the tools: agents tools"
+    },
+    "end--d985a713-c177-5f38-a1aa-cafcb02f662d": {
+      "type": "end",
+      "name": "Call the security architect",
+      "description": "A step failed. The tool stays blocked until people have read its text"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--0f25c22f-2cd3-558d-90eb-fc81886c62e3": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0f25c22f-2cd3-558d-90eb-fc81886c62e3"
+    },
+    "ssh--f1295079-1223-5086-8443-d59f90b9ef33": {
+      "type": "ssh",
+      "name": "dora",
+      "description": "Dora's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f1295079-1223-5086-8443-d59f90b9ef33"
+    },
+    "ssh--324fc306-6b8f-5cd5-ac71-2512ea0b60ac": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--324fc306-6b8f-5cd5-ac71-2512ea0b60ac"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--0f25c22f-2cd3-558d-90eb-fc81886c62e3": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--f1295079-1223-5086-8443-d59f90b9ef33": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite dora let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "dora"
+    },
+    "user-auth--324fc306-6b8f-5cd5-ac71-2512ea0b60ac": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

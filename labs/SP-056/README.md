@@ -31,13 +31,13 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Run a backup, read its catalogue, and build each service in the clean room. She holds no part of the vault's key |
-| Nia | Key Custodian | `./lab as nia` | Give one part of the vault's key, choose the time to go back to, and send the copies to the clean room |
-| Sol | Key Custodian | `./lab as sol` | Give another part of the vault's key. A third part lies in a safe |
-| Paul | Manager | `./lab as paul` | Say that the data of the leave and expenses systems is right, and release each service as its owner |
-| Grace | Security Manager | `./lab as grace` | Release each service as the incident's commander |
-| Omar | Security Operations | `./lab as omar` | Get the alerts on a phone that needs no company sign-in, and read the record of each restore |
-| Ana | Developer | `./lab as ana` | Open the leave system in the clean room to test it, and use it from the office once it's released |
+| Mei Decker | Platform Engineer | `./lab as mei` | Run a backup, read its catalogue, and build each service in the clean room. She holds no part of the vault's key |
+| Nia Locke | Key Custodian | `./lab as nia` | Give one part of the vault's key, choose the time to go back to, and send the copies to the clean room |
+| Sol Keyes | Key Custodian | `./lab as sol` | Give another part of the vault's key. A third part lies in a safe |
+| Paul Reeve | Manager | `./lab as paul` | Say that the data of the leave and expenses systems is right, and release each service as its owner |
+| Grace Sealey | Security Manager | `./lab as grace` | Release each service as the incident's commander |
+| Omar Vigil | Security Operations | `./lab as omar` | Get the alerts on a phone that needs no company sign-in, and read the record of each restore |
+| Ana Cody | Developer | `./lab as ana` | Open the leave system in the clean room to test it, and use it from the office once it's released |
 
 ## Entry points
 
@@ -89,6 +89,10 @@ It plays a threat of the pattern: Attacker destroys the backups, then encrypts p
 `./lab play copies-deleted` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play copies-deleted event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play copies-deleted --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 9 s, contained 17 s, normal work 54 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/copies-deleted/event.json) and [`defence.json`](scenarios/copies-deleted/defence.json).
 

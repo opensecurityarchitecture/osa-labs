@@ -41,17 +41,17 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Hana | Human Resources | `./lab as hana` | Register a new employee, change a job, and end a contract |
-| Paul | Manager | `./lab as paul` | Approve access to the roles in the applications, confirm the identity of somebody who lost their keys, and review access rights |
-| Noor | Security Architect | `./lab as noor` | Approve access to security roles, and read the register of every identity |
-| Dora | Service Desk | `./lab as dora` | Start the replacement of a lost sign-in method. The manager confirms it |
-| Ana | Developer | `./lab as ana` | Request leave, and request more access |
-| Ravi | Developer | `./lab as ravi` | Request leave, and request more access |
-| Zoe | New Starter | `./lab as zoe` | Request leave and more access, once Hana has registered Zoe |
-| Idris | Identity Administrator | `./lab as idris` | Change the sign-in service, from the administrators' zone and with both keys. The private halves of the signing keys stay hidden here too |
-| Omar | Security Operations | `./lab as omar` | Read the identity alerts, and take the case |
-| Vera | Accountant | `./lab as vera` | Sign in at the partner, a firm of accountants, and read the expense claims with that account |
-| Kit | Penetration Tester | `./lab as kit` | Run a phishing copy of the sign-in page, at a look-alike address |
+| Hana Hyer | Human Resources | `./lab as hana` | Register a new employee, change a job, and end a contract |
+| Paul Reeve | Manager | `./lab as paul` | Approve access to the roles in the applications, confirm the identity of somebody who lost their keys, and review access rights |
+| Noor Finch | Security Architect | `./lab as noor` | Approve access to security roles, and read the register of every identity |
+| Dora Bell | Service Desk | `./lab as dora` | Start the replacement of a lost sign-in method. The manager confirms it |
+| Ana Cody | Developer | `./lab as ana` | Request leave, and request more access |
+| Ravi Fyles | Developer | `./lab as ravi` | Request leave, and request more access |
+| Zoe Newcombe | New Starter | `./lab as zoe` | Request leave and more access, once Hana has registered Zoe |
+| Idris Badger | Identity Administrator | `./lab as idris` | Change the sign-in service, from the administrators' zone and with both keys. The private halves of the signing keys stay hidden here too |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the identity alerts, and take the case |
+| Vera Summers | Accountant | `./lab as vera` | Sign in at the partner, a firm of accountants, and read the expense claims with that account |
+| Kit Probert | Penetration Tester | `./lab as kit` | Run a phishing copy of the sign-in page, at a look-alike address |
 
 ## Entry points
 
@@ -122,6 +122,10 @@ It plays a threat of the pattern: A leaver's account still works. The event is a
 
 `./lab play leaver --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
 
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 3 of 3 proofs held (alert 12 s, contained 14 s, normal work 15 s) | 2 of 3 proofs held |
+
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/leaver/event.json) and [`defence.json`](scenarios/leaver/defence.json).
 
 | Step of the event | Persona | Purpose | Pattern step | Measured |
@@ -155,6 +159,10 @@ It plays these threats of the pattern: An attacker adds a sign-in service of the
 `./lab play partner-nobody-asked-for` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play partner-nobody-asked-for event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play partner-nobody-asked-for --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 5 s, contained 6 s, normal work 9 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/partner-nobody-asked-for/event.json) and [`defence.json`](scenarios/partner-nobody-asked-for/defence.json).
 

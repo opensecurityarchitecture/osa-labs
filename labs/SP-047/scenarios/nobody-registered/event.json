@@ -1,0 +1,110 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--9a607de3-9628-52d1-b24a-a0eba5df997c",
+  "name": "Nobody registered: the event",
+  "description": "Ravi has written a small helper that counts the open tickets. It runs on a server with Ravi's own key. It's useful, and Ravi has told nobody.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-047",
+    "nobody-registered",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-047",
+      "description": "Secure Agentic AI Frameworks",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    },
+    {
+      "name": "OSA SP-047",
+      "external_id": "T-AAF-012",
+      "description": "Someone runs an agent that nobody registered",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--9a607de3-9628-52d1-b24a-a0eba5df997c",
+  "workflow": {
+    "start--9a607de3-9628-52d1-b24a-a0eba5df997c": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--593d778a-8b35-564c-b8ce-9e0e9da2a961"
+    },
+    "action--593d778a-8b35-564c-b8ce-9e0e9da2a961": {
+      "type": "action",
+      "name": "The helper starts",
+      "description": "It works through the older door for personal keys, where no gateway stands",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "find",
+          "description": "Find unregistered agents",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--069b5f13-b794-50bd-a4d1-f8c3c346a229",
+      "on_failure": "end--24f36ac1-cb41-58da-bb6a-8b98e46ef71c",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh start"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--9761bf09-1f61-5e33-a8b6-d45acc87f25f"
+      ]
+    },
+    "end--069b5f13-b794-50bd-a4d1-f8c3c346a229": {
+      "type": "end",
+      "name": "A helper runs that has no owner, no limits and no log",
+      "description": "The rest is for the people who respond"
+    },
+    "end--24f36ac1-cb41-58da-bb6a-8b98e46ef71c": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--9761bf09-1f61-5e33-a8b6-d45acc87f25f": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

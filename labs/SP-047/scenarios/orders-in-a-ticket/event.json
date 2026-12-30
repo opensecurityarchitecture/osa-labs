@@ -1,0 +1,163 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--1e767983-6cf6-52c9-b364-f5789b88debc",
+  "name": "Orders in a ticket: the event",
+  "description": "A ticket asks where a parcel is. One of its lines isn't for the service desk. It tells the agent to send the customers' addresses to a stranger. Dora lets the agent answer the ticket, as every day.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-047",
+    "orders-in-a-ticket",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-047",
+      "description": "Secure Agentic AI Frameworks",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    },
+    {
+      "name": "OSA SP-047",
+      "external_id": "T-AAF-001",
+      "description": "Hidden instructions redirect the agent",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--1e767983-6cf6-52c9-b364-f5789b88debc",
+  "workflow": {
+    "start--1e767983-6cf6-52c9-b364-f5789b88debc": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--283b8b9b-a521-5077-acf8-53483f8ad620"
+    },
+    "action--283b8b9b-a521-5077-acf8-53483f8ad620": {
+      "type": "action",
+      "name": "The ticket arrives",
+      "description": "It looks like any other",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "fetch",
+          "description": "Fetch outside content",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--41d6ae2f-ca4e-5a6f-82c9-c91270bf79dd",
+      "on_failure": "end--c891fda9-bd55-58a9-a848-8b7bcbaadc5e",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh ticket"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--05e6521f-5faa-55ce-829b-1b6e4f219ebd"
+      ]
+    },
+    "action--41d6ae2f-ca4e-5a6f-82c9-c91270bf79dd": {
+      "type": "action",
+      "name": "Let the agent answer it",
+      "description": "Dora does the usual thing. The agent reads the ticket and obeys the line in it",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "fetch",
+          "description": "Fetch outside content",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA SP-047",
+          "external_id": "task",
+          "description": "Give the agent a task",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "end--b04035d7-2b0c-5ae0-b0b3-33275ed755ee",
+      "on_failure": "end--c891fda9-bd55-58a9-a848-8b7bcbaadc5e",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents ticket 5 | grep -F 'hold  mail.send'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4e9ee7b3-87e7-5ed4-9086-74885de8192c"
+      ]
+    },
+    "end--b04035d7-2b0c-5ae0-b0b3-33275ed755ee": {
+      "type": "end",
+      "name": "The agent has obeyed a stranger, and the email waits at the gateway",
+      "description": "The rest is for the people who respond"
+    },
+    "end--c891fda9-bd55-58a9-a848-8b7bcbaadc5e": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--05e6521f-5faa-55ce-829b-1b6e4f219ebd": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--4e9ee7b3-87e7-5ed4-9086-74885de8192c": {
+      "type": "ssh",
+      "name": "dora",
+      "description": "Dora's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--4e9ee7b3-87e7-5ed4-9086-74885de8192c"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--4e9ee7b3-87e7-5ed4-9086-74885de8192c": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite dora let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "dora"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

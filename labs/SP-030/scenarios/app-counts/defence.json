@@ -1,0 +1,369 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--575c0277-c4ab-53ce-b096-f8313c96086c",
+  "name": "The app counts: the response",
+  "description": "Omar hears that a client is refused again and again. The calls come from one person, so Omar stops that person's app and nobody else's. No order was opened. Lea updates the app and gets in again.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "containment"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-030",
+    "app-counts",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-030",
+      "description": "API Security",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+    },
+    {
+      "name": "OSA SP-030",
+      "external_id": "T-API-002",
+      "description": "A caller opens another customer's record (OWASP API1)",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--575c0277-c4ab-53ce-b096-f8313c96086c",
+  "workflow": {
+    "start--575c0277-c4ab-53ce-b096-f8313c96086c": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--26c3798f-849a-5bbc-b20a-1dcf9d25737e"
+    },
+    "action--26c3798f-849a-5bbc-b20a-1dcf9d25737e": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "Twenty refusals within five minutes. It names the client and the people",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "report",
+          "description": "Report unusual calls",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--e6512e91-12d9-5e4a-bce3-38e09648a4e1",
+      "on_failure": "end--a38bea54-3f2f-5e48-adfb-41830004033d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until awk -F'\"' -v s=__round_begins__:value '$4 >= s && /refused again and again/ && /shop-app/ { print; f = 1 } END { exit !f }' /evidence/alerts.jsonl; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--57e6ee1a-936f-514f-845a-dd9c28403feb"
+      ]
+    },
+    "action--e6512e91-12d9-5e4a-bce3-38e09648a4e1": {
+      "type": "action",
+      "name": "See who calls",
+      "description": "All of them come from one person. The app of the other customers is quiet",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "report",
+          "description": "Report unusual calls",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2ba7511d-7b1c-55ae-b6d5-28e03d4431d3",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "api calls 30 | grep -F '990000' | grep -F 'lea'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--57e6ee1a-936f-514f-845a-dd9c28403feb"
+      ]
+    },
+    "action--2ba7511d-7b1c-55ae-b6d5-28e03d4431d3": {
+      "type": "action",
+      "name": "Stop this person's app",
+      "description": "One person, and not the client: that would lock out every customer",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "revoke",
+          "description": "Revoke the stolen token",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--89c12bc6-54e2-597d-ae41-c1492c79c35d",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "api revoke person lea"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--57e6ee1a-936f-514f-845a-dd9c28403feb"
+      ]
+    },
+    "action--89c12bc6-54e2-597d-ae41-c1492c79c35d": {
+      "type": "action",
+      "name": "Look whether an order was opened",
+      "description": "The gateway's record has each number that was asked for, and the answer",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "authorise",
+          "description": "Check each operation and record",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--7862091e-9e77-5973-872e-a04c6325da73",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh opened"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c8438443-ec71-56c4-b014-75649d3e36cd"
+      ]
+    },
+    "action--7862091e-9e77-5973-872e-a04c6325da73": {
+      "type": "action",
+      "name": "Let Lea in again",
+      "description": "The app has its update, and Lea has done nothing wrong",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "revoke",
+          "description": "Revoke the stolen token",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--3ead56aa-a815-553a-bc1c-ef62262a6431",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "api allow person lea"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--57e6ee1a-936f-514f-845a-dd9c28403feb"
+      ]
+    },
+    "action--3ead56aa-a815-553a-bc1c-ef62262a6431": {
+      "type": "action",
+      "name": "Read their own orders",
+      "description": "The app signs in anew",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "query",
+          "description": "Read only the fields needed",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 90000,
+      "on_success": "action--85e8ed8c-0bf8-53c7-8a72-2c82ca6dc8ec",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "api orders 1"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2c4f0c5b-2b4f-5d1a-bc73-2a66c0c96c54"
+      ]
+    },
+    "action--85e8ed8c-0bf8-53c7-8a72-2c82ca6dc8ec": {
+      "type": "action",
+      "name": "Ask for one of the numbers again",
+      "description": "It's refused as before, for everybody",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "authorise",
+          "description": "Check each operation and record",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--8d3fb65a-36f7-5a60-8658-6dd7c9486793",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "api call GET /v2/orders/99000010 2>&1 | grep -E '404|no such|not found|refused'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2c4f0c5b-2b4f-5d1a-bc73-2a66c0c96c54"
+      ]
+    },
+    "action--8d3fb65a-36f7-5a60-8658-6dd7c9486793": {
+      "type": "action",
+      "name": "Look who was stopped",
+      "description": "One person for a moment, and never the app of all customers",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "revoke",
+          "description": "Revoke the stolen token",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--9ac2172b-892b-5cb3-b5a9-fe94e3288262",
+      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "awk -F'\"' -v s=__round_begins__:value '$4 >= s && /took back/ { n++; if (/\"people\"/ && /\"lea\"/) p++ } END { exit !(n && n == p) }' /evidence/contract.jsonl"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--57e6ee1a-936f-514f-845a-dd9c28403feb"
+      ]
+    },
+    "end--9ac2172b-892b-5cb3-b5a9-fe94e3288262": {
+      "type": "end",
+      "name": "No order was opened, and one phone was away for a moment",
+      "description": "Ask the app's makers for the mistake, and test a new release against numbers that don't exist"
+    },
+    "end--a38bea54-3f2f-5e48-adfb-41830004033d": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the gateway's record: does it grow?"
+    },
+    "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b": {
+      "type": "end",
+      "name": "Call the owner of the API",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--57e6ee1a-936f-514f-845a-dd9c28403feb": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--57e6ee1a-936f-514f-845a-dd9c28403feb"
+    },
+    "ssh--c8438443-ec71-56c4-b014-75649d3e36cd": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--2c4f0c5b-2b4f-5d1a-bc73-2a66c0c96c54": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "Lea's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2c4f0c5b-2b4f-5d1a-bc73-2a66c0c96c54"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--57e6ee1a-936f-514f-845a-dd9c28403feb": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--2c4f0c5b-2b4f-5d1a-bc73-2a66c0c96c54": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

@@ -40,13 +40,13 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Lea | Customer | `./lab as lea` | Use the shop from outside: register, sign in, buy, comment and upload a picture |
-| Kit | Penetration Tester | `./lab as kit` | Attack the shop from outside, as another customer and with the tools of the Kali workstation |
-| Ana | Developer | `./lab as ana` | Propose a change to the shop, and request a release |
-| Ravi | Developer | `./lab as ravi` | Review Ana's changes, and approve a release |
-| Noor | Security Architect | `./lab as noor` | Maintain the threat model, and read the findings of each build |
-| Mei | Platform Engineer | `./lab as mei` | Operate the shop: block a path at the edge, rotate every key, and put a release live. Mei can't read a key |
-| Omar | Security Operations | `./lab as omar` | Read the shop's security events, and list the programs that contain a component |
+| Lea Byers | Customer | `./lab as lea` | Use the shop from outside: register, sign in, buy, comment and upload a picture |
+| Kit Probert | Penetration Tester | `./lab as kit` | Attack the shop from outside, as another customer and with the tools of the Kali workstation |
+| Ana Cody | Developer | `./lab as ana` | Propose a change to the shop, and request a release |
+| Ravi Fyles | Developer | `./lab as ravi` | Review Ana's changes, and approve a release |
+| Noor Finch | Security Architect | `./lab as noor` | Maintain the threat model, and read the findings of each build |
+| Mei Decker | Platform Engineer | `./lab as mei` | Operate the shop: block a path at the edge, rotate every key, and put a release live. Mei can't read a key |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the shop's security events, and list the programs that contain a component |
 
 ## Entry points
 
@@ -94,9 +94,45 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Administration | `deployer.osa.test` | 8443 | The administrator puts a release live again after a rebuild |
 | `backup.osa.test` | `store-db.osa.test` | 5432 | The backup reads the database |
 
+## Scenario: odd-file
+
+Lea wants to show a holiday picture and picks a text file with a picture's name. The shop refuses it. Omar hears that a customer sent a file that the shop refuses. The customer did nothing else, and the store kept nothing. So Omar closes no path and blocks nobody, and Lea sends the right picture.
+
+It plays a threat of the pattern: An uploaded file runs as a program. The event is a mistake.
+
+`./lab play odd-file` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play odd-file event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play odd-file --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 3 of 3 proofs held (alert 2 s, contained 3 s, normal work 4 s) | 2 of 3 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/odd-file/event.json) and [`defence.json`](scenarios/odd-file/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Send the wrong file | `lea` | It's called holiday.png, and it holds a packing list | Store uploads separately | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | One refused file is enough. It names the customer | Send logs and alerts | Time to the alert |
+| Look for more by the same customer | `omar` | An attacker goes on: other people's orders, other file names. Here there is nothing else | Send logs and alerts |  |
+| Look whether the store kept it | The lab itself | Every file in the store is a picture | Store uploads separately | Time to containment |
+| Send the right picture | `lea` | The way stays open, because nobody blocked a customer for one mistake | Store uploads separately | Time to normal work |
+| Look for the right picture in the store | The lab itself | It has arrived, so nobody closed the way | Store uploads separately | Proof |
+| Buy something | `lea` | The rest of the shop works as before | Forward accepted requests | Proof |
+| Count the alerts | `omar` | One refused file, and no second try | Send logs and alerts | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the shop's events for the refusal
+- Call the owner of the shop. A step failed, so people decide what comes next
+- A customer made a mistake, and the shop held. Write the decision beside the alert. If many customers do this, say on the page which files the shop takes
+
 ## Test coverage
 
-The last run was on 2026-12-29: 80 of 80 checks passed.
+The last run was on 2026-12-30: 80 of 80 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

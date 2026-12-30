@@ -1,0 +1,126 @@
+# SP-038 Vulnerability Management: seven systems with an agent, one without, an old one that nobody can mend, and the programs that find a flaw, stop it and send out the fix.
+name: osa-sp-038
+x-program: &program
+  image: osa-patch:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  mem_limit: 128m
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-038/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+x-estate: &estate {type: bind, source: ./estate.json, target: /estate.json, read_only: true}
+x-evidence: &evidence {type: bind, source: "${LAB_HOME}/evidence/sp-038", target: /evidence}
+x-copies: &copies {type: bind, source: "${LAB_HOME}/evidence/sp-038/copies", target: /copies}
+x-system: &system
+  <<: *program
+  command: [python, -Bu, /host.py]
+x-loner: &loner
+  <<: *program
+  command: [python, -Bu, /loner.py]
+  sysctls: {net.ipv4.ip_unprivileged_port_start: "0"}
+services:
+  findings:
+    <<: *program
+    command: [python, -Bu, /findings.py]
+    labels: {osa.lab/service: findings}
+    environment: {HOUR: "10"}
+    volumes: [*lab, *hosts, *identity, *estate, *evidence, "${LAB_HOME}/sp-038/state/findings:/state"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.105"}}
+  patch:
+    <<: *program
+    command: [python, -Bu, /patches_service.py]
+    labels: {osa.lab/service: patch}
+    volumes: [*lab, *hosts, *identity, *estate, *evidence, "${LAB_HOME}/sp-038/state/patch:/state"]
+    networks: {admin: {ipv4_address: "${LAB_NET}.50.95"}}
+  scanner:
+    <<: *program
+    command: [python, -Bu, /scanner.py]
+    labels: {osa.lab/service: scanner}
+    environment: {ALSO: new-1, EVERY: "15"}
+    volumes: [*lab, *hosts, *identity, *estate]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.106"}}
+  greeting:
+    <<: *program
+    command: [python, -Bu, /web_filter.py]
+    labels: {osa.lab/service: greeting}
+    volumes: [*lab, *hosts, *identity, *evidence, "${LAB_HOME}/sp-038/keys/greeting:/keys:ro"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.92"}}
+  web-1:
+    <<: *system
+    environment: {NAME: web-1}
+    labels: {osa.lab/service: web-1}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/web-1:/state"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.90"}}
+  web-2:
+    <<: *system
+    environment: {NAME: web-2}
+    labels: {osa.lab/service: web-2}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/web-2:/state"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.91"}}
+  app-1:
+    <<: *system
+    environment: {NAME: app-1}
+    labels: {osa.lab/service: app-1}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/app-1:/state"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.64"}}
+  app-2:
+    <<: *system
+    environment: {NAME: app-2}
+    labels: {osa.lab/service: app-2}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/app-2:/state"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.65"}}
+  app-3:
+    <<: *system
+    environment: {NAME: app-3}
+    labels: {osa.lab/service: app-3}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/app-3:/state"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.66"}}
+  ring-1:
+    <<: *system
+    environment: {NAME: ring-1}
+    labels: {osa.lab/service: ring-1}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/ring-1:/state"]
+    networks: {build: {ipv4_address: "${LAB_NET}.100.70"}}
+  ring-2:
+    <<: *system
+    environment: {NAME: ring-2}
+    labels: {osa.lab/service: ring-2}
+    volumes: [*lab, *hosts, *identity, *copies, "${LAB_HOME}/sp-038/state/ring-2:/state"]
+    networks: {build: {ipv4_address: "${LAB_NET}.100.71"}}
+  press:                                                # its maker is gone, so it stands in a zone of its own with one port open
+    <<: *loner
+    environment: {NAME: press, PROGRAM: lab-press, VERSION: "0.9", PASSWORD: ""}
+    networks: {old: {ipv4_address: "${LAB_NET}.110.70"}}
+  new-1:                                                # made with the lab, and started only when somebody forgets to tell
+    <<: *loner
+    profiles: [forgotten]
+    restart: "no"
+    environment: {NAME: new-1, PROGRAM: lab-greeting, VERSION: "1.4.0", PASSWORD: factory}
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.67"}}
+  maker:
+    <<: *program
+    command: [python, -Bu, /outside.py]
+    environment: {NAME: maker}
+    volumes: ["${LAB_HOME}/sp-038/maker:/files:ro", "${LAB_HOME}/sp-038/keys/maker:/keys:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.100}}
+  feeds:
+    <<: *program
+    command: [python, -Bu, /outside.py]
+    environment: {NAME: feeds}
+    volumes: ["${LAB_HOME}/sp-038/news:/files:ro", "${LAB_HOME}/sp-038/keys/feeds:/keys:ro"]
+    networks: {outside: {ipv4_address: 203.0.113.101}}
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  admin: {name: osa-admin, external: true}
+  apps: {name: osa-apps, external: true}
+  build: {name: osa-build, external: true}
+  dmz: {name: osa-dmz, external: true}
+  old: {name: osa-old, external: true}
+  outside: {name: osa-outside, external: true}
+  security: {name: osa-security, external: true}

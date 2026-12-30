@@ -1,0 +1,70 @@
+{
+ "web-1": {
+  "zone": "dmz",
+  "owner": "ravi",
+  "what": "the shop's greeting on the web, first copy",
+  "exposure": "internet",
+  "importance": 3,
+  "ring": "all",
+  "behind": "greeting"
+ },
+ "web-2": {
+  "zone": "dmz",
+  "owner": "ravi",
+  "what": "the shop's greeting on the web, second copy",
+  "exposure": "internet",
+  "importance": 3,
+  "ring": "all",
+  "behind": "greeting"
+ },
+ "app-1": {
+  "zone": "apps",
+  "owner": "ines",
+  "what": "greets the staff at the till",
+  "exposure": "inside",
+  "importance": 2,
+  "ring": "first"
+ },
+ "app-2": {
+  "zone": "apps",
+  "owner": "ines",
+  "what": "greets the staff in the stockroom",
+  "exposure": "inside",
+  "importance": 2,
+  "ring": "all"
+ },
+ "app-3": {
+  "zone": "apps",
+  "owner": "ines",
+  "what": "greets the staff in the office",
+  "exposure": "inside",
+  "importance": 1,
+  "ring": "all"
+ },
+ "ring-1": {
+  "zone": "build",
+  "owner": "mei",
+  "what": "a test system that gets every update first",
+  "exposure": "inside",
+  "importance": 1,
+  "ring": "test"
+ },
+ "ring-2": {
+  "zone": "build",
+  "owner": "mei",
+  "what": "the other test system",
+  "exposure": "inside",
+  "importance": 1,
+  "ring": "test"
+ },
+ "press": {
+  "zone": "old",
+  "owner": "ines",
+  "what": "the label press, whose maker is gone",
+  "exposure": "isolated",
+  "importance": 2,
+  "ring": null,
+  "unsupported": true,
+  "replace by": "2027-09-30"
+ }
+}

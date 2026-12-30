@@ -1,0 +1,458 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--afec9ad0-2931-5e4d-b1ee-dc2f8e982d3b",
+  "name": "The lawyer wasn't told: the response",
+  "description": "After six hours the case system tells June by itself. June names the two duties and sends the first reports with what is known. Then the customers hear of it, in words that June has approved.",
+  "playbook_types": [
+    "detection",
+    "mitigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-036",
+    "lawyer-not-told",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-036",
+      "description": "Incident Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    },
+    {
+      "name": "OSA SP-036",
+      "external_id": "T-IR-002",
+      "description": "A legal reporting deadline is missed",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--afec9ad0-2931-5e4d-b1ee-dc2f8e982d3b",
+  "workflow": {
+    "start--afec9ad0-2931-5e4d-b1ee-dc2f8e982d3b": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--d65d017f-2062-50b2-b083-5934ea1db3dd"
+    },
+    "action--d65d017f-2062-50b2-b083-5934ea1db3dd": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "Six hours after somebody took the case. Here they last a minute",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 100000,
+      "on_success": "action--e4b041c8-a2b7-544e-818d-2ea51b76d7bc",
+      "on_failure": "end--1ff1f3d0-b781-5483-bf9e-7d51061b25ed",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident alerts --wait 'asked the lawyer' 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72"
+      ]
+    },
+    "action--e4b041c8-a2b7-544e-818d-2ea51b76d7bc": {
+      "type": "action",
+      "name": "Read the case",
+      "description": "What happened, and since when does the company know?",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--c09c7627-ba3d-5792-b709-2ee58104ad4c",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident case last | grep -F 'list of customers'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72"
+      ]
+    },
+    "action--c09c7627-ba3d-5792-b709-2ee58104ad4c": {
+      "type": "action",
+      "name": "Judge how bad it is",
+      "description": "Personal data is in the wrong hands, and nothing else is hit",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "declare",
+          "description": "Declare the incident",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--1ac74bc9-7710-54f1-8b31-b34eb3ac65b0",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident assess last personal | grep -F '\"severity\": 3'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7ea9f9da-bcba-5c8b-acca-c8a7e7438f36"
+      ]
+    },
+    "action--1ac74bc9-7710-54f1-8b31-b34eb3ac65b0": {
+      "type": "action",
+      "name": "Name the duties",
+      "description": "Customers live in the EU and in the UK. Both laws give 72 hours",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ace2e081-d241-5774-b59b-ed8cb048e303",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident duties last gdpr uk-gdpr | grep -F 'hours left'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72"
+      ]
+    },
+    "action--ace2e081-d241-5774-b59b-ed8cb048e303": {
+      "type": "action",
+      "name": "Draft the first report",
+      "description": "From the facts in the case. What isn't known yet is left open",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--4f062d38-d63d-5c2a-b8b8-492e9ef1c0e5",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident draft last gdpr | grep -F 'aware since' && incident draft last uk-gdpr | grep -F 'aware since'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72"
+      ]
+    },
+    "action--4f062d38-d63d-5c2a-b8b8-492e9ef1c0e5": {
+      "type": "action",
+      "name": "Send both reports",
+      "description": "Each authority answers with a receipt",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--eb2c91a3-185e-57bf-9105-fc38b0cf203b",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident send last gdpr | grep -F 'receipt' && incident send last uk-gdpr | grep -F 'receipt'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72"
+      ]
+    },
+    "action--eb2c91a3-185e-57bf-9105-fc38b0cf203b": {
+      "type": "action",
+      "name": "Tell the people affected",
+      "description": "What happened, and what they should do",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "people",
+          "description": "Tell the people affected",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--884c6721-d2f7-56f1-987c-7accc5ef86e8",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident tell last 'A list with names and addresses of customers went to a wrong address. No passwords were on it. Be careful with letters that ask for money' | grep -F '\"status\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72"
+      ]
+    },
+    "action--884c6721-d2f7-56f1-987c-7accc5ef86e8": {
+      "type": "action",
+      "name": "Read the status page",
+      "description": "Lea is a customer, and hears it from us first",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "people",
+          "description": "Tell the people affected",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ef6206a6-ab5e-5435-bc47-5382dadd8004",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident status | grep -F 'Be careful'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4931d491-90f4-5764-98cd-75c075a0e3c1"
+      ]
+    },
+    "action--ef6206a6-ab5e-5435-bc47-5382dadd8004": {
+      "type": "action",
+      "name": "Ask the authority",
+      "description": "Both reports arrived in time, with the moment of awareness",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--9132a8c0-d363-5a14-bf89-8a431021f7c0",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh in-time"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7f991fc0-251c-5886-9961-de111fbbc2bb"
+      ]
+    },
+    "action--9132a8c0-d363-5a14-bf89-8a431021f7c0": {
+      "type": "action",
+      "name": "Look for a report that is still owed",
+      "description": "Every duty of this case is done",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "report",
+          "description": "Report within the legal deadline",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--b55a5c3d-14cc-52d9-9494-3ddb6c90177c",
+      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident case last > /tmp/case && grep -F '\"state\": \"sent\"' /tmp/case && ! grep -E '\"state\": \"(open|ready)\"' /tmp/case"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c69aee03-4f2e-5804-90b7-2b2f310acbc3"
+      ]
+    },
+    "end--b55a5c3d-14cc-52d9-9494-3ddb6c90177c": {
+      "type": "end",
+      "name": "Two authorities and the customers know, with days to spare",
+      "description": "Put June's number on the page that Omar opens first"
+    },
+    "end--1ff1f3d0-b781-5483-bf9e-7d51061b25ed": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the cases: docker logs osa-sp-036-cases-1"
+    },
+    "end--5226f5d9-13a6-56ac-9807-b161bce7c288": {
+      "type": "end",
+      "name": "Call June's second number",
+      "description": "A step failed. A late report needs a reason, so write down why"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--2269c5f1-72ee-583f-b546-1963e0e35f72": {
+      "type": "ssh",
+      "name": "june",
+      "description": "June's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2269c5f1-72ee-583f-b546-1963e0e35f72"
+    },
+    "ssh--7ea9f9da-bcba-5c8b-acca-c8a7e7438f36": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--7ea9f9da-bcba-5c8b-acca-c8a7e7438f36"
+    },
+    "ssh--4931d491-90f4-5764-98cd-75c075a0e3c1": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "Lea's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--4931d491-90f4-5764-98cd-75c075a0e3c1"
+    },
+    "ssh--7f991fc0-251c-5886-9961-de111fbbc2bb": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--c69aee03-4f2e-5804-90b7-2b2f310acbc3": {
+      "type": "ssh",
+      "name": "grace",
+      "description": "Grace's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--c69aee03-4f2e-5804-90b7-2b2f310acbc3"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--2269c5f1-72ee-583f-b546-1963e0e35f72": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite june let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "june"
+    },
+    "user-auth--7ea9f9da-bcba-5c8b-acca-c8a7e7438f36": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--4931d491-90f4-5764-98cd-75c075a0e3c1": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    },
+    "user-auth--c69aee03-4f2e-5804-90b7-2b2f310acbc3": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite grace let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "grace"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

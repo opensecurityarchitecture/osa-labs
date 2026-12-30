@@ -1,0 +1,33 @@
+{
+ "people": {
+  "grace": {"does": "commander", "phones": ["020 7946 0101", "020 7946 0151"]},
+  "noor": {"does": "deputy", "phones": ["020 7946 0102", "020 7946 0152"]},
+  "omar": {"does": "duty", "phones": ["020 7946 0103", "020 7946 0153"]},
+  "june": {"does": "counsel", "phones": ["020 7946 0104", "020 7946 0154"]},
+  "mei": {"does": "builder", "phones": ["020 7946 0105", "020 7946 0155"]},
+  "ines": {"does": "owner", "phones": ["020 7946 0106", "020 7946 0156"]}
+ },
+ "systems": {
+  "dispatch": {"vital": true, "owner": "ines", "does": "Sends out the day's deliveries"},
+  "quotes": {"vital": false, "owner": "ines", "does": "The page where customers ask for a price"},
+  "files": {"vital": false, "owner": "ines", "does": "The files of the office"}
+ },
+ "criteria": {
+  "directory": "Somebody else holds the company sign-in, a domain controller or the backup",
+  "spreading": "It spreads, or data leaves at this moment",
+  "vital": "A vital service is hit",
+  "personal": "Personal data may be in the wrong hands"
+ },
+ "may": {
+  "take a case": ["duty", "deputy", "commander"],
+  "isolate": ["duty", "deputy", "commander"],
+  "isolate a vital system": ["deputy", "commander"],
+  "release": ["commander", "deputy"],
+  "look": ["duty", "deputy", "commander", "builder"],
+  "collect": ["duty", "deputy", "commander"],
+  "rebuild": ["builder"],
+  "admit a guest": ["commander"],
+  "speak for the company": ["counsel"],
+  "close": ["commander"]
+ }
+}

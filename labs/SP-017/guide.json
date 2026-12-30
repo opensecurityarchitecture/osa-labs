@@ -5,7 +5,7 @@
     {"who": "nils", "desk": "zones", "may": "Propose and approve firewall rules, reload the approved set, and roll back to the previous one. Nils can't change a traffic record"},
     {"who": "omar", "desk": "zones", "may": "Read the traffic records and their alerts, and isolate a zone at the firewall itself"},
     {"who": "ines", "desk": "zones", "may": "Own the ledger, and receive a notice when one of its rules is about to end"},
-    {"who": "ana", "desk": "zones", "may": "Use an office computer: open the ledger, install a signed package, and probe other systems"}
+    {"who": "ana", "desk": "zones", "may": "Use an office computer: open the ledger, install a signed package, and probe other systems", "acts": {"work": {"run": "try ledger 8443", "sees": "open"}}}
   ],
   "entryPoints": [
     {"name": "The desk", "at": "zones, on the desks of Noor, Nils, Omar and Ines", "how": "./lab as noor zones rules", "about": "The command `zones` signs in to the policy manager, the code server, the records and the firewall with that person's certificate"},

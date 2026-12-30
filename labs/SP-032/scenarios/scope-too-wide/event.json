@@ -1,0 +1,165 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--64a22b83-ea6a-5190-8a8b-c3ecd8140ced",
+  "name": "A scope too wide: the event",
+  "description": "The travel application needs the daily rate. Ines asks for a scope that also opens every salary, and Noor approves it without a question.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-032",
+    "scope-too-wide",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-032",
+      "description": "Modern Authentication",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-032/"
+    },
+    {
+      "name": "OSA SP-032",
+      "external_id": "T-MA-008",
+      "description": "A token is used beyond its purpose",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-032/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--64a22b83-ea6a-5190-8a8b-c3ecd8140ced",
+  "workflow": {
+    "start--64a22b83-ea6a-5190-8a8b-c3ecd8140ced": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--478667cf-1722-504f-aacb-1c85ba217205"
+    },
+    "action--478667cf-1722-504f-aacb-1c85ba217205": {
+      "type": "action",
+      "name": "Ask for the scope",
+      "description": "The reason sounds right, and the scope is far wider than the reason",
+      "external_references": [
+        {
+          "name": "OSA SP-032",
+          "external_id": "register",
+          "description": "Register the application",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-032/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--6b334811-0035-5fa7-afae-71ca6e1c8a2d",
+      "on_failure": "end--848cd9f8-efbe-528c-9cf8-31fff1dffabf",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "sso propose travel add salaries.read 'Travel shows the daily rate' | grep -F 'proposed'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d5f4b547-2400-56aa-9e92-8ae93e764126"
+      ]
+    },
+    "action--6b334811-0035-5fa7-afae-71ca6e1c8a2d": {
+      "type": "action",
+      "name": "Approve it",
+      "description": "Two people agreed, and neither looked at what the scope opens",
+      "external_references": [
+        {
+          "name": "OSA SP-032",
+          "external_id": "register",
+          "description": "Register the application",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-032/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 150000,
+      "on_success": "end--355be6a6-985d-5e8b-b9f3-12352452ab76",
+      "on_failure": "end--848cd9f8-efbe-528c-9cf8-31fff1dffabf",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "sso approve last | grep -F 'approved'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c71061ee-9512-508c-bd3e-ee0f3f3b0408"
+      ]
+    },
+    "end--355be6a6-985d-5e8b-b9f3-12352452ab76": {
+      "type": "end",
+      "name": "The travel application may read every salary",
+      "description": "The rest is for the people who respond"
+    },
+    "end--848cd9f8-efbe-528c-9cf8-31fff1dffabf": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--d5f4b547-2400-56aa-9e92-8ae93e764126": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d5f4b547-2400-56aa-9e92-8ae93e764126"
+    },
+    "ssh--c71061ee-9512-508c-bd3e-ee0f3f3b0408": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--c71061ee-9512-508c-bd3e-ee0f3f3b0408"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--d5f4b547-2400-56aa-9e92-8ae93e764126": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    },
+    "user-auth--c71061ee-9512-508c-bd3e-ee0f3f3b0408": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

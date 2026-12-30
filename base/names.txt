@@ -143,3 +143,44 @@ security 120 ai-gate.osa.test        The door between the monitoring platform an
 assist   10  ai-service.osa.test     The AI service: it marks and masks what goes to a model, and checks what comes back
 assist   11  ai-register.osa.test    The register of what the AI may run
 outside  95  model-vendor.labs.test  A vendor's language model, played by a program of ours
+outside  100 maker.labs.test        A software maker's site, with signed updates
+outside  101 feeds.labs.test        The news of flaws: the records, the flaws under attack, and the scores
+dmz      90  web-1.osa.test         The greeting on the web, first copy
+dmz      91  web-2.osa.test         The greeting on the web, second copy
+dmz      92  greeting.osa.test      The web filter in front of both copies
+apps     64  app-1.osa.test         Greets the staff at the till
+apps     65  app-2.osa.test         Greets the staff in the stockroom
+apps     66  app-3.osa.test         Greets the staff in the office
+apps     67  new-1.osa.test         A server that somebody started and told nobody about
+build    70  ring-1.osa.test        A test system that gets every update first
+build    71  ring-2.osa.test        The other test system
+old      70  press.osa.test         The label press, whose maker is gone
+admin    95  patch.osa.test         The patch service, which checks each update and sends it out in stages
+security 105 findings.osa.test      The systems, their flaws, the fix times and the exceptions
+security 106 scanner.osa.test       The scanner
+response 1   containment.osa.test   The isolation controls of the response team, on the firewall itself
+response 10  response-signin.osa.test The response team's own sign-in
+response 11  incident-cases.osa.test The cases, and the clock of each legal duty
+response 12  channel.osa.test       The response team's messages and calls
+response 13  evidence.osa.test      The evidence store, where nothing can be deleted before its time
+response 14  workspace.osa.test     The machine where an analyst opens a copy of the evidence
+shared   140 company-signin.osa.test The sign-in that staff use every day
+security 107 watcher.osa.test       Watches three servers, and raises an alert
+apps     68  dispatch.osa.test      Sends out the day's deliveries. It's on the list of vital systems
+dmz      95  quotes.osa.test        The page where customers ask for a price
+data     70  files.osa.test         The files of the office
+outside  102 regulator.labs.test    An authority that takes reports of incidents
+outside  103 status.labs.test       The company's status page, at another provider
+agents   11  sandbox-1.osa.test     An empty sandbox, which waits for one task of an agent
+agents   12  sandbox-2.osa.test     The second sandbox
+agents   13  sandbox-3.osa.test     The third sandbox
+agents   14  sandbox-4.osa.test     The fourth sandbox
+apps     71  sessions.osa.test      The session manager of the agents, with their registry
+apps     72  tool-gateway.osa.test  The one way from an agent to a tool
+apps     73  ticket-counter.osa.test       A small helper that a developer started, with a key of their own
+data     75  tickets.osa.test       The customers' tickets, with four tools for agents
+data     76  order-tool.osa.test    The orders, with three tools for agents
+data     77  mail-tool.osa.test     Sends mail for agents, and knows the products that staff have let in
+security 108 agent-watch.osa.test   Watches the agents, and looks for those that nobody registered
+security 109 agent-log.osa.test     Versity S3 Gateway: every call of an agent, where nobody can change it
+outside  104 parcels.labs.test      A parcel firm, with a tool for agents and a few pages

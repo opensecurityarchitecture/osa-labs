@@ -215,7 +215,7 @@ def found(_, body):
     state["found"][system] = {"admins": there, "at": stamp()}
     save()
     for name in extra:
-        note(ALERTS, alert="an administrator who isn't on the list", system=system, account=name, done="removed")
+        note(ALERTS, alert="an administrator who isn't on the list", system=system, account=name, done="the scan took its administrator rights away. The account itself is still on the system")
     return {"remove": extra}
 
 

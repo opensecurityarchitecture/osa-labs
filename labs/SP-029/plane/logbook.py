@@ -13,7 +13,8 @@ from common import No, keep_fresh, note, serve, stamp
 
 LOG, ALERTS = Path("/store/records.jsonl"), "/store/alerts.jsonl"
 SOURCES = ("access-gateway", "decision-point", "device-health", "plans", "office-apps", "plans-data")
-turn, heard, quiet, allowed, waiting, refused = threading.Lock(), {}, set(), {}, [], {}
+turn, heard, quiet, allowed, waiting, refused, taken = threading.Lock(), {}, set(), {}, [], {}, {}
+MANY = 15   # records that one person reads within two minutes. Nobody's usual work here comes near it
 WANTED = {"emergency": "somebody used the emergency way", "emergency refused": "somebody tried the emergency way and was refused", "policy refused": "a policy was refused at the decision point",
           "policy live": "the access policy changed", "sessions made longer": "sessions go on without the decision point", "grant refused": "an application was sent a grant that isn't good",
           "not reached": "a session couldn't be ended"}
@@ -51,6 +52,14 @@ def look(by, one):
         waiting.append((time.time() + 10, one))   # the decision point's own record may take a moment longer
     elif by == "device-health" and event == "marked" and (one["risk"] == "high" or one["lost"]):
         alert("a computer is infected" if one["risk"] == "high" else "a computer is lost", device=one["device"], by=one["by"])
+    elif by == "plans-data" and event == "data read":
+        now, mine = time.time(), taken.setdefault(one["who"], {})
+        mine[one["record"]] = now
+        for old in [r for r, at in mine.items() if now - at > 120]:
+            del mine[old]
+        if len(mine) >= MANY:
+            alert("one person read far more records than usual", who=one["who"], records=sorted(mine, key=int), app="plans")
+            mine.clear()
     elif event in WANTED:
         alert(WANTED[event], source=by, **{k: v for k, v in one.items() if k not in ("event", "time")})
 

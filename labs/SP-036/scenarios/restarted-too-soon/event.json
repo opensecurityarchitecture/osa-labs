@@ -1,0 +1,157 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--6e3c145b-aeeb-5650-9d0b-894c72adf29f",
+  "name": "Restarted too soon: the event",
+  "description": "A program turns up on the server for prices that nobody released. The server is slow, so Mei restarts it, and what its memory knew is gone.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-036",
+    "restarted-too-soon",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-036",
+      "description": "Incident Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    },
+    {
+      "name": "OSA SP-036",
+      "external_id": "T-IR-009",
+      "description": "The response destroys the evidence",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--6e3c145b-aeeb-5650-9d0b-894c72adf29f",
+  "workflow": {
+    "start--6e3c145b-aeeb-5650-9d0b-894c72adf29f": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--b1883f34-7c78-5874-bc52-a851a4243ac9"
+    },
+    "action--b1883f34-7c78-5874-bc52-a851a4243ac9": {
+      "type": "action",
+      "name": "A strange program turns up",
+      "description": "In this lab it is one line of harmless text",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "alert",
+          "description": "Open a case from an alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--c98bcd85-31d1-5d84-a121-58c5d255abdd",
+      "on_failure": "end--4298dbdc-6ffe-5124-866d-7f0e418c7656",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh odd"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3d89e828-7b3e-5bc6-8f27-162615aac0ff"
+      ]
+    },
+    "action--c98bcd85-31d1-5d84-a121-58c5d255abdd": {
+      "type": "action",
+      "name": "Restart the server",
+      "description": "Mei means well. A restart often helps, and nobody has told Mei to leave it alone",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "preserve",
+          "description": "Preserve memory, then disks",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--26622d88-d0c1-5627-a61e-a69c8b6d5312",
+      "on_failure": "end--4298dbdc-6ffe-5124-866d-7f0e418c7656",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident restart quotes 'It was slow' | grep -F 'restarts'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b6a55744-395e-511e-8a13-9c82ed57d521"
+      ]
+    },
+    "end--26622d88-d0c1-5627-a61e-a69c8b6d5312": {
+      "type": "end",
+      "name": "The server is quick again, and part of the evidence is gone",
+      "description": "The strange program is still there. The rest is for the people who respond"
+    },
+    "end--4298dbdc-6ffe-5124-866d-7f0e418c7656": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--3d89e828-7b3e-5bc6-8f27-162615aac0ff": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--b6a55744-395e-511e-8a13-9c82ed57d521": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--b6a55744-395e-511e-8a13-9c82ed57d521"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--b6a55744-395e-511e-8a13-9c82ed57d521": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

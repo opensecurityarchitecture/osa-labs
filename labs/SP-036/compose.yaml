@@ -1,0 +1,105 @@
+# SP-036 Incident Response: the response team's own rooms, the isolation controls on the firewall, and a small company that has the incident.
+name: osa-sp-036
+x-program: &program
+  image: osa-incident:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  mem_limit: 128m
+  tmpfs: ["/tmp:mode=1777"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-036/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-evidence: &evidence {type: bind, source: "${LAB_HOME}/evidence/sp-036", target: /evidence}   # for the response team alone. Each machine of the company has a folder of its own, so none can touch a case
+x-plan: &plan {type: bind, source: ./plan.json, target: /plan.json, read_only: true}
+services:
+  response-signin:                                      # the team's own sign-in. It knows no account of the company
+    <<: *program
+    command: [python, -Bu, /signin.py]
+    environment: {SCOPE: response}
+    volumes: [*lab, *hosts, *evidence, *plan, "${LAB_HOME}/sp-036/keys/response-signin:/keys:ro", "${LAB_HOME}/sp-036/state/response-signin:/state"]
+    networks: {response: {ipv4_address: "${LAB_NET}.190.10"}}
+  cases:
+    <<: *program
+    command: [python, -Bu, /cases.py]
+    volumes: [*lab, *hosts, *evidence, *plan, "./duties.json:/duties.json:ro", "${LAB_HOME}/sp-036/keys/incident-cases:/keys:ro", "${LAB_HOME}/sp-036/state/cases:/state"]
+    networks: {response: {ipv4_address: "${LAB_NET}.190.11"}}
+  channel:
+    <<: *program
+    command: [python, -Bu, /channel.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-036/keys/channel:/keys:ro", "${LAB_HOME}/sp-036/state/channel:/state"]
+    networks: {response: {ipv4_address: "${LAB_NET}.190.12"}}
+  evidence:                                             # nobody can delete an item for seven days, the keeper included
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    restart: unless-stopped
+    user: "${LAB_UID}:${LAB_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ["${LAB_HOME}/sp-036/store/keeper.env"]
+    command: [--port, ":8443", --cert, /keys/me.pem, --key, /keys/me-key.pem, --region, lab, --access-log, /log/access.log, --iam-dir, /data/iam, posix, --versioning-dir, /data/versions, /data/buckets]
+    volumes: [*hosts, "${LAB_HOME}/sp-036/keys/evidence:/keys:ro", "${LAB_HOME}/sp-036/store/data:/data", "${LAB_HOME}/sp-036/store/log:/log"]
+    networks: {response: {ipv4_address: "${LAB_NET}.190.13"}}
+  workspace:
+    <<: *program
+    command: [python, -Bu, /workspace.py]
+    tmpfs: ["/tmp:mode=1777", "/work:uid=${LAB_UID},mode=0700,size=64m"]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-036/keys/workspace:/keys:ro"]
+    networks: {response: {ipv4_address: "${LAB_NET}.190.14"}}
+  containment:                                          # inside the firewall's own network, with the one right to change its set of isolated machines
+    <<: *program
+    command: [python, -Bu, /containment.py]
+    user: root
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    network_mode: container:osa-firewall
+    volumes: [*lab, *hosts, *evidence, *plan, "${LAB_HOME}/network/addresses.json:/addresses.json:ro", "${LAB_HOME}/sp-036/keys/containment:/keys:ro", "${LAB_HOME}/sp-036/state/containment:/state"]
+  company-signin:
+    <<: *program
+    command: [python, -Bu, /signin.py]
+    environment: {SCOPE: company}
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-036/company/company-signin:/evidence", "${LAB_HOME}/sp-036/keys/company-signin:/keys:ro", "${LAB_HOME}/sp-036/state/company-signin:/state", "${LAB_HOME}/sp-036/secrets:/secrets"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.140"}}
+  dispatch:
+    <<: *program
+    command: [python, -Bu, /server.py]
+    environment: {NAME: dispatch}
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-036/company/dispatch:/evidence", "${LAB_HOME}/sp-036/keys/dispatch:/keys:ro", "${LAB_HOME}/sp-036/disks/dispatch:/disk", "${LAB_HOME}/sp-036/run/dispatch:/run-state", "${LAB_HOME}/sp-036/clean/dispatch:/clean:ro", "${LAB_HOME}/sp-036/secrets/dispatch:/secret:ro"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.68"}}
+  quotes:
+    <<: *program
+    command: [python, -Bu, /server.py]
+    environment: {NAME: quotes}
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-036/company/quotes:/evidence", "${LAB_HOME}/sp-036/keys/quotes:/keys:ro", "${LAB_HOME}/sp-036/disks/quotes:/disk", "${LAB_HOME}/sp-036/run/quotes:/run-state", "${LAB_HOME}/sp-036/clean/quotes:/clean:ro"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.95"}}
+  files:
+    <<: *program
+    command: [python, -Bu, /server.py]
+    environment: {NAME: files}
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-036/company/files:/evidence", "${LAB_HOME}/sp-036/keys/files:/keys:ro", "${LAB_HOME}/sp-036/disks/files:/disk", "${LAB_HOME}/sp-036/run/files:/run-state", "${LAB_HOME}/sp-036/clean/files:/clean:ro"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.70"}}
+  watcher:
+    <<: *program
+    command: [python, -Bu, /watcher.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-036/company/watcher:/evidence", "${LAB_HOME}/sp-036/keys/watcher:/keys:ro", "${LAB_HOME}/sp-036/clean:/clean:ro"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.107"}}
+  regulator:
+    <<: *program
+    command: [python, -Bu, /outside.py]
+    environment: {NAME: regulator}
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-036/company/regulator:/evidence", "${LAB_HOME}/sp-036/keys/regulator:/keys:ro", "${LAB_HOME}/sp-036/state/regulator:/state"]
+    networks: {outside: {ipv4_address: 203.0.113.102}}
+  status:
+    <<: *program
+    command: [python, -Bu, /outside.py]
+    environment: {NAME: status}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-036/keys/status:/keys:ro", "${LAB_HOME}/sp-036/state/status:/state"]
+    networks: {outside: {ipv4_address: 203.0.113.103}}
+networks:
+  response: {name: osa-response, external: true}
+  shared: {name: osa-shared, external: true}
+  apps: {name: osa-apps, external: true}
+  dmz: {name: osa-dmz, external: true}
+  data: {name: osa-data, external: true}
+  security: {name: osa-security, external: true}
+  outside: {name: osa-outside, external: true}

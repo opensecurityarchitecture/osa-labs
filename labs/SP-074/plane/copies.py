@@ -60,29 +60,34 @@ def receive():
     said = None
     while True:
         out = subprocess.run(["pg_receivewal", "-D", str(WAL), "-S", "copies", "--no-password", "-d", f"{LIVE} dbname=replication", "-s", "5", "--no-loop"], capture_output=True, text=True)
-        why = out.stderr.strip()[-200:]
+        whole = out.stderr.strip()
+        why = whole[-200:]
         if why != said:
             said = why
             print("the log of changes stopped:", why, flush=True)
         try:
-            if "START_REPLICATION" in why and "is active" not in why:   # the leader was reached and has nothing after the piece we hold. With an empty reason, the old lease ended exactly there
+            if "START_REPLICATION" in whole and "is active" not in whole:   # the leader was reached and has nothing after the piece we hold. With an empty reason, the old lease ended exactly there
                 begin_again()
         except OSError as error:
             print("waits:", str(error)[:160], flush=True)
         time.sleep(2)
 
 
+def arrives():
+    """Whether somebody takes the leader's changes for the vault. The leader knows, so it's asked."""
+    try:
+        with psycopg.connect(f"{LIVE} dbname=bookings", autocommit=True) as db:
+            return bool(db.execute("select bool_or(active) from pg_replication_slots where slot_name = 'copies'").fetchone()[0])
+    except psycopg.Error:
+        return False   # no leader, or none that lets this program in. Either way nothing arrives
+
+
 def watch():
-    """Copies that stop without a word are found on the day they are needed. The leader knows whether anybody takes its changes, so it's asked."""
+    """Copies that stop without a word are found on the day they are needed."""
     since, told = None, 0
     while True:
         time.sleep(10)
-        try:
-            with psycopg.connect(f"{LIVE} dbname=bookings", autocommit=True) as db:
-                taken = db.execute("select bool_or(active) from pg_replication_slots where slot_name = 'copies'").fetchone()[0]
-        except psycopg.Error:
-            taken = False   # no leader, or none that lets this program in. Either way nothing arrives
-        since = None if taken else since or time.time()
+        since = None if arrives() else since or time.time()
         if since and time.time() - since > 45 and time.time() - told > 300:
             told = time.time()
             records.tell("the changes to the bookings don't reach the vault", alert=True, since=stamp(since))
@@ -185,7 +190,7 @@ def restore(ask):
 
 def listing(ask):
     names = store.names(prefix="full/")
-    return {"full copies": [n[5:-7] for n in names][-5:], "pieces of the log of changes": len(store.names(prefix="changes/")), "locked for": f"{KEEP_DAYS} days", "now": stamp()}
+    return {"full copies": [n[5:-7] for n in names][-5:], "pieces of the log of changes": len(store.names(prefix="changes/")), "changes arrive": arrives(), "locked for": f"{KEEP_DAYS} days", "now": stamp()}
 
 
 def answer(ask):

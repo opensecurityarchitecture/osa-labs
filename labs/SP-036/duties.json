@@ -1,0 +1,7 @@
+{
+ "dora": {"name": "DORA, first report", "to": "the financial supervisor", "from": "classified", "hours": 4, "at most": {"from": "aware", "hours": 24}},
+ "nis2": {"name": "NIS2, early warning", "to": "the national CSIRT", "from": "aware", "hours": 24},
+ "nis2-notification": {"name": "NIS2, notification", "to": "the national CSIRT", "from": "aware", "hours": 72},
+ "gdpr": {"name": "GDPR, notice to the authority", "to": "the data protection authority", "from": "aware", "hours": 72},
+ "uk-gdpr": {"name": "UK GDPR, notice to the Information Commission", "to": "the Information Commission", "from": "aware", "hours": 72}
+}

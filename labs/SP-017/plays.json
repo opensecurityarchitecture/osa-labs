@@ -1,0 +1,27 @@
+{
+  "path-by-hand": {
+    "with": [
+      {
+        "when": "2026-12-30",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 8,
+          "contained": 10,
+          "normal": 11
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        0,
+        2
+      ],
+      "as it should": true
+    }
+  }
+}

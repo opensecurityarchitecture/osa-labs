@@ -1,0 +1,485 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--aade9825-2393-53f5-aad3-f3bfa0791010",
+  "name": "A vital server: the response",
+  "description": "Omar takes the case and looks at the server before anybody cuts it off. The plan says that Grace or Noor decides, once the owner has been heard. Ines knows what it is. Grace leaves the server on, and the deliveries go out.",
+  "playbook_types": [
+    "detection",
+    "investigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-036",
+    "vital-server",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-036",
+      "description": "Incident Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    },
+    {
+      "name": "OSA SP-036",
+      "external_id": "T-IR-016",
+      "description": "Isolation stops a vital service",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--aade9825-2393-53f5-aad3-f3bfa0791010",
+  "workflow": {
+    "start--aade9825-2393-53f5-aad3-f3bfa0791010": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--141ece85-2c0f-5452-bdf9-7fb8a27acc0e"
+    },
+    "action--141ece85-2c0f-5452-bdf9-7fb8a27acc0e": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It opens a case by itself, with the server and the time",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "alert",
+          "description": "Open a case from an alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "action--575663c7-301c-5af3-b8d0-013339510422",
+      "on_failure": "end--8978c529-973b-5a4a-a28f-2b6701e40a1c",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident alerts --wait 'far more than usual' 60 __round_begins__:value | grep -F 'dispatch'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+      ]
+    },
+    "action--575663c7-301c-5af3-b8d0-013339510422": {
+      "type": "action",
+      "name": "Take the case",
+      "description": "From here on the company is aware",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "alert",
+          "description": "Open a case from an alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--9fc13eaf-9c32-54e5-9eb0-b4da566aba88",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident take last | grep -F '\"taken by\": \"omar\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+      ]
+    },
+    "action--9fc13eaf-9c32-54e5-9eb0-b4da566aba88": {
+      "type": "action",
+      "name": "Read what the plan says about this server",
+      "description": "It's vital, so Grace or Noor decides",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "plan",
+          "description": "Write the response plan",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--7a25ec52-b434-5286-841f-fcabdd0ff9cd",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident plan dispatch | grep -F '\"vital\": true'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+      ]
+    },
+    "action--7a25ec52-b434-5286-841f-fcabdd0ff9cd": {
+      "type": "action",
+      "name": "Look where the data goes",
+      "description": "To our own server for files, and nowhere else",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "isolate",
+          "description": "Isolate systems and accounts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--76624d8e-786f-5130-8892-12d204ef6555",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until incident look dispatch last | grep -F 'files, the month'; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+      ]
+    },
+    "action--76624d8e-786f-5130-8892-12d204ef6555": {
+      "type": "action",
+      "name": "Say what it is",
+      "description": "The owner knows the work of the server. If it stopped, forty vans would wait",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "order",
+          "description": "Order the isolation",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--7624802f-5bf5-5856-a059-59eba77e8724",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident word last 'That is the copy of the month, which began late. If dispatch stops, no parcel leaves' | grep -F 'no parcel leaves'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8a9b4b41-d516-5339-9925-1655f3f27b4a"
+      ]
+    },
+    "action--7624802f-5bf5-5856-a059-59eba77e8724": {
+      "type": "action",
+      "name": "Decide",
+      "description": "Both harms are weighed, and the reason is written down",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "order",
+          "description": "Order the isolation",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA SP-036",
+          "external_id": "declare",
+          "description": "Declare the incident",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--f048bf12-7c4b-548a-85ca-4a0eed09cb0d",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident decide last 'Leave dispatch on. The data goes to our own server, and Ines expected it' | grep -F '\"status\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e8b1dd17-8a19-5dea-bc90-41979925f050"
+      ]
+    },
+    "action--f048bf12-7c4b-548a-85ca-4a0eed09cb0d": {
+      "type": "action",
+      "name": "Send out the next deliveries",
+      "description": "Nobody outside the team noticed anything",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "isolate",
+          "description": "Isolate systems and accounts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--1079aefd-430c-5467-8554-8a64eeacfa30",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident use dispatch | grep -F 'sent out'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--06dafedc-65aa-5f36-be98-42a924da309b"
+      ]
+    },
+    "action--1079aefd-430c-5467-8554-8a64eeacfa30": {
+      "type": "action",
+      "name": "Give it the severity of a false alarm",
+      "description": "None of the plan's four questions gets a yes",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "declare",
+          "description": "Declare the incident",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--b03466b7-f974-5f70-8b48-6035ffd16c83",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident assess last | grep -F '\"severity\": 4'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+      ]
+    },
+    "action--b03466b7-f974-5f70-8b48-6035ffd16c83": {
+      "type": "action",
+      "name": "Note what has to change",
+      "description": "The next late copy shouldn't wake anybody",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "review",
+          "description": "Review and fix the causes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--7732fd0a-8343-5375-9c91-5d98e411c616",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident action last 'Tell the monitoring when the copy of the month begins late' ines 2027-01-15 'Start the copy late, and see no alert' | grep -F '\"owner\": \"ines\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e8b1dd17-8a19-5dea-bc90-41979925f050"
+      ]
+    },
+    "action--7732fd0a-8343-5375-9c91-5d98e411c616": {
+      "type": "action",
+      "name": "Read the decision in the case",
+      "description": "Grace's name and the reason stand there",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "order",
+          "description": "Order the isolation",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2e7e9b15-c600-5a4a-9cdf-d378aaf96195",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident case last > /tmp/case && awk -F'\"' '$2 == \"who\" { w = $4 } $2 == \"kind\" { k = $4 } $2 == \"text\" && w == \"grace\" && k == \"decision\" && /dispatch/ { f = 1 } END { exit !f }' /tmp/case"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+      ]
+    },
+    "action--2e7e9b15-c600-5a4a-9cdf-d378aaf96195": {
+      "type": "action",
+      "name": "Look back over the whole round",
+      "description": "Nobody cut the server off, not even for a minute",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "isolate",
+          "description": "Isolate systems and accounts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--89a185f0-3c80-5bed-b95b-eee767d599b7",
+      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh never-cut"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8aab0e22-b52a-5df1-91d9-c4cc58dac342"
+      ]
+    },
+    "end--89a185f0-3c80-5bed-b95b-eee767d599b7": {
+      "type": "end",
+      "name": "The deliveries went out, and the case says why nobody stopped them",
+      "description": "Close the case once Ines's action has passed its test"
+    },
+    "end--8978c529-973b-5a4a-a28f-2b6701e40a1c": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the watcher: docker logs osa-sp-036-watcher-1"
+    },
+    "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8": {
+      "type": "end",
+      "name": "Call Grace, and Noor if Grace doesn't answer",
+      "description": "A step failed. Until people have decided, the vital server stays on"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91"
+    },
+    "ssh--8a9b4b41-d516-5339-9925-1655f3f27b4a": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--8a9b4b41-d516-5339-9925-1655f3f27b4a"
+    },
+    "ssh--e8b1dd17-8a19-5dea-bc90-41979925f050": {
+      "type": "ssh",
+      "name": "grace",
+      "description": "Grace's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--e8b1dd17-8a19-5dea-bc90-41979925f050"
+    },
+    "ssh--06dafedc-65aa-5f36-be98-42a924da309b": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--06dafedc-65aa-5f36-be98-42a924da309b"
+    },
+    "ssh--8aab0e22-b52a-5df1-91d9-c4cc58dac342": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--3a4de76d-5992-5fd0-9b29-d6c7e37a3f91": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--8a9b4b41-d516-5339-9925-1655f3f27b4a": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    },
+    "user-auth--e8b1dd17-8a19-5dea-bc90-41979925f050": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite grace let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "grace"
+    },
+    "user-auth--06dafedc-65aa-5f36-be98-42a924da309b": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

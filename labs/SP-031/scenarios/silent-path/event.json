@@ -1,0 +1,122 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--2bbeaf94-83f1-5ba3-ba7e-b1c1dc11dcf8",
+  "name": "Silent path: the event",
+  "description": "The billing server loses its way to the archive. It works, its agent runs, and ten payments go through.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-031",
+    "silent-path",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-031",
+      "description": "Security Monitoring and Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+    },
+    {
+      "name": "OSA SP-031",
+      "external_id": "T-SMR-014",
+      "description": "A log source goes silent and nobody notices",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--2bbeaf94-83f1-5ba3-ba7e-b1c1dc11dcf8",
+  "workflow": {
+    "start--2bbeaf94-83f1-5ba3-ba7e-b1c1dc11dcf8": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--8e280df4-bb3b-5e14-a714-58f36e5bf817"
+    },
+    "action--8e280df4-bb3b-5e14-a714-58f36e5bf817": {
+      "type": "action",
+      "name": "The billing server loses its way to the others",
+      "description": "A mistake on the network. The server and its agent run on",
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--b50ce249-b724-57d5-a6a3-09bd26f1aa28",
+      "on_failure": "end--5a2348bc-1ce1-5d9d-9784-4b007e89e27d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cut billing.osa.test"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2b9ee983-419b-5a19-93df-f668f22f484d"
+      ]
+    },
+    "action--b50ce249-b724-57d5-a6a3-09bd26f1aa28": {
+      "type": "action",
+      "name": "Ten payments go through",
+      "description": "Their records wait on the server's own disk",
+      "timeout": 40000,
+      "on_success": "end--328287fe-4bb9-545d-a0c8-0579833890bd",
+      "on_failure": "end--5a2348bc-1ce1-5d9d-9784-4b007e89e27d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh pay"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2b9ee983-419b-5a19-93df-f668f22f484d"
+      ]
+    },
+    "end--328287fe-4bb9-545d-a0c8-0579833890bd": {
+      "type": "end",
+      "name": "The server works, and nobody sees what happens there",
+      "description": "The rest is for the people who respond"
+    },
+    "end--5a2348bc-1ce1-5d9d-9784-4b007e89e27d": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--2b9ee983-419b-5a19-93df-f668f22f484d": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

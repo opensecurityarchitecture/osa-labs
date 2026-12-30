@@ -2,6 +2,7 @@
 
 python3 check.py <folder> [name]          runs each attack and times how long the finding takes
 python3 check.py <folder> --quiet 600     an ordinary day of 600 seconds, which should give no findings
+python3 check.py listening                waits until the SOC reads the lab's records, which takes a minute or two after a start
 """
 import collections, glob, json, os, subprocess, sys, time
 
@@ -65,6 +66,8 @@ def main(folder, only=""):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["listening"]:
+        sys.exit(listening())
     if sys.argv[2:3] == ["--quiet"]:
         quiet(sys.argv[1], sys.argv[3])
     main(*sys.argv[1:])

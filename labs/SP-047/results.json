@@ -1,0 +1,429 @@
+{
+  "pattern": "SP-047",
+  "when": "2026-12-30",
+  "opa": "1.23.3",
+  "versitygw": "1.12.0",
+  "passed": 58,
+  "checks": 58,
+  "complete": true,
+  "steps": [
+    {
+      "id": "register",
+      "step": "Register the agent",
+      "tested": "in part",
+      "waits": "The number in the AI register, which SP-045 describes",
+      "checks": [
+        {
+          "test": "an agent without an entry doesn't start, and the attempt is in the log with the person's name",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each entry has an owner, tools, a class of data and a review date",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody but the owner registers an agent",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "step": "Approve each tool",
+      "tested": "in part",
+      "waits": "A check of the publisher, and the MCP protocol itself. The lab's tools speak plain HTTPS",
+      "checks": [
+        {
+          "test": "one new word in the description of an approved tool, and the gateway blocks the tool",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the comparison shows a change to the values as well, and an approval counts only for the text that was read",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "it works again once the security architect has read and approved the new text",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a server that sends nonsense loses its own tools, and no others",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "step": "Release a tested version",
+      "tested": "in part",
+      "waits": "Tests with a real model, run many times, and the version of that model",
+      "checks": [
+        {
+          "test": "one line of a signed prompt changes, and the session manager refuses that version",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a release that somebody wrote without the pipeline's key is refused too",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the policy is signed with it. One line more, and no agent starts",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the good release of another agent doesn't fit",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "task",
+      "step": "Give the agent a task",
+      "tested": "in part",
+      "waits": "Sign-in with a passkey, which SP-010's lab builds. A certificate stands in for it",
+      "checks": [
+        {
+          "test": "Dora asks for a record that Dora can't open. The answer is no, and the log has both names",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "step": "Start an isolated session",
+      "tested": "in part",
+      "waits": "A virtual machine for an agent that runs code. The lab uses a container",
+      "checks": [
+        {
+          "test": "from inside the sandbox nothing answers but the gateway, not even the sandbox beside it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the agent finds no stored key",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "after one task the sandbox is empty again",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "delegate",
+      "step": "Delegate with fewer rights",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a sub-agent calls a tool that its parent kept for itself, and is refused under an ID of its own",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody hands on a right that they don't have",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the sub-agent has a sandbox of its own",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the first agent has read an outside page, so the email of its sub-agent waits as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "both share the 60 calls of the task",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Check each tool call",
+      "tested": "in part",
+      "waits": "Limits on spend, and on calls in a minute. The lab limits the calls of a task",
+      "checks": [
+        {
+          "test": "a value above the limit is refused, and no person is even asked",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "whatever reason the agent gives, the rule doesn't read it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a task that goes on and on ends at its limit of 60 calls",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a question with nothing in it gets a no",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "text, a number below zero and no number at all are refused as an amount",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "step": "Fetch outside content",
+      "tested": "in part",
+      "waits": "Links and pictures in an answer, which can carry data out as well",
+      "checks": [
+        {
+          "test": "once the agent has read an outside page, its email waits for a person",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a page that isn't on the list stays shut",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a page that sends the gateway on to another address gets no further",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a stranger's text asks for a change, for an address with something in it and for a helper. All three wait, and what Dora asked for goes on",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve high-impact actions",
+      "tested": "in part",
+      "waits": "A fresh sign-in with a passkey for each yes",
+      "checks": [
+        {
+          "test": "a refund waits, and the approver sees the exact values from the gateway",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody approves their own task, not even an approver",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a yes is good for one call",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same call with one other value is a new request",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "after a no, nothing happens",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the agent's reason can't draw over what the approver sees",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a request that has waited for more than an hour has lapsed",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "call",
+      "step": "Call the tool",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the token for one tool server is refused by another with 401, and the attempt is in the log",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a token lasts for two minutes at most, and then the tool server refuses it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the session manager makes a token only for a tool at its own server",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "without the token of a session the gateway makes no call",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "step": "Check the user's rights again",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the business system itself refuses, after the gateway has let the call through",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "remember",
+      "step": "Separate each user's memory",
+      "tested": "in part",
+      "waits": "Encryption of the memory where it lies",
+      "checks": [
+        {
+          "test": "what the agent keeps for Dora stays with Dora",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "after an outside page, a new memory waits for a person",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each entry says which task it comes from and when it ends",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an entry that has ended isn't read any more",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "step": "Record every action",
+      "tested": "in part",
+      "waits": "The cost of each task, since no model is paid for here, and the full answer of each tool",
+      "checks": [
+        {
+          "test": "for one changed record the log names the person, the agent, the values and the approver",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same line is in a store where nobody can delete it, neither the gateway nor the store's keeper",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "step": "Find unregistered agents",
+      "tested": "in part",
+      "waits": "Traffic to a model's address, a search of laptops, and agents inside bought products. The lab looks at keys and at products in the mail",
+      "checks": [
+        {
+          "test": "one agent runs on a server and one sits in a mailbox. The weekly search finds both",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "without the key the helper gets nothing",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "step": "Investigate unusual actions",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an agent reads a thousand records, and an alert names the agent and the person behind it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "refusal after refusal raises an alert as well",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a yes that comes within three seconds is worth a question",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "step": "Stop the agent",
+      "tested": "in part",
+      "waits": "A schedule to switch off, since the lab has none",
+      "checks": [
+        {
+          "test": "agents that never end are stopped in mid-task. They try again, and not one more call is made",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a sub-agent stops with the agent that gave it work",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the stop gets through while every sandbox is busy and a task waits for one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "it doesn't start again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "its memory is kept for whoever looks into it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "only the owner lets it work again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

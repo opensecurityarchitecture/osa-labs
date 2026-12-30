@@ -1,0 +1,213 @@
+[
+ {
+  "from": "outside",
+  "to": "greeting.osa.test",
+  "port": 8443,
+  "why": "Customers open the greeting, through the web filter"
+ },
+ {
+  "from": "admin",
+  "host": "patch.osa.test",
+  "to": "maker.labs.test",
+  "port": 8443,
+  "why": "The patch service fetches updates. No other system may"
+ },
+ {
+  "from": "security",
+  "host": "findings.osa.test",
+  "to": "feeds.labs.test",
+  "port": 8443,
+  "why": "The news of flaws"
+ },
+ {
+  "from": "dmz",
+  "host": "greeting.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "The filter reads its rules"
+ },
+ {
+  "from": "admin",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Administrators read the findings, and the patch service says how each rollout goes"
+ },
+ {
+  "from": "users",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Owners, the security manager and the risk owner"
+ },
+ {
+  "from": "users",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "The second person approves a rollout"
+ },
+ {
+  "from": "security",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Security operations follow a rollout"
+ },
+ {
+  "from": "users",
+  "to": "press.osa.test",
+  "port": 8443,
+  "why": "Office computers print labels. Every other port of the old press stays shut"
+ },
+ {
+  "from": "dmz",
+  "host": "web-1.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "dmz",
+  "host": "web-1.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "dmz",
+  "host": "web-2.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "dmz",
+  "host": "web-2.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "apps",
+  "host": "app-1.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "apps",
+  "host": "app-1.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "apps",
+  "host": "app-2.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "apps",
+  "host": "app-2.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "apps",
+  "host": "app-3.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "apps",
+  "host": "app-3.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "build",
+  "host": "ring-1.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "build",
+  "host": "ring-1.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "build",
+  "host": "ring-2.osa.test",
+  "to": "patch.osa.test",
+  "port": 8443,
+  "why": "Asks which version it should have, and fetches it"
+ },
+ {
+  "from": "build",
+  "host": "ring-2.osa.test",
+  "to": "findings.osa.test",
+  "port": 8443,
+  "why": "Reports what is installed and what runs"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "web-1.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "web-2.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "app-1.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "app-2.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "app-3.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "ring-1.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "ring-2.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ },
+ {
+  "from": "security",
+  "host": "scanner.osa.test",
+  "to": "new-1.osa.test",
+  "port": 8443,
+  "why": "The scanner looks at this address, whether a list has a system there or not"
+ }
+]

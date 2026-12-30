@@ -1,0 +1,357 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--ef815d00-f033-5df1-8301-bd1a6218e41d",
+  "name": "A path by mistake: the response",
+  "description": "The oversight zone finds the new path and tells Omar, step by step. Mei takes the request back, which needs no second person. The path is gone, and the work of the others goes on.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "mitigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-071",
+    "path-by-mistake",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-071",
+      "description": "Critical Role Separation",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+    },
+    {
+      "name": "OSA SP-071",
+      "external_id": "T-CRS-013",
+      "description": "A routine change opens a new path",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+    },
+    {
+      "name": "OSA SP-071",
+      "external_id": "T-CRS-014",
+      "description": "Approvers agree without reading",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--ef815d00-f033-5df1-8301-bd1a6218e41d",
+  "workflow": {
+    "start--ef815d00-f033-5df1-8301-bd1a6218e41d": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--678d253b-7502-59e1-9c9f-7284d447c6f3"
+    },
+    "action--678d253b-7502-59e1-9c9f-7284d447c6f3": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "The oversight zone reads the rules every few seconds here. It names the holder and each step of the path",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "detect",
+          "description": "Detect a new path or holder",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 90000,
+      "on_success": "action--8b5fd590-7b94-5806-b4a8-61937cf69f8c",
+      "on_failure": "end--06fc43cd-27f4-516d-91bb-6b0b418ecf54",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until awk -F'\"' -v s=__round_begins__:value '$4 >= s && /new path to a critical right/ && /pia/ { print; f = 1 } END { exit !f }' /oversight/alerts.jsonl; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--fcc0f620-a517-50ed-bb15-6a56426fee34"
+      ]
+    },
+    "action--8b5fd590-7b94-5806-b4a8-61937cf69f8c": {
+      "type": "action",
+      "name": "Read the path",
+      "description": "Pia's account is in one group, that group lies in another, and the second one may write rules",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "paths",
+          "description": "Map attack paths to the roles",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--f2c68856-896a-5a9e-a8a0-8267579dd491",
+      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "grep -F 'account pia > group report-readers > group rule-writers' /oversight/paths.json"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--fcc0f620-a517-50ed-bb15-6a56426fee34"
+      ]
+    },
+    "action--f2c68856-896a-5a9e-a8a0-8267579dd491": {
+      "type": "action",
+      "name": "Undo the request",
+      "description": "An exact undo needs no approval, so a mistake is quickly put right",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "undo",
+          "description": "Undo a wrong change",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--b6874148-244b-59b7-90ba-a56600dd4a67",
+      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "critical undo last"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d9db8425-4efa-5525-b44a-eb187ceab45e"
+      ]
+    },
+    "action--b6874148-244b-59b7-90ba-a56600dd4a67": {
+      "type": "action",
+      "name": "Wait until the path is gone",
+      "description": "The next reading doesn't have it",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "paths",
+          "description": "Map attack paths to the roles",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--9a0dfe1b-917a-5dd5-9507-0acfe4af07c8",
+      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "while grep -F 'account pia' /oversight/paths.json; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--fcc0f620-a517-50ed-bb15-6a56426fee34"
+      ]
+    },
+    "action--9a0dfe1b-917a-5dd5-9507-0acfe4af07c8": {
+      "type": "action",
+      "name": "Look for Pia's account",
+      "description": "It's gone from the key service",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "undo",
+          "description": "Undo a wrong change",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--0b5ada93-7614-58e7-818f-7dab51e20a5c",
+      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "bao read identity/entity/name/pia > /tmp/pia 2>&1; ! grep -F 'policies' /tmp/pia"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f39e2ffc-a4f7-5e73-afad-56dc658e1cb3"
+      ]
+    },
+    "action--0b5ada93-7614-58e7-818f-7dab51e20a5c": {
+      "type": "action",
+      "name": "Read a rule, as every day",
+      "description": "The everyday accounts work as before",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "refuse",
+          "description": "Refuse everyday accounts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4578fb23-504e-5097-90a4-e042013559b8",
+      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "bao policy read records | grep -F 'path'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f39e2ffc-a4f7-5e73-afad-56dc658e1cb3"
+      ]
+    },
+    "action--4578fb23-504e-5097-90a4-e042013559b8": {
+      "type": "action",
+      "name": "Hold the people against the register",
+      "description": "Every account with a critical right is on it. Two groups still aren't, and they are the way that Pia came in",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "list",
+          "description": "List the critical roles",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--e91855e8-2d22-58cf-a188-6b628d30bc6d",
+      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "! grep -A 1 -F '\"holder\": \"account' /oversight/paths.json | grep -F '\"registered\": false'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--fcc0f620-a517-50ed-bb15-6a56426fee34"
+      ]
+    },
+    "end--e91855e8-2d22-58cf-a188-6b628d30bc6d": {
+      "type": "end",
+      "name": "Nobody has a right by mistake",
+      "description": "Take the group for reports out of the other one, and then give Pia the account"
+    },
+    "end--06fc43cd-27f4-516d-91bb-6b0b418ecf54": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the oversight zone: has it read the rules in the last minute?"
+    },
+    "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70": {
+      "type": "end",
+      "name": "Call the owner of the key service",
+      "description": "A step failed. Omar can freeze every critical action, and people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--fcc0f620-a517-50ed-bb15-6a56426fee34": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--fcc0f620-a517-50ed-bb15-6a56426fee34"
+    },
+    "ssh--d9db8425-4efa-5525-b44a-eb187ceab45e": {
+      "type": "ssh",
+      "name": "mei-critical",
+      "description": "Mei, critical account's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d9db8425-4efa-5525-b44a-eb187ceab45e"
+    },
+    "ssh--f39e2ffc-a4f7-5e73-afad-56dc658e1cb3": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f39e2ffc-a4f7-5e73-afad-56dc658e1cb3"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--fcc0f620-a517-50ed-bb15-6a56426fee34": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--d9db8425-4efa-5525-b44a-eb187ceab45e": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei-critical let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei-critical"
+    },
+    "user-auth--f39e2ffc-a4f7-5e73-afad-56dc658e1cb3": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

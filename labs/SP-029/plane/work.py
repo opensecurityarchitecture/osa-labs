@@ -10,6 +10,7 @@ The command `work`: what each person does with their applications, from the comp
                       work session                               which session this browser has, and until when
   Noor, Ines, Mei     work policy | ideas | propose IDEA "WHY" | checks N | approve N | withdraw N    (N can be: last)
   Omar                work decisions [N] | alerts [N] | sessions | risk WHO low|medium|high | lost WHO | found WHO | close WHO|all | longer MINUTES "WHY"
+                      work alerts --wait "WORDS" [SECONDS] [SINCE]     wait for a new alert with those words, and fail without one
   Mei                 work emergency ACCOUNT APP                 when the decision point and the sign-in service are both away
   Kit                 work stolen APP                            Ana's cookies are here, on another computer
 """
@@ -216,6 +217,20 @@ def tail(file, many=12):
     return 0
 
 
+def alerts(many=12, words="", seconds="60", since=""):
+    if many != "--wait":
+        return tail("alerts.jsonl", many)
+    since, until, path = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds), STORE / "alerts.jsonl"
+    while time.time() < until:
+        for line in path.read_text().splitlines() if path.exists() else ():
+            if json.loads(line)["time"] >= since and words.lower() in line.lower():
+                print(line)
+                return 0
+        time.sleep(1)
+    print(f"no alert with those words in {seconds} seconds")
+    return 1
+
+
 def emergency(account, app):
     """The account's key signs the gateway's question. In the lab the key is a file. A real one is a hardware key from the safe."""
     key = f"/emergency/{account}.pem"
@@ -251,7 +266,7 @@ def stolen(app):
 def main(what="help", *rest):
     named = {"report": report, "open": lambda page: say(*visit(page)), "change": change, "download": download, "direct": direct, "session": session, "policy": policy, "ideas": ideas, "propose": propose,
              "checks": checks, "approve": approve, "withdraw": withdraw,
-             "decisions": lambda n=12: tail("records.jsonl", n), "alerts": lambda n=12: tail("alerts.jsonl", n), "sessions": lambda: show(mine(f"{GATE}/sessions")), "devices": lambda: show(mine(f"{HEALTH}/devices")),
+             "decisions": lambda n=12: tail("records.jsonl", n), "alerts": alerts, "sessions": lambda: show(mine(f"{GATE}/sessions")), "devices": lambda: show(mine(f"{HEALTH}/devices")),
              "risk": lambda who, risk: show(mine(f"{HEALTH}/mark", "POST", {"who": who, "risk": risk})), "lost": lambda who: show(mine(f"{HEALTH}/mark", "POST", {"who": who, "lost": True})),
              "found": lambda who: show(mine(f"{HEALTH}/mark", "POST", {"who": who, "lost": False})),
              "close": lambda who: show(mine(f"{GATE}/end", "POST", {"all": True} if who == "all" else {"who": who})), "longer": lambda n, why: show(mine(f"{GATE}/longer", "POST", {"minutes": int(n), "why": why})),

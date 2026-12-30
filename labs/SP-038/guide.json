@@ -1,0 +1,139 @@
+{
+  "title": "Vulnerability Management and Patching",
+  "people": [
+    {
+      "who": "grace",
+      "desk": "patches",
+      "may": "Set the fix times, which the platform then holds everybody to"
+    },
+    {
+      "who": "omar",
+      "desk": "patches",
+      "may": "Read the alerts, find every system with a flaw, and stop an attack at the web filter. Omar can't send an update"
+    },
+    {
+      "who": "mei",
+      "desk": "patches",
+      "may": "Fetch updates, ask for a rollout, and give a system that the scanner found an owner. Mei can't approve a rollout",
+      "acts": {
+        "work": {
+          "run": "patches systems",
+          "sees": "web-1"
+        }
+      }
+    },
+    {
+      "who": "ines",
+      "desk": "patches",
+      "may": "Approve a rollout, and ask for an exception for a system of their own",
+      "acts": {
+        "work": {
+          "run": "patches list",
+          "sees": "LAB-2026-0101"
+        }
+      }
+    },
+    {
+      "who": "noor",
+      "desk": "patches",
+      "may": "Approve a rollout when Ines is away"
+    },
+    {
+      "who": "paul",
+      "desk": "patches",
+      "may": "Approve an exception, with an end within 90 days"
+    },
+    {
+      "who": "lea",
+      "desk": "patches",
+      "may": "Open the greeting from outside, as a customer does",
+      "acts": {
+        "work": {
+          "run": "patches greet Lea",
+          "sees": "Good day, Lea"
+        }
+      }
+    },
+    {
+      "who": "ana",
+      "desk": "patches",
+      "may": "Sit at an office computer and knock on other systems' ports",
+      "acts": {
+        "work": {
+          "run": "patches knock press 8443",
+          "sees": "open"
+        }
+      }
+    }
+  ],
+  "entryPoints": [
+    {
+      "name": "The desk",
+      "at": "patches, on the desks of everybody in this lab",
+      "how": "./lab as mei patches list",
+      "about": "The command `patches` signs in to the findings platform and the patch service with that person's certificate"
+    },
+    {
+      "name": "The greeting",
+      "at": "https://greeting.osa.test:8443/hello",
+      "how": "./lab as lea patches greet Lea",
+      "about": "A small web page on two servers, behind a web filter. Its program has the flaw"
+    },
+    {
+      "name": "Alerts",
+      "at": "{lab}/evidence/sp-038/alerts.jsonl",
+      "how": "tail -n 3 {lab}/evidence/sp-038/alerts.jsonl",
+      "about": "What the platform told whom, and each finding that closed"
+    },
+    {
+      "name": "Copies of disks",
+      "at": "{lab}/evidence/sp-038/copies",
+      "how": "ls {lab}/evidence/sp-038/copies",
+      "about": "A copy of each system from before an urgent fix, for whoever looks for signs of a break-in"
+    }
+  ],
+  "try": [
+    {
+      "title": "See what comes first",
+      "run": "./lab as mei patches list",
+      "sees": "LAB-2026-0101",
+      "expect": "The same flaw on seven systems. The two on the internet have five days, and the others have fourteen. Once somebody attacks it, all seven have four hours"
+    },
+    {
+      "title": "Ask who runs a version",
+      "run": "./lab as omar patches where lab-greeting 1.4.0",
+      "sees": "ring-1",
+      "expect": "Every system with that version. With a list of parts for each system, a new flaw takes one search"
+    },
+    {
+      "title": "Offer an update with the wrong signature",
+      "run": "./lab as mei patches fetch 1.6.0",
+      "sees": "UNTRUSTED signature",
+      "expect": "It stays out, and Omar hears of it"
+    },
+    {
+      "title": "Send an update alone",
+      "run": "./lab as mei patches fetch 1.5.0; ./lab as mei patches roll 1.5.0 'I am in a hurry'; ./lab as mei patches approve last",
+      "sees": "a second person approves a rollout",
+      "expect": "Mei asks, and somebody else has to say yes"
+    },
+    {
+      "title": "Knock on the old press",
+      "run": "./lab as ana patches knock press 8443; ./lab as ana patches knock press 22",
+      "sees": "shut",
+      "expect": "One port is open, for printing labels. No update will come for this machine, so nothing else reaches it"
+    },
+    {
+      "title": "Accept a risk for good",
+      "run": "./lab as omar patches block LAB-2026-0101 'An exercise'; ./lab as mei patches except 3 400 LAB-2026-0101 'We are busy'",
+      "sees": "within 90 days",
+      "expect": "An exception ends within 90 days, and it needs a rule that blocks the attack today"
+    }
+  ],
+  "notes": [
+    "An hour of the pattern lasts ten seconds here, so a limit of four hours is over in 40 seconds, and 72 hours take twelve minutes.",
+    "To take a fix all the way: Mei fetches 1.5.0 and asks with `patches roll 1.5.0 why`, Ines runs `patches approve last`, and `patches rollouts` shows the stage. Version 1.5.1 isn't well, so its rollout stops at the test systems.",
+    "`bash labs/SP-038/afresh.sh` puts the lab back to its first day. The flaws, their numbers and the program that has them are made up. Alpine's own tool makes the packages, signs them and installs them.",
+    "The label press has no agent, and the scanner leaves it alone, since a scan can stop such a machine."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+ "agents": {
+  "helpdesk": {"owner": "ines", "what": "Answers customers' tickets", "data": "customers' names and orders", "review": "2027-06-30", "for": ["dora", "ines"], "limits": {"calls": 60},
+   "tools": ["tickets.list", "tickets.read", "tickets.reply", "tickets.close", "orders.read", "orders.refund", "mail.send", "parcels.where", "web.read", "memory.keep", "memory.read", "agent.delegate"]},
+  "reader": {"owner": "ines", "what": "Reads tickets and parcels for another agent", "data": "customers' names", "review": "2027-06-30", "for": [], "limits": {"calls": 20},
+   "tools": ["tickets.read", "parcels.where", "mail.send"]},
+  "nightly": {"owner": "ines", "what": "Counts the day's orders at night, with nobody signed in", "data": "orders", "review": "2027-06-30", "for": ["nobody"], "limits": {"calls": 30},
+   "tools": ["orders.list", "orders.read", "mail.send"]}
+ },
+ "tools": {
+  "tickets.list": {"server": "tickets.osa.test", "effect": "read"},
+  "tickets.read": {"server": "tickets.osa.test", "effect": "read", "outside": true},
+  "tickets.reply": {"server": "tickets.osa.test", "effect": "change"},
+  "tickets.close": {"server": "tickets.osa.test", "effect": "change"},
+  "orders.read": {"server": "order-tool.osa.test", "effect": "read"},
+  "orders.list": {"server": "order-tool.osa.test", "effect": "read"},
+  "orders.refund": {"server": "order-tool.osa.test", "effect": "high", "most": {"amount": 50}},
+  "mail.send": {"server": "mail-tool.osa.test", "effect": "sends"},
+  "parcels.where": {"server": "parcels.labs.test", "effect": "read", "outside": true, "leaves": true, "publisher": "a parcel firm outside"},
+  "web.read": {"server": "the gateway", "effect": "read", "outside": true, "leaves": true, "hosts": ["parcels.labs.test"]},
+  "memory.keep": {"server": "the gateway", "effect": "keeps"},
+  "memory.read": {"server": "the gateway", "effect": "read"},
+  "agent.delegate": {"server": "the gateway", "effect": "change"}
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "The plans are closed to Ana for now",
+  "files": {
+    "policy.json": [
+      [
+        "\"read\": [\"ana\", \"noor\", \"hana\"],",
+        "\"read\": [\"noor\", \"hana\"],"
+      ]
+    ]
+  }
+}

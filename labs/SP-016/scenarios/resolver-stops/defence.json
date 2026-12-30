@@ -1,0 +1,367 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--42b6aafe-3b1c-5362-af21-5a1a7411c626",
+  "name": "The resolver stops: the response",
+  "description": "Omar hears that a server of the DMZ fell silent, and looks whether it tried anything before. The way around the proxy stays closed. The resolver starts again, and Ana opens an approved site.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-016",
+    "resolver-stops",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-016",
+      "description": "DMZ Module",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+    },
+    {
+      "name": "OSA SP-016",
+      "external_id": "T-DZ-009",
+      "description": "Audit Log Tampering by Compromised DMZ Host",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--42b6aafe-3b1c-5362-af21-5a1a7411c626",
+  "workflow": {
+    "start--42b6aafe-3b1c-5362-af21-5a1a7411c626": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--8120369c-80f5-5f66-832e-6f6b99c3202d"
+    },
+    "action--8120369c-80f5-5f66-832e-6f6b99c3202d": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "Each server of the DMZ reports every few seconds. Twenty seconds without a record raise the alert",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "log",
+          "description": "Send logs out of the DMZ",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA SP-016",
+          "external_id": "watch",
+          "description": "Investigate unusual activity",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 80000,
+      "on_success": "action--72da0831-69bb-55a0-8e41-4e1d658c1588",
+      "on_failure": "end--585d51f8-3c5b-5dae-b16d-fb76eb21ea95",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "dmz alerts --wait 'fell silent' 60 __round_begins__:value | grep -F '\"resolver\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6fea6810-00fc-50bc-a31a-ac89dab4385e"
+      ]
+    },
+    "action--72da0831-69bb-55a0-8e41-4e1d658c1588": {
+      "type": "action",
+      "name": "Look whether the server tried something",
+      "description": "A server that somebody took over tries connections that no rule names. Here there are none, so this looks like a fault",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "watch",
+          "description": "Investigate unusual activity",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d7ff1170-5346-500e-817b-80d912f0a847",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "dmz alerts --since __round_begins__:value > /tmp/alerts && ! grep -F 'no rule names' /tmp/alerts"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6fea6810-00fc-50bc-a31a-ac89dab4385e"
+      ]
+    },
+    "action--d7ff1170-5346-500e-817b-80d912f0a847": {
+      "type": "action",
+      "name": "Try to go around the proxy",
+      "description": "It stays closed while the usual way is broken. Nobody opens a shortcut to help",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "block",
+          "description": "Block other outbound traffic",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ba4c915b-7464-55f7-bea4-1cc346e23170",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "dmz open https://supplier.test/ --direct | grep -F 'no page'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d34115e2-7819-52a8-8b2e-725ff6a39867"
+      ]
+    },
+    "action--ba4c915b-7464-55f7-bea4-1cc346e23170": {
+      "type": "action",
+      "name": "Start the resolver again",
+      "description": "The platform team's work, which the lab does for them",
+      "timeout": 40000,
+      "on_success": "action--7b8f8562-2128-5243-b863-7121ae21dc91",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh start"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--5c840d6a-1d4a-575e-a756-3ef452a75239"
+      ]
+    },
+    "action--7b8f8562-2128-5243-b863-7121ae21dc91": {
+      "type": "action",
+      "name": "Wait until the server reports again",
+      "description": "The watch says so by itself",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "log",
+          "description": "Send logs out of the DMZ",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        }
+      ],
+      "timeout": 80000,
+      "on_success": "action--781dc40d-39eb-5660-88f4-191d09922669",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "dmz alerts --wait 'reports again' 60 __round_begins__:value | grep -F '\"resolver\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6fea6810-00fc-50bc-a31a-ac89dab4385e"
+      ]
+    },
+    "action--781dc40d-39eb-5660-88f4-191d09922669": {
+      "type": "action",
+      "name": "Open an approved site",
+      "description": "The proxy finds the name again",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "leave",
+          "description": "Connect to the approved site",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 80000,
+      "on_success": "action--24220c81-4928-55ac-9b2f-d1a7f509a1ce",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until dmz open https://supplier.test/ | grep -F 'This is supplier.test'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d34115e2-7819-52a8-8b2e-725ff6a39867"
+      ]
+    },
+    "action--24220c81-4928-55ac-9b2f-d1a7f509a1ce": {
+      "type": "action",
+      "name": "Try a site that isn't approved",
+      "description": "The list still holds",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "allow",
+          "description": "Allow approved destinations only",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--849c111e-b155-577a-898c-57acfb768b80",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "dmz open https://unlisted.test/ | grep -F '403'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d34115e2-7819-52a8-8b2e-725ff6a39867"
+      ]
+    },
+    "action--849c111e-b155-577a-898c-57acfb768b80": {
+      "type": "action",
+      "name": "Read the alerts of the whole round",
+      "description": "The resolver fell silent and reports again. A page that opens proves less, since the proxy remembers names for a while",
+      "external_references": [
+        {
+          "name": "OSA SP-016",
+          "external_id": "watch",
+          "description": "Investigate unusual activity",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--5055dad9-eabc-50d4-8ac3-76d1fa20c795",
+      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "dmz alerts --since __round_begins__:value > /tmp/alerts && grep -F 'reports again' /tmp/alerts"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6fea6810-00fc-50bc-a31a-ac89dab4385e"
+      ]
+    },
+    "end--5055dad9-eabc-50d4-8ac3-76d1fa20c795": {
+      "type": "end",
+      "name": "Office computers find outside names again",
+      "description": "Ask why the update could stop the only resolver, and whether a second one is worth its cost"
+    },
+    "end--585d51f8-3c5b-5dae-b16d-fb76eb21ea95": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the watch: is it running, and does it know this server?"
+    },
+    "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2": {
+      "type": "end",
+      "name": "Call the owner of the DMZ",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--6fea6810-00fc-50bc-a31a-ac89dab4385e": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--6fea6810-00fc-50bc-a31a-ac89dab4385e"
+    },
+    "ssh--d34115e2-7819-52a8-8b2e-725ff6a39867": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d34115e2-7819-52a8-8b2e-725ff6a39867"
+    },
+    "ssh--5c840d6a-1d4a-575e-a756-3ef452a75239": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--6fea6810-00fc-50bc-a31a-ac89dab4385e": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--d34115e2-7819-52a8-8b2e-725ff6a39867": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

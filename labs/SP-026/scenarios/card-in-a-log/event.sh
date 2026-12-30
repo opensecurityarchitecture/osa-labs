@@ -20,6 +20,8 @@ if sys.argv[1] == "careless":
     except No as no:
         FILE.write_text(json.dumps(record) + "\n")
         print("refused:", no.why, "The program keeps the record in a file")
+elif not FILE.exists():
+    print("the program keeps no such file now, so there is nothing to mend")
 else:
     for record in [json.loads(line) for line in FILE.read_text().splitlines()]:
         program_call(LOG, "POST", {**record, "card": "ends in " + record["card"][-4:]})

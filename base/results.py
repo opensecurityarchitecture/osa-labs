@@ -13,7 +13,7 @@ OUT, TOOK = [], {}
 def record(step, what, ok, got, control=None):
     """control: the same probe where it should succeed. A refusal proves little if the probe could never have worked."""
     got = re.sub(r"\s+", " ", str(got))[:230]
-    OUT.append({"step": step, "test": what, "pass": bool(ok) and control is not False, "control": control, "got": got})
+    OUT.append({"step": step, "test": what, "pass": bool(ok) and (control is None or bool(control)), "control": None if control is None else bool(control), "got": got})
 
 
 def guarded(test):

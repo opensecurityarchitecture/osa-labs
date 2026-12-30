@@ -1,7 +1,7 @@
 {
   "title": "Modern Authentication",
   "people": [
-    {"who": "ana", "desk": "signin", "may": "Open the portal and the old payroll, and request another application"},
+    {"who": "ana", "desk": "signin", "may": "Open the portal and the old payroll, and request another application", "acts": {"work": {"run": "office enrol > /dev/null 2>&1; sso open portal /records", "sees": "Holiday calendar"}}},
     {"who": "ravi", "desk": "signin", "may": "Open the portal and the old payroll, and request another application"},
     {"who": "ines", "desk": "signin", "may": "Propose a change to what an application may request"},
     {"who": "idris", "desk": "signin", "may": "Read the requests, propose settings and approve other people's. Idris has read-only access to the sign-in service itself"},

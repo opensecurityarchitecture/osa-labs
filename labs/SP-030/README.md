@@ -34,13 +34,13 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Lea | Customer | `./lab as lea` | Use the shop's app on a phone: place orders, read their own, and ask for a picture or a rate |
-| Tom | Supplier Engineer | `./lab as tom` | Report that an order has left the warehouse, through a program with a key of its own |
-| Ana | Developer | `./lab as ana` | Propose a change to the API's contract or code |
-| Ravi | Developer | `./lab as ravi` | Approve somebody else's change, once the build has passed every refusal test |
-| Ines | Service Owner | `./lab as ines` | Approve somebody else's change, and compare the register with the gateway. Ines owns the API |
-| Omar | Security Operations | `./lab as omar` | Read the API's calls and alerts, and revoke the tokens of a client or a person |
-| Kit | Penetration Tester | `./lab as kit` | Attack the API from outside, with a token copied from Lea's phone |
+| Lea Byers | Customer | `./lab as lea` | Use the shop's app on a phone: place orders, read their own, and ask for a picture or a rate |
+| Tom Tinker | Supplier Engineer | `./lab as tom` | Report that an order has left the warehouse, through a program with a key of its own |
+| Ana Cody | Developer | `./lab as ana` | Propose a change to the API's contract or code |
+| Ravi Fyles | Developer | `./lab as ravi` | Approve somebody else's change, once the build has passed every refusal test |
+| Ines Steward | Service Owner | `./lab as ines` | Approve somebody else's change, and compare the register with the gateway. Ines owns the API |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the API's calls and alerts, and revoke the tokens of a client or a person |
+| Kit Probert | Penetration Tester | `./lab as kit` | Attack the API from outside, with a token copied from Lea's phone |
 
 ## Entry points
 
@@ -87,9 +87,46 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `api-config.osa.test` | 8443 | The people who build and own the API compare the register with the gateway |
 | Security | `api.osa.test` | 8444 | Security operations take back a client's tokens, or a person's |
 
+## Scenario: app-counts
+
+A new release of the shop's app has a mistake. On Lea's phone it asks for one order number after another, and none of them is Lea's. Omar hears that a client is refused again and again. The calls come from one person, so Omar stops that person's app and nobody else's. No order was opened. Lea updates the app and gets in again.
+
+It plays a threat of the pattern: A caller opens another customer's record (OWASP API1). The event is a mistake.
+
+`./lab play app-counts` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play app-counts event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play app-counts --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 6 s, contained 8 s, normal work 10 s) | 1 of 2 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/app-counts/event.json) and [`defence.json`](scenarios/app-counts/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Open the app | `lea` | It asks for 25 order numbers in a row. Lea sees nothing of it | Check each operation and record | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | Twenty refusals within five minutes. It names the client and the people | Report unusual calls | Time to the alert |
+| See who calls | `omar` | All of them come from one person. The app of the other customers is quiet | Report unusual calls |  |
+| Stop this person's app | `omar` | One person, and not the client: that would lock out every customer | Revoke the stolen token |  |
+| Look whether an order was opened | The lab itself | The gateway's record has each number that was asked for, and the answer | Check each operation and record | Time to containment |
+| Let Lea in again | `omar` | The app has its update, and Lea has done nothing wrong | Revoke the stolen token |  |
+| Read their own orders | `lea` | The app signs in anew | Read only the fields needed | Time to normal work |
+| Ask for one of the numbers again | `lea` | It's refused as before, for everybody | Check each operation and record | Proof |
+| Look who was stopped | `omar` | One person for a moment, and never the app of all customers | Revoke the stolen token | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the gateway's record: does it grow?
+- Call the owner of the API. A step failed, so people decide what comes next
+- No order was opened, and one phone was away for a moment. Ask the app's makers for the mistake, and test a new release against numbers that don't exist
+
 ## Test coverage
 
-The last run was on 2026-12-29: 71 of 71 checks passed.
+The last run was on 2026-12-30: 71 of 71 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

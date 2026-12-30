@@ -31,14 +31,14 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Request access to one system at a time, and open the session that was granted. Mei holds no password and no permanent key |
-| Ana | Developer | `./lab as ana` | Approve requests for `server-1`, and open a case for a supplier there |
-| Ravi | Developer | `./lab as ravi` | Approve requests for `laptop-1`, and open a case for a supplier there |
-| Noor | Security Architect | `./lab as noor` | Approve requests for the directory, together with Omar, and unlock an account |
-| Omar | Security Operations | `./lab as omar` | Close every session of an account and lock it, and play a recording by its case number |
-| Tom | Supplier Engineer | `./lab as tom` | Work on one system for one case, once an employee has opened it |
-| Nia | Key Custodian | `./lab as nia` | Take an emergency account from the first safe, and reach the systems while the broker is down |
-| Sol | Key Custodian | `./lab as sol` | Take an emergency account from the second safe, and reach the systems while the broker is down |
+| Mei Decker | Platform Engineer | `./lab as mei` | Request access to one system at a time, and open the session that was granted. Mei holds no password and no permanent key |
+| Ana Cody | Developer | `./lab as ana` | Approve requests for `server-1`, and open a case for a supplier there |
+| Ravi Fyles | Developer | `./lab as ravi` | Approve requests for `laptop-1`, and open a case for a supplier there |
+| Noor Finch | Security Architect | `./lab as noor` | Approve requests for the directory, together with Omar, and unlock an account |
+| Omar Vigil | Security Operations | `./lab as omar` | Close every session of an account and lock it, and play a recording by its case number |
+| Tom Tinker | Supplier Engineer | `./lab as tom` | Work on one system for one case, once an employee has opened it |
+| Nia Locke | Key Custodian | `./lab as nia` | Take an emergency account from the first safe, and reach the systems while the broker is down |
+| Sol Keyes | Key Custodian | `./lab as sol` | Take an emergency account from the second safe, and reach the systems while the broker is down |
 
 ## Entry points
 
@@ -94,6 +94,10 @@ It plays these threats of the pattern: A group or role gives more rights than in
 `./lab play admin-by-hand` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play admin-by-hand event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play admin-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 4 s, contained 5 s, normal work 10 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/admin-by-hand/event.json) and [`defence.json`](scenarios/admin-by-hand/defence.json).
 

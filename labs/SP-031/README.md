@@ -40,11 +40,11 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Omar | Security Operations | `./lab as omar` | Triage the alerts, search the archive, and order an isolation |
-| Yara | Detection Engineer | `./lab as yara` | Propose a detection rule, and take over an alert that Omar doesn't answer |
-| Grace | Security Manager | `./lab as grace` | Read the list of actions that a machine may take alone. It carries Grace's signature |
-| Mei | Platform Engineer | `./lab as mei` | Administer both machines, register a planned change, and respond when the platform itself fails |
-| Ana | Developer | `./lab as ana` | Use the laptop. Every command that Ana runs with administrator rights is on record |
+| Omar Vigil | Security Operations | `./lab as omar` | Triage the alerts, search the archive, and order an isolation |
+| Yara Rule | Detection Engineer | `./lab as yara` | Propose a detection rule, and take over an alert that Omar doesn't answer |
+| Grace Sealey | Security Manager | `./lab as grace` | Read the list of actions that a machine may take alone. It carries Grace's signature |
+| Mei Decker | Platform Engineer | `./lab as mei` | Administer both machines, register a planned change, and respond when the platform itself fails |
+| Ana Cody | Developer | `./lab as ana` | Use the laptop. Every command that Ana runs with administrator rights is on record |
 
 ## Entry points
 
@@ -108,6 +108,45 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Log source silent | The system logs of the machines | `source-silent` |
 | Test event | The system logs of the machines | `test-event` |
 
+## Scenario: silent-path
+
+The billing server loses its way to the archive. It works, its agent runs, and ten payments go through. The alert is the same as for an agent that stopped. Omar asks the server team first, and the agent runs. The network team gives the server its way back, and the missing records arrive.
+
+It plays a threat of the pattern: A log source goes silent and nobody notices. The event is a fault.
+
+`./lab play silent-path` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play silent-path event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play silent-path --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 121 s, contained 123 s, normal work 218 s) | 0 of 2 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-path/event.json) and [`defence.json`](scenarios/silent-path/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The billing server loses its way to the others | The lab itself | A mistake on the network. The server and its agent run on |  | The clock starts |
+| Ten payments go through | The lab itself | Their records wait on the server's own disk |  |  |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | The server is quiet for 40 seconds, which stand for an hour here | Report silent log sources | Time to the alert |
+| See whose server it is | `omar` | The alert names the owner, whom Omar calls | Report silent log sources, Add facts to each alert |  |
+| Look who is on the server | `omar` | The isolation controls sit on the firewall, so they still reach it. Nobody is signed in | Save the state, then isolate |  |
+| Ask whether the agent runs | The lab itself | The server team looks at the machine itself. The agent runs, and can't reach the archive |  |  |
+| Give the server its way back | The lab itself | The network team's work, which the lab does for them |  | Time to containment |
+| Wait until the server is heard again | `omar` | Its open connection needs about as long to come back as it was away | Report silent log sources | Time to normal work |
+| Write down the decision | `omar` | With the true reason, for whoever reads the alert later | Decide on each alert |  |
+| Count the ten payments | The lab itself | Each one has arrived, with the time at which it happened | Send logs off the system | Proof |
+| Find the decision beside the alert | `omar` | The next analyst sees what was wrong | Decide on each alert | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the list of sources, and at the time after which one counts as silent
+- Call the service owner. A step failed, so people decide what comes next
+- No record is missing. Find out who changed the network, and why nobody told security operations
+
 ## Scenario: silent-server
 
 The billing server stops sending its records. It goes on working, and ten payments go through. Omar gets an alert that names the server and its owner. While no records come, Omar asks the server itself who is signed in there. The agent starts again, and the missing records arrive.
@@ -117,6 +156,10 @@ It plays a threat of the pattern: A log source goes silent and nobody notices. T
 `./lab play silent-server` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play silent-server event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play silent-server --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 73 s, contained 75 s, normal work 78 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-server/event.json) and [`defence.json`](scenarios/silent-server/defence.json).
 

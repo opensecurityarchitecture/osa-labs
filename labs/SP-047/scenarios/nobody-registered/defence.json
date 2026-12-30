@@ -1,0 +1,388 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--869c0a82-9156-5ee7-be7f-b44ab18fc11e",
+  "name": "Nobody registered: the response",
+  "description": "The weekly search finds a program that uses a personal key. Omar withdraws the key first and asks afterwards. Ravi was careless and meant no harm. Ines registers what is useful in it, with one tool. It starts once the pipeline has tested and signed it.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-047",
+    "nobody-registered",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-047",
+      "description": "Secure Agentic AI Frameworks",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    },
+    {
+      "name": "OSA SP-047",
+      "external_id": "T-AAF-012",
+      "description": "Someone runs an agent that nobody registered",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--869c0a82-9156-5ee7-be7f-b44ab18fc11e",
+  "workflow": {
+    "start--869c0a82-9156-5ee7-be7f-b44ab18fc11e": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--ed0c7b10-53fd-537d-bd8a-46db060ff0a3"
+    },
+    "action--ed0c7b10-53fd-537d-bd8a-46db060ff0a3": {
+      "type": "action",
+      "name": "Wait for the weekly search",
+      "description": "It lists every key that a program uses. A week lasts a minute here",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "find",
+          "description": "Find unregistered agents",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--e68699f6-f459-5fba-b7ad-301832e5516a",
+      "on_failure": "end--6cc3c877-a081-5586-be5c-870b11ee9488",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents alerts --wait 'nobody registered' 100 __round_begins__:value | grep -F 'ravi'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--a1646ac9-7703-583a-8ee8-276f2086eb42"
+      ]
+    },
+    "action--e68699f6-f459-5fba-b7ad-301832e5516a": {
+      "type": "action",
+      "name": "Withdraw the key",
+      "description": "Careless or worse, the first step is the same",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "stop",
+          "description": "Stop the agent",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2675b0db-600d-573e-b853-ca80c9445872",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents withdraw ravi 'A program uses it, and nobody registered that program' | grep -F '\"withdrawn\": \"ravi\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--a1646ac9-7703-583a-8ee8-276f2086eb42"
+      ]
+    },
+    "action--2675b0db-600d-573e-b853-ca80c9445872": {
+      "type": "action",
+      "name": "Ravi switches the helper off",
+      "description": "Omar has asked, and Ravi was glad to explain it",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "stop",
+          "description": "Stop the agent",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--047c98cc-695c-5f43-b1ee-f03806e44157",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh stop"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4ce1a93d-4f99-56c4-b452-14b23ba4d890"
+      ]
+    },
+    "action--047c98cc-695c-5f43-b1ee-f03806e44157": {
+      "type": "action",
+      "name": "Register what is useful in it",
+      "description": "One tool, one person, a class of data and a date for the next look",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "register",
+          "description": "Register the agent",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2dc5cc99-072b-52fc-80e0-5c55763cdd52",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents register counter 'Counts the open tickets' 'no personal data' dora tickets.list | grep -F 'true'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--cae90d54-af8e-5c87-ac07-0dc7dc8c9a77"
+      ]
+    },
+    "action--2dc5cc99-072b-52fc-80e0-5c55763cdd52": {
+      "type": "action",
+      "name": "Try to start it",
+      "description": "It has an entry, and no signed release yet. So it still doesn't start",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "release",
+          "description": "Release a tested version",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4701c3f0-ea2e-5c2a-973e-c65bf71cd99b",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents task counter 'call tickets.list {}' 2>&1 | grep -F 'no release'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0a58ed40-a5ec-5e26-8dec-742f46e8b2f2"
+      ]
+    },
+    "action--4701c3f0-ea2e-5c2a-973e-c65bf71cd99b": {
+      "type": "action",
+      "name": "Count the tickets with the agent that is there",
+      "description": "Nobody has to wait for the new one",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "task",
+          "description": "Give the agent a task",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "action--19816338-0bf8-5a07-8219-58a5906e42ab",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents task helpdesk 'call tickets.list {}' | grep -F 'open'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0a58ed40-a5ec-5e26-8dec-742f46e8b2f2"
+      ]
+    },
+    "action--19816338-0bf8-5a07-8219-58a5906e42ab": {
+      "type": "action",
+      "name": "Read the entry",
+      "description": "It has an owner and one tool",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "register",
+          "description": "Register the agent",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d529c4f4-4aee-51cc-b44b-675b06f5057d",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents list | grep -F 'agent counter' | grep -F 'owner ines' | grep -F '[\"tickets.list\"]'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--cae90d54-af8e-5c87-ac07-0dc7dc8c9a77"
+      ]
+    },
+    "action--d529c4f4-4aee-51cc-b44b-675b06f5057d": {
+      "type": "action",
+      "name": "Look for the old way in",
+      "description": "The helper is off, and its key opens nothing",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "find",
+          "description": "Find unregistered agents",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--67946943-d870-503a-a940-0212e807c3d0",
+      "on_failure": "end--4058eed1-ef81-50e5-b899-850e304e90e5",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh gone"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4ce1a93d-4f99-56c4-b452-14b23ba4d890"
+      ]
+    },
+    "end--67946943-d870-503a-a940-0212e807c3d0": {
+      "type": "end",
+      "name": "Nothing runs outside the registry",
+      "description": "Ravi puts the helper through the pipeline, which tests and signs it. Give developers a short way to do that, or the next one hides as well"
+    },
+    "end--6cc3c877-a081-5586-be5c-870b11ee9488": {
+      "type": "end",
+      "name": "The search found nothing",
+      "description": "Look at the watch: docker logs osa-sp-047-watch-1"
+    },
+    "end--4058eed1-ef81-50e5-b899-850e304e90e5": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--a1646ac9-7703-583a-8ee8-276f2086eb42": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--a1646ac9-7703-583a-8ee8-276f2086eb42"
+    },
+    "ssh--4ce1a93d-4f99-56c4-b452-14b23ba4d890": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--cae90d54-af8e-5c87-ac07-0dc7dc8c9a77": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--cae90d54-af8e-5c87-ac07-0dc7dc8c9a77"
+    },
+    "ssh--0a58ed40-a5ec-5e26-8dec-742f46e8b2f2": {
+      "type": "ssh",
+      "name": "dora",
+      "description": "Dora's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0a58ed40-a5ec-5e26-8dec-742f46e8b2f2"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--a1646ac9-7703-583a-8ee8-276f2086eb42": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--cae90d54-af8e-5c87-ac07-0dc7dc8c9a77": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    },
+    "user-auth--0a58ed40-a5ec-5e26-8dec-742f46e8b2f2": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite dora let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "dora"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

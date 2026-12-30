@@ -1,0 +1,1 @@
+SP-057 SPIRE issues the identities of the patch service, the findings platform, the scanner, the filter and every system. The lab's certificate authority signs the rest

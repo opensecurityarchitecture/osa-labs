@@ -32,11 +32,11 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Omar | Security Operations | `./lab as omar` | Read each alert beside the AI's answer, decide on it, and judge a sample of the alerts that the AI closed |
-| Yara | Detection Engineer | `./lab as yara` | Propose a change to the prompt, the score or the limits, and read what the replay says about it |
-| Grace | Security Manager | `./lab as grace` | Sign what the AI may do alone, approve a new version, and decide on a vital machine |
-| Paul | Manager | `./lab as paul` | Decide on a larger isolation as the duty lead, and switch the AI off |
-| Mei | Platform Engineer | `./lab as mei` | Run the AI service. The register refuses a change that she writes herself |
+| Omar Vigil | Security Operations | `./lab as omar` | Read each alert beside the AI's answer, decide on it, and judge a sample of the alerts that the AI closed |
+| Yara Rule | Detection Engineer | `./lab as yara` | Propose a change to the prompt, the score or the limits, and read what the replay says about it |
+| Grace Sealey | Security Manager | `./lab as grace` | Sign what the AI may do alone, approve a new version, and decide on a vital machine |
+| Paul Reeve | Manager | `./lab as paul` | Decide on a larger isolation as the duty lead, and switch the AI off |
+| Mei Decker | Platform Engineer | `./lab as mei` | Run the AI service. The register refuses a change that she writes herself |
 
 ## Entry points
 
@@ -92,6 +92,10 @@ It plays a threat of the pattern: The AI is unavailable during an attack. The ev
 `./lab play ai-away` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play ai-away event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play ai-away --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 49 s, contained 52 s, normal work 57 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/ai-away/event.json) and [`defence.json`](scenarios/ai-away/defence.json).
 

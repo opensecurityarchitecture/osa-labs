@@ -1,0 +1,112 @@
+# SP-047 Secure Agentic AI Frameworks: four empty sandboxes, the one gateway that leads out of them, the tools behind it, and the programs that keep watch.
+name: osa-sp-047
+x-program: &program
+  image: osa-agents:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  mem_limit: 128m
+  tmpfs: ["/tmp:mode=1777"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-047/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-tools: &tools {type: bind, source: "${LAB_HOME}/sp-047/tools/ours", target: /tools, read_only: true}
+x-old: &old {type: bind, source: "${LAB_HOME}/sp-047/old", target: /old, read_only: true}
+x-policy: &policy {type: bind, source: "${LAB_HOME}/sp-047/policy", target: /policy, read_only: true}
+x-sandbox: &sandbox                                     # no disk that stays, one way out, and the agent runs without any right
+  <<: *program
+  command: [python, -Bu, /sandbox.py]
+  user: root
+  cap_add: [SETUID, SETGID, KILL, DAC_READ_SEARCH]      # for the part that waits for the task. The agent itself starts under another number, without any of them
+  mem_limit: 64m
+  pids_limit: 40
+  volumes: [*lab, *hosts, "${LAB_HOME}/sp-047/keys/sandbox:/keys:ro"]
+services:
+  sessions:
+    <<: *program
+    command: [python, -Bu, /sessions.py]
+    volumes: [*lab, *hosts, *policy, "${LAB_HOME}/sp-047/lab/registry.json:/registry.json:ro", "${LAB_HOME}/sp-047/releases:/releases:ro", "${LAB_HOME}/evidence/sp-047/sessions:/evidence", "${LAB_HOME}/sp-047/keys/sessions:/keys:ro", "${LAB_HOME}/sp-047/state/sessions:/state"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.71"}}
+  policy:                                               # it answers the gateway alone, over the address that a machine has for itself
+    image: openpolicyagent/opa:1.23.3-static@sha256:897ef5d4b6620fdefbf24cc2bcb82d1fddc66d0f89235f4ca723710b722323a2
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    mem_limit: 128m
+    command: [run, --server, "--addr=127.0.0.1:8181", --disable-telemetry, --watch, --log-level=error, /policy/gateway.rego]
+    volumes: [*hosts, *policy]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.72"}}
+  gateway:
+    <<: *program
+    command: [python, -Bu, /gateway.py]
+    network_mode: service:policy
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-047/gateway:/evidence", "${LAB_HOME}/sp-047/keys/tool-gateway:/keys:ro", "${LAB_HOME}/sp-047/state/gateway:/state"]
+    depends_on: [policy]
+  tickets:
+    <<: *program
+    command: [python, -Bu, /tools.py]
+    environment: {NAME: tickets, HOST: tickets.osa.test}
+    volumes: [*lab, *hosts, *tools, *old, "./tickets.json:/data/tickets.json:ro", "${LAB_HOME}/evidence/sp-047/tickets:/evidence", "${LAB_HOME}/sp-047/keys/tickets:/keys:ro", "${LAB_HOME}/sp-047/state/tickets:/state"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.75"}}
+  orders:
+    <<: *program
+    command: [python, -Bu, /tools.py]
+    environment: {NAME: orders, HOST: order-tool.osa.test}
+    volumes: [*lab, *hosts, *tools, "${LAB_HOME}/evidence/sp-047/orders:/evidence", "${LAB_HOME}/sp-047/keys/order-tool:/keys:ro", "${LAB_HOME}/sp-047/state/orders:/state"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.76"}}
+  mail:
+    <<: *program
+    command: [python, -Bu, /tools.py]
+    environment: {NAME: mail, HOST: mail-tool.osa.test}
+    volumes: [*lab, *hosts, *tools, "${LAB_HOME}/evidence/sp-047/mail:/evidence", "${LAB_HOME}/sp-047/keys/mail-tool:/keys:ro", "${LAB_HOME}/sp-047/state/mail:/state"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.77"}}
+  parcels:                                              # the parcel firm's own server, outside
+    <<: *program
+    command: [python, -Bu, /tools.py]
+    environment: {NAME: parcels, HOST: parcels.labs.test}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-047/tools/supplier:/tools:ro", "${LAB_HOME}/evidence/sp-047/parcels:/evidence", "${LAB_HOME}/sp-047/keys/parcels:/keys:ro", "${LAB_HOME}/sp-047/state/parcels:/state"]
+    networks: {outside: {ipv4_address: 203.0.113.104}}
+  sandbox-1:
+    <<: *sandbox
+    networks: {agents: {ipv4_address: "${LAB_NET}.200.11"}}
+  sandbox-2:
+    <<: *sandbox
+    networks: {agents: {ipv4_address: "${LAB_NET}.200.12"}}
+  sandbox-3:
+    <<: *sandbox
+    networks: {agents: {ipv4_address: "${LAB_NET}.200.13"}}
+  sandbox-4:
+    <<: *sandbox
+    networks: {agents: {ipv4_address: "${LAB_NET}.200.14"}}
+  watch:
+    <<: *program
+    command: [python, -Bu, /watch.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-047/gateway:/evidence", "${LAB_HOME}/sp-047/keys/agent-watch:/keys:ro"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.108"}}
+  log:                                                  # nobody can delete a line for seven days, the keeper included
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    restart: unless-stopped
+    user: "${LAB_UID}:${LAB_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ["${LAB_HOME}/sp-047/store/keeper.env"]
+    command: [--port, ":8443", --cert, /keys/me.pem, --key, /keys/me-key.pem, --region, lab, --access-log, /log/access.log, --iam-dir, /data/iam, posix, --versioning-dir, /data/versions, /data/buckets]
+    volumes: [*hosts, "${LAB_HOME}/sp-047/keys/agent-log:/keys:ro", "${LAB_HOME}/sp-047/store/data:/data", "${LAB_HOME}/sp-047/store/log:/log"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.109"}}
+  helper:                                               # made with the lab, and started only when somebody is careless
+    <<: *program
+    profiles: [forgotten]
+    restart: "no"
+    command: [python, -Bu, /helper.py]
+    volumes: [*lab, *hosts, *old]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.73"}}
+networks:
+  agents: {name: osa-agents, external: true}
+  apps: {name: osa-apps, external: true}
+  data: {name: osa-data, external: true}
+  outside: {name: osa-outside, external: true}
+  security: {name: osa-security, external: true}

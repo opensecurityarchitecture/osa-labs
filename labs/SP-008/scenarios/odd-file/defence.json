@@ -1,0 +1,347 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--5f2be0c0-8931-5002-9eaf-40f1df8a8ba1",
+  "name": "An odd file: the response",
+  "description": "Omar hears that a customer sent a file that the shop refuses. The customer did nothing else, and the store kept nothing. So Omar closes no path and blocks nobody, and Lea sends the right picture.",
+  "playbook_types": [
+    "detection",
+    "investigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-008",
+    "odd-file",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-008",
+      "description": "Public Web Server",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+    },
+    {
+      "name": "OSA SP-008",
+      "external_id": "T-WS-013",
+      "description": "An uploaded file runs as a program",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--5f2be0c0-8931-5002-9eaf-40f1df8a8ba1",
+  "workflow": {
+    "start--5f2be0c0-8931-5002-9eaf-40f1df8a8ba1": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--467baf5c-3f15-58c7-bcee-3f1df2522928"
+    },
+    "action--467baf5c-3f15-58c7-bcee-3f1df2522928": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "One refused file is enough. It names the customer",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "log",
+          "description": "Send logs and alerts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--fbd43856-80a6-5d1c-baa6-cfdf8ea63f71",
+      "on_failure": "end--d7082a1c-dfdf-583b-aff8-0d3cf523594a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until awk -F'\"' -v s=__round_begins__:value '$4 >= s && /A file that the shop refuses/ { print; f = 1 } END { exit !f }' /events/alerts.jsonl; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--9f3a8986-ca9b-5b34-80c3-1fe1f4b76a4c"
+      ]
+    },
+    "action--fbd43856-80a6-5d1c-baa6-cfdf8ea63f71": {
+      "type": "action",
+      "name": "Look for more by the same customer",
+      "description": "An attacker goes on: other people's orders, other file names. Here there is nothing else",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "log",
+          "description": "Send logs and alerts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--fd39b963-a8d2-58a7-90cb-60826e019a1d",
+      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "! awk -F'\"' -v s=__round_begins__:value '$4 >= s && /access denied|sign-in failed|not the edge/ { print; f = 1 } END { exit !f }' /events/events.jsonl"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--9f3a8986-ca9b-5b34-80c3-1fe1f4b76a4c"
+      ]
+    },
+    "action--fd39b963-a8d2-58a7-90cb-60826e019a1d": {
+      "type": "action",
+      "name": "Look whether the store kept it",
+      "description": "Every file in the store is a picture",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "upload",
+          "description": "Store uploads separately",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ce0e92c1-0041-58e9-be7e-3e753509c595",
+      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh kept"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--882beda5-27cf-5ef9-96ff-22b368b24273"
+      ]
+    },
+    "action--ce0e92c1-0041-58e9-be7e-3e753509c595": {
+      "type": "action",
+      "name": "Send the right picture",
+      "description": "The way stays open, because nobody blocked a customer for one mistake",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "upload",
+          "description": "Store uploads separately",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--53deacb3-839f-5f7c-a7e9-7abe6647c1a5",
+      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAAC0lEQVR4nGNgAAEAAAYAAf6MZ8gAAAAASUVORK5CYII= | base64 -d > /tmp/holiday.png; visit picture /tmp/holiday.png' | grep -F 'picture at'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d25635b7-80ed-5671-89b9-ac2402156f3b"
+      ]
+    },
+    "action--53deacb3-839f-5f7c-a7e9-7abe6647c1a5": {
+      "type": "action",
+      "name": "Look for the right picture in the store",
+      "description": "It has arrived, so nobody closed the way",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "upload",
+          "description": "Store uploads separately",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--56130093-a453-58ec-8268-5c7e31b74d70",
+      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh arrived"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--882beda5-27cf-5ef9-96ff-22b368b24273"
+      ]
+    },
+    "action--56130093-a453-58ec-8268-5c7e31b74d70": {
+      "type": "action",
+      "name": "Buy something",
+      "description": "The rest of the shop works as before",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "pass",
+          "description": "Forward accepted requests",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4aafd08f-e586-59c2-9d16-defbfc786262",
+      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "visit buy 1 1 | grep -F '200'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d25635b7-80ed-5671-89b9-ac2402156f3b"
+      ]
+    },
+    "action--4aafd08f-e586-59c2-9d16-defbfc786262": {
+      "type": "action",
+      "name": "Count the alerts",
+      "description": "One refused file, and no second try",
+      "external_references": [
+        {
+          "name": "OSA SP-008",
+          "external_id": "log",
+          "description": "Send logs and alerts",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--92d37740-6a68-5a5b-8a5e-35d368d8ca08",
+      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "[ \"$(awk -F'\"' -v s=__round_begins__:value '$4 >= s && /A file that the shop refuses/' /events/alerts.jsonl | wc -l)\" -eq 1 ]"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--9f3a8986-ca9b-5b34-80c3-1fe1f4b76a4c"
+      ]
+    },
+    "end--92d37740-6a68-5a5b-8a5e-35d368d8ca08": {
+      "type": "end",
+      "name": "A customer made a mistake, and the shop held",
+      "description": "Write the decision beside the alert. If many customers do this, say on the page which files the shop takes"
+    },
+    "end--d7082a1c-dfdf-583b-aff8-0d3cf523594a": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the shop's events for the refusal"
+    },
+    "end--3d1d6c62-3c20-582a-834b-f041713e93de": {
+      "type": "end",
+      "name": "Call the owner of the shop",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--9f3a8986-ca9b-5b34-80c3-1fe1f4b76a4c": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--9f3a8986-ca9b-5b34-80c3-1fe1f4b76a4c"
+    },
+    "ssh--882beda5-27cf-5ef9-96ff-22b368b24273": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--d25635b7-80ed-5671-89b9-ac2402156f3b": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "Lea's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d25635b7-80ed-5671-89b9-ac2402156f3b"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--9f3a8986-ca9b-5b34-80c3-1fe1f4b76a4c": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--d25635b7-80ed-5671-89b9-ac2402156f3b": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}
