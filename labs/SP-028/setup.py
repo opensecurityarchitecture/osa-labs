@@ -51,7 +51,8 @@ if __name__ == "__main__":
 
     approved = {f"{ACTIONS}/get-role": [action("get-role")]}
     repo("security", "actions", {"actions.json": json.dumps(approved, indent=2) + "\n"})
-    repo("shop", "infrastructure", files("infrastructure", GET_ROLE=approved[f"{ACTIONS}/get-role"][0]))
+    if repo("shop", "infrastructure", files("infrastructure", GET_ROLE=approved[f"{ACTIONS}/get-role"][0])):
+        call("PATCH", "repos/shop/infrastructure", {"has_actions": True})   # the first version runs nothing, and the code server leaves its schedules out as well. This takes them up
     rule = {"enable_push": False, "required_approvals": 1, "dismiss_stale_approvals": True, "block_on_rejected_reviews": True, "block_admin_merge_override": True, "enable_approvals_whitelist": True,
             "approvals_whitelist_username": ["ana", "ravi", "mei", "ines"], "enable_status_check": True}
     if not call("GET", "repos/security/actions/branch_protections/main", fine=(404,)):  # Noor proposes a change to the list, and Omar reviews it

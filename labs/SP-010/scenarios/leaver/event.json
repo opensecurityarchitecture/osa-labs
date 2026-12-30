@@ -1,0 +1,136 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--1bf4acb5-fce4-5f2f-acec-f198d9bfc74b",
+  "name": "Leaver: the event",
+  "description": "The expenses system drops off the network. Soon after, Zoe's contract ends, so one application can't hear of it.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-010",
+    "leaver",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-010",
+      "description": "Identity Management Pattern",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    },
+    {
+      "name": "OSA SP-010",
+      "external_id": "T-IM-004",
+      "description": "A leaver's account still works",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    }
+  ],
+  "workflow_start": "start--1bf4acb5-fce4-5f2f-acec-f198d9bfc74b",
+  "workflow": {
+    "start--1bf4acb5-fce4-5f2f-acec-f198d9bfc74b": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--e3ec9509-fff1-551f-8e06-3417c39c6a8c"
+    },
+    "action--e3ec9509-fff1-551f-8e06-3417c39c6a8c": {
+      "type": "action",
+      "name": "The expenses system drops off the network",
+      "description": "Nobody reaches it, and the people service doesn't either",
+      "timeout": 30000,
+      "on_success": "action--6d128f10-440a-52dd-b829-0a7f3d67b0a2",
+      "on_failure": "end--22e8aff9-47e2-5f7d-9dc7-d552f882c0b6",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cut expenses.osa.test"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--008f7bb1-a2d2-5214-863e-66a98754d9d6"
+      ]
+    },
+    "action--6d128f10-440a-52dd-b829-0a7f3d67b0a2": {
+      "type": "action",
+      "name": "End Zoe's contract",
+      "description": "Zoe has an account and an open session in the expenses system",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "leave",
+          "description": "Close the account everywhere",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--0e818cb6-1948-55d7-8c80-081d4944956d",
+      "on_failure": "end--22e8aff9-47e2-5f7d-9dc7-d552f882c0b6",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office end zoe"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1c7f8c81-4354-54f5-b435-814e763cf290"
+      ]
+    },
+    "end--0e818cb6-1948-55d7-8c80-081d4944956d": {
+      "type": "end",
+      "name": "Zoe has left, and one application doesn't know it",
+      "description": "The rest is for the people who respond"
+    },
+    "end--22e8aff9-47e2-5f7d-9dc7-d552f882c0b6": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--008f7bb1-a2d2-5214-863e-66a98754d9d6": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--1c7f8c81-4354-54f5-b435-814e763cf290": {
+      "type": "ssh",
+      "name": "hana",
+      "description": "Hana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--1c7f8c81-4354-54f5-b435-814e763cf290"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--1c7f8c81-4354-54f5-b435-814e763cf290": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite hana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "hana"
+    }
+  }
+}

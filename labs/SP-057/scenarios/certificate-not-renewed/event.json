@@ -1,0 +1,97 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--e046b2bb-0dab-5390-b085-06ebaf15c421",
+  "name": "Certificate not renewed: the event",
+  "description": "The orders service drops out of the issuer's register, so it gets no new certificate. The one that it holds goes on working for a few minutes.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-057",
+    "certificate-not-renewed",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-057",
+      "description": "Workload Identity, Secrets and Certificates",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+    },
+    {
+      "name": "OSA SP-057",
+      "external_id": "T-WIS-011",
+      "description": "A certificate expires and a service stops",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+    }
+  ],
+  "workflow_start": "start--e046b2bb-0dab-5390-b085-06ebaf15c421",
+  "workflow": {
+    "start--e046b2bb-0dab-5390-b085-06ebaf15c421": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--7394447b-59c3-5a11-ac30-7cbacc7f520a"
+    },
+    "action--7394447b-59c3-5a11-ac30-7cbacc7f520a": {
+      "type": "action",
+      "name": "The orders service leaves the issuer's register",
+      "description": "A clean-up took one entry too many. The service itself notices nothing yet",
+      "external_references": [
+        {
+          "name": "OSA SP-057",
+          "external_id": "register",
+          "description": "Register each workload",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--fb71ce59-36b2-5215-8c42-8e22d46770de",
+      "on_failure": "end--9581013a-96fa-5fe1-9b18-41fd2c703b1d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh lose"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--34586098-d7df-5085-a523-91527547f14c"
+      ]
+    },
+    "end--fb71ce59-36b2-5215-8c42-8e22d46770de": {
+      "type": "end",
+      "name": "The service works, and its certificate is running out",
+      "description": "The rest is for the people who respond"
+    },
+    "end--9581013a-96fa-5fe1-9b18-41fd2c703b1d": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--34586098-d7df-5085-a523-91527547f14c": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  }
+}

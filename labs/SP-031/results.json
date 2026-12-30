@@ -1,6 +1,6 @@
 {
   "pattern": "SP-031",
-  "when": "2026-12-29",
+  "when": "2026-12-30",
   "wazuh": "5.0.0",
   "fluent bit": "5.2.2",
   "versity s3 gateway": "1.12.0",

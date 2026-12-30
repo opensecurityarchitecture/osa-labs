@@ -366,6 +366,25 @@ def leave():
     record(step, "the account is closed in the directory and in the application, within seconds", state == "False" and not held(TWO, "leave"), (state, held(TWO, "leave")), held("ana", "leave"))
     got = office(TWO, "open", "leave")
     record(step, "and signing in again is refused", '"you"' not in got and "Traceback" not in got, got, bool(signed))
+    # An application that is cut off while somebody leaves can't confirm it, and its session there is still open. No call to it is refused: each one waits. The rest
+    # closes at once, somebody hears of it, and the change stays open until the application is back
+    gone, away = "gone" + RUN, "expenses.osa.test"
+    network = lambda *a: run("python3", str(Path(__file__).resolve().parents[2] / "base/network.py"), *a)
+    hire(gone, "Accountant")
+    enrol(gone)
+    both = wait(lambda: held(gone, "leave") and held(gone, "expenses"), 40) and gone in office(gone, "open", "expenses")
+    network("cut", away)
+    try:
+        office("hana", "end", gone)
+        rest = wait(lambda: not held(gone, "leave") and setup(f"print(me.admin('/users?exact=true&username={gone}')[0]['enabled'])") == "False", 15)
+        told = wait(lambda: [a for a in lines("alerts.jsonl") if a.get("who") == gone and "still open" in a["alert"]], 40)
+        waits, open_there = said(office("noor", "register", gone)), held(gone, "expenses")
+    finally:
+        network("mend", away)
+    record(step, "an application is cut off while somebody leaves: sign-in and the other application close at once", bool(rest), rest, bool(both))
+    record(step, "an alert names the account and the application that hasn't confirmed, and so does the register", bool(told) and told[0]["at"] == ["expenses"] and waits.get("waits for") == ["expenses"] and not waits.get("closed"), (told, waits), bool(open_there))
+    done = wait(lambda: said(office("noor", "register", gone)).get("closed"), 40)
+    record(step, "the account there closes once the application is reached again", bool(done) and not held(gone, "expenses"), done, bool(open_there))
 
 
 def reset():
@@ -439,6 +458,7 @@ def rebuild():
     held_before = token("ana", "leave")[0]
     copy.write_text(run(*db, "pg_dump", "-U", "keycloak", "keycloak"))
     copy.chmod(0o600)
+    run("docker", "pause", "osa-sp-010-people-1")   # what writes to the directory waits until it's back. Or else it opens Ana's account again, and sends her a code that the restore makes worthless
     harm = setup("me.admin('/users/' + me.admin('/users?exact=true&username=ana')[0]['id'], 'DELETE')\nme.admin('/identity-provider/instances', 'POST', {'alias': 'backdoor', 'providerId': 'oidc', 'enabled': True, 'config': {'authorizationUrl': 'https://a.example/a', 'tokenUrl': 'https://a.example/t', 'clientId': 'x', 'clientSecret': 'y', 'issuer': 'https://a.example'}})\nprint('done')\n")
     (L / "devices/ana/cookies").unlink(missing_ok=True)   # a new sign-in, and not a session from before
     broken = '"you"' not in office("ana", "open", "leave")
@@ -453,6 +473,7 @@ def rebuild():
            "me.admin('/components', 'POST', {'name': 'sign-' + str(int(time.time())), 'providerId': 'ecdsa-generated', 'providerType': 'org.keycloak.keys.KeyProvider', 'parentId': realm, 'config': {'priority': [str(int(time.time()))], 'enabled': ['true'], 'active': ['true'], 'ecdsaEllipticCurveKey': ['P-384']}})\n" \
            "for c in old:\n    me.admin(f'/components/{c}', 'DELETE')\nprint('new keys')\n"
     turned = setup(turn)
+    run("docker", "unpause", "osa-sp-010-people-1")
     works = wait(lambda: '"you"' in office("ana", "open", "leave"), 40)
     record(step, "the directory comes back from its offline copy, and people sign in with the keys they had", works, (loaded[-160:], turned, f"{time.time() - begun:.0f} s"), harm == "done" and broken)
     record(step, "what the attacker had added is gone", setup("print(me.admin('/identity-provider/instances/backdoor', fine=(404,)))") == "None", "", harm == "done")
@@ -465,4 +486,5 @@ if __name__ == "__main__":
     start = time.time()
     for test in (everybody, create, guard, bind, ask, enter, trust, tell, decide, move, leave, reset, review, kinds, watch, rebuild):
         guarded(test)
+    run("docker", "unpause", "osa-sp-010-people-1")   # also when the last one stopped halfway
     sys.exit(finish(HERE, STEPS, {"keycloak": "26.8.4", "postgresql": "18", "spire": "1.17.0"}, start))

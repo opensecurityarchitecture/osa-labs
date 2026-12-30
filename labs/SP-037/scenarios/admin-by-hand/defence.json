@@ -1,0 +1,421 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--34b5cca0-26c6-59a5-b0e0-7a1b36ab7f18",
+  "name": "Administrator by hand: the response",
+  "description": "The daily scan takes the new account off the administrators' list and tells Omar. Omar closes every session that Mei has, and reads in the recording what happened. Once that's clear, Mei removes the account under a new approval.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-037",
+    "admin-by-hand",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-037",
+      "description": "Privileged User Management",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+    },
+    {
+      "name": "OSA SP-037",
+      "external_id": "T-PUM-003",
+      "description": "A group or role gives more rights than intended",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+    },
+    {
+      "name": "OSA SP-037",
+      "external_id": "T-PUM-005",
+      "description": "An administrator misuses approved access",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--34b5cca0-26c6-59a5-b0e0-7a1b36ab7f18",
+  "workflow": {
+    "start--34b5cca0-26c6-59a5-b0e0-7a1b36ab7f18": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--d4ef4aaa-e571-57e3-bbf9-7e9359f298e1"
+    },
+    "action--d4ef4aaa-e571-57e3-bbf9-7e9359f298e1": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "The scan runs every 20 seconds here, and it has removed the right already",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "review",
+          "description": "Review access every quarter",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--0e0040df-e38b-508c-9faf-90c153cc9ecf",
+      "on_failure": "end--e933c0f1-b9e4-5d86-8a3d-cfd6354eb9c0",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access alerts --wait helper 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7e050bdd-713d-5696-8184-43abcdc5b3cc"
+      ]
+    },
+    "action--0e0040df-e38b-508c-9faf-90c153cc9ecf": {
+      "type": "action",
+      "name": "Close every session of the account",
+      "description": "Mei's account is locked until another person opens it",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "end",
+          "description": "End a suspicious session",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--10f3b844-f48c-5691-b2a9-5b1361c03903",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access end mei | grep -F 'locked'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7e050bdd-713d-5696-8184-43abcdc5b3cc"
+      ]
+    },
+    "action--10f3b844-f48c-5691-b2a9-5b1361c03903": {
+      "type": "action",
+      "name": "Read what happened in the session",
+      "description": "The recording opens with the number of a case, and that is written down",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "investigate",
+          "description": "Investigate unusual sessions",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA SP-037",
+          "external_id": "record",
+          "description": "Store the recording separately",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--c9746645-4f46-5fbd-9dcf-c1677e4c909d",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access watch \"$(access recordings | tail -1)\" 17 | grep -F 'helper'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7e050bdd-713d-5696-8184-43abcdc5b3cc"
+      ]
+    },
+    "action--c9746645-4f46-5fbd-9dcf-c1677e4c909d": {
+      "type": "action",
+      "name": "Open the account again",
+      "description": "Mei has explained it to Omar. Omar can't open the account alone",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "end",
+          "description": "End a suspicious session",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--574fb3b0-f3d5-5a43-9473-05101a5b9b24",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access unlock mei | grep -F 'open again'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--383164e7-7336-5600-8b41-f14be8f2eed9"
+      ]
+    },
+    "action--574fb3b0-f3d5-5a43-9473-05101a5b9b24": {
+      "type": "action",
+      "name": "Ask for access to clean up",
+      "description": "A request of its own, so the approval is for this",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "request",
+          "description": "Request access for one task",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--28d9932f-6e7e-5d06-b23e-21f1d6c19c4d",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access ask server-1 4711 1"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--32f68d47-ea5b-52ef-a2ea-20a38d334b3b"
+      ]
+    },
+    "action--28d9932f-6e7e-5d06-b23e-21f1d6c19c4d": {
+      "type": "action",
+      "name": "Approve the clean-up",
+      "description": "Ana knows this time what will be done",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "approve",
+          "description": "Approve the request",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--51544f04-84c5-5935-a8ff-adbdda677e90",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access approve last | grep -F 'access is open'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--381cab94-1333-515c-bdf2-2c4e7b0aff39"
+      ]
+    },
+    "action--51544f04-84c5-5935-a8ff-adbdda677e90": {
+      "type": "action",
+      "name": "Remove the account",
+      "description": "The scan took its rights, and the account itself was still there",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "change",
+          "description": "Make the approved change",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--1f640005-22a0-56a9-be1d-9c1849b54641",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access ssh server-1 'doas deluser helper && echo removed' | grep -F 'removed'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--32f68d47-ea5b-52ef-a2ea-20a38d334b3b"
+      ]
+    },
+    "action--1f640005-22a0-56a9-be1d-9c1849b54641": {
+      "type": "action",
+      "name": "Look for the account",
+      "description": "It's gone from the server",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "review",
+          "description": "Review access every quarter",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--b64a0e96-4b27-5b6f-8023-19531be457aa",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access ssh server-1 'id helper 2>/dev/null || echo gone' | grep -F 'gone'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--32f68d47-ea5b-52ef-a2ea-20a38d334b3b"
+      ]
+    },
+    "action--b64a0e96-4b27-5b6f-8023-19531be457aa": {
+      "type": "action",
+      "name": "Read the list of administrators",
+      "description": "The two accounts that were approved, and no other",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "review",
+          "description": "Review access every quarter",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--1f2a3792-96a0-53b3-a45e-1eb64b73633a",
+      "on_failure": "end--03d2e801-b03c-5661-adc1-0a4756f745aa",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access ssh server-1 'grep ^wheel: /etc/group' | grep -E ':admin,emergency[[:space:]]*$'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--32f68d47-ea5b-52ef-a2ea-20a38d334b3b"
+      ]
+    },
+    "end--1f2a3792-96a0-53b3-a45e-1eb64b73633a": {
+      "type": "end",
+      "name": "The server has the administrators that were approved",
+      "description": "Give the colleague a way to ask for access, so that the next one needs no shortcut"
+    },
+    "end--e933c0f1-b9e4-5d86-8a3d-cfd6354eb9c0": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the daily scan, and at the list of approved administrators"
+    },
+    "end--03d2e801-b03c-5661-adc1-0a4756f745aa": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--7e050bdd-713d-5696-8184-43abcdc5b3cc": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--7e050bdd-713d-5696-8184-43abcdc5b3cc"
+    },
+    "ssh--383164e7-7336-5600-8b41-f14be8f2eed9": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--383164e7-7336-5600-8b41-f14be8f2eed9"
+    },
+    "ssh--32f68d47-ea5b-52ef-a2ea-20a38d334b3b": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--32f68d47-ea5b-52ef-a2ea-20a38d334b3b"
+    },
+    "ssh--381cab94-1333-515c-bdf2-2c4e7b0aff39": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--381cab94-1333-515c-bdf2-2c4e7b0aff39"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--7e050bdd-713d-5696-8184-43abcdc5b3cc": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--383164e7-7336-5600-8b41-f14be8f2eed9": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    },
+    "user-auth--32f68d47-ea5b-52ef-a2ea-20a38d334b3b": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--381cab94-1333-515c-bdf2-2c4e7b0aff39": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  }
+}

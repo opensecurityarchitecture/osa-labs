@@ -17,6 +17,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ID, BUNDLE, SETUP_CA = "/run/id/svid.0", "/run/id/bundle.0.pem", "/lab/ca.pem"
+EVERY, LATE = 10, 100   # seconds. An identity lasts 300, and the issuer's agent has a new one at about half of that. With 100 left, the renewals have failed
+told = set()   # the certificates that an alert has named already
 
 
 def identity():
@@ -27,7 +29,7 @@ def identity():
 
 
 def fresh(context=None):
-    """Renews the identity each minute. It lasts five."""
+    """Asks for the identity again every ten seconds, so that a new one is in use soon after the issuer has it. It lasts five minutes."""
     while True:
         try:
             identity()
@@ -76,14 +78,25 @@ class Database:
                 return self.link.run(question)
 
 
-def note(**what):
-    with open("/evidence/calls.jsonl", "a") as log:
+def note(file="calls", **what):
+    with open(f"/evidence/{file}.jsonl", "a") as log:
         log.write(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "service": "records", **what}) + "\n")
+
+
+def ends_soon(caller, certificate):
+    """Whoever is called sees how long the caller's certificate still lasts. So a renewal that fails is known before the service stops."""
+    left = int(ssl.cert_time_to_seconds(certificate["notAfter"]) - time.time())
+    if left < LATE and certificate["serialNumber"] not in told:
+        told.add(certificate["serialNumber"])
+        owner = json.load(open("/rules/owners.json")).get(caller, "nobody") if os.path.exists("/rules/owners.json") else "nobody"
+        note("alerts", alert="a certificate isn't renewed", caller=caller, owner=owner, seconds_left=left, case="omar")
+    return left
 
 
 class Records(BaseHTTPRequestHandler):
     def answer(self):
-        caller = next((v for k, v in self.connection.getpeercert().get("subjectAltName", ()) if k == "URI"), "nobody")
+        certificate = self.connection.getpeercert()
+        caller = next((v for k, v in certificate.get("subjectAltName", ()) if k == "URI"), "nobody")
         what, allowed = f"{self.command} {self.path}", json.load(open("/rules/access.json"))
         code, body = 403, {"refused": what}
         if what in allowed.get(caller, []):
@@ -91,7 +104,7 @@ class Records(BaseHTTPRequestHandler):
                 code, body = 200, {"records": database.run("select count(*) from customer")[0][0]}
             except Exception as error:
                 code, body = 502, {"records": type(error).__name__}
-        note(caller=caller, source=self.client_address[0], call=what, result=code)
+        note(caller=caller, source=self.client_address[0], call=what, result=code, seconds_left=ends_soon(caller, certificate) if caller in allowed else None)
         data = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Length", str(len(data)))
@@ -131,12 +144,12 @@ if __name__ == "__main__":
         context.verify_mode, context.minimum_version = ssl.CERT_REQUIRED, ssl.TLSVersion.TLSv1_3
         renew = fresh(context)
         next(renew)
-        threading.Thread(target=lambda: [time.sleep(60) or next(renew) for _ in iter(int, 1)], daemon=True).start()
+        threading.Thread(target=lambda: [time.sleep(EVERY) or next(renew) for _ in iter(int, 1)], daemon=True).start()
         Server(("", 8443), Records).serve_forever()
     else:
         renew, last = fresh(), 0
         while True:
-            if time.time() - last > 60:
+            if time.time() - last > EVERY:
                 next(renew)
                 last = time.time()
             try:

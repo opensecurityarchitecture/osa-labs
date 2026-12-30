@@ -6,6 +6,7 @@
   pci payments | refund PAY-1                                      Ines: the payments, with a token in place of each card number
   pci breach "card numbers may be out"                             Ines: calls the bank's emergency number, and times the call
   pci alerts                                                       Omar: the last alerts of the card log
+  pci alerts --wait "WORDS" [SECONDS] [SINCE]                      Omar: waits for a new alert with those words, and fails without one
   pci log find TEXT [--month 2026/01]                              Omar: a search in the twelve months of records
 """
 
@@ -36,6 +37,17 @@ def option(name, usual):
         del sys.argv[at:at + 2]
         return value
     return usual
+
+
+def wait_for(read, words, seconds="120", since=""):
+    """The first alert with those words from that time on, or else from now on."""
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for found in read():
+            if found.get("queued", found["time"]) >= since and words.lower() in json.dumps(found, ensure_ascii=False).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
 
 
 def get(path, form=None):
@@ -111,6 +123,8 @@ def main():
         return {**program_call(f"{PAYMENTS}/breach", "POST", {"what": " ".join(words)}, pair=ME), "seconds": round(time.time() - begun, 2)}
     if what == "alerts":
         file = Path("/evidence/alerts.jsonl")
+        if words[:1] == ["--wait"] and len(words) > 1:
+            return wait_for(lambda: [json.loads(line) for line in file.read_text().splitlines()[-30:]] if file.exists() else [], *words[1:])
         return [json.loads(line) for line in file.read_text().splitlines()[-30:]] if file.exists() else []
     if what == "log" and words[:1] == ["find"] and len(words) > 1:
         return find(words[1:])

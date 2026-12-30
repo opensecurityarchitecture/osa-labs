@@ -16,7 +16,7 @@ services:
     image: "${LAB_PYTHON}"
     command: [python, -u, /server.py]
     tmpfs: ["/tmp:mode=1777"]
-    volumes: ["./public/server.py:/server.py:ro", "${LAB_HOME}/sp-058/public:/keys:ro", "${LAB_HOME}/sp-058/supplier:/supplier:ro"]
+    volumes: ["./public/server.py:/server.py:ro", "${LAB_HOME}/sp-058/public:/keys:ro", "${LAB_HOME}/sp-058/supplier:/supplier:ro", "${LAB_HOME}/sp-058/news:/news:ro"]
     networks: {outside: {ipv4_address: 203.0.113.30}}
   intake:
     <<: *program

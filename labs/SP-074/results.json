@@ -1,6 +1,6 @@
 {
   "pattern": "SP-074",
-  "when": "2026-12-29",
+  "when": "2026-12-30",
   "postgresql": "18.7",
   "patroni": "5.0.0",
   "etcd": "3.7.5",
@@ -172,11 +172,11 @@
           "pass": true,
           "control": [
             {
-              "time": "2026-12-29T18:52:31Z",
-              "written": "2026-12-29T18:52:30Z",
+              "time": "2026-12-30T05:58:47Z",
+              "written": "2026-12-30T05:58:47Z",
               "source": "copies",
               "what": "the log of changes goes on from the new leader",
-              "kept": "0000000E000000000000001A.partial"
+              "kept": "00000004000000000000000A.partial"
             }
           ]
         }
@@ -453,7 +453,7 @@
           "control": null
         },
         {
-          "test": "Customers were without the page for 1.2 seconds during the return",
+          "test": "Customers were without the page for 0.6 seconds during the return",
           "pass": true,
           "control": null
         },

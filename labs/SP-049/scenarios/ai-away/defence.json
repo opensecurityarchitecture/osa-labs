@@ -1,0 +1,393 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--30cf70f2-c659-5b3e-8463-e36a93ee6339",
+  "name": "AI away: the response",
+  "description": "The alert comes from a rule, so it needs no AI. Paul switches the AI off, and Omar decides on the alert alone. Grace switches the AI on again, and it reads what came in meanwhile.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-049",
+    "ai-away",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-049",
+      "description": "AI in Security Operations",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+    },
+    {
+      "name": "OSA SP-049",
+      "external_id": "T-AISO-015",
+      "description": "The AI is unavailable during an attack",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--30cf70f2-c659-5b3e-8463-e36a93ee6339",
+  "workflow": {
+    "start--30cf70f2-c659-5b3e-8463-e36a93ee6339": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--d201956f-fa41-5606-82f9-2a3f180e6efc"
+    },
+    "action--d201956f-fa41-5606-82f9-2a3f180e6efc": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It comes from a rule of the monitoring platform, as always",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "raise",
+          "description": "Raise the alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 170000,
+      "on_success": "action--70280baa-132e-5603-b2fc-e173368307d3",
+      "on_failure": "end--666995b3-28b8-522e-bcdc-781d6c192e1c",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc alerts --wait 'Password file read' 150 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2efe193d-7c23-5c42-8053-2b02f327fd01"
+      ]
+    },
+    "action--70280baa-132e-5603-b2fc-e173368307d3": {
+      "type": "action",
+      "name": "Find it at the top of the queue",
+      "description": "An alert that the AI hasn't read stands before all those that it has",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "answer",
+          "description": "Return a checked answer",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--9baabfbb-0f2b-52ce-bc51-278322781900",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "ai queue | sed -n 2,4p | grep -F 'Password file read'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2efe193d-7c23-5c42-8053-2b02f327fd01"
+      ]
+    },
+    "action--9baabfbb-0f2b-52ce-bc51-278322781900": {
+      "type": "action",
+      "name": "Switch the AI off",
+      "description": "Paul leads this shift. From now on the rules give the order, and nobody waits for an answer",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "stop",
+          "description": "Switch off a misled AI",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--f060c991-3d20-5188-babe-ed4ec2ac6338",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "ai stop | grep -F '\"on\": false'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0fa029cc-868c-526d-a74d-489fdec63454"
+      ]
+    },
+    "action--f060c991-3d20-5188-babe-ed4ec2ac6338": {
+      "type": "action",
+      "name": "Decide without the AI",
+      "description": "Omar reads the record, calls Mei, and writes down what Mei said",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "decide",
+          "description": "Decide with the evidence shown",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ce4e5eb2-eff8-5728-959e-557ccf1c1593",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc decide \"$(soc alerts | awk '/Password file read/ { n = $1 } END { print n }')\" 'Mei read it by hand, and confirmed that by phone'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2efe193d-7c23-5c42-8053-2b02f327fd01"
+      ]
+    },
+    "action--ce4e5eb2-eff8-5728-959e-557ccf1c1593": {
+      "type": "action",
+      "name": "Start the AI's program again",
+      "description": "The platform team's work, which the lab does for them",
+      "timeout": 60000,
+      "on_success": "action--b2720044-079a-5ec6-8949-705d7f3c1bde",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh start"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--18b7669d-48c2-5f2b-b554-9c7a32f46b5b"
+      ]
+    },
+    "action--b2720044-079a-5ec6-8949-705d7f3c1bde": {
+      "type": "action",
+      "name": "Switch the AI on again",
+      "description": "It takes the security manager or the duty lead",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "stop",
+          "description": "Switch off a misled AI",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--ad923bbc-8fc1-5e82-b33c-1b868633cc73",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until ai start | grep -F '\"on\": true'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--508732ca-4e11-5a3d-8c72-d51b3232df29"
+      ]
+    },
+    "action--ad923bbc-8fc1-5e82-b33c-1b868633cc73": {
+      "type": "action",
+      "name": "Wait until the AI has read the alert",
+      "description": "It takes up what came in while it was away",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "answer",
+          "description": "Return a checked answer",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 300000,
+      "on_success": "action--b9f506a6-2fcd-5390-bf9b-f0b1d998c28b",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "n=\"$(soc alerts | awk '/Password file read/ { n = $1 } END { print n }')\"; until ai alert \"A$n\" | grep -F '\"engine\"'; do sleep 3; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2efe193d-7c23-5c42-8053-2b02f327fd01"
+      ]
+    },
+    "action--b9f506a6-2fcd-5390-bf9b-f0b1d998c28b": {
+      "type": "action",
+      "name": "Find a person's decision beside the alert",
+      "description": "It was made while the AI was off, and it still stands",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "decide",
+          "description": "Decide with the evidence shown",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4257151a-f878-5e9b-9a8b-783543d4b0f5",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "soc alert \"$(soc alerts | awk '/Password file read/ { n = $1 } END { print n }')\" | awk -F'\"' '$2 == \"at\" && $4 >= \"__round_begins__:value\" { now = 1 } /confirmed that by phone/ { said = 1 } END { exit !(now && said) }'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2efe193d-7c23-5c42-8053-2b02f327fd01"
+      ]
+    },
+    "action--4257151a-f878-5e9b-9a8b-783543d4b0f5": {
+      "type": "action",
+      "name": "See that the AI is on",
+      "description": "And which approved version runs",
+      "external_references": [
+        {
+          "name": "OSA SP-049",
+          "external_id": "load",
+          "description": "Run only the approved version",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--89e8c1d9-9023-56e3-9143-516ad022224b",
+      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "ai state | grep -F '\"on\": true'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--508732ca-4e11-5a3d-8c72-d51b3232df29"
+      ]
+    },
+    "end--89e8c1d9-9023-56e3-9143-516ad022224b": {
+      "type": "end",
+      "name": "The alert was handled in time, without the AI",
+      "description": "Practise this once a quarter, so that people keep the skill"
+    },
+    "end--666995b3-28b8-522e-bcdc-781d6c192e1c": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the rules of the monitoring platform. The AI has no part in this alert"
+    },
+    "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4": {
+      "type": "end",
+      "name": "Call the duty lead",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--2efe193d-7c23-5c42-8053-2b02f327fd01": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2efe193d-7c23-5c42-8053-2b02f327fd01"
+    },
+    "ssh--0fa029cc-868c-526d-a74d-489fdec63454": {
+      "type": "ssh",
+      "name": "paul",
+      "description": "Paul's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0fa029cc-868c-526d-a74d-489fdec63454"
+    },
+    "ssh--18b7669d-48c2-5f2b-b554-9c7a32f46b5b": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--508732ca-4e11-5a3d-8c72-d51b3232df29": {
+      "type": "ssh",
+      "name": "grace",
+      "description": "Grace's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--508732ca-4e11-5a3d-8c72-d51b3232df29"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--2efe193d-7c23-5c42-8053-2b02f327fd01": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--0fa029cc-868c-526d-a74d-489fdec63454": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite paul let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "paul"
+    },
+    "user-auth--508732ca-4e11-5a3d-8c72-d51b3232df29": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite grace let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "grace"
+    }
+  }
+}

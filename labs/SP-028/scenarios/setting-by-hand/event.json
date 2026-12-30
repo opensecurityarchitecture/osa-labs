@@ -1,0 +1,107 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--d3eba07c-f9bf-5527-b99e-c53998661b3c",
+  "name": "Setting by hand: the event",
+  "description": "Mei opens a port of the production firewall to the internet by hand, at the console. The code says something else.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-028",
+    "setting-by-hand",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-028",
+      "description": "Secure DevOps Pipeline",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+    },
+    {
+      "name": "OSA SP-028",
+      "external_id": "T-DSO-007",
+      "description": "Production is changed outside the pipeline",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+    }
+  ],
+  "workflow_start": "start--d3eba07c-f9bf-5527-b99e-c53998661b3c",
+  "workflow": {
+    "start--d3eba07c-f9bf-5527-b99e-c53998661b3c": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--7022899d-d962-55f8-9904-f216eb331657"
+    },
+    "action--7022899d-d962-55f8-9904-f216eb331657": {
+      "type": "action",
+      "name": "Open a port by hand",
+      "description": "Port 22, for remote administration, is open to everybody now",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "drift",
+          "description": "Detect drift from the code",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--5eeb7338-9c14-5299-8caa-572064de8be6",
+      "on_failure": "end--c2ccf0c1-7c6d-5447-8fc4-14895e7b4fe0",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline set 'firewall={\"from the internet\": [\"443\", \"22\"], \"from the office\": []}' | grep -F '\"22\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2994c49d-e518-5c27-bb0c-010eb76262d5"
+      ]
+    },
+    "end--5eeb7338-9c14-5299-8caa-572064de8be6": {
+      "type": "end",
+      "name": "Production isn't what the code says",
+      "description": "The rest is for the people who respond"
+    },
+    "end--c2ccf0c1-7c6d-5447-8fc4-14895e7b4fe0": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--2994c49d-e518-5c27-bb0c-010eb76262d5": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2994c49d-e518-5c27-bb0c-010eb76262d5"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--2994c49d-e518-5c27-bb0c-010eb76262d5": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    }
+  }
+}

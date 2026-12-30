@@ -1,7 +1,7 @@
 {
   "pattern": "SP-037",
-  "when": "2026-12-29",
-  "openssh": "No user exists for uid 10001",
+  "when": "2026-12-30",
+  "openssh": "10.6p2",
   "openbao": "2.7.4",
   "spire": "1.17.0",
   "passed": 52,

@@ -28,6 +28,7 @@
     {"title": "Use an emergency account", "run": "SAFE=1 ./lab as idris sso emergency 1 && sleep 12 && ./lab as omar sso alerts", "sees": "an emergency account signed in", "expect": "Two keys from the safe open the administration, and Omar has an alert"}
   ],
   "changes": {"SP-010": ["Trust a new partner"]},
+  "prevents": {"SP-010": {"partner-nobody-asked-for": "403"}},
   "notes": [
     "The settings are in `identity/settings` on the code server. What somebody changes in Keycloak itself is put back within about ten seconds, with an alert. The check of the device and the emergency accounts are made by `setup.py`, and nothing watches those two yet.",
     "Once this lab is up, Idris can only look at the sign-in service. SP-010's own command for a new partner is refused then, and `sso trust` takes its place.",

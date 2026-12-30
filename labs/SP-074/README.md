@@ -111,9 +111,50 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `site-code.osa.test` | 8443 | Releases, the daily check and the list of dependencies |
 | Security | `copies.osa.test` | 8443 | The earlier copies, and a restore |
 
+## Scenario: site-cut-off
+
+North loses its connection to everything else. Its machines still run, and its front desk goes on confirming bookings for a few seconds. Omar gets the alert, and two people order the move to South. When North is back, Mei saves the bookings that only North has, Ines decides that they count, and the service returns.
+
+It plays these threats of the pattern: Split brain: both sites accept writes. Confirmed work is missing after a move. Power or the network fails at one site. The event is a fault.
+
+`./lab play site-cut-off` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play site-cut-off event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play site-cut-off --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/site-cut-off/event.json) and [`defence.json`](scenarios/site-cut-off/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| North's front desk takes bookings | The lab itself | A program inside North books again and again, and keeps each number that it was given |  |  |
+| North is cut off | The lab itself | From outside it looks like a site without power |  | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | At least two outside networks have to see the fault | Report a failed site | Time to the alert |
+| Order the move | `mei-critical` | Nothing moves by itself. The order takes a move key, which an everyday account doesn't have | Order the move with two people |  |
+| Approve the move | `ines-critical` | The second person | Order the move with two people |  |
+| Follow the move | `mei` | North's lease ends first, then South's database takes writes, and then the customers follow | Stop writes at the old site, Move traffic to the standby |  |
+| Book a stay at South | `lea` | Customers have the service again | Move traffic to the standby | Time to containment |
+| Join North to the network again | The lab itself | The network team's work, which the lab does for them |  |  |
+| Save the bookings that only North has | `mei` | Before anything at North is repaired, because the repair would delete them | Return in stages |  |
+| Decide that these bookings count | `ines` | Whoever answers for the service decides, since customers hold a confirmation | Return in stages |  |
+| Make North's databases copies of South's | `mei` | Only now, with the old data safe | Return in stages |  |
+| Order the return | `mei-critical` | A planned move, with the traffic in stages | Order the move with two people |  |
+| Approve the return | `ines-critical` | Two people again | Order the move with two people |  |
+| Follow the return | `mei` | 5% of the traffic, 25%, and then all of it | Return in stages | Time to normal work |
+| Count the front desk's bookings | The lab itself | Each number that North's front desk was given is there once, and no more | Stop writes at the old site, Return in stages | Proof |
+| Find the booking made at South | `lea` | It came back with the service | Return in stages | Proof |
+| Book once more | `lea` | The service takes bookings at North | Return in stages | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the outside checks, and at the way their reports take
+- Call the service owner. A step failed, so people decide what comes next
+- North serves again, with every confirmed booking. Write the faults that the move showed into its record, with their fixes
+
 ## Test coverage
 
-The last run was on 2026-12-29: 67 of 67 checks passed.
+The last run was on 2026-12-30: 67 of 67 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

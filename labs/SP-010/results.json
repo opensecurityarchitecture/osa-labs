@@ -1,11 +1,11 @@
 {
   "pattern": "SP-010",
-  "when": "2026-12-29",
+  "when": "2026-12-30",
   "keycloak": "26.8.4",
   "postgresql": "18",
   "spire": "1.17.0",
-  "passed": 61,
-  "checks": 61,
+  "passed": 64,
+  "checks": 64,
   "complete": true,
   "steps": [
     {
@@ -328,6 +328,21 @@
         },
         {
           "test": "and signing in again is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an application is cut off while somebody leaves: sign-in and the other application close at once",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "an alert names the account and the application that hasn't confirmed, and so does the register",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the account there closes once the application is reached again",
           "pass": true,
           "control": true
         }

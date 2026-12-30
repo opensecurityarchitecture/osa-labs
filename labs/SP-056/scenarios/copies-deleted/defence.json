@@ -1,0 +1,504 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--eb078c7f-8ffd-5faf-8904-e3bf3091c19f",
+  "name": "Copies deleted: the response",
+  "description": "The vault notices and keeps its own copies. Two keepers open it, and the newest copy goes to the clean room, where every file is checked. Mei rebuilds the company's sign-in from it, which shows that the copy works. Then a new backup is made.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-056",
+    "copies-deleted",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-056",
+      "description": "Backup and Recovery Vault",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+    },
+    {
+      "name": "OSA SP-056",
+      "external_id": "T-BRV-001",
+      "description": "Attacker destroys the backups, then encrypts production",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--eb078c7f-8ffd-5faf-8904-e3bf3091c19f",
+  "workflow": {
+    "start--eb078c7f-8ffd-5faf-8904-e3bf3091c19f": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--ed8d1022-1a58-5209-bfb2-f41d13b7c3ee"
+    },
+    "action--ed8d1022-1a58-5209-bfb2-f41d13b7c3ee": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It comes to a phone that needs no company sign-in",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "alert",
+          "description": "Report changes to the copies",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--38824368-af2a-5ba4-94ab-b9573a344a5e",
+      "on_failure": "end--475d0cf6-138d-5223-8edf-87e0127d37fe",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault alerts --wait copies-deleted-at-the-source 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--a6443a20-9365-59b3-814c-6a978def104f"
+      ]
+    },
+    "action--38824368-af2a-5ba4-94ab-b9573a344a5e": {
+      "type": "action",
+      "name": "See which copies the vault has",
+      "description": "It keeps what it has, whatever happens at the source",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "lock",
+          "description": "Lock the copy for a set time",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d25b3a62-512e-5511-869a-de09d10114a1",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault points | grep -F '\"arrived\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0"
+      ]
+    },
+    "action--d25b3a62-512e-5511-869a-de09d10114a1": {
+      "type": "action",
+      "name": "Give one part of the key",
+      "description": "One part opens nothing",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "open",
+          "description": "Open the vault with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4d9b4bc8-f119-5171-b350-0b39c987167b",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault open | grep -F '\"open\": false'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0"
+      ]
+    },
+    "action--4d9b4bc8-f119-5171-b350-0b39c987167b": {
+      "type": "action",
+      "name": "Give the second part",
+      "description": "Now the vault is open",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "open",
+          "description": "Open the vault with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--077d9bf0-21a6-59fe-8cd5-e0a59eb70349",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault open | grep -F '\"open\": true'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--cc94b781-8514-5370-8349-139ba21a29c8"
+      ]
+    },
+    "action--077d9bf0-21a6-59fe-8cd5-e0a59eb70349": {
+      "type": "action",
+      "name": "Send the newest copy to the clean room",
+      "description": "Nothing in the clean room can reach production",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "restore",
+          "description": "Restore a clean copy",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 200000,
+      "on_success": "action--613b127b-d170-550d-bc86-778ae51c04c7",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault send | grep -F '\"newest copy\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0"
+      ]
+    },
+    "action--613b127b-d170-550d-bc86-778ae51c04c7": {
+      "type": "action",
+      "name": "Wait until every file is checked",
+      "description": "Each one has the sum that was written down when it was copied, and the scan is clean",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "restore",
+          "description": "Restore a clean copy",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA SP-056",
+          "external_id": "test",
+          "description": "Scan, patch and test",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 200000,
+      "on_success": "action--29f93d34-dd4b-527b-bb9e-4f531cf7c3ea",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until vault room | grep -F '\"ready\": true'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1c29d319-8606-5880-bcb5-caf88eac6e53"
+      ]
+    },
+    "action--29f93d34-dd4b-527b-bb9e-4f531cf7c3ea": {
+      "type": "action",
+      "name": "Rebuild the company's sign-in",
+      "description": "From the copy alone, with new keys",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "rebuild",
+          "description": "Rebuild company sign-in first",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 420000,
+      "on_success": "action--ba77db10-5e47-5aa7-9696-0fc6cfa79767",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault build sign-in | grep -F '\"built\": \"sign-in\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1c29d319-8606-5880-bcb5-caf88eac6e53"
+      ]
+    },
+    "action--ba77db10-5e47-5aa7-9696-0fc6cfa79767": {
+      "type": "action",
+      "name": "Make a new backup",
+      "description": "The backup server has a copy again",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "copy",
+          "description": "Back up data and settings",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 200000,
+      "on_success": "action--9273249a-3b9a-52f1-ba0e-d38a2f77b5bf",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault backup"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1c29d319-8606-5880-bcb5-caf88eac6e53"
+      ]
+    },
+    "action--9273249a-3b9a-52f1-ba0e-d38a2f77b5bf": {
+      "type": "action",
+      "name": "Fetch it into the vault",
+      "description": "The usual way works again",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "pull",
+          "description": "Copy the backup to the vault",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 200000,
+      "on_success": "action--c5c92833-812c-5293-85e5-6d6588656f17",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault pull | grep -E '\"new\": [1-9]'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0"
+      ]
+    },
+    "action--c5c92833-812c-5293-85e5-6d6588656f17": {
+      "type": "action",
+      "name": "Close the vault",
+      "description": "The next opening takes two people again",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "open",
+          "description": "Open the vault with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--8ceffb79-2bb8-56bd-b002-8ad98a0fc71b",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault close | grep -F '\"closed\": true'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--cc94b781-8514-5370-8349-139ba21a29c8"
+      ]
+    },
+    "action--8ceffb79-2bb8-56bd-b002-8ad98a0fc71b": {
+      "type": "action",
+      "name": "See that sign-in runs in the clean room",
+      "description": "Built from a copy that somebody tried to destroy",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "rebuild",
+          "description": "Rebuild company sign-in first",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--9cee9ce5-b621-5a09-bed8-dce976f6f882",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "vault room | grep -F 'sign-in is built'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1c29d319-8606-5880-bcb5-caf88eac6e53"
+      ]
+    },
+    "action--9cee9ce5-b621-5a09-bed8-dce976f6f882": {
+      "type": "action",
+      "name": "Try the rebuilt sign-in",
+      "description": "It answers in the clean room, with a certificate of its own",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "prove",
+          "description": "Test that a copy restores",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--0cb5057a-701f-5d1d-8117-ed942391b18d",
+      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh signs-in"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--a0ec1470-2cea-564d-a273-fdd7e1109751"
+      ]
+    },
+    "end--0cb5057a-701f-5d1d-8117-ed942391b18d": {
+      "type": "end",
+      "name": "The company could have been rebuilt from the vault",
+      "description": "Find out whose account deleted the copies, and what else it can reach"
+    },
+    "end--475d0cf6-138d-5223-8edf-87e0127d37fe": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the vault's rounds, and at the way to Omar's phone"
+    },
+    "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff": {
+      "type": "end",
+      "name": "Call the incident's commander",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--a6443a20-9365-59b3-814c-6a978def104f": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--a6443a20-9365-59b3-814c-6a978def104f"
+    },
+    "ssh--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0": {
+      "type": "ssh",
+      "name": "nia",
+      "description": "Nia's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0"
+    },
+    "ssh--cc94b781-8514-5370-8349-139ba21a29c8": {
+      "type": "ssh",
+      "name": "sol",
+      "description": "Sol's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--cc94b781-8514-5370-8349-139ba21a29c8"
+    },
+    "ssh--1c29d319-8606-5880-bcb5-caf88eac6e53": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--1c29d319-8606-5880-bcb5-caf88eac6e53"
+    },
+    "ssh--a0ec1470-2cea-564d-a273-fdd7e1109751": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--a6443a20-9365-59b3-814c-6a978def104f": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--26f3216d-2aae-5bfb-a9ff-b827eb6cc5f0": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite nia let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "nia"
+    },
+    "user-auth--cc94b781-8514-5370-8349-139ba21a29c8": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite sol let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "sol"
+    },
+    "user-auth--1c29d319-8606-5880-bcb5-caf88eac6e53": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--92b987e8-1e34-5076-901a-6334bbdd7882",
+  "name": "Partner nobody asked for: the event",
+  "description": "Idris adds a second firm to the sign-in service, as a favour. No request names it, and its people could sign in here from now on.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-010",
+    "partner-nobody-asked-for",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-010",
+      "description": "Identity Management Pattern",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    },
+    {
+      "name": "OSA SP-010",
+      "external_id": "T-IM-014",
+      "description": "An attacker adds a sign-in service of their own",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    },
+    {
+      "name": "OSA SP-010",
+      "external_id": "T-IM-009",
+      "description": "An administrator grants themselves access",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    }
+  ],
+  "workflow_start": "start--92b987e8-1e34-5076-901a-6334bbdd7882",
+  "workflow": {
+    "start--92b987e8-1e34-5076-901a-6334bbdd7882": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--b74257c7-1fd0-5200-8368-08c09c593cb5"
+    },
+    "action--b74257c7-1fd0-5200-8368-08c09c593cb5": {
+      "type": "action",
+      "name": "Accept a partner without a request",
+      "description": "The firm's name and address are made up",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "trust",
+          "description": "Accept a partner's sign-in",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--f21ada32-0074-5f8d-8d2a-489a535321d2",
+      "on_failure": "end--ccfad69a-2860-56be-9f71-a64a43134ff7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office trust fast-books https://books.example"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d2dc916a-b2c8-50d3-a98b-173b6496f8dc"
+      ]
+    },
+    "end--f21ada32-0074-5f8d-8d2a-489a535321d2": {
+      "type": "end",
+      "name": "People from outside could sign in through a partner that nobody approved",
+      "description": "The rest is for the people who respond"
+    },
+    "end--ccfad69a-2860-56be-9f71-a64a43134ff7": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--d2dc916a-b2c8-50d3-a98b-173b6496f8dc": {
+      "type": "ssh",
+      "name": "idris",
+      "description": "Idris's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d2dc916a-b2c8-50d3-a98b-173b6496f8dc"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--d2dc916a-b2c8-50d3-a98b-173b6496f8dc": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite idris let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "idris"
+    }
+  }
+}

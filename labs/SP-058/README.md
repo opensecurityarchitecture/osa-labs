@@ -94,9 +94,47 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Build machines | `code.osa.test` | 8444 | A build fetches its source and its components, and hands in what it made |
 | `till.osa.test` | `code.osa.test` | 8443 | The till fetches a release with its signature and its approval |
 
+## Scenario: component-flaw
+
+An advisory names a component that the till's program uses. Attackers use the flaw already, and the mended version came out this morning. Omar finds every release that has the component, and blocks it. Noor asks for an exception, because the mended version is younger than the rules allow, and Omar agrees. Ana and Ravi bring out a new release.
+
+It plays a threat of the pattern: A new flaw can't be located. The event is a fault.
+
+`./lab play component-flaw` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play component-flaw event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play component-flaw --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/component-flaw/event.json) and [`defence.json`](scenarios/component-flaw/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The advisory is published | The lab itself | The outside feed names greeting 1.4.0. Everything about the flaw is made up |  | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Hold the advisories against every release | `omar` | Omar looks for himself here, so the time to the alert is the time of this command. The signed parts lists say which releases have the flaw, so nobody has to ask the developers | Match new flaws to releases | Time to the alert |
+| See what the till runs | `ana` | Old releases have it too. This is the one that customers meet | Match new flaws to releases |  |
+| Block the component | `omar` | From here no build can take it, and the list of every install says who has it | Block the component | Time to containment |
+| Ask for an exception for the mended version | `noor` | It came out this morning, and the rules ask for seven days. The exception is for this one version, with its reason | Set rules for outside software |  |
+| Agree to the exception | `omar` | The architect can't put a rule into force alone | Set rules for outside software |  |
+| Fetch the mended version | `ana` | Every other rule still holds for it: its checksum, its licence and the scan | Fetch a package |  |
+| Propose the change | `ana` | The lock file names the new version with its checksum | Submit code for review |  |
+| Review the change | `ravi` | Somebody who didn't write it | Submit code for review |  |
+| Wait for the build and the signature | `ana` | On a clean machine, as for every release | Build on a clean machine, Sign the release |  |
+| Approve the release | `ravi` | The urgent way has the same two people as the usual one | Approve the release |  |
+| Run the new release | `ana` | The till checks the signature, the builder, the source and the approval, and then runs it | Verify, then run the release | Time to normal work |
+| See what the till runs now | `ana` | The parts list of the running release has the mended version | Match new flaws to releases | Proof |
+| Ask for the flawed version again | `ana` | The block holds, so it can't come back with another change | Block the component | Proof |
+
+Possible outcomes of the response:
+
+- No release was found. Check that each release has a signed parts list, and that the feed is read
+- Call the service owner. A step failed, so people decide what comes next
+- The till runs the mended version. Let the exception end once the version is seven days old, and look at the other programs on the list
+
 ## Test coverage
 
-The last run was on 2026-12-29: 33 of 33 checks passed.
+The last run was on 2026-12-30: 33 of 33 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

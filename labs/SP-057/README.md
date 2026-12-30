@@ -89,9 +89,39 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `keys.osa.test` | `db.osa.test` | 5432 | The key service makes and removes database accounts |
 | Administration | `keys.osa.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
 
+## Scenario: certificate-not-renewed
+
+The orders service drops out of the issuer's register, so it gets no new certificate. The one that it holds goes on working for a few minutes. The records service sees that its caller's certificate is running out, and Omar gets the alert before it ends. The orders service goes back in the register, and has a new certificate in time.
+
+It plays a threat of the pattern: A certificate expires and a service stops. The event is a fault.
+
+`./lab play certificate-not-renewed` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play certificate-not-renewed event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play certificate-not-renewed --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/certificate-not-renewed/event.json) and [`defence.json`](scenarios/certificate-not-renewed/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The orders service leaves the issuer's register | The lab itself | A clean-up took one entry too many. The service itself notices nothing yet | Register each workload | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | Whoever is called sees how long the caller's certificate lasts. The alert comes with 100 seconds left. In production, allow days | Report unusual use | Time to the alert |
+| See whose service it is | `omar` | The register names one owner for each workload, and the alert carries that name | Register each workload |  |
+| Put the service back in the register | The lab itself | The platform team's work, which the lab does for them. The entry has an owner, a purpose and a review date | Register each workload | Time to containment |
+| Wait for a call with a new certificate | `omar` | The service asks again every ten seconds, so nobody restarts it | Issue a short-lived credential, Verify the caller | Time to normal work |
+| Look back once the old certificate has ended | The lab itself | Every call was answered, before that moment and after it | Call the service | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the records of the service that is called, and at the limit for the alert
+- Call the service owner. A step failed, so people decide what comes next
+- The service never stopped. Find out who took the entry away, and why nobody had to agree
+
 ## Test coverage
 
-The last run was on 2026-12-29: 30 of 30 checks passed.
+The last run was on 2026-12-30: 30 of 30 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

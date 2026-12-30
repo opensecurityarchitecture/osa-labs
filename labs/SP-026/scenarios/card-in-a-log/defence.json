@@ -1,0 +1,266 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--b60fe619-929d-57e6-96cc-f94724bf6e86",
+  "name": "Card in a log: the response",
+  "description": "The card log refuses the record and tells Omar which program sent it. A scan finds the place where the number lies. The record goes back in with the last four digits alone, and a second scan finds nothing.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-026",
+    "card-in-a-log",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-026",
+      "description": "PCI Full Environment",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+    },
+    {
+      "name": "OSA SP-026",
+      "external_id": "T-PC-014",
+      "description": "Card data is stored in unknown places",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--b60fe619-929d-57e6-96cc-f94724bf6e86",
+  "workflow": {
+    "start--b60fe619-929d-57e6-96cc-f94724bf6e86": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--e7b7fb85-19b4-5fde-84aa-d1e5b2c76e6c"
+    },
+    "action--e7b7fb85-19b4-5fde-84aa-d1e5b2c76e6c": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It names the program, and leaves the number out",
+      "external_references": [
+        {
+          "name": "OSA SP-026",
+          "external_id": "log",
+          "description": "Send logs to a separate store",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 80000,
+      "on_success": "action--b4c7e9ce-0ac6-5b27-9bb6-d5983c0b51ff",
+      "on_failure": "end--37a2f6de-0ff0-5f66-bfae-69a70313f7d6",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pci alerts --wait 'a record held a card number' 60 __round_begins__:value | grep -F 'card-payments'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--52cf0028-95df-5fa1-bfda-a713045148c8"
+      ]
+    },
+    "action--b4c7e9ce-0ac6-5b27-9bb6-d5983c0b51ff": {
+      "type": "action",
+      "name": "Look for every copy",
+      "description": "The scan reads the databases, logs, backups and program output of all labs. It prints the place and the last four digits",
+      "external_references": [
+        {
+          "name": "OSA SP-026",
+          "external_id": "scope",
+          "description": "Map where card data goes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA SP-026",
+          "external_id": "test",
+          "description": "Scan, test and patch",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        }
+      ],
+      "timeout": 600000,
+      "on_success": "action--c02f8b4a-73fa-5ecc-95b2-b7c804cc3d15",
+      "on_failure": "end--e28dc08c-70f6-50ef-8819-8afd7908a252",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh scan"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c08cfbab-e786-586d-bfa5-8f4d3d8e3881"
+      ]
+    },
+    "action--c02f8b4a-73fa-5ecc-95b2-b7c804cc3d15": {
+      "type": "action",
+      "name": "Mask the record and remove the copy",
+      "description": "The payment team's work, which the lab does for them. The debug setting is off again",
+      "external_references": [
+        {
+          "name": "OSA SP-026",
+          "external_id": "less",
+          "description": "Keep less card data",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--b8282b06-5992-5a52-a385-7af9041e2cae",
+      "on_failure": "end--e28dc08c-70f6-50ef-8819-8afd7908a252",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh mend"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c08cfbab-e786-586d-bfa5-8f4d3d8e3881"
+      ]
+    },
+    "action--b8282b06-5992-5a52-a385-7af9041e2cae": {
+      "type": "action",
+      "name": "Find the masked record in the log",
+      "description": "The program's records arrive again, with the last four digits",
+      "external_references": [
+        {
+          "name": "OSA SP-026",
+          "external_id": "log",
+          "description": "Send logs to a separate store",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 90000,
+      "on_success": "action--0ed02cfb-fb10-5e8c-afb3-ab4f8f226f7d",
+      "on_failure": "end--e28dc08c-70f6-50ef-8819-8afd7908a252",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until pci log find 'a debug record' | grep -F '4444'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--52cf0028-95df-5fa1-bfda-a713045148c8"
+      ]
+    },
+    "action--0ed02cfb-fb10-5e8c-afb3-ab4f8f226f7d": {
+      "type": "action",
+      "name": "Look for every copy again",
+      "description": "No card number is left anywhere",
+      "external_references": [
+        {
+          "name": "OSA SP-026",
+          "external_id": "scope",
+          "description": "Map where card data goes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA SP-026",
+          "external_id": "less",
+          "description": "Keep less card data",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 600000,
+      "on_success": "end--1349268d-05b7-5b1c-83c9-5de24261e446",
+      "on_failure": "end--e28dc08c-70f6-50ef-8819-8afd7908a252",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh clean"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c08cfbab-e786-586d-bfa5-8f4d3d8e3881"
+      ]
+    },
+    "end--1349268d-05b7-5b1c-83c9-5de24261e446": {
+      "type": "end",
+      "name": "No card number is left outside the vault",
+      "description": "Check whether the security code was stored too, and whether anybody read the file. If so, call the bank"
+    },
+    "end--37a2f6de-0ff0-5f66-bfae-69a70313f7d6": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the check for card numbers at the card log"
+    },
+    "end--e28dc08c-70f6-50ef-8819-8afd7908a252": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--52cf0028-95df-5fa1-bfda-a713045148c8": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--52cf0028-95df-5fa1-bfda-a713045148c8"
+    },
+    "ssh--c08cfbab-e786-586d-bfa5-8f4d3d8e3881": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--52cf0028-95df-5fa1-bfda-a713045148c8": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    }
+  }
+}

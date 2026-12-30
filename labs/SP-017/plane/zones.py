@@ -11,6 +11,7 @@
   zones unexplained                 connections in log-only mode that no rule names and nobody has asked about yet
   zones question FROM TO PORT 2027-01-31 who uses this         puts a question with a date to one of them
   zones alerts                      what security operations should look at
+  zones alerts --wait "WORDS" [SECONDS] [SINCE]   wait for a new alert with those words, and fail without one
   zones live                        whether the firewall has what was approved
   zones again                       load the approved rules again
   zones rollback why                go back to the rules before, and open the pull request that says so in the repository
@@ -22,6 +23,7 @@ import base64
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from common import No, program_call
@@ -35,6 +37,17 @@ REPO = "https://code.osa.test:8443/api/v1/repos/network/rules"
 
 def ask(url, method="GET", body=None, headers=None):
     return program_call(url, method, body, headers, pair=ME)
+
+
+def wait_for(read, words, seconds="120", since=""):
+    """The first alert with those words from that time on, or else from now on."""
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for found in read():
+            if found.get("queued", found["time"]) >= since and words.lower() in json.dumps(found, ensure_ascii=False).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
 
 
 def verdict(pull):
@@ -98,6 +111,8 @@ def main(what="", *words):
         return rule(*words)
     if what == "flows":
         return ask(f"{RECORDS}/records?last=20" + (f"&answer={words[0]}" if words else ""))
+    if what == "alerts" and list(words[:1]) == ["--wait"] and len(words) > 1:
+        return wait_for(lambda: ask(f"{RECORDS}/alerts?last=20"), *words[1:])
     if what == "alerts":
         return ask(f"{RECORDS}/alerts?last=20")
     if what == "unexplained":

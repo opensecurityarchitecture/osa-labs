@@ -45,8 +45,9 @@ Attack and detect
   soc                        start the virtual SOC beside the lab, or load its rules again after a change
   detect [name]              run the lab's attacks and measure the virtual SOC's time to detection
   detect --quiet 600         ten minutes of ordinary activity, with no findings expected
-  play                       the scenarios: an attack and its defence, as playbooks in CACAO 2.0
+  play                       the scenarios: an attack or a fault, and the response, as playbooks in CACAO 2.0
   play stolen-key            both sides at once. Name one side to play the other yourself, or add --by-hand to read its steps
+  play leaver --without-response   the fault alone. The proof has to fail then, or it would show nothing
   breach                     a shell inside the compromised service
   alerts                     the virtual SOC's alerts of the last 15 minutes
 
@@ -137,7 +138,7 @@ case ${1:-} in
   guest) # what an invited key runs, and all it runs. The words after the address arrive in SSH_ORIGINAL_COMMAND and are for the desk, never for this machine
       C=${SSH_ORIGINAL_COMMAND:-}; unset IN
       python3 "$ROOT/base/invite.py" --note "$3" "$2" "$C"   # who sat where, and what they started. The scoreboard reads it
-      export DESK_OPTIONS="--label osa.lab/player=$3 -e PLAYER=$3 --hostname $3 --memory 512m --pids-limit 256 --cpus 1"
+      export DESK_OPTIONS="--label osa.lab/player=$3 -e PLAYER=$3 --hostname=$3 --memory 512m --pids-limit 256 --cpus 1"
       if [[ $C =~ ^(SP-[0-9]{3})(\ |$) ]]; then export IN=${BASH_REMATCH[1]}; C=${C#"$IN"}; C=${C# }; fi
       if [ "$2" = kit ] && [[ $C =~ ^kali(\ |$) ]]; then C=${C#kali}; C=${C# }; [ -n "$C" ] || exec bash "$ROOT/base/kali.sh"; exec bash "$ROOT/base/kali.sh" sh -c "$C"; fi
       if [ "$2" = kit ] && [[ $C =~ ^breach(\ |$) ]]; then C=${C#breach}; C=${C# }; exec "$ROOT/lab" breach ${C:+"$C"}; fi

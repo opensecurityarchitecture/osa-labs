@@ -108,9 +108,42 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Log source silent | The system logs of the machines | `source-silent` |
 | Test event | The system logs of the machines | `test-event` |
 
+## Scenario: silent-server
+
+The billing server stops sending its records. It goes on working, and ten payments go through. Omar gets an alert that names the server and its owner. While no records come, Omar asks the server itself who is signed in there. The agent starts again, and the missing records arrive.
+
+It plays a threat of the pattern: A log source goes silent and nobody notices. The event is a fault.
+
+`./lab play silent-server` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play silent-server event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play silent-server --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-server/event.json) and [`defence.json`](scenarios/silent-server/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The billing server's agent stops | The lab itself | The records of ten payments stay on the server's own disk | Send logs off the system | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | The server is quiet for 40 seconds, which stand for an hour here | Report silent log sources | Time to the alert |
+| See whose server it is | `omar` | The alert names the owner, whom Omar calls | Report silent log sources, Add facts to each alert |  |
+| Look who is on the server | `omar` | The isolation controls reach it by another way than the records. Nobody is signed in | Save the state, then isolate | Time to containment |
+| Start the agent again | The lab itself | The server team's work, which the lab does for them | Switch on the agreed logs |  |
+| Wait until the server is heard again | `omar` | The list of sources says so by itself | Report silent log sources | Time to normal work |
+| Write down the decision | `omar` | With the reason, for whoever reads the alert later | Decide on each alert |  |
+| Count the ten payments | The lab itself | Each one has arrived, with the time at which it happened | Send logs off the system | Proof |
+| Find the decision beside the alert | `omar` | The next analyst sees what was done | Decide on each alert | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the list of sources, and at the time after which one counts as silent
+- Call the service owner. A step failed, so people decide what comes next
+- No record is missing. Find out why the agent stopped
+
 ## Test coverage
 
-The last run was on 2026-12-29: 55 of 55 checks passed.
+The last run was on 2026-12-30: 55 of 55 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

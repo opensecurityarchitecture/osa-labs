@@ -15,7 +15,7 @@ from common import API, Caller, Refused, fresh, plain
 
 REPOS, FOLDER = ("shop/price-list", "shop/infrastructure"), ".gitea/workflows/"
 OUT, DOOR = Path("/archive"), Path("/door-log/door.jsonl")
-ALERTS, EVENTS = OUT / "alerts.jsonl", OUT / "events.jsonl"
+ALERTS, EVENTS, DRIFT = OUT / "alerts.jsonl", OUT / "events.jsonl", "production isn't as written"
 # Calls that change who or what can run in the pipeline
 KEYS = {r"/(keys|hooks|tokens|collaborators/[^/]+)$": "a new key, hook or helper on the code server", r"/runners/registration-token$": "somebody asked for a token that adds a runner",
         r"/actions/(secrets|variables)/": "a stored secret or variable changed", r"/branch_protections": "a branch rule changed"}
@@ -42,7 +42,7 @@ def copy_runs(repo):
     while more := me.ask(f"{API}repos/{repo}/actions/runs?limit=50&page={page}")["workflow_runs"]:
         there |= {r["id"]: r for r in more}
         page += 1
-    for ident, run in there.items():
+    for ident, run in sorted(there.items()):
         if run["status"] != "completed" or (kept / f"{ident}.json").exists():
             continue
         log = b""
@@ -58,9 +58,13 @@ def copy_runs(repo):
                            "conclusion": run["conclusion"], "completed": run["completed_at"], "log_sha256": hashlib.sha256(log).hexdigest()})
         with os.fdopen(os.open(kept / f"{ident}.json", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o444), "w") as file:  # a second copy of a run is refused
             file.write(text)
-        if run["path"].split("@")[0].endswith("drift.yml") and run["conclusion"] == "failure":
+        compared = run["path"].split("@")[0].endswith("drift.yml")
+        if compared and run["conclusion"] == "success":
+            for key in [k for k in list(told) if k.startswith(DRIFT)]:   # the difference is gone, so when it comes back it's a new case
+                del told[key]
+        elif compared and run["conclusion"] == "failure":
             for line in re.findall(r"(\S[^\n]* in production, [^\n]* in the code)", log.decode(errors="replace")):
-                alert("production isn't as written", difference=re.sub(r"^\S+Z ", "", line))
+                alert(DRIFT, difference=re.sub(r"^\S+Z ", "", line))
         elif run["conclusion"] == "failure" and run.get("head_branch") == "main" and run["event"] == "push":
             alert("a run on the main branch failed", repository=repo, run=ident, workflow=run["path"].split("@")[0])
     for file in kept.glob("*.json"):

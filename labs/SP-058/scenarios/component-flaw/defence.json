@@ -1,0 +1,512 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--da4e5ab1-a548-5d26-978c-9c60a8f4a87d",
+  "name": "Component flaw: the response",
+  "description": "Omar finds every release that has the component, and blocks it. Noor asks for an exception, because the mended version is younger than the rules allow, and Omar agrees. Ana and Ravi bring out a new release.",
+  "playbook_types": [
+    "investigation",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-058",
+    "component-flaw",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-058",
+      "description": "Software Supply Chain",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+    },
+    {
+      "name": "OSA SP-058",
+      "external_id": "T-SSC-009",
+      "description": "A new flaw can't be located",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+    }
+  ],
+  "workflow_start": "start--da4e5ab1-a548-5d26-978c-9c60a8f4a87d",
+  "workflow": {
+    "start--da4e5ab1-a548-5d26-978c-9c60a8f4a87d": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--e3e97204-73af-57f7-868d-ee3a514e65f5"
+    },
+    "action--e3e97204-73af-57f7-868d-ee3a514e65f5": {
+      "type": "action",
+      "name": "Hold the advisories against every release",
+      "description": "Omar looks for himself here, so the time to the alert is the time of this command. The signed parts lists say which releases have the flaw, so nobody has to ask the developers",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "match",
+          "description": "Match new flaws to releases",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 120000,
+      "on_success": "action--2355e49a-2126-532f-bfc4-9b1780350d9a",
+      "on_failure": "end--0a45789e-f594-504b-b751-e256007fd523",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until release flaws | grep -F 'has greeting 1.4.0'; do sleep 3; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0ad761c6-f253-5348-8e6b-bf715fdaecaf"
+      ]
+    },
+    "action--2355e49a-2126-532f-bfc4-9b1780350d9a": {
+      "type": "action",
+      "name": "See what the till runs",
+      "description": "Old releases have it too. This is the one that customers meet",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "match",
+          "description": "Match new flaws to releases",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--5b71369c-4e87-5150-bb33-b0a3dba97e92",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release now | grep -F 'greeting 1.4.0'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "action--5b71369c-4e87-5150-bb33-b0a3dba97e92": {
+      "type": "action",
+      "name": "Block the component",
+      "description": "From here no build can take it, and the list of every install says who has it",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "block",
+          "description": "Block the component",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--acb1be4a-b00d-5bea-ba0d-8a511729fd7f",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release block greeting 1.4.0 'LAB-2026-0001, under attack now' | grep -F 'is blocked'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0ad761c6-f253-5348-8e6b-bf715fdaecaf"
+      ]
+    },
+    "action--acb1be4a-b00d-5bea-ba0d-8a511729fd7f": {
+      "type": "action",
+      "name": "Ask for an exception for the mended version",
+      "description": "It came out this morning, and the rules ask for seven days. The exception is for this one version, with its reason",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "rules",
+          "description": "Set rules for outside software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--67be78cc-6f46-563c-9403-a3a907df412f",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release allow greeting 1.5.0 'It mends LAB-2026-0001, which attackers use now' | grep -F 'is waiting'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--93c32862-81c3-56c4-a013-00edf3645282"
+      ]
+    },
+    "action--67be78cc-6f46-563c-9403-a3a907df412f": {
+      "type": "action",
+      "name": "Agree to the exception",
+      "description": "The architect can't put a rule into force alone",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "rules",
+          "description": "Set rules for outside software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 120000,
+      "on_success": "action--3d12a060-e97f-517a-a7b4-0f1906d59e53",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release agree | grep -F 'in force'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0ad761c6-f253-5348-8e6b-bf715fdaecaf"
+      ]
+    },
+    "action--3d12a060-e97f-517a-a7b4-0f1906d59e53": {
+      "type": "action",
+      "name": "Fetch the mended version",
+      "description": "Every other rule still holds for it: its checksum, its licence and the scan",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "fetch",
+          "description": "Fetch a package",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--7e2a3565-2ff2-57a9-901e-bd05aca9bccc",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release fetch greeting 1.5.0 | grep -F 'approved'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "action--7e2a3565-2ff2-57a9-901e-bd05aca9bccc": {
+      "type": "action",
+      "name": "Propose the change",
+      "description": "The lock file names the new version with its checksum",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "change",
+          "description": "Submit code for review",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--3015cb07-b10e-57e7-8be5-2fb9c3def7ba",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release propose 'Take the mended greeting' greeting==1.5.0 | grep -F 'is waiting'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "action--3015cb07-b10e-57e7-8be5-2fb9c3def7ba": {
+      "type": "action",
+      "name": "Review the change",
+      "description": "Somebody who didn't write it",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "change",
+          "description": "Submit code for review",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 120000,
+      "on_success": "action--62fb55a6-8c8c-5c16-a536-c546e4400b7c",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release review last | grep -F 'The build starts now'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--52c889a5-798d-564f-8ec9-ccf376eab2db"
+      ]
+    },
+    "action--62fb55a6-8c8c-5c16-a536-c546e4400b7c": {
+      "type": "action",
+      "name": "Wait for the build and the signature",
+      "description": "On a clean machine, as for every release",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "clean",
+          "description": "Build on a clean machine",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA SP-058",
+          "external_id": "sign",
+          "description": "Sign the release",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 150000,
+      "on_success": "action--afd274be-f7a8-5f10-b0e5-a4bcfb2fb691",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release wait | grep -F 'is built and signed'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "action--afd274be-f7a8-5f10-b0e5-a4bcfb2fb691": {
+      "type": "action",
+      "name": "Approve the release",
+      "description": "The urgent way has the same two people as the usual one",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "approve",
+          "description": "Approve the release",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--1d7d4ebc-5f9c-5ae0-9f5f-73addcaea6a1",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release approve last | grep -F 'is written down'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--52c889a5-798d-564f-8ec9-ccf376eab2db"
+      ]
+    },
+    "action--1d7d4ebc-5f9c-5ae0-9f5f-73addcaea6a1": {
+      "type": "action",
+      "name": "Run the new release",
+      "description": "The till checks the signature, the builder, the source and the approval, and then runs it",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "admit",
+          "description": "Verify, then run the release",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--1964350f-6274-5b8d-a884-e652bff1c1b5",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release run last | grep -F 'running'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "action--1964350f-6274-5b8d-a884-e652bff1c1b5": {
+      "type": "action",
+      "name": "See what the till runs now",
+      "description": "The parts list of the running release has the mended version",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "match",
+          "description": "Match new flaws to releases",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--de5868c0-2314-5b90-b08b-f5260db64e53",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release now | grep -F 'greeting 1.5.0'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "action--de5868c0-2314-5b90-b08b-f5260db64e53": {
+      "type": "action",
+      "name": "Ask for the flawed version again",
+      "description": "The block holds, so it can't come back with another change",
+      "external_references": [
+        {
+          "name": "OSA SP-058",
+          "external_id": "block",
+          "description": "Block the component",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--3237f94e-8476-5f4c-9a71-d4b2eaec5ab1",
+      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "release fetch greeting 1.4.0 | grep -F 'security operations blocked it'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+      ]
+    },
+    "end--3237f94e-8476-5f4c-9a71-d4b2eaec5ab1": {
+      "type": "end",
+      "name": "The till runs the mended version",
+      "description": "Let the exception end once the version is seven days old, and look at the other programs on the list"
+    },
+    "end--0a45789e-f594-504b-b751-e256007fd523": {
+      "type": "end",
+      "name": "No release was found",
+      "description": "Check that each release has a signed parts list, and that the feed is read"
+    },
+    "end--3182beb4-4e01-5382-87f2-2bfce5fb2737": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--0ad761c6-f253-5348-8e6b-bf715fdaecaf": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0ad761c6-f253-5348-8e6b-bf715fdaecaf"
+    },
+    "ssh--ab9932a1-d424-577d-869f-d4bc0fba8d69": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--ab9932a1-d424-577d-869f-d4bc0fba8d69"
+    },
+    "ssh--93c32862-81c3-56c4-a013-00edf3645282": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--93c32862-81c3-56c4-a013-00edf3645282"
+    },
+    "ssh--52c889a5-798d-564f-8ec9-ccf376eab2db": {
+      "type": "ssh",
+      "name": "ravi",
+      "description": "Ravi's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--52c889a5-798d-564f-8ec9-ccf376eab2db"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--0ad761c6-f253-5348-8e6b-bf715fdaecaf": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--ab9932a1-d424-577d-869f-d4bc0fba8d69": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    },
+    "user-auth--93c32862-81c3-56c4-a013-00edf3645282": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    },
+    "user-auth--52c889a5-798d-564f-8ec9-ccf376eab2db": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ravi let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ravi"
+    }
+  }
+}

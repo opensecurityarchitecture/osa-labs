@@ -11,9 +11,14 @@ The command at each desk. It signs in with your own certificate.
     release list                        the releases, who signed them and who approved them
     release approve 1.3                 approve a release that somebody else wrote. `last` is the newest one
     release run 1.3                     ask the till to run a release
+    release now                         which release the till runs, and the components in it
     release contains greeting [1.4.0]   which releases have this component
     release flaws                       hold today's advisories against every release
     release block greeting 1.4.0 "why"  block a component, and list every install of it
+    release unblock greeting 1.4.0      take it off that list again
+    release allow greeting 1.5.0 "why"  the architect: ask for an exception, so that a version may come in before its seven days are over
+    release disallow greeting 1.5.0     the architect: ask for the end of that exception
+    release agree                       security operations: put the architect's last request into force, as the second person
 
 `release --of shopfront …` does the same for another program. contains, flaws and block look at every program.
 """
@@ -100,28 +105,28 @@ def propose(why, *changes):
     print(f"change {me.ask(f'{API}repos/{REPO}/pulls', 'POST', {'title': why, 'head': branch, 'base': 'main'})['number']} is waiting for a review: {why}")
 
 
-def review(which):
+def review(which, repo=REPO, then=". The build starts now"):
     if which == "last":
-        waiting = me.ask(f"{API}repos/{REPO}/pulls?state=open&sort=recentupdate&limit=1")
+        waiting = me.ask(f"{API}repos/{repo}/pulls?state=open&sort=recentupdate&limit=1")
         if not waiting:
             raise SystemExit("no change is waiting")
         which = waiting[0]["number"]
-    pull = me.ask(f"{API}repos/{REPO}/pulls/{which}")
-    me.ask(f"{API}repos/{REPO}/pulls/{which}/reviews", "POST", {"event": "APPROVED", "commit_id": pull["head"]["sha"], "body": ""})
+    pull = me.ask(f"{API}repos/{repo}/pulls/{which}")
+    me.ask(f"{API}repos/{repo}/pulls/{which}/reviews", "POST", {"event": "APPROVED", "commit_id": pull["head"]["sha"], "body": ""})
     for _ in range(180):  # the code server may still be looking for conflicts, and a build or a gate may have to answer first
         try:
-            me.ask(f"{API}repos/{REPO}/pulls/{which}/merge", "POST", {"Do": "merge", "head_commit_id": pull["head"]["sha"]})
+            me.ask(f"{API}repos/{repo}/pulls/{which}/merge", "POST", {"Do": "merge", "head_commit_id": pull["head"]["sha"]})
             break
         except Refused as error:
             if error.code not in (405, 409) or not re.search("try again|status check", error.text.lower()):
                 raise
-            failed = [s for s in me.ask(f"{API}repos/{REPO}/commits/{pull['head']['sha']}/status").get("statuses") or [] if s["status"] in ("failure", "error")]
+            failed = [s for s in me.ask(f"{API}repos/{repo}/commits/{pull['head']['sha']}/status").get("statuses") or [] if s["status"] in ("failure", "error")]
             if failed:
                 raise SystemExit(f"change {which} stays out: {failed[0]['context']} says {failed[0]['description'] or 'no'}") from None
             time.sleep(0.5)
     else:
         raise SystemExit(f"change {which} stays out: a check hasn't answered in 90 seconds")
-    print(f"change {which} by {pull['user']['login']} is in: {pull['title']}. The build starts now")
+    print(f"change {which} by {pull['user']['login']} is in: {pull['title']}{then}")
 
 
 def wait():
@@ -155,6 +160,14 @@ def run(version):
     print(f"{got['answer']}: release {got['release']}" + (f", {got['why']}" if "why" in got else f", approved by {got['approved_by']}. It says: {got['says']}"))
 
 
+def now():
+    runs = me.ask(RUNS)
+    if not runs["release"]:
+        raise SystemExit("nothing runs yet")
+    has = next((listed for name, listed in parts() if name == title(PROGRAM, runs["release"]).lower()), [])
+    print(f"release {runs['release']} runs, approved by {runs['approved_by']}. It has {', '.join(f'{n} {v}' for n, v in has) or 'no component from outside'}")
+
+
 def listing():
     said = {i["title"]: [c["user"]["login"] for c in me.ask(f"{API}repos/shop/releases/issues/{i['number']}/comments")] for i in me.ask(f"{API}repos/shop/releases/issues?state=all&limit=50")}
     for version in versions():
@@ -173,7 +186,7 @@ def contains(name, version=None):
 
 def flaws():
     for flaw in me.ask(INTAKE + "advisories"):
-        print(f"{flaw['id']}: {flaw['component']} {', '.join(flaw['versions'])}{', under attack now' if flaw['exploited'] else ''}")
+        print(f"{flaw['id']}: {flaw['component']} {', '.join(flaw['versions'])}{', under attack now' if flaw['exploited'] else ''}{', mended in ' + flaw['mended'] if 'mended' in flaw else ''}")
         for version in flaw["versions"]:
             contains(flaw["component"], version)
 
@@ -192,8 +205,34 @@ def block(name, version, why="blocked"):
     contains(name, version)
 
 
+def unblock(name, version):
+    at = me.ask(f"{API}repos/security/rules/contents/denied.json?ref=main")
+    denied = json.loads(base64.b64decode(at["content"]))
+    left = {k: v for k, v in denied.items() if not v.startswith(f"{name} {version}: ")}
+    if left == denied:
+        return print(f"{name} {version} isn't blocked")
+    me.ask(f"{API}repos/security/rules/contents/denied.json", "PUT", {"branch": "main", "sha": at["sha"], "message": f"Unblock {name} {version}", "content": base64.b64encode((json.dumps(left, indent=2) + "\n").encode()).decode()})
+    print(f"{name} {version} is off the list, and may be asked for again")
+
+
+def early(name, version, why=None):
+    """An exception is for one version, with its reason. The architect asks for it, and security operations puts it into force: neither can do it alone."""
+    at, one = me.ask(f"{API}repos/security/rules/contents/rules.json?ref=main"), f"{name} {version}"
+    law = json.loads(base64.b64decode(at["content"]))
+    if (one in law["early"]) == bool(why):
+        return print(f"{one} {'has its exception' if why else 'has no exception'} already")
+    if why:
+        law["early"][one] = plain(why)
+    else:
+        del law["early"][one]
+    branch, says = f"rule-{time.time_ns()}", f"{one} may come in early: {plain(why)}" if why else f"the exception for {one} ends"
+    me.ask(f"{API}repos/security/rules/contents/rules.json", "PUT", {"branch": "main", "new_branch": branch, "sha": at["sha"], "message": says, "content": base64.b64encode((json.dumps(law, indent=2) + "\n").encode()).decode()})
+    print(f"rule {me.ask(f'{API}repos/security/rules/pulls', 'POST', {'title': says, 'head': branch, 'base': 'main'})['number']} is waiting for security operations: {says}")
+
+
 COMMANDS = {"fetch": lambda n, v: fetch("package", n, v), "update": lambda n, v: fetch("update", n, v), "propose": propose, "review": review, "wait": wait, "list": listing, "approve": approve,
-            "run": run, "contains": contains, "flaws": flaws, "block": block}
+            "run": run, "contains": contains, "flaws": flaws, "block": block,
+            "now": now, "unblock": unblock, "allow": lambda name, version, why: early(name, version, why), "disallow": lambda name, version: early(name, version), "agree": lambda: review("last", "security/rules", ", and in force")}
 if __name__ == "__main__":
     if sys.argv[1:2] == [] or sys.argv[1] not in COMMANDS:
         sys.exit(__doc__.strip())

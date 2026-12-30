@@ -2,6 +2,7 @@
 """The command at a desk of the monitoring team. It signs in with that person's own certificate from the monitoring platform.
 
   soc alerts                       the last thirty alerts
+  soc alerts --wait "WORDS" [SECONDS] [SINCE]   wait for a new alert with those words, and fail without one
   soc alert 12                     one alert, with the owner, the rights, the open flaws and what was done
   soc decide 12 planned work       writes down a decision, with your name and the time
   soc cases                        what incident response has
@@ -18,6 +19,7 @@ import json
 import os
 import re
 import sys
+import time
 from base64 import b64encode
 from pathlib import Path
 
@@ -31,6 +33,17 @@ REPO = "https://code.osa.test:8443/api/v1/repos/security/detections"
 
 def ask(url, method="GET", body=None, pair=None):
     return program_call(url, method, body, pair=pair or ME)
+
+
+def wait_for(read, words, seconds="120", since=""):
+    """The first alert with those words from that time on, or else from now on."""
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for found in read():
+            if found.get("queued", found["time"]) >= since and words.lower() in json.dumps(found, ensure_ascii=False).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
 
 
 def hunt(words):
@@ -87,6 +100,8 @@ def rule(words):
 
 
 def main(what="", *words):
+    if what == "alerts" and words[:1] == ("--wait",) and len(words) > 1:
+        return wait_for(lambda: [ask(f"{CONSOLE}/alerts/{a['id']}") for a in ask(f"{CONSOLE}/alerts")[-8:]], *words[1:])
     if what == "alerts":
         for a in ask(f"{CONSOLE}/alerts"):
             print(f"{a['id']:>4}  {a['time'][:19]}  {a['level']:<13} {a['machine']:<10} {a['title']}  [{(a['decision'] or {}).get('text', 'waits for a decision')}]{'  ' + a['case'] if a['case'] else ''}")

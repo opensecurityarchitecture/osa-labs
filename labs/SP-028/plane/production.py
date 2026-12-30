@@ -21,7 +21,7 @@ from common import Caller, Refused, fresh, person, plain
 
 STATE, LOG = Path("/state/production.json"), Path("/evidence/production.jsonl")
 MAY = json.loads(Path("/roles.json").read_text())  # which job may take which role, by the claims of its statement
-FIRST = {"settings": {}, "release": None, "blocked": {}}
+FIRST = {"settings": json.loads(Path("/first.json").read_text()), "release": None, "blocked": {}}   # production begins as the code says
 
 
 class No(Exception):

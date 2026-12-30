@@ -17,24 +17,24 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 | Lab | Pattern | Steps tested | Checks passed | Last run | VM memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [SP-008](labs/SP-008/) | [Public Web Server](https://www.opensecurityarchitecture.org/patterns/sp-008/) | 8 in full, 8 in part, of 16 | 80 of 80 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
-| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 61 of 61 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
+| [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 64 of 64 | 2026-12-30 | 4 GB | 7 GB | 650 MB |
 | [SP-016](labs/SP-016/) | [DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/) | 8 in full, 8 in part, of 16 | 53 of 53 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
-| [SP-017](labs/SP-017/) | [Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) | 7 in full, 7 in part, of 16 | 53 of 53 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
-| [SP-026](labs/SP-026/) | [PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/) | 5 in full, 9 in part, of 16 | 35 of 35 | 2026-12-29 | 4 GB | 8 GB | 600 MB |
-| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
+| [SP-017](labs/SP-017/) | [Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) | 7 in full, 7 in part, of 16 | 53 of 53 | 2026-12-30 | 4 GB | 7 GB | 550 MB |
+| [SP-026](labs/SP-026/) | [PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/) | 5 in full, 9 in part, of 16 | 35 of 35 | 2026-12-30 | 4 GB | 8 GB | 600 MB |
+| [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-30 | 4 GB | 6 GB | 550 MB |
 | [SP-029](labs/SP-029/) | [Zero Trust Architecture](https://www.opensecurityarchitecture.org/patterns/sp-029/) | 9 in full, 7 in part, of 16 | 77 of 77 | 2026-12-29 | 6 GB | 9 GB | 950 MB |
 | [SP-030](labs/SP-030/) | [API Security](https://www.opensecurityarchitecture.org/patterns/sp-030/) | 10 in full, 6 in part, of 16 | 71 of 71 | 2026-12-29 | 6 GB | 9 GB | 950 MB |
-| [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 55 of 55 | 2026-12-29 | 12 GB | 12 GB | 2.2 GB |
+| [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 55 of 55 | 2026-12-30 | 12 GB | 12 GB | 2.2 GB |
 | [SP-032](labs/SP-032/) | [Modern Authentication](https://www.opensecurityarchitecture.org/patterns/sp-032/) | 8 in full, 8 in part, of 16 | 70 of 70 | 2026-12-29 | 6 GB | 9 GB | 900 MB |
-| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 350 MB |
+| [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-30 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-29 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
 | [SP-049](labs/SP-049/) | [AI in Security Operations](https://www.opensecurityarchitecture.org/patterns/sp-049/) | 8 in full, 8 in part, of 16 | 60 of 60 | 2026-12-30 | 14 GB | 16 GB | 4.8 GB |
 | [SP-056](labs/SP-056/) | [Backup and Recovery Vault](https://www.opensecurityarchitecture.org/patterns/sp-056/) | 7 in full, 5 in part, of 12 | 52 of 52 | 2026-12-30 | 6 GB | 8 GB | 900 MB |
-| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-29 | 4 GB | 5 GB | 350 MB |
-| [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
+| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-30 | 4 GB | 5 GB | 350 MB |
+| [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-30 | 4 GB | 6 GB | 550 MB |
 | [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-29 | 8 GB | 30 GB | 1.8 GB |
 | [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-29 | 4 GB | 6 GB | 450 MB |
-| [SP-074](labs/SP-074/) | [High Availability and Disaster Recovery](https://www.opensecurityarchitecture.org/patterns/sp-074/) | 7 in full, 9 in part, of 16 | 67 of 67 | 2026-12-29 | 4 GB | 6 GB | 600 MB |
+| [SP-074](labs/SP-074/) | [High Availability and Disaster Recovery](https://www.opensecurityarchitecture.org/patterns/sp-074/) | 7 in full, 9 in part, of 16 | 67 of 67 | 2026-12-30 | 4 GB | 6 GB | 600 MB |
 
 <!-- end -->
 
@@ -446,7 +446,7 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 
 ## Scenarios
 
-A scenario is an attack and its defence on one lab. Each side is a playbook in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the OASIS standard for security playbooks: steps with a command, a desk, and what comes next when the command works and when it fails. So the end that a playbook reaches is the result of the round.
+A scenario is something that goes wrong in one lab, and the response to it. It starts with an attack, or with an event: a fault, a mistake or a misuse. Each side is a playbook in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the OASIS standard for security playbooks: steps with a command, a desk, and what comes next when the command works and when it fails. So the end that a playbook reaches is the result of the round.
 
 ```
 ./lab up SP-059 --with soc
@@ -454,16 +454,24 @@ A scenario is an attack and its defence on one lab. Each side is a playbook in [
 ./lab play stolen-key                      # both sides at once
 ./lab play stolen-key attack               # the attack runs, and you defend
 ./lab play stolen-key defence --by-hand    # that side's steps, for a person or an AI agent to take
+
+./lab up SP-010
+./lab play leaver                          # a fault and the response, with the time to the alert, to containment and to normal work
+./lab play leaver event                    # the fault happens, and you respond
+./lab play leaver --without-response       # the fault alone. The proof has to fail then, or it would show nothing
 ```
 
 | | |
 | --- | --- |
-| `scenarios/<name>/attack.json`, `defence.json` | The two playbooks. Each step names its ATT&CK technique, the Sigma rule that should find it, or the pattern's step that it tries |
+| `scenarios/<name>/attack.json` or `event.json`, and `defence.json` | The two playbooks. Each step names its ATT&CK technique, the Sigma rule that should find it, or the pattern's step that it tries. An event names the pattern's threats |
+| `scenarios/<name>/event.sh` | What no person does at a desk, such as a feed that publishes an advisory. The steps of the lab itself run this script or `./lab cut`, and nothing else |
 | `scenarios/<name>/attack-flow.json` | The attack in [Attack Flow](https://center-for-threat-informed-defense.github.io/attack-flow/), which `./lab readme` makes from `attack.json` |
-| `scenarios/<name>/stage.sh` | Sets the lab up for a round |
+| `scenarios/<name>/stage.sh` | Sets the lab up for a round, and leaves it whole afterwards |
 | `~/.osa-labs/evidence/plays.jsonl` | Every step of every round, with its time and its exit code. What each command printed is in `plays/` beside it |
 
 A step goes the same way as the words of an invited player, below, with the same limits.
+
+Write `__round_begins__:value` in a command to get the time at which the round began. Use it in each wait for an alert and in each proof that reads a record, so that they count this round alone.
 
 `./lab play stolen-key defence --soarca <address>` prints the playbook for [SOARCA](https://github.com/COSSAS/SOARCA), an open-source runner. It signs in over SSH at each desk, with a key that you invite: put the private keys in SOARCA's key folder as `omar`, `mei` and `lea`. SOARCA 1.2.0 ends a run at the first step that fails, so give it the defence, and let `./lab play stolen-key attack` play the other side. We ran it that way on 28 December 2026, and all eight steps passed.
 
@@ -504,7 +512,7 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 | `labs/SP-NNN/connections.json` | The connections that it opens, each with a reason |
 | `labs/SP-NNN/workloads.json` | The programs that get an identity, each with an owner and a purpose |
 | `labs/SP-NNN/with/SP-MMM/` | What the two add to each other, and the checks for it |
-| `labs/SP-NNN/scenarios/` | An attack and its defence, as playbooks |
+| `labs/SP-NNN/scenarios/` | An attack or an event, and the response, as playbooks |
 | `labs/SP-NNN/about.json`, `guide.json` | What it builds and requires, and its personas, entry points and exercises |
 | `labs/SP-NNN/results.json` | The last run: date, versions and every check |
 | `together.json` | Runs in which several labs passed all their checks side by side |

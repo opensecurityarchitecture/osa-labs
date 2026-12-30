@@ -25,18 +25,24 @@ set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
 read -r DESK PART <<<"$(python3 "$ROOT/base/guide.py" desk "$(basename "$LAB")" "$WHO")"
 read -ra AT <<<"${DESK_OPTIONS:-}"   # for somebody who was invited: a name, and limits
-HOSTS=$LAB_HOME/network/hosts; [ "$DESK ${1:-}" != "vault office" ] || HOSTS=$LAB_HOME/sp-056/room-hosts   # a computer whose DNS leads to the rebuilt servers
+SAID=("$@")   # the command and its first word. An invited player's words, and a playbook's, come as one text behind `sh -c`
+[ "${1:-} ${2:-}" != "sh -c" ] || { [[ $3 =~ (^|[^a-z-])(vault|office)\ ([a-z-]+) ]] && SAID=("${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"); } || SAID=()
+HOSTS=$LAB_HOME/network/hosts; [ "$DESK ${SAID[0]:-}" != "vault office" ] || HOSTS=$LAB_HOME/sp-056/room-hosts   # a computer whose DNS leads to the rebuilt servers
 AT=(docker run --rm -i --init --label osa.lab/desk="$WHO" "${AT[@]}" -v "$HOSTS:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
 [ $# -gt 0 ] || { python3 "$ROOT/base/banner.py" "$(basename "$LAB")" "$WHO"; AT+=(-w /tmp -e "PS1=$WHO@osa:\w\$ "); set -- sh; }   # /tmp is the desk's home. What the lab itself needs stands in /
 BAO=$(sed -n 's/^ *image: //p' "$ROOT/services/keys/compose.yaml")
 ADMIN=(--network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -e HOME=/tmp -e BAO_ADDR=https://keys.osa.test:8200 -e BAO_CACERT=/ca.pem -v "$KEYS/certs/ca.pem:/ca.pem:ro" --entrypoint sh)
+beside() {   # somebody who works at a machine itself has that machine's network and its name, so an invited player's name gives way
+  local w all=("${AT[@]}"); ZONE=container:$1; AT=(); for w in "${all[@]}"; do [[ $w == --hostname=* ]] || AT+=("$w"); done
+}
 SIGN_IN=$(cat <<'EOF'
 BAO_TOKEN=$(bao login -method=cert -token-only -client-cert=/me.pem -client-key=/me-key.pem name="$0") || exit 1
 export BAO_TOKEN; exec "$@"
 EOF
 )
 case $DESK in
-  keys) exec "${AT[@]}" "${ADMIN[@]}" -e "BAO_NAMESPACE=${AREA-workloads}" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "$BAO" -c "$SIGN_IN" "$WHO" "$@" ;;
+  keys) [ "$WHO" != omar ] || AT+=(-v "$LAB_HOME/evidence/sp-057:/evidence:ro")
+    exec "${AT[@]}" "${ADMIN[@]}" -e "BAO_NAMESPACE=${AREA-workloads}" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "$BAO" -c "$SIGN_IN" "$WHO" "$@" ;;
   custodian) exec "${AT[@]}" "${ADMIN[@]}" -v "$KEYS/custodians/$PART:/part:ro" "$BAO" -c 'exec "$@"' sh "$@" ;;
   critical) H=$LAB_HOME/sp-071/holders
     exec "${AT[@]}" --network osa-admin -u "$LAB_UID:$LAB_GID" --tmpfs /tmp:mode=1777 -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$H/$WHO.pem:/me.pem:ro" -v "$H/$WHO-key.pem:/me-key.pem:ro" osa-critical:lab "$@" ;;
@@ -55,7 +61,7 @@ case $DESK in
   access) L=$LAB_HOME/sp-037; Z=(--network osa-users); M=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" -v "$KEYS/certs/identity-root.pem:/lab/identity-root.pem:ro")
     case $WHO in
       mei) Z=(--network osa-admin) ;;
-      omar) Z=(--network osa-security) ;;
+      omar) Z=(--network osa-security); M+=(-v "$LAB_HOME/evidence/sp-037/access:/alerts:ro") ;;
       tom) Z=(--network osa-outside); M=(-v "$L/tom:/me:ro") ;;
       nia|sol) Z=(--network osa-admin --ip "$LAB_NET.50.60"); M=(-v "$L/emergency/$WHO:/safe:ro") ;;   # the computer beside the safe has an address of its own
     esac
@@ -97,7 +103,7 @@ case $DESK in
     [ ! -d "$L/managed/$WHO" ] || M+=(-v "$L/managed/$WHO:/managed:ro")
     [ "$WHO" = kit ] || [ ! -d "$LAB_HOME/sp-010/phones/$WHO" ] || M+=(-v "$LAB_HOME/sp-010/phones/$WHO:/phone:ro")
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" -v "$L/lab:/lab:ro" "${M[@]}" osa-zero:lab "$@" ;;
-  monitor|assist) L=$LAB_HOME/sp-031; I=osa-monitor:lab; ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-031:/evidence:ro"); [ "$WHO" != mei ] || ZONE=osa-admin; [ "$WHO" != ana ] || ZONE=container:osa-sp-031-laptop-2-1   # Ana sits at the laptop itself
+  monitor|assist) L=$LAB_HOME/sp-031; I=osa-monitor:lab; ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-031:/evidence:ro"); [ "$WHO" != mei ] || ZONE=osa-admin; [ "$WHO" != ana ] || beside osa-sp-031-laptop-2-1   # Ana sits at the laptop itself
     [ ! -f "$L/people/$WHO.pem" ] || M+=(-v "$L/people/$WHO.pem:/me.pem:ro" -v "$L/people/$WHO-key.pem:/me-key.pem:ro" -v "$KEYS/people/$WHO.pem:/company.pem:ro" -v "$KEYS/people/$WHO-key.pem:/company-key.pem:ro")
     [ ! -f "$L/ssh/$WHO" ] || M+=(-v "$L/ssh/$WHO:/ssh-key:ro" -v "$L/ssh/passwd-$WHO:/etc/passwd:ro")
     case $WHO in omar|yara) M+=(-v "$L/archive/hunter.key:/hunter.key:ro" -v "$LAB/ideas:/ideas:ro" -e "LAB_NET=$LAB_NET" -v "$L/phones/$WHO:/phone:ro") ;; mei) M+=(-v "$L/phones/mei:/phone:ro") ;; esac
@@ -109,7 +115,7 @@ case $DESK in
   cards) L=$LAB_HOME/sp-026; ZONE=osa-admin; M=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro")
     case $WHO in
       lea) ZONE=osa-outside; M=(-v "$LAB_HOME/sp-008/devices/lea:/device") ;;
-      paul) ZONE=container:osa-sp-026-counter-1; M+=(-v "$L/terminals:/device:ro" -v "$L/first/terminals.pem:/acquirer.pem:ro") ;;   # Paul stands at the till itself
+      paul) beside osa-sp-026-counter-1; M+=(-v "$L/terminals:/device:ro" -v "$L/first/terminals.pem:/acquirer.pem:ro") ;;   # Paul stands at the till itself
       omar) ZONE=osa-security; M+=(-v "$LAB_HOME/evidence/sp-026/log:/evidence:ro" -v "$L/archive/reader.key:/reader.key:ro") ;;
     esac
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" "${M[@]}" osa-cards:lab "$@" ;;
@@ -123,12 +129,12 @@ case $DESK in
     case $WHO in lea) ZONE=osa-outside; M=(-v "$L/devices/lea:/device") ;; omar) ZONE=osa-security; M+=(-v "$L/phones/omar:/phone:ro") ;; *-critical) M=(-v "$L/movers/$WHO:/keys:ro") ;; esac
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" "${M[@]}" osa-booking:lab "$@" ;;
   vault) L=$LAB_HOME/sp-056; ZONE=osa-users; M=(); [ ! -d "$L/team/$WHO" ] || M=(-v "$L/team/$WHO:/keys:ro"); [ ! -d "$L/phones/$WHO" ] || M+=(-v "$L/phones/$WHO:/phone:ro"); [ ! -d "$L/shares/$WHO" ] || M+=(-v "$L/shares/$WHO:/part:ro")
-    if [ "$1" = office ]; then
+    if [ "${SAID[0]:-}" = office ]; then
       [ -z "${ROOM:-}" ] || ZONE=osa-clean
       exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e "WHO=$WHO" -e "WITH=${WITH:-}" \
         -v "$LAB_HOME/sp-010/lab:/lab:ro" -v "$LAB_HOME/sp-010/devices/$WHO:/device" -v "$LAB_HOME/sp-010/phones/$WHO:/phone:ro" osa-people:lab "$@"
     fi
-    case ${2:-} in backup|catalogue) ZONE=osa-admin ;; state|points|pull|open|send|close) ZONE=osa-recovery ;; alerts) ZONE=osa-security ;; "") case $WHO in nia|sol) ZONE=osa-recovery ;; mei) ZONE=osa-admin ;; omar) ZONE=osa-security ;; esac ;; *) ZONE=osa-clean ;; esac
+    case ${SAID[1]:-} in backup|catalogue) ZONE=osa-admin ;; state|points|pull|open|send|close) ZONE=osa-recovery ;; alerts) ZONE=osa-security ;; "") case $WHO in nia|sol) ZONE=osa-recovery ;; mei) ZONE=osa-admin ;; omar) ZONE=osa-security ;; esac ;; *) ZONE=osa-clean ;; esac
     [ -z "${ROOM:-}" ] || ZONE=osa-clean
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -e "WHO=$WHO" -v "$L/lab:/lab:ro" "${M[@]}" osa-recovery:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;

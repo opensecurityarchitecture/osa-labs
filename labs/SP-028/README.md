@@ -79,9 +79,42 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `production.osa.test` | `tokens.osa.test` | 8443 | Production asks for the key that statements are signed with |
 | `production.osa.test` | `code.osa.test` | 8443 | Production fetches a release with its signature and its approval |
 
+## Scenario: setting-by-hand
+
+Mei opens a port of the production firewall to the internet by hand, at the console. The code says something else. The next comparison finds the difference, and Omar gets it with both values. Ana and Ravi run the approved code again, which closes the port. The difference stays in the archive as evidence.
+
+It plays a threat of the pattern: Production is changed outside the pipeline. The event is a misuse.
+
+`./lab play setting-by-hand` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play setting-by-hand event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play setting-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/setting-by-hand/event.json) and [`defence.json`](scenarios/setting-by-hand/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Open a port by hand | `mei` | Port 22, for remote administration, is open to everybody now | Detect drift from the code | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | The comparison runs every two minutes here. A real one runs at least daily | Detect drift from the code | Time to the alert |
+| See what production has | `omar` | The alert and production agree on the open port | Investigate unusual activity |  |
+| Ask for a new run of the approved code | `ana` | A change to a note is enough. The settings in the code are right as they are | Submit the change for review |  |
+| Review the change | `ravi` | The gate and the check have to agree as well | Submit the change for review |  |
+| Wait until the port is closed | `ana` | A job makes production what the code says. Nobody corrects it by hand | Verify, then deploy the release | Time to containment |
+| Wait for a clean comparison | `ana` | The next one finds no difference | Detect drift from the code | Time to normal work |
+| Read production's settings | `ana` | One port is open, as the code says | Detect drift from the code | Proof |
+| Find the change in the archive | `omar` | What was different, and when, for the talk with Mei | Send logs off the platform | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the runs of the comparison, and at the archive
+- Call the service owner. A step failed, so people decide what comes next
+- Production is what the code says. Ask Mei what the port was for, and give that a way through the pipeline
+
 ## Test coverage
 
-The last run was on 2026-12-29: 52 of 52 checks passed.
+The last run was on 2026-12-30: 52 of 52 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

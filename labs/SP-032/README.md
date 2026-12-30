@@ -78,6 +78,8 @@ The personas are shared across all labs. In this lab they have the following rig
 
 With this lab up, [SP-010 Identity Management](../SP-010/) gives another answer to: Trust a new partner.
 
+This lab also refuses the event of a scenario in [SP-010 Identity Management](../SP-010/): `partner-nobody-asked-for`. `./lab play` checks the refusal while both labs are up.
+
 ## Network connections
 
 The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.

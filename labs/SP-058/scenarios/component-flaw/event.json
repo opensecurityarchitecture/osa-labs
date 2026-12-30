@@ -1,0 +1,91 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--2af74465-88bf-5c7e-848e-f2e24acf395b",
+  "name": "Component flaw: the event",
+  "description": "An advisory names a component that the till's program uses. Attackers use the flaw already, and the mended version came out this morning.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-058",
+    "component-flaw",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-058",
+      "description": "Software Supply Chain",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+    },
+    {
+      "name": "OSA SP-058",
+      "external_id": "T-SSC-009",
+      "description": "A new flaw can't be located",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+    }
+  ],
+  "workflow_start": "start--2af74465-88bf-5c7e-848e-f2e24acf395b",
+  "workflow": {
+    "start--2af74465-88bf-5c7e-848e-f2e24acf395b": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--1b318f28-9ed6-5edc-8f43-717e11e78d52"
+    },
+    "action--1b318f28-9ed6-5edc-8f43-717e11e78d52": {
+      "type": "action",
+      "name": "The advisory is published",
+      "description": "The outside feed names greeting 1.4.0. Everything about the flaw is made up",
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 20000,
+      "on_success": "end--be1ae640-a8d8-576d-8eb4-689837cedea4",
+      "on_failure": "end--980db9fe-ab2f-5d75-baf9-fae81ce94f1d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh publish"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ef56927f-7acd-586d-8d0b-421f3473b5bf"
+      ]
+    },
+    "end--be1ae640-a8d8-576d-8eb4-689837cedea4": {
+      "type": "end",
+      "name": "The till runs a component with a known flaw",
+      "description": "The rest is for the people who respond"
+    },
+    "end--980db9fe-ab2f-5d75-baf9-fae81ce94f1d": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--ef56927f-7acd-586d-8d0b-421f3473b5bf": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  }
+}

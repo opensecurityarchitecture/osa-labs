@@ -40,6 +40,8 @@ def pull():
             return {"new": 0, "why": "the backup server doesn't answer"}
         said.discard("source")
         gone = sorted(set(arrived) - set(there))
+        if not gone:   # right again, so the next deletion is an alert of its own
+            said.difference_update([key for key in said if key.startswith("gone ")])
         if gone:
             once(f"gone {len(gone)}", "copies-deleted-at-the-source", f"{len(gone)} files that the vault holds are gone from the backup server. The vault keeps its own", files=gone[:5])
         for name, size in sorted(there.items(), key=lambda x: (x[0] != "config", x[0].startswith("snapshots"), x[0])):   # a snapshot comes last, when all it names is here

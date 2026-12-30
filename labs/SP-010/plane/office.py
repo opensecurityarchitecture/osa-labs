@@ -16,12 +16,13 @@ The command `office`, on the desk of everybody in this lab. It is a browser with
   office end WHO                        human resources: end a contract today
   office reset WHO                      service desk: somebody lost their keys
   office confirm WHO                    their manager: yes, they told me so themselves
-  office register                       every identity there is, and where each one comes from
+  office register [WHO]                 every identity there is, and where each one comes from. With a name: whether that account is closed everywhere
   office admin PATH                     identity administrators: read the settings of the sign-in service, such as: office admin /keys
   office trust NAME ADDRESS             identity administrators: accept a new partner. It raises an alert
   office distrust NAME                  identity administrators: take a partner away again
   office visit ADDRESS                  follow a link from a message
   office alerts                         security operations: what the watch found
+  office alerts --wait "WORDS" [SECONDS] [SINCE]    wait for a new alert with those words, and fail without one
   office out                            sign out everywhere
 """
 
@@ -33,6 +34,7 @@ import re
 import secrets
 import shutil
 import sys
+import time
 import urllib.parse
 from pathlib import Path
 
@@ -151,10 +153,20 @@ def follow(address):
     return say(status, text)
 
 
-def alerts():
+def alerts(option=None, words="", seconds="120", since=""):
     file = Path("/evidence/alerts.jsonl")
-    print(file.read_text().strip() if file.exists() else "no alerts")
-    return 0
+    if option != "--wait":
+        print(file.read_text().strip() if file.exists() else "no alerts")
+        return 0
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for line in file.read_text().splitlines() if file.exists() else ():
+            if json.loads(line)["time"] >= since and words.lower() in line.lower():
+                print(line)
+                return 0
+        time.sleep(1)
+    print(f"no alert with those words in {seconds} seconds")
+    return 1
 
 
 def out():
@@ -180,12 +192,12 @@ def main(what="help", *rest):
         "enrol": lambda: enrol(*rest), "open": lambda: say(*page(plain[0], *plain[1:], **pairs)), "do": lambda: do(plain[0], plain[1], **pairs),
         "ask": lambda: do("people", "ask", role=rest[0], why=rest[1], days=rest[2] if len(rest) > 2 else "30"), "requests": lambda: say(*page("people", "/requests")),
         "approve": lambda: do("people", "approve", id=rest[0]), "review": lambda: say(*page("people", "/review", app=rest[0])), "remove": lambda: do("people", "remove", who=rest[0], role=rest[1]),
-        "reviewed": lambda: do("people", "reviewed", app=rest[0]), "register": lambda: say(*page("people", "/register")),
+        "reviewed": lambda: do("people", "reviewed", app=rest[0]), "register": lambda: say(*page("people", "/register", **({"who": rest[0]} if rest else {}))),
         "hire": lambda: do("hr", "hire", who=plain[0], job=plain[1], manager=plain[2], start=plain[3] if len(plain) > 3 else "", **{"seen": "a passport", **pairs}),
         "move": lambda: do("hr", "move", who=rest[0], job=rest[1]), "end": lambda: do("hr", "end", who=rest[0]),
         "reset": lambda: do("people", "reset", who=plain[0], **pairs), "confirm": lambda: do("people", "confirm", who=rest[0]),
         "admin": lambda: admin(*rest), "trust": lambda: trust(*rest), "distrust": lambda: admin(f"/identity-provider/instances/{rest[0]}", "DELETE"), "out": out,
-        "visit": lambda: follow(rest[0]), "alerts": alerts}
+        "visit": lambda: follow(rest[0]), "alerts": lambda: alerts(*rest)}
     if what not in calls:
         print(__doc__.strip())
         return 0 if what in ("help", "--help", "-h") else 2

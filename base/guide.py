@@ -373,6 +373,7 @@ def page(folder):
         "## Exercises",
         table(["Command", "Expected result"], [["`{}`".format(t["run"].replace("{lab}", generic["lab"])), t["expect"]] for t in guide["try"]]),
         *(f"With this lab up, {named([p])} gives another answer to: {'; '.join(titles)}." for p, titles in guide.get("changes", {}).items()),
+        *(f"This lab also refuses the event of a scenario in {named([p])}: `{'`, `'.join(scenes)}`. `./lab play` checks the refusal while both labs are up." for p, scenes in guide.get("prevents", {}).items()),
     ]
     if (folder / "connections.json").exists():
         parts += ["## Network connections",
@@ -382,6 +383,19 @@ def page(folder):
         parts += ["## Attacks and detections",
                   (f"[The virtual SOC](../../soc/) comes with this lab." if brings_soc(lab) else f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/).") + " `./lab detect` runs each attack and measures the time to detection.",
                   table(["Detection rule", "Log source", "Folder in `detections/`"], soc)]
+    for scene in sorted(folder.glob("scenarios/*/event.json")):
+        name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("event", "defence")}
+        threats = [r["description"] for r in sides["event"]["external_references"] if "external_id" in r]
+        parts += [f"## Scenario: {name}", f"{sides['event']['description']} {sides['defence']['description']}",
+                  f"{'It plays a threat' if len(threats) == 1 else 'It plays these threats'} of the pattern: {'. '.join(threats)}. The event is a {sides['event']['labels'][2]}.",
+                  f"`./lab play {name}` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play {name} event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.",
+                  f"`./lab play {name} --without-response` plays the event alone. The proof has to fail then, or it would show nothing.",
+                  f"Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/{name}/event.json) and [`defence.json`](scenarios/{name}/defence.json)."]
+        for side, book in sides.items():
+            parts += [table([f"Step of the {'event' if side == 'event' else 'response'}", "Persona", "Purpose", "Pattern step", "Measured"],
+                            [[s["name"], "The lab itself" if play.target(book, s) == play.OF_THE_LAB else f"`{play.target(book, s)}`", s["description"], ", ".join(r["description"] for r in s.get("external_references", []) if r["name"].startswith("OSA SP")),
+                              ", ".join({"begins": "The clock starts", "alert": "Time to the alert", "contained": "Time to containment", "normal": "Time to normal work", "proof": "Proof"}[m] for m in play.marks(s))] for _, s in play.order(book) if s["type"] == "action"])]
+        parts += ["Possible outcomes of the response:", "\n".join(f"- {s['name']}. {s['description']}" for _, s in play.order(sides["defence"]) if s["type"] == "end")]
     for scene in sorted(folder.glob("scenarios/*/attack.json")):
         name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("attack", "defence")}
         parts += [f"## Scenario: {name}", f"{sides['attack']['description']} {sides['defence']['description']}",

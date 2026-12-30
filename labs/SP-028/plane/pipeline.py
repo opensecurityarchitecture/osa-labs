@@ -11,6 +11,8 @@ The command at each desk for the infrastructure and its pipeline. It signs in wi
     pipeline production                     what production runs, and its settings
     pipeline set backups=none               change a setting by hand, at production's console
     pipeline alerts                         the archive's alerts, each with its analyst
+    pipeline alerts --wait "WORDS" [SECONDS] [SINCE]    wait for a new alert with those words, and fail without one
+    pipeline alerts --since 2026-12-30T09:00:00Z   the alerts from that time on
     pipeline stop "why"                     stop every workflow, close the token service and end every session in production
     pipeline suspect 1.3 1.4 "why"          block releases in production
     pipeline start                          open again, with a new key
@@ -131,10 +133,25 @@ def by_hand(*pairs):
     print("production has it now:", json.dumps(me.ask(PRODUCTION + "settings", "POST", {"settings": want})["settings"]))
 
 
-def alerts():
+def wait_for(read, words, seconds="120", since=""):
+    """The first alert with those words from that time on, or else from now on."""
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for found in read():
+            if found.get("queued", found["time"]) >= since and words.lower() in json.dumps(found, ensure_ascii=False).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
+
+
+def alerts(option=None, *words):
     path = Path("/archive/alerts.jsonl")
+    if option == "--wait":
+        return print(json.dumps(wait_for(lambda: [json.loads(line) for line in path.read_text().splitlines()[-20:]] if path.exists() else [], *words)))
     for line in path.read_text().splitlines()[-20:] if path.exists() else []:
         e = json.loads(line)
+        if option == "--since" and words and e["time"] < words[0]:
+            continue
         print(e.pop("time")[11:19], e.pop("alert"), "| for", e.pop("assigned"), "|", ", ".join(f"{k} {v}" for k, v in e.items()))
 
 

@@ -143,7 +143,7 @@ def prepare():
     run("docker", "start", "osa-sign-in-server-1", "osa-sign-in-door-1")
     vault("sol", "close")
     for who in ("ana", "paul"):
-        said = until(lambda who=who: (t := company(who, "enrol")) and "passkey is on this device" in t and t, 60, 2)
+        said = until(lambda who=who: (t := company(who, "enrol")) and ("passkey is on this device" in t or "are as they were" in t) and t, 60, 2)   # new ones, or the ones from before
         if not said:
             raise RuntimeError(f"{who} has no passkey: {company(who, 'enrol')[-200:]}")
     GOT["leave"] = json.loads(company("ana", "do", "leave", "ask", "days=3", "why=before the attack"))["number"]

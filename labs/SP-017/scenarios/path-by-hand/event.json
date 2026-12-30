@@ -1,0 +1,103 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--73a3b445-a152-593d-a4af-08bea7c0f480",
+  "name": "Path by hand: the event",
+  "description": "Somebody opens a path between two zones at the firewall itself, for a quick test, and forgets it. No request names it.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-017",
+    "path-by-hand",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-017",
+      "description": "Network Zones and Segmentation",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+    },
+    {
+      "name": "OSA SP-017",
+      "external_id": "T-NZ-006",
+      "description": "An old rule leaves a path between zones",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+    },
+    {
+      "name": "OSA SP-017",
+      "external_id": "T-NZ-012",
+      "description": "An attacker changes the zone rules",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+    }
+  ],
+  "workflow_start": "start--73a3b445-a152-593d-a4af-08bea7c0f480",
+  "workflow": {
+    "start--73a3b445-a152-593d-a4af-08bea7c0f480": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--f5eaf953-1237-5d80-94d8-fea59c3188f9"
+    },
+    "action--f5eaf953-1237-5d80-94d8-fea59c3188f9": {
+      "type": "action",
+      "name": "A rule is added at the firewall by hand",
+      "description": "One test machine now reaches another in a zone of its own, on the port for file shares",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "enforce",
+          "description": "Enforce one zone at a time",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--18b3900d-cf74-5928-b0f4-4180f2ddd9b7",
+      "on_failure": "end--0625f082-8cba-511c-ab72-9a3e66f1cd25",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh open"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3cdfb12f-03a3-57d4-a869-ec5b401a2c0b"
+      ]
+    },
+    "end--18b3900d-cf74-5928-b0f4-4180f2ddd9b7": {
+      "type": "end",
+      "name": "A path is open that nobody approved",
+      "description": "The rest is for the people who respond"
+    },
+    "end--0625f082-8cba-511c-ab72-9a3e66f1cd25": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--3cdfb12f-03a3-57d4-a869-ec5b401a2c0b": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  }
+}
