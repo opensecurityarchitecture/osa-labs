@@ -1,9 +1,13 @@
 name: Check
 
+# Every tool here is pinned by its digest or its commit. The images run without a network and see the repository read-only.
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # each Monday, since a scanner learns new kinds of secret
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,3 +25,66 @@ jobs:
         run: ./lab readme --check
       - name: The scripts have no known faults
         run: find . -name '*.sh' -print0 | xargs -0 shellcheck -S warning lab
+      - name: Every JSON file can be read
+        run: git ls-files -z '*.json' | xargs -0 -n 1 python3 -m json.tool > /dev/null
+      - name: The Python code has no errors
+        run: |
+          look() { docker run --rm --network none -v "$1:/repo:ro" -w /repo "$RUFF" check --no-cache --select E9,F63,F7,F82 .; }
+          mkdir "$RUNNER_TEMP/broken" && echo "print(nobody_made_this)" > "$RUNNER_TEMP/broken/a.py"
+          ! look "$RUNNER_TEMP/broken" > /dev/null || { echo "the check misses a planted error"; exit 1; }
+          look "$PWD"
+        env:
+          RUFF: ghcr.io/astral-sh/ruff:0.17.8@sha256:49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb
+
+  secrets:
+    name: Secrets, in every commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: No commit holds a password, a key or a token
+        run: bash .github/secrets.sh "$PWD"
+        env:
+          GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+  playbooks:
+    name: Playbooks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: oasis-open/cacao-json-schemas
+          ref: 72853294a18b7d42af84fe1cc410ac70b1366c3b # 23 January 2024
+          path: .cacao
+      - name: Our runner can play them
+        run: python3 base/play.py --check
+      - name: They follow the CACAO 2.0 standard
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --only-binary :all: -r .github/jsonschema.txt
+          "$RUNNER_TEMP/venv/bin/python" base/standard.py .cacao
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: They are written correctly
+        run: docker run --rm --network none -v "$PWD:/repo:ro" -w /repo "$ACTIONLINT" -color
+        env:
+          ACTIONLINT: docker.io/rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+      - name: They give nothing away
+        run: docker run --rm --network none -v "$PWD:/repo:ro" "$ZIZMOR" --offline --no-progress /repo/.github
+        env:
+          ZIZMOR: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
