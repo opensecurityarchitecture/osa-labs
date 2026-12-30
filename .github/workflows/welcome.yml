@@ -7,7 +7,7 @@ name: Welcome
 on:
   issues:
     types: [opened]
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] the job checks out no code and runs nothing from the pull request
     workflows: ["Check"]
     types: [completed]
 
