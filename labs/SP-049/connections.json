@@ -1,0 +1,9 @@
+[
+  {"from": "assist", "host": "ai-service.osa.test", "to": "ai-gate.osa.test", "port": 8443, "why": "The AI service fetches alerts, returns answers and proposes. The platform never calls the AI"},
+  {"from": "assist", "host": "ai-register.osa.test", "to": "ai-gate.osa.test", "port": 8443, "why": "A change that somebody tried outside the register becomes an alert"},
+  {"from": "assist", "host": "ai-service.osa.test", "to": "archive.osa.test", "port": 8443, "why": "The AI service searches the archive, and can only read"},
+  {"from": "assist", "host": "ai-service.osa.test", "to": "model-vendor.labs.test", "port": 8443, "why": "Masked questions to the one approved vendor. No other way leads out of this zone"},
+  {"from": "security", "to": "ai-service.osa.test", "port": 8443, "why": "Analysts ask for an assessment, or put a question"},
+  {"from": "security", "to": "ai-register.osa.test", "port": 8443, "why": "Detection engineers propose a change, and the security manager signs it"},
+  {"from": "admin", "to": "ai-register.osa.test", "port": 8443, "why": "A platform engineer who tries to write to the register is refused there, so that there's a record"}
+]

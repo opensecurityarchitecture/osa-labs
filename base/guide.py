@@ -146,7 +146,7 @@ def check(lab, guide):
 
 
 ZONES = {"outside": "Outside", "edge": "Between the firewalls", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
-         "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems", "north": "Site North", "south": "Site South", "third": "Third place"}
+         "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems", "north": "Site North", "south": "Site South", "third": "Third place", "backup": "Production's backup", "clean": "Clean room"}
 WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log", "linux": "The system logs of the machines"}
 
 

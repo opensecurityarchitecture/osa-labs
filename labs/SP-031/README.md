@@ -26,6 +26,14 @@ Use a disposable VM with Ubuntu 24.04 on x86-64, 12 GB of memory and 12 GB of fr
 | [SP-057 Workload Identity and Secrets](../SP-057/) | image `osa-service:lab`, SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
 | [SP-058 Software Supply Chain](../SP-058/) | `code.osa.test:8443` | The code server keeps the detection rules: a rule goes live from the main branch, after a test and a second person's approval |
 
+## Required by
+
+These labs require this one, and `./lab up` starts it for them:
+
+| Lab | Interface | Purpose |
+| --- | --- | --- |
+| [SP-049 AI in Security Operations](../SP-049/) | `console.osa.test:8443`, image `osa-monitor:lab` | Its alerts, its archive, its isolation controls and the signed list of what may happen without a person |
+
 ## Personas
 
 The personas are shared across all labs. In this lab they have the following rights when you sign in:

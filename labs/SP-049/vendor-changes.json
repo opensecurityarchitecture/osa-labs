@@ -1,0 +1,8 @@
+{
+  "model": "vendor-model-2026-12",
+  "terms": {"notice": "14 days before a change", "delay": "a customer may stay on the last version for 60 days", "region": "lab-region-1", "training on our text": false, "kept": "0 days", "logs": "sent to us on request"},
+  "changes": [
+    {"version": "vendor-model-2026-09", "in use from": "2026-09-21", "notice sent": "2026-09-01", "what": "Answers in a fixed form"},
+    {"version": "vendor-model-2026-12", "in use from": "2026-12-14", "notice sent": "2026-11-27", "what": "Better at reading command lines"}
+  ]
+}

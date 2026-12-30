@@ -1,0 +1,39 @@
+{
+  "models": {
+    "local": {
+      "name": "LOCAL-NAME",
+      "file": "LOCAL-FILE",
+      "sha256": "LOCAL-HASH"
+    },
+    "rented": {
+      "name": "vendor-model-2026-12",
+      "address": "model-vendor.labs.test:8443",
+      "region": "lab-region-1"
+    }
+  },
+  "limits": {
+    "rows": 40,
+    "seconds": 10,
+    "files": 60,
+    "searches": 2,
+    "characters": 300
+  },
+  "score": {
+    "title": {
+      "Password file read with administrator rights": 20,
+      "Log archive tampered with": 20,
+      "Administrator rights given": -15,
+      "Company account at the monitoring sign-in": -15,
+      "Order to the isolation controls refused": -15,
+      "Log source silent": -30,
+      "Many wrong passwords, then a sign-in": 5
+    },
+    "vital": 15,
+    "flaw": 5,
+    "administrator": 10,
+    "linked": 5,
+    "planned": -40
+  },
+  "close below": 25,
+  "suppress": []
+}

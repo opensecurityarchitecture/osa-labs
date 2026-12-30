@@ -1,0 +1,11 @@
+[
+  {"from": "backup", "host": "backup-server.osa.test", "to": "backup-agent.osa.test", "port": 8443, "why": "The backup server reads the directory"},
+  {"from": "backup", "host": "backup-server.osa.test", "to": "app-agent.osa.test", "port": 8443, "why": "The backup server reads the applications' data, code and settings"},
+  {"from": "admin", "to": "backup-server.osa.test", "port": 8443, "why": "Platform engineers run a backup and read its catalogue"},
+  {"from": "recovery", "host": "backup-vault.osa.test", "to": "backup-server.osa.test", "port": 8443, "why": "The vault fetches the new files, and closes the connection. No row leads into the vault"},
+  {"from": "recovery", "host": "backup-vault.osa.test", "to": "rebuild.osa.test", "port": 8443, "why": "The vault sends the clean room the copies up to a chosen time"},
+  {"from": "clean", "host": "rebuild.osa.test", "to": "clean-gate.osa.test", "port": 8447, "why": "The pipeline tells the gate which service was released"},
+  {"from": "users", "to": "clean-login.osa.test", "port": 8443, "why": "People sign in at the rebuilt sign-in service", "opens": "after its release"},
+  {"from": "users", "to": "clean-leave.osa.test", "port": 8443, "why": "People use the rebuilt leave system", "opens": "after its release"},
+  {"from": "users", "to": "clean-expenses.osa.test", "port": 8443, "why": "People use the rebuilt expenses system", "opens": "after its release"}
+]

@@ -17,6 +17,7 @@ Build
   up SP-057 SP-059           build two labs on one network. What they do for each other is in the README of the second
   up SP-059 --with soc       build the lab with the virtual SOC beside it (5 GB of memory more)
   status                     what is running
+  welcome [off]              OSA's notice and logo at this machine's own sign-in. install sets them, and off takes them away
   down                       delete the lab, the virtual SOC and their keys. The downloads stay
 
 Use
@@ -68,7 +69,7 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [crypto]="crypto"
   [dmz]="dmz"
   [failover]="sites"
-  [office]="office signin work"
+  [office]="office signin work vault"
   [pci]="cards"
   [pipeline]="pipeline"
   [release]="supply pipeline shop"
@@ -76,6 +77,7 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [soc]="monitor"
   [stay]="sites"
   [sso]="signin"
+  [vault]="vault"
   [work]="work"
   [zones]="zones dmz"
   [try]="zones dmz"
@@ -90,7 +92,9 @@ each() { local bad=0 all; all=$(labs) || exit 1; for p in $all; do "$@" "$p" || 
 run_tests() { local bad=0 q; python3 "$ROOT/labs/$1/tests.py" || bad=1; for q in $(labs); do [ ! -f "$ROOT/labs/$1/with/$q/tests.py" ] || python3 "$ROOT/labs/$1/with/$q/tests.py" || bad=1; done; return $bad; }
 case ${1:-} in
   install) shift; [ $# -gt 0 ] || { echo "Say which lab: $(cd "$ROOT/labs" && echo *)"; exit 1; }
-      for p in "$@"; do bash "$ROOT/base/install.sh" "$p"; r=$?; [ $r != 3 ] || exit 0; [ $r = 0 ] || exit 1; done ;;   # 3: Docker is new here, and wants a new sign-in first
+      for p in "$@"; do bash "$ROOT/base/install.sh" "$p"; r=$?; [ $r != 3 ] || exit 0; [ $r = 0 ] || exit 1; done   # 3: Docker is new here, and wants a new sign-in first
+      bash "$ROOT/base/welcome.sh" || true ;;
+  welcome) shift; bash "$ROOT/base/welcome.sh" "$@" ;;
   up) shift; SOC=; LABS=(); NETWORKED=(); while [ $# -gt 0 ]; do if [ "$1 ${2:-}" = "--with soc" ]; then SOC=1; shift 2; else LABS+=("$1"); shift; fi; done
       [ ${#LABS[@]} -gt 0 ] || { echo "Say which lab: $(cd "$ROOT/labs" && echo *)"; exit 1; }
       mapfile -t WERE < <(cat "$LAB_HOME/current" 2>/dev/null)

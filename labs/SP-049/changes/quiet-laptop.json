@@ -1,0 +1,11 @@
+{
+  "why": "The restart of laptop-2 makes noise",
+  "change": {
+    "suppress": [
+      {
+        "title": "Password file read with administrator rights",
+        "machine": "laptop-2"
+      }
+    ]
+  }
+}

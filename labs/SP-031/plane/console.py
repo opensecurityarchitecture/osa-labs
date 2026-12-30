@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, note, program_call, serve, sign, stamp, tell
+from common import No, keep, keep_fresh, more, note, program_call, serve, sign, stamp, tell
 
 STORE, DUTY, AGAIN = Path("/state/alerts.json"), os.environ["ON_DUTY"].split(","), int(os.environ["PAGE_AGAIN_AFTER"])
 alerts, last_test, lock = json.loads(STORE.read_text()) if STORE.exists() else [], [time.time()], threading.Lock()
@@ -66,6 +66,8 @@ def page_again():
 def answer(call):
     if call.program == "automation":
         return add(call.body) if call.method == "POST" else alerts[-200:]
+    if call.program in more() and call.method == "GET":
+        return alerts[-200:]
     if call.program == "platform-watch" and call.path == "/last-test":
         return {"seconds": round(time.time() - last_test[0])}
     if call.issuer != "monitoring CA":

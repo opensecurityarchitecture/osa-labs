@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, note, program_call, serve, signed, stamp, tell
+from common import No, keep, keep_fresh, more, note, program_call, serve, signed, stamp, tell
 
 LIST, INVENTORY = Path("/list/allowed.json"), json.loads(Path("/inventory.json").read_text())
 CUT, ORDERS = Path("/state/cut-off.json"), "/evidence/orders.jsonl"
@@ -33,10 +33,10 @@ def allowed():
 
 
 def this_hour():
-    """How often the automation cut something off in the last hour. It counts on the record, so a restart changes nothing."""
+    """How often a program cut something off in the last hour. It counts on the record, so a restart changes nothing."""
     since = stamp(time.time() - 3600)
     done = [json.loads(line) for line in open(ORDERS)] if os.path.exists(ORDERS) else []
-    return sum(o["order"] == "isolate" and o["done"] and o["who"] == "automation" and o["time"] > since for o in done)
+    return sum(o["order"] == "isolate" and o["done"] and o["who"] in {"automation"} | more() and o["time"] > since for o in done)
 
 
 def nft(*words, fine=False):
@@ -79,7 +79,7 @@ def carry_out(order, machine, who, why):
 
 def answer(call):
     analyst = call.person if call.issuer == "monitoring CA" else None
-    who = call.program if call.program == "automation" else analyst
+    who = call.program if call.program in {"automation"} | more() else analyst
     if not who:
         raise No(403, "the isolation controls take orders from the response automation and the monitoring team")
     if (call.method, call.path) == ("GET", "/allowed"):
@@ -96,7 +96,7 @@ def answer(call):
             raise No(403, f"{machine} is vital. Call its owner, {INVENTORY[machine]['owner']}, and decide together")
         if not analyst:
             rules = allowed()
-            if order not in rules["may"]:
+            if order not in (rules["may"] if who == "automation" else rules.get("other programs", {}).get(who, [])):
                 raise No(403, f"the signed list doesn't let a program do this: {order}")
             if order == "isolate" and (done := this_hour()) >= rules["isolations an hour"]:
                 raise No(429, f"{done} isolations this hour, and the list allows no more. Call {rules['for anything else, call']}")

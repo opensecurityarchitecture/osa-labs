@@ -1,0 +1,147 @@
+# SP-056 Backup and Recovery Vault: production's backup, a vault that production can't reach, and a clean room that starts empty.
+name: osa-sp-056
+x-program: &program
+  image: osa-recovery:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777"]
+x-server: &server
+  image: osa-clean-server:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-056/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-room: &room {type: bind, source: "${LAB_HOME}/sp-056/room-hosts", target: /etc/hosts, read_only: true}
+x-settings: &settings {type: bind, source: "${LAB_HOME}/sp-056/settings", target: /settings, read_only: true}
+x-phones: &phones {type: bind, source: "${LAB_HOME}/sp-056/phones", target: /phones}
+services:
+  backup-agent:                                         # beside the directory's database, with an account that can only read
+    <<: *program
+    command: [python, -Bu, /agent.py]
+    environment: {HOLDS: '{"directory": "database"}'}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-056/keys/backup-agent:/keys:ro"]
+    networks: {shared: {ipv4_address: "${LAB_NET}.40.130"}, directory: {}}
+  app-agent:
+    <<: *program
+    command: [python, -Bu, /agent.py]
+    environment: {HOLDS: '{"leave": ["/src/leave"], "expenses": ["/src/expenses"], "hr": ["/src/hr"], "people": ["/src/people"], "settings": ["/src/settings"], "keys": ["/src/keys"], "images": ["/src/images"], "code": ["/src/code"]}'}
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-056/keys/app-agent:/keys:ro", "${LAB_HOME}/sp-010/state/leave:/src/leave:ro", "${LAB_HOME}/sp-010/state/expenses:/src/expenses:ro", "${LAB_HOME}/sp-010/state/hr:/src/hr:ro",
+      "${LAB_HOME}/sp-010/state/people:/src/people:ro", "${LAB_HOME}/sp-010/registers:/src/settings:ro", "${LAB_HOME}/sp-056/production/keys:/src/keys:ro", "${LAB_HOME}/sp-056/production/images:/src/images:ro", "${LAB_HOME}/sp-056/production/code:/src/code:ro"]
+    networks: {apps: {ipv4_address: "${LAB_NET}.20.170"}}
+  backup-server:
+    <<: *program
+    command: [python, -Bu, /backup.py]
+    volumes: [*lab, *hosts, *settings, "${LAB_HOME}/sp-056/keys/backup-server:/keys:ro", "${LAB_HOME}/sp-056/data/backup:/data"]
+    networks: {backup: {ipv4_address: "${LAB_NET}.160.10"}}
+  vault:
+    <<: *program
+    command: [python, -Bu, /vault.py]
+    env_file: ["${LAB_HOME}/sp-056/vault/writer.env"]
+    volumes: [*lab, *hosts, *settings, *phones, "${LAB_HOME}/sp-056/keys/backup-vault:/keys:ro", "${LAB_HOME}/sp-056/data/vault:/state", "${LAB_HOME}/sp-056/data/store-log:/store-log:ro"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.50"}}
+  vault-store:
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    restart: unless-stopped
+    user: "${LAB_UID}:${LAB_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ["${LAB_HOME}/sp-056/vault/keeper.env"]
+    command: [--port, ":8443", --cert, /keys/me.pem, --key, /keys/me-key.pem, --region, lab, --access-log, /log/access.log, --iam-dir, /data/iam, posix, --versioning-dir, /data/versions, /data/buckets]
+    volumes: [*hosts, "${LAB_HOME}/sp-056/keys/vault-store:/keys:ro", "${LAB_HOME}/sp-056/data/store:/data", "${LAB_HOME}/sp-056/data/store-log:/log"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.51"}}
+  vault-keys:
+    image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
+    entrypoint: [bao, server, -config=/keys.hcl]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: [*lab, *hosts, "./vaultkeys/keys.hcl:/keys.hcl:ro", "${LAB_HOME}/sp-056/keys/vault-keys:/keys:ro", "${LAB_HOME}/sp-056/data/vault-keys:/data", "${LAB_HOME}/evidence/sp-056/vault-keys:/evidence"]
+    networks: {recovery: {ipv4_address: "${LAB_NET}.90.52"}}
+  rebuild:                                              # the clean room's own pipeline
+    <<: *program
+    command: [python, -Bu, /pipeline.py]
+    tmpfs: ["/tmp:mode=1777", "/secret:uid=${LAB_UID},mode=0700"]
+    volumes: [*lab, *room, *settings, *phones, "${LAB_HOME}/sp-056/keys/rebuild:/keys:ro", "${LAB_HOME}/sp-056/data/rebuild:/work", "${LAB_HOME}/sp-056/servers:/servers"]
+    networks: {clean: {ipv4_address: "${LAB_NET}.170.40"}}
+  gate:                                                 # inside the firewall's own network. It keeps the clean room closed
+    <<: *program
+    command: [python, -Bu, /gate.py]
+    user: root
+    cap_add: [NET_ADMIN, DAC_OVERRIDE]
+    environment: {LAB_NET: "${LAB_NET}"}
+    network_mode: container:osa-firewall
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-056/keys/clean-gate:/keys:ro", "${LAB_HOME}/sp-056/data/gate:/state"]
+  clean-db:
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    init: true
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: [sh, /start.sh]
+    environment: {POSTGRES_USER: keycloak, POSTGRES_DB: keycloak, POSTGRES_PASSWORD_FILE: /run/tls/unused}
+    volumes: [*room, "./server/db.sh:/start.sh:ro", "${LAB_HOME}/sp-056/servers/db:/server:ro", "clean-db:/var/lib/postgresql"]
+    tmpfs: ["/run/tls:mode=0755"]
+    networks: {clean: {ipv4_address: "${LAB_NET}.170.10"}}
+  clean-sign-in:
+    image: quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
+    restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: [bash, /start.sh]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://sign-in-db.osa.test:5432/keycloak?sslmode=verify-full&sslrootcert=/server/keys/ca.pem&sslcert=/server/keys/client.pem&sslkey=/server/keys/client-key.der
+      KC_DB_USERNAME: keycloak
+      KC_HOSTNAME: https://login.osa.test:8443
+      KC_HOSTNAME_ADMIN: https://login.osa.test:8444
+      KC_HTTPS_CERTIFICATE_FILE: /server/keys/server.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /server/keys/server-key.pem
+      KC_TRUSTSTORE_PATHS: /server/keys/trust
+      KC_PROXY_HEADERS: xforwarded
+      KC_SPI_X509CERT_LOOKUP__PROVIDER: nginx
+      KC_SPI_X509CERT_LOOKUP__NGINX__SSL_CLIENT_CERT: ssl-client-cert
+      KC_CACHE: local
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx768m
+    user: "${LAB_UID}:0"
+    volumes: [*room, "./server/sign-in.sh:/start.sh:ro", "${LAB_HOME}/sp-056/servers/sign-in:/server:ro"]
+    networks: {clean: {ipv4_address: "${LAB_NET}.170.20"}}
+  clean-login:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    entrypoint: [sh, /start.sh]
+    volumes: [*room, "./server/door.sh:/start.sh:ro", "${LAB_HOME}/sp-056/servers/login:/server:ro", "${LAB_HOME}/sp-056/servers/login/keys:/keys:ro", "${LAB_HOME}/sp-056/servers/login/evidence:/evidence"]
+    tmpfs: ["/tmp:mode=1777"]
+    networks: {clean: {ipv4_address: "${LAB_NET}.170.21"}}
+  clean-leave:
+    <<: *server
+    volumes: [*lab, *room, "${LAB_HOME}/sp-056/servers/leave:/server:ro", "${LAB_HOME}/sp-056/servers/leave/code:/code:ro", "${LAB_HOME}/sp-056/servers/leave/keys:/keys:ro", "${LAB_HOME}/sp-056/servers/leave/state:/state", "${LAB_HOME}/sp-056/servers/leave/evidence:/evidence"]
+    networks: {clean: {ipv4_address: "${LAB_NET}.170.30"}}
+  clean-expenses:
+    <<: *server
+    volumes: [*lab, *room, "${LAB_HOME}/sp-056/servers/expenses:/server:ro", "${LAB_HOME}/sp-056/servers/expenses/code:/code:ro", "${LAB_HOME}/sp-056/servers/expenses/keys:/keys:ro", "${LAB_HOME}/sp-056/servers/expenses/state:/state", "${LAB_HOME}/sp-056/servers/expenses/evidence:/evidence"]
+    networks: {clean: {ipv4_address: "${LAB_NET}.170.31"}}
+volumes:
+  clean-db:
+networks:
+  shared: {name: osa-shared, external: true}
+  apps: {name: osa-apps, external: true}
+  backup: {name: osa-backup, external: true}
+  recovery: {name: osa-recovery, external: true}
+  clean: {name: osa-clean, external: true}
+  directory: {name: osa-sign-in_inner, external: true}

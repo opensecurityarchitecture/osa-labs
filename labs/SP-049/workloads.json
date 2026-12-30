@@ -1,0 +1,5 @@
+{
+  "ai-gate": {"owner": "omar", "purpose": "Hands alerts to the AI, and checks each proposal against the signed list", "environment": "lab", "image": "osa-assist:lab"},
+  "ai-service": {"owner": "mei", "purpose": "Marks and masks what goes to a model, and checks what comes back", "environment": "lab", "image": "osa-assist:lab"},
+  "ai-register": {"owner": "yara", "purpose": "Keeps the approved versions of the model, the prompt and the limits", "environment": "lab", "image": "osa-assist:lab"}
+}

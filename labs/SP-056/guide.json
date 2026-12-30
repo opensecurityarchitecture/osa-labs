@@ -1,0 +1,39 @@
+{
+  "title": "Backup and Recovery Vault",
+  "people": [
+    {"who": "mei", "desk": "vault", "may": "Run a backup, read its catalogue, and build each service in the clean room. She holds no part of the vault's key"},
+    {"who": "nia", "desk": "vault", "may": "Give one part of the vault's key, choose the time to go back to, and send the copies to the clean room"},
+    {"who": "sol", "desk": "vault", "may": "Give another part of the vault's key. A third part lies in a safe"},
+    {"who": "paul", "desk": "vault", "may": "Say that the data of the leave and expenses systems is right, and release each service as its owner"},
+    {"who": "grace", "desk": "vault", "may": "Release each service as the incident's commander"},
+    {"who": "omar", "desk": "vault", "may": "Get the alerts on a phone that needs no company sign-in, and read the record of each restore"},
+    {"who": "ana", "desk": "vault", "may": "Open the leave system in the clean room to test it, and use it from the office once it's released"}
+  ],
+  "entryPoints": [
+    {"name": "The backup", "at": "https://backup-server.osa.test:8443", "how": "./lab as mei vault catalogue", "about": "The backup server reads the directory, the applications, their code, keys and settings, and keeps them in a restic repository. `vault catalogue` shows the age of each part beside its recovery point objective"},
+    {"name": "The vault", "at": "vault, on the desks of Nia and Sol", "how": "./lab as nia vault state", "about": "The vault fetches the backups itself and locks each file for fourteen days. No connection into it is open. `vault help` lists the commands"},
+    {"name": "The clean room", "at": "vault room, on every desk of the recovery team", "how": "./lab as grace vault room", "about": "Empty servers, a pipeline and a gate. The pipeline checks and scans the copies, builds sign-in and the two applications, and writes down the time of every step"},
+    {"name": "The alerts", "at": "vault alerts, on Omar's desk", "how": "./lab as omar vault alerts", "about": "Missed backups, changes at the source, attempts to delete a copy, and each part of the key that is given"}
+  ],
+  "try": [
+    {"title": "Make a backup and read its catalogue", "run": "./lab as mei vault backup; ./lab as mei vault catalogue", "sees": "\"late\": []", "expect": "Nine parts, each younger than its recovery point objective, and nothing in production that nobody copies"},
+    {"title": "Fetch it into the vault", "run": "./lab as nia vault pull; ./lab as nia vault points", "sees": "\"arrived\"", "expect": "The times that the vault can go back to. Each is the time at which a copy arrived there"},
+    {"title": "Try to open the vault alone", "run": "./lab as nia vault open", "sees": "\"open\": false", "expect": "One of the two parts is given, and the vault stays closed"},
+    {"title": "Open it with a second keeper", "run": "./lab as sol vault open", "sees": "\"open\": true", "expect": "The vault is open. Both parts and the opening are on Omar's phone"},
+    {"title": "Send the copies to the clean room", "run": "./lab as nia vault send; for _ in $(seq 60); do ./lab as mei vault room | grep -q '\"ready\": true' && break; sleep 1; done; ./lab as mei vault room", "sees": "every file is as the catalogue says", "expect": "The pipeline opens the newest copy, compares every file, and scans it"},
+    {"title": "Rebuild the sign-in service", "run": "./lab as mei vault build sign-in", "sees": "\"built\": \"sign-in\"", "expect": "The directory, the sign-in service and its door run in the clean room after about a minute, with new keys"},
+    {"title": "Rebuild the leave system", "run": "./lab as mei vault build leave", "sees": "\"by hand\": \"nothing\"", "expect": "The server takes its signed code and starts"},
+    {"title": "Look at the alerts", "run": "./lab as omar vault alerts", "sees": "vault-opened", "expect": "Every part given, the opening, and whatever else happened to the copies"},
+    {"title": "End the drill", "run": "./lab as sol vault close; ./lab as mei vault clear", "sees": "\"empty\": true", "expect": "The vault is closed, and the clean room is empty again"}
+  ],
+  "notes": [
+    "The vault's lock is the store's own compliance mode. It holds against every account of the store, the first one included. Whoever has root on the store's machine can still destroy the disk, so keep a second copy in another place.",
+    "The time that counts is the one at which a copy arrived in the vault. Whoever holds the backup server can write any time into a snapshot: `restic backup --time` takes it as an option.",
+    "The backup server's key opens the copies too, and production has it. An attacker who took it can read old copies, so the data in them needs the same care as the data itself.",
+    "Everything that opened something before is replaced in the clean room: signing keys, application keys, administrators' passkeys and all sessions. Other people keep their passkeys, since the directory holds only the public half.",
+    "Accounts without an HR record are closed during the rebuild. This finds an account that an attacker added long before the attack, which an earlier copy would bring back.",
+    "The HR system and the program that makes accounts aren't rebuilt here. Bring them back last: after a restore that program makes accounts again and sends codes to people's phones.",
+    "The rebuilt servers share one zone, so the gate controls what enters and leaves the clean room, and not what the servers there say to each other.",
+    "The image of each server comes from the machine that the lab runs on. In real life, keep the images in the vault as well."
+  ]
+}

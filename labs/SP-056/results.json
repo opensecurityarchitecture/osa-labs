@@ -1,0 +1,370 @@
+{
+  "pattern": "SP-056",
+  "when": "2026-12-30",
+  "restic": "0.20.0",
+  "clamav": "1.4.7",
+  "openbao": "2.7.4",
+  "versity s3 gateway": "1.12.0",
+  "keycloak": "26.8.4",
+  "passed": 52,
+  "checks": 52,
+  "complete": true,
+  "steps": [
+    {
+      "id": "copy",
+      "step": "Back up data and settings",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Every service, key, image list and line of code that production has is in the last backup",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "None is older than its recovery point objective",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The backup has data, settings, keys, images and code, each with files in it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The list of images names each one that runs now",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A service that doesn't answer shows as missed, and its age goes on counting",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The account that reads the directory for the backup can't change it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "pull",
+      "step": "Copy the backup to the vault",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "The backup server can't open a connection to the vault, its store or its keys",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Nor can the administrators' zone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Between two transfers no connection is open",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "The vault has the newest backup, with the time at which it arrived",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A file that isn't what its name says stays out of the vault, and raises an alert",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "step": "Lock the copy for a set time",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "The vault's own administrator can't delete a copy before its time",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Nor shorten the lock",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The lock is in compliance mode, for fourteen days",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The attempt is on Omar's phone, with the store's answer",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "alert",
+      "step": "Report changes to the copies",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "A backup that doesn't come raises an alert, while the company's sign-in is off",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Copies that are deleted at the source raise an alert, and the vault keeps its own",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "prove",
+      "step": "Test that a copy restores",
+      "tested": "in part",
+      "waits": "The weekly sample by the clock. The lab restores when somebody asks",
+      "checks": [
+        {
+          "test": "Paul can't say that a service works before one of its users has opened it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "In the clean room Ana signs in with her own passkey and finds her request from before the attack",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Paul, who owns the systems, says that the data is right. Each service's own record names the user who opened it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The record of the restore has its date, the time it took and the user who opened the data",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "step": "Open the vault with two people",
+      "tested": "in part",
+      "waits": "Hardware keys. The lab keeps each keeper's part in a file",
+      "checks": [
+        {
+          "test": "One keeper alone doesn't open the vault, and the same part twice counts once",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Somebody who isn't a keeper has no part to give",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Two keepers open it while the company's sign-in is off",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Each part and the opening are on Omar's phone",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild company sign-in first",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "No service is built before sign-in",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The directory and the sign-in service run in the clean room after 26.1 seconds, from the copy alone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The old administrator's key is refused there",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "The account that a stranger had added has no HR record, so it's closed",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The signing keys, the applications' keys and the administrators' passkeys are new",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The leave system's old key is refused there too",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "step": "Build the servers from code",
+      "tested": "in part",
+      "waits": "An engineer who didn't write the code",
+      "checks": [
+        {
+          "test": "One command builds each service from the code in the vault, and nothing is done by hand",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Each server started from a signed list",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A server whose code was changed after the signature doesn't start",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "restore",
+      "step": "Restore a clean copy",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Every file of the restored copy is older than the chosen time",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "A copy with a false time from January isn't among them, since it came to the vault later",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The planted file isn't in the copy, and the scan finds nothing",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Every file has the sum that was written down when it was copied, and the code is the approved code",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "step": "Scan, patch and test",
+      "tested": "in part",
+      "waits": "Patches. The lab scans the copies and compares the code",
+      "checks": [
+        {
+          "test": "The scan finds the harmless test file in the copy",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Nothing that holds it is built, so it can't be released",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The find is on Omar's phone",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "step": "Reconnect services one by one",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "Before the release nobody in the office reaches a rebuilt service",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "No service goes back before sign-in",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "It takes the owner and the incident's commander",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Each release opens one service: sign-in, and then leave",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The leave system reaches the sign-in service, which is back, and none of production's systems, which aren't",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "From her office computer Ana signs in and reads her request in the rebuilt leave system",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "practise",
+      "step": "Rehearse the full recovery",
+      "tested": "in part",
+      "waits": "A yearly calendar, and a deputy who leads",
+      "checks": [
+        {
+          "test": "Every service is back within its recovery time objective, counted from the opening of the copies",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The work lost is within each recovery point objective",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The record of the recovery has every step with its time and who decided it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "The vault is closed again afterwards, and that is on Omar's phone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "After the drill the clean room is closed and empty, and production is as it was",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

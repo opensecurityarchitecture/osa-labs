@@ -1,0 +1,5 @@
+{
+  "builds": "A backup of a company's directory, applications, code and keys, a vault that production can't reach, and a clean room with empty servers. Two keepers open the vault, a pipeline rebuilds sign-in and then each application, and a gate lets them back one at a time.",
+  "software": ["restic", "ClamAV", "OpenBao", "Versity S3 Gateway", "Keycloak", "PostgreSQL", "nftables"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "6 GB", "disk": "8 GB", "download": "900 MB"}
+}
