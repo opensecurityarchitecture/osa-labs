@@ -6,7 +6,7 @@
   "description": "Mei opens a port of the production firewall to the internet by hand, at the console. The code says something else.",
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
   "labels": [
     "SP-028",
     "setting-by-hand",
@@ -24,6 +24,9 @@
       "description": "Production is changed outside the pipeline",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
     }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
   ],
   "workflow_start": "start--d3eba07c-f9bf-5527-b99e-c53998661b3c",
   "workflow": {
@@ -102,6 +105,16 @@
       "username": "osa",
       "kms": true,
       "kms_key_identifier": "mei"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
     }
   }
 }

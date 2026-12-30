@@ -90,11 +90,24 @@ def order(book):
     return [(at, book["workflow"][at]) for at in seen]
 
 
+# Every playbook carries its licence, since people copy one file and not the repository
+LICENCE = {
+    "type": "marking-statement",
+    "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+    "name": "CC BY-SA 4.0",
+    "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+    "created": "2026-12-30T15:30:00.000Z",
+    "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence.",
+}
+
+
 def check(book, people, folder):
     """What our runner needs besides the standard. The standard's own schemas are at github.com/oasis-open/cacao-json-schemas."""
     faults, flow = [], book["workflow"]
     if book.get("spec_version") != "cacao-2.0" or flow[book["workflow_start"]]["type"] != "start":
         faults.append("isn't a CACAO 2.0 playbook with a start")
+    if LICENCE["id"] not in book.get("markings", []) or book.get("data_marking_definitions", {}).get(LICENCE["id"]) != LICENCE:
+        faults.append("doesn't carry the licence. Copy `markings` and `data_marking_definitions` from another playbook")
     reached = {at for at, _ in order(book)}
     faults += [f"nothing leads to \"{s.get('name', at)}\"" for at, s in flow.items() if at not in reached]
     for at, step in flow.items():

@@ -526,4 +526,13 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 
 ## Licence
 
-The code is under [Apache 2.0](LICENSE). The patterns are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The software that a lab downloads, such as Kubernetes, Wazuh and Kali Linux, keeps its own licence and its own trademarks.
+| What | Licence |
+| --- | --- |
+| The playbooks: every JSON file in `labs/*/scenarios/` and the scenario sections of each lab's README | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| The code, the lab setups, the tests and everything else in this repository | [Apache 2.0](LICENSE) |
+| [The patterns](https://github.com/opensecurityarchitecture/osa-data) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| The software that a lab downloads, such as Kubernetes, Wazuh and Kali Linux | Its own licence and its own trademarks |
+
+You can use the playbooks at work and in products, and change them for use inside your company. When you publish them, credit Open Security Architecture, and put your changed versions under the same licence. Each playbook carries this in its `markings`.
+
+The playbooks moved from Apache 2.0 to CC BY-SA 4.0 on 30 December 2026. A copy from before that day keeps Apache 2.0.
