@@ -12,6 +12,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+MORE = "/lab/more-programs"
 PAIR = ("/run/id/svid.0.pem", "/run/id/svid.0.key")
 
 
@@ -37,13 +38,13 @@ def keep_fresh():
     threading.Thread(target=lambda: [time.sleep(60) or fetch() for _ in iter(int, 1)], daemon=True).start()
 
 
-def program_call(url, method="GET", body=None, headers=None, raw=False, pair=PAIR):
+def program_call(url, method="GET", body=None, headers=None, raw=False, pair=PAIR, wait=15):
     """A call from one program to another, each with its own certificate."""
     context = ssl.create_default_context(cafile="/lab/trust.pem")
     context.load_cert_chain(*pair)
     request = urllib.request.Request(url, method=method, data=body if isinstance(body, bytes) else json.dumps(body).encode() if body is not None else None, headers={"Content-Type": "application/json", **(headers or {})})
     try:
-        with urllib.request.urlopen(request, context=context, timeout=15) as answer:
+        with urllib.request.urlopen(request, context=context, timeout=wait) as answer:
             return answer.read() if raw else json.loads(answer.read() or b"{}")
     except urllib.error.HTTPError as error:
         raise No(error.code, error.read().decode(errors="replace")[:300]) from None
@@ -108,6 +109,15 @@ def serve(answer, pair=PAIR, callers="/lab/trust.pem"):
         def handle_error(self, request, client_address):
             pass
     Server(("", 8443), Handler).serve_forever()
+
+
+def more():
+    """Programs that another lab adds to the monitoring platform, each with an identity of its own. They may read alerts and write records. The signed list says what else."""
+    try:
+        with open(MORE) as file:
+            return set(file.read().split())
+    except FileNotFoundError:
+        return set()
 
 
 def signed(data, signature, public):

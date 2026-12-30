@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 NET = os.environ.get("LAB_NET", "10.77")
 ZONES = {"outside": "203.0.113", **{zone: f"{NET}.{n}" for zone, n in dict(
-    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120, north=130, south=140, third=150).items()}}
+    dmz=10, apps=20, data=30, shared=40, admin=50, security=60, users=70, cards=80, recovery=90, build=100, old=110, edge=120, north=130, south=140, third=150, backup=160, clean=170, assist=180).items()}}
 NUMBER = {zone: "203" if zone == "outside" else net.rsplit(".", 1)[1] for zone, net in ZONES.items()}   # in IPv6, the zone 10.77.20 is fd77:0:0:20
 NAMES = {name: (zone, f"{ZONES[zone]}.{last}") for zone, last, name in (
     line.split()[:3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#"))}
@@ -137,7 +137,7 @@ def rules(wanted, managed=(), at=()):
     pairs = dict.fromkeys((c.get("host", c["from"]), NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24", c["to"]) for c in wanted if "to" in c and c["from"] not in ("outside", "users"))
     lines += [f'ip saddr {source} ip daddr {NAMES[to][1]} icmp type echo-request counter accept comment "{who} to {to}: ping"' for who, source, to in pairs]
     # A machine that is cut off comes before the open connections, so those end as well. The isolation controls sit on the firewall itself, and still reach the machine
-    own = [f'ip saddr {ZONES[c["from"]]}.0/24 ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c["from"]} to {c["to"]}:{c["port"]}"' for c in wanted if NAMES[c["to"]][1].endswith(".1") and NAMES[c["to"]][0] in at]
+    own = [f'ip saddr {NAMES[c["host"]][1] if "host" in c else ZONES[c["from"]] + ".0/24"} ip daddr {NAMES[c["to"]][1]} tcp dport {c["port"]} counter accept comment "{c.get("host", c["from"])} to {c["to"]}:{c["port"]}"' for c in wanted if NAMES[c["to"]][1].endswith(".1") and NAMES[c["to"]][0] in at]
     chosen = [f"  {family} {side} @{name} jump managed" for family, name in (("ip", "managed"), ("ip6", "managed6")) for side in ("saddr", "daddr")] if managed else []
     sets = [f" set managed {{ type ipv4_addr; elements = {{ {', '.join(NAMES[n][1] for n in managed)} }} }}", f" set managed6 {{ type ipv6_addr; elements = {{ {', '.join(map(six, managed))} }} }}",
             ' chain managed {\n  counter drop comment "no approved rules yet"\n }'] if managed else []

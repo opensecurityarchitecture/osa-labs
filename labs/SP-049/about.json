@@ -1,0 +1,16 @@
+{
+  "builds": "An AI assistant beside the monitoring platform of SP-031. A local model explains each alert, in a container without a network. Code scores the alerts, marks what an attacker may have written, checks each answer and decides on each proposal by a signed list.",
+  "software": [
+    "llama.cpp",
+    "Gemma",
+    "Wazuh",
+    "Versity S3 Gateway",
+    "SPIRE"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "14 GB",
+    "disk": "16 GB",
+    "download": "4.8 GB"
+  }
+}

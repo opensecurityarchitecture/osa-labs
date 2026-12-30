@@ -28,6 +28,8 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 | [SP-032](labs/SP-032/) | [Modern Authentication](https://www.opensecurityarchitecture.org/patterns/sp-032/) | 8 in full, 8 in part, of 16 | 70 of 70 | 2026-12-29 | 6 GB | 9 GB | 900 MB |
 | [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-29 | 4 GB | 6 GB | 350 MB |
 | [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-29 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
+| [SP-049](labs/SP-049/) | [AI in Security Operations](https://www.opensecurityarchitecture.org/patterns/sp-049/) | 8 in full, 8 in part, of 16 | 60 of 60 | 2026-12-30 | 14 GB | 16 GB | 4.8 GB |
+| [SP-056](labs/SP-056/) | [Backup and Recovery Vault](https://www.opensecurityarchitecture.org/patterns/sp-056/) | 7 in full, 5 in part, of 12 | 52 of 52 | 2026-12-30 | 6 GB | 8 GB | 900 MB |
 | [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-29 | 4 GB | 5 GB | 350 MB |
 | [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-29 | 4 GB | 6 GB | 550 MB |
 | [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-29 | 8 GB | 30 GB | 1.8 GB |
@@ -47,6 +49,7 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 | Product | What it does in the labs | Licence | Labs |
 | --- | --- | --- | --- |
 | [Calico](https://github.com/projectcalico/calico) | Network policies in the cluster | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [ClamAV](https://github.com/Cisco-Talos/clamav) | Malware scan of the copies before a service is rebuilt from them | GPL-2.0 | [SP-056](labs/SP-056/) |
 | conntrack | Cuts the open connections of an isolated workload | part of Linux | [SP-059](labs/SP-059/) |
 | [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 | [SP-008](labs/SP-008/), [SP-028](labs/SP-028/), [SP-058](labs/SP-058/), [SP-059](labs/SP-059/) |
 | [Distribution registry](https://github.com/distribution/distribution) | Container image registry | Apache-2.0 | [SP-059](labs/SP-059/) |
@@ -54,27 +57,30 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 | [Falco](https://github.com/falcosecurity/falco) | Reports suspicious behaviour inside containers | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [Fluent Bit](https://github.com/fluent/fluent-bit) | Ships logs | Apache-2.0 | [SP-016](labs/SP-016/), [SP-031](labs/SP-031/) |
 | [Flux](https://github.com/fluxcd/flux2) | Applies the cluster's approved configuration from Git | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [Gemma](https://huggingface.co/google) | Google's open language models. The lab runs the E4B size without a graphics card | Apache-2.0 | [SP-049](labs/SP-049/) |
 | [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT | [SP-008](labs/SP-008/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
 | [HAProxy](https://github.com/haproxy/haproxy) | Load balancer: directs customers to a site, checks each server and refuses load in a set order | GPL-2.0-or-later | [SP-074](labs/SP-074/) |
 | [Istio](https://github.com/istio/istio) | Service mesh and cluster entrance, with mutual TLS and access rules | Apache-2.0 | [SP-059](labs/SP-059/) |
-| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 | [SP-010](labs/SP-010/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/) |
+| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 | [SP-010](labs/SP-010/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/), [SP-056](labs/SP-056/) |
 | [Kubernetes in kind](https://github.com/kubernetes-sigs/kind) | Container platform | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [Kyverno](https://github.com/kyverno/kyverno) | Admission rules in the cluster, such as signed images only | Apache-2.0 | [SP-059](labs/SP-059/) |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Runs a language model from one file, on processors without a graphics card | MIT | [SP-049](labs/SP-049/) |
 | [ModSecurity with the OWASP Core Rule Set](https://github.com/coreruleset/modsecurity-crs-docker) | Web application firewall | Apache-2.0 | [SP-016](labs/SP-016/) |
-| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-074](labs/SP-074/) |
+| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-056](labs/SP-056/), [SP-074](labs/SP-074/) |
 | [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-028](labs/SP-028/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/), [SP-040](labs/SP-040/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
-| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 | [SP-008](labs/SP-008/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/), [SP-074](labs/SP-074/) |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 | [SP-008](labs/SP-008/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-037](labs/SP-037/), [SP-056](labs/SP-056/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/), [SP-074](labs/SP-074/) |
 | [OpenSSH](https://github.com/openssh/openssh-portable) | Remote administration, with certificates | BSD, and freer | [SP-031](labs/SP-031/), [SP-037](labs/SP-037/) |
 | [OpenSSL](https://github.com/openssl/openssl) | Post-quantum key exchange and signatures | Apache-2.0 | [SP-040](labs/SP-040/) |
 | [Patroni](https://github.com/patroni/patroni) | Follows the database that takes writes, and lets one copy at a time take over | MIT | [SP-074](labs/SP-074/) |
 | [Postfix](https://github.com/vdukhovni/postfix) | Mail relay | IPL-1.0 or EPL-2.0 | [SP-016](labs/SP-016/) |
-| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-030](labs/SP-030/), [SP-057](labs/SP-057/), [SP-059](labs/SP-059/), [SP-074](labs/SP-074/) |
-| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-037](labs/SP-037/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-030](labs/SP-030/), [SP-056](labs/SP-056/), [SP-057](labs/SP-057/), [SP-059](labs/SP-059/), [SP-074](labs/SP-074/) |
+| [restic](https://github.com/restic/restic) | Encrypted backups, with every file named after the sum of its content | BSD-2-Clause | [SP-056](labs/SP-056/) |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-037](labs/SP-037/), [SP-049](labs/SP-049/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
 | [Squid](https://github.com/squid-cache/squid) | Outbound proxy with a list of allowed sites | GPL-2.0 | [SP-016](labs/SP-016/), [SP-030](labs/SP-030/) |
 | [Trivy](https://github.com/aquasecurity/trivy) | Scans images and packages for known vulnerabilities | Apache-2.0 | [SP-008](labs/SP-008/), [SP-058](labs/SP-058/) |
 | [Unbound](https://github.com/NLnetLabs/unbound) | DNS resolver | BSD-3-Clause | [SP-016](labs/SP-016/) |
-| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/), [SP-074](labs/SP-074/) |
-| [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest | [SP-031](labs/SP-031/), [SP-059](labs/SP-059/) |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/), [SP-049](labs/SP-049/), [SP-056](labs/SP-056/), [SP-074](labs/SP-074/) |
+| [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest | [SP-031](labs/SP-031/), [SP-049](labs/SP-049/), [SP-059](labs/SP-059/) |
 
 <!-- end -->
 
@@ -88,7 +94,7 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 | Outbound | HTTPS to GitHub, `dl.k8s.io`, `istio.io`, the container registries, PyPI and Alpine's package mirror, for `install` and the first `up` |
 | Inbound | SSH from your own machine. Keep every other port closed: the labs contain test keys and services with known weaknesses |
 
-`./lab install` changes the VM itself in three ways: it installs `docker.io` and `docker-compose-v2` from Ubuntu's packages, adds your account to the `docker` group, and raises two inotify limits in `/etc/sysctl.d/90-osa-labs.conf`. Everything else a lab makes is in containers and in `~/.osa-labs`, and `./lab down` removes it.
+`./lab install` changes the VM itself in four ways: it installs `docker.io` and `docker-compose-v2` from Ubuntu's packages, adds your account to the `docker` group, raises two inotify limits in `/etc/sysctl.d/90-osa-labs.conf`, and sets a notice and a welcome for sign-in. `./lab welcome off` takes those two away. Everything else a lab makes is in containers and in `~/.osa-labs`, and `./lab down` removes it.
 
 ## Quick start
 
@@ -142,10 +148,10 @@ Run `up` again to repair a lab, or with another lab's name to add it to the ones
 |  | Adds | Alone on a VM | Peak, during its checks |
 | --- | --- | --- | --- |
 | Ubuntu and Docker | 0.9 GB |  |  |
-| [SP-008](labs/SP-008/) | 0.2 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
-| [SP-010](labs/SP-010/) | 0.9 GB | 1.9 GB, with SP-057 | 2.1 GB |
-| [SP-016](labs/SP-016/) | 0.4 GB | 1.8 GB, with SP-017, SP-057 and SP-058 | 2.4 GB |
-| [SP-017](labs/SP-017/) | 0.3 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
+| [SP-008](labs/SP-008/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
+| [SP-010](labs/SP-010/) | 1.0 GB | 1.8 GB, with SP-057 | 2.0 GB |
+| [SP-016](labs/SP-016/) | 0.3 GB | 1.8 GB, with SP-017, SP-057 and SP-058 | 2.4 GB |
+| [SP-017](labs/SP-017/) | 0.2 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
 | [SP-026](labs/SP-026/) | 0.2 GB | 1.6 GB, with SP-008, SP-057 and SP-058 | 2.1 GB |
 | [SP-028](labs/SP-028/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.6 GB |
 | [SP-029](labs/SP-029/) | 0.2 GB | 2.4 GB, with SP-010, SP-032, SP-057 and SP-058 | 2.9 GB |
@@ -154,13 +160,15 @@ Run `up` again to repair a lab, or with another lab's name to add it to the ones
 | [SP-032](labs/SP-032/) | 0.1 GB | 2.2 GB, with SP-010, SP-057 and SP-058 | 2.6 GB |
 | [SP-037](labs/SP-037/) | 0.1 GB | 1.1 GB, with SP-057 | 1.2 GB |
 | [SP-040](labs/SP-040/) | 0.1 GB | 0.9 GB | 1.0 GB |
+| [SP-049](labs/SP-049/) | 0.1 GB | 8.3 GB, with SP-031, SP-057, SP-058 and the virtual SOC | 9.5 GB |
+| [SP-056](labs/SP-056/) | 0.2 GB | 2.0 GB, with SP-010 and SP-057 | 2.8 GB |
 | [SP-057](labs/SP-057/) | 0.2 GB | 1.0 GB | 1.1 GB |
-| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.7 GB |
-| [SP-059](labs/SP-059/) | 2.7 GB | 3.7 GB | 4.0 GB |
+| [SP-058](labs/SP-058/) | 0.2 GB | 1.3 GB, with SP-057 | 1.7 GB |
+| [SP-059](labs/SP-059/) | 2.9 GB | 3.7 GB | 4.0 GB |
 | [SP-071](labs/SP-071/) | 0.2 GB | 1.2 GB, with SP-057 | 1.3 GB |
 | [SP-074](labs/SP-074/) | 0.9 GB | 1.6 GB | 1.8 GB |
-| [The virtual SOC](soc/) | 4.6 GB |  |  |
-| Everything at once | 12.8 GB |  |  |
+| [The virtual SOC](soc/) | 4.5 GB |  |  |
+| Everything at once | 12.9 GB |  |  |
 
 The first two columns were measured with the labs idle. Measured on 2026-12-29, on a VM with 16 GB of memory.
 
@@ -181,25 +189,27 @@ Read from the row to the column: SP-058 requires SP-057.
 
 <!-- together -->
 
-|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-037 | SP-040 | SP-057 | SP-058 | SP-059 | SP-071 | SP-074 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | ● | ● | · | · | · |
-| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | ● | · | · | · | · |
-| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
-| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | +6 | · | ● | ● | · | · | · |
-| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | ● | · | · | · | · |
-| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | ● | ● | · | · | · |
-| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | ● | ● | · | · | · |
-| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | ● | ● | · | · | · |
-| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | ● | ● | · | · | · |
-| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | ● | ● | · | · | · |
-| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · |  | · | ● | · | · | · | · |
-| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · |
-| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · |  | ○ | +9 | ○ | · |
-| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | ● |  | · | · | · |
-| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · | · |
-| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  | · |
-| [SP-074](labs/SP-074/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  |
+|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-037 | SP-040 | SP-049 | SP-056 | SP-057 | SP-058 | SP-059 | SP-071 | SP-074 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | · | ○ | ● | · | · | · | · |
+| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | +6 | · | · | · | ● | ● | · | · | · |
+| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | · | · | ● | · | · | · | · |
+| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | · | · | ● | ● | · | · | · |
+| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | · | · | ● | ● | · | · | · |
+| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | ○ | · | ● | ● | · | · | · |
+| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | · | · | ● | ● | · | · | · |
+| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · |  | · | · | · | ● | · | · | · | · |
+| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · | · | · |
+| [SP-049](labs/SP-049/) | · | · | · | · | · | · | · | · | ● | · | · | · |  | · | ● | · | · | · | · |
+| [SP-056](labs/SP-056/) | · | ● | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · |
+| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | ○ | · |  | ○ | +9 | ○ | · |
+| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | · | · | ● |  | · | · | · |
+| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · | · |
+| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  | · |
+| [SP-074](labs/SP-074/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  |
 
 ### Interfaces between labs
 
@@ -231,6 +241,9 @@ Read from the row to the column: SP-058 requires SP-057.
 | [SP-032](labs/SP-032/) | SP-057 | requires | SPIFFE identities for `portal`, `records-api`, `legacy-gateway`, `payroll-old`, `signin-config` | SPIRE issues the identities of the portal, the API, the gateway and the old payroll. The lab's certificate authority signs people's certificates |
 | [SP-032](labs/SP-032/) | SP-058 | requires | `code.osa.test:8443` | The code server holds the approved settings of the sign-in service, and a second person approves each change there |
 | [SP-037](labs/SP-037/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-049](labs/SP-049/) | SP-031 | requires | `console.osa.test:8443`, image `osa-monitor:lab` | Its alerts, its archive, its isolation controls and the signed list of what may happen without a person |
+| [SP-049](labs/SP-049/) | SP-057 | requires | SPIFFE identities for `ai-gate`, `ai-service`, `ai-register` | SPIRE issues the identities of the gateway, the service and the register of approved versions |
+| [SP-056](labs/SP-056/) | SP-010 | requires | `login.osa.test:8443`, `login.osa.test:8444` | The company whose sign-in service, leave system and expenses system are backed up, and rebuilt in the clean room |
 | [SP-058](labs/SP-058/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 | [SP-059](labs/SP-059/) | SP-057 | extends, 9 of 9 checks pass | `keys.osa.test:8200` | The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM. |
 | [SP-071](labs/SP-071/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
@@ -262,6 +275,9 @@ The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org
 | Site North | 10.77.130.0/24 | The live site of SP-074's booking service: its databases, keys and sign-in |
 | Site South | 10.77.140.0/24 | The standby site, with the same parts |
 | Third place | 10.77.150.0/24 | The third vote, failover control and the load balancer in front of both sites |
+| Production's backup | 10.77.160.0/24 | The backup server of production, with its repository |
+| Clean room | 10.77.170.0/24 | Empty servers and the pipeline that rebuilds services on them. Closed until a service is released |
+| AI workspace | 10.77.180.0/24 | The AI service and its register. The model itself has no network. One way leads out, to the approved vendor |
 
 The container `osa-firewall` has `.1` in every zone and routes between them, with a default policy of drop. Replies to an accepted connection pass. ICMP echo follows the same list between server zones, and is dropped from Outside and Users. No zone has a route to the internet or to the VM. Traffic inside a zone doesn't cross the firewall. `./lab network` prints each accepted connection with its packet count.
 
@@ -408,6 +424,23 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `203.0.113.71` | `check-1.osa.test` | SP-074 | An outside check, on a network of its own |
 | `203.0.113.72` | `check-2.osa.test` | SP-074 | An outside check, on a second network |
 | `203.0.113.73` | `check-3.osa.test` | SP-074 | An outside check, on a third network |
+| `10.77.40.130` | `backup-agent.osa.test` | SP-056 | SP-056: reads the directory's database for the backup |
+| `10.77.20.170` | `app-agent.osa.test` | SP-056 | SP-056: reads the applications' data, code and settings for the backup |
+| `10.77.160.10` | `backup-server.osa.test` | SP-056 | The backup server of production, with its repository |
+| `10.77.90.50` | `backup-vault.osa.test` | SP-056 | The vault's own program: it fetches the backups, and sends them to the clean room |
+| `10.77.90.51` | `vault-store.osa.test` | SP-056 | Versity S3 Gateway: the vault's copies, which nobody can delete before their time |
+| `10.77.90.52` | `vault-keys.osa.test` | SP-056 | OpenBao: the vault's own key service, which two keepers open |
+| `10.77.170.1` | `clean-gate.osa.test` | SP-056 | The gate of the clean room, which sits on the firewall |
+| `10.77.170.10` | `clean-db.osa.test` | SP-056 | The clean room: the directory's database, rebuilt |
+| `10.77.170.20` | `clean-sign-in.osa.test` | SP-056 | The clean room: Keycloak, rebuilt |
+| `10.77.170.21` | `clean-login.osa.test` | SP-056 | The clean room: the door of the sign-in service, rebuilt |
+| `10.77.170.30` | `clean-leave.osa.test` | SP-056 | The clean room: the leave system, rebuilt |
+| `10.77.170.31` | `clean-expenses.osa.test` | SP-056 | The clean room: the expenses system, rebuilt |
+| `10.77.170.40` | `rebuild.osa.test` | SP-056 | The clean room: the pipeline that rebuilds each service |
+| `10.77.60.120` | `ai-gate.osa.test` | SP-049 | The door between the monitoring platform and the AI: it checks each proposal |
+| `10.77.180.10` | `ai-service.osa.test` | SP-049 | The AI service: it marks and masks what goes to a model, and checks what comes back |
+| `10.77.180.11` | `ai-register.osa.test` | SP-049 | The register of what the AI may run |
+| `203.0.113.95` | `model-vendor.labs.test` | SP-049 | A vendor's language model, played by a program of ours |
 
 <!-- end -->
 

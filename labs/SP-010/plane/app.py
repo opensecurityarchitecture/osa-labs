@@ -12,7 +12,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from common import No, keep, keep_fresh, note, serve
+from common import No, keep, keep_fresh, note, serve, stamp
 from keycloak import LOGIN, REALM, Refused, plainly, send, signed
 from tokens import genuine
 
@@ -24,6 +24,8 @@ HOLDS = APP in ("leave", "expenses")   # these keep accounts of their own
 WORK, FROM_PROGRAMS, SIGNED_IN = {}, {}, {}   # what `hr` and `people` add: what a call does, which program may make which call, and what follows a sign-in
 lock, sessions, waiting, used = threading.RLock(), {}, {}, {}
 accounts = json.loads(STATE.read_text()) if STATE.exists() else {}
+ENTRIES = Path(f"/state/{APP}-entries.json")   # the requests for leave, or the claims
+entries = json.loads(ENTRIES.read_text()) if ENTRIES.exists() else []
 
 
 def to_sign_in(call, client=APP, to=None, **more):
@@ -101,6 +103,21 @@ def decide(call):
         raise No(403, f"{who} may not do this. It takes the role {' or '.join(may) or 'that nobody has'}")
     work = WORK.get(f"{call.method} {call.path}")
     return work(call, who) if work else {"app": APP, "you": who, "roles": roles, "did": f"{call.method} {call.path}"}
+
+
+def enter(call, who):
+    with lock:
+        entries.append({"number": len(entries) + 1, "who": who, "at": stamp(), **{str(k)[:20]: str(v)[:120] for k, v in list(call.body.items())[:8] if k not in ("number", "who", "at")}})
+        keep(ENTRIES, entries)
+        return {"app": APP, "you": who, "did": f"{call.method} {call.path}", "number": entries[-1]["number"]}
+
+
+def mine(call, who):
+    return {"app": APP, "you": who, "did": f"{call.method} {call.path}", "mine": [e for e in entries if e["who"] == who][-20:]}
+
+
+if HOLDS:
+    WORK |= {"POST /ask": enter, "POST /raise": enter, "GET /mine": mine}
 
 
 def sign_out(call):

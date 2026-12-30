@@ -1,0 +1,23 @@
+{
+  "techniques": {
+    "T1003.008": "OS Credential Dumping: /etc/passwd and /etc/shadow",
+    "T1021.004": "Remote Services: SSH",
+    "T1059.004": "Command and Scripting Interpreter: Unix Shell",
+    "T1070": "Indicator Removal",
+    "T1071.001": "Application Layer Protocol: Web Protocols",
+    "T1078": "Valid Accounts",
+    "T1078.002": "Valid Accounts: Domain Accounts",
+    "T1098": "Account Manipulation",
+    "T1098.007": "Account Manipulation: Additional Local or Domain Groups",
+    "T1110": "Brute Force",
+    "T1136.001": "Create Account: Local Account",
+    "T1485": "Data Destruction",
+    "T1489": "Service Stop",
+    "T1548.003": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching",
+    "T1562.001": "Impair Defenses: Disable or Modify Tools"
+  },
+  "cves": {
+    "CVE-2021-44228": "a flaw in Apache Log4j 2 that lets a stranger run code, fixed in 2.15.0 and later",
+    "CVE-2024-3094": "harmful code in the xz library, versions 5.6.0 and 5.6.1"
+  }
+}

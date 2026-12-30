@@ -126,3 +126,20 @@ outside  90  payment-firm.osa.test  The payment firm
 outside  71  check-1.osa.test       An outside check, on a network of its own
 outside  72  check-2.osa.test       An outside check, on a second network
 outside  73  check-3.osa.test       An outside check, on a third network
+shared   130 backup-agent.osa.test   SP-056: reads the directory's database for the backup
+apps     170 app-agent.osa.test      SP-056: reads the applications' data, code and settings for the backup
+backup   10  backup-server.osa.test  The backup server of production, with its repository
+recovery 50  backup-vault.osa.test   The vault's own program: it fetches the backups, and sends them to the clean room
+recovery 51  vault-store.osa.test    Versity S3 Gateway: the vault's copies, which nobody can delete before their time
+recovery 52  vault-keys.osa.test     OpenBao: the vault's own key service, which two keepers open
+clean    1   clean-gate.osa.test     The gate of the clean room, which sits on the firewall
+clean    10  clean-db.osa.test       The clean room: the directory's database, rebuilt
+clean    20  clean-sign-in.osa.test  The clean room: Keycloak, rebuilt
+clean    21  clean-login.osa.test    The clean room: the door of the sign-in service, rebuilt
+clean    30  clean-leave.osa.test    The clean room: the leave system, rebuilt
+clean    31  clean-expenses.osa.test The clean room: the expenses system, rebuilt
+clean    40  rebuild.osa.test        The clean room: the pipeline that rebuilds each service
+security 120 ai-gate.osa.test        The door between the monitoring platform and the AI: it checks each proposal
+assist   10  ai-service.osa.test     The AI service: it marks and masks what goes to a model, and checks what comes back
+assist   11  ai-register.osa.test    The register of what the AI may run
+outside  95  model-vendor.labs.test  A vendor's language model, played by a program of ours

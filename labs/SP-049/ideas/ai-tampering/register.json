@@ -1,0 +1,6 @@
+{
+  "technique": "T1565.001",
+  "source": "the AI service and its register",
+  "owner": "yara",
+  "kept": "12 months"
+}

@@ -1,0 +1,21 @@
+title: AI version changed outside the register
+id: 5b0f3a86-6f0e-4d0b-9a35-1f6f2a3cbb49
+status: experimental
+description: "Somebody tried to change what the AI runs without a test and a second person, or the AI service found a version or a model that nobody approved."
+author: OSA labs
+tags:
+  - attack.impact
+  - attack.t1565.001
+logsource:
+  product: linux
+  service: syslog
+detection:
+  selection:
+    event:
+      - ai-change-refused
+      - ai-version-refused
+      - ai-vendor-changed
+  condition: selection
+falsepositives:
+  - An engineer who tries the wrong command
+level: high

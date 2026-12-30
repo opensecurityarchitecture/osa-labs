@@ -77,11 +77,12 @@ def main(chosen):
     if wrong := [z for z in chosen if z not in up]:
         sys.exit(f"No such zone is up: {', '.join(wrong)}. These are: {', '.join(up) or 'none. Start a lab first'}")
     labs = (HOME / "current").read_text().split()
-    register, watching = {}, set()
+    register, watching, later = {}, set(), set()
     for lab in labs:
         for c in json.loads((ROOT / "labs" / lab / "connections.json").read_text()):
             if "to" in c and "host" not in c:   # an entry with a host is for that one machine, so an unknown one has to be turned away
                 register[c["from"], c["to"], c["port"]] = lab
+                later |= {(c["from"], c["to"], c["port"])} if "opens" in c else set()   # closed until somebody releases the service
     if (file := HOME / "evidence/sp-017/approved.json").exists() and "SP-017" in labs:
         rules = json.loads(file.read_text())
         now = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
@@ -106,7 +107,7 @@ def main(chosen):
                 known = None   # the other labs open their connections over IPv4 alone
             if answer != "dropped" and not known:
                 findings.append(f"from {zone}, {name} port {port} is {'open' if answer == 'open' else 'let through by the firewall, and nothing listens'}. The register has no such connection")
-            if answer == "dropped" and known:
+            if answer == "dropped" and known and (zone, name.removesuffix(" (IPv6)"), port) not in later:
                 findings.append(f"from {zone}, {name} port {port} is dropped, and {'its approved rule' if known == APPROVED else known + "'s register"} says it's open")
         rows.append({"from": zone, "tried": len(across), "open": sorted({f"{n.removesuffix(' (IPv6)')}:{p}" for n, p, a in across if a == "open"}), "in its own zone": sorted(beside)})
     file = HOME / "evidence" / "reach.json"

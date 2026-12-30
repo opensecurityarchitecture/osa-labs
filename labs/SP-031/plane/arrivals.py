@@ -10,7 +10,7 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, serve, stamp
+from common import No, keep, keep_fresh, more, serve, stamp
 from s3 import Archive
 
 EVENTS, DIGESTS, SILENT = Path("/evidence/events.jsonl"), Path("/evidence/digests.json"), int(os.environ["SILENT_AFTER"])
@@ -26,7 +26,7 @@ def write(records):
 
 
 def answer(call):
-    if (call.method, call.path) != ("POST", "/records") or not (call.person == "collector" or call.program in PLATFORM):
+    if (call.method, call.path) != ("POST", "/records") or not (call.person == "collector" or call.program in PLATFORM | more()):
         raise No(403, "only the collector and the platform's own programs write here")
     for r in call.body:
         if call.person == "collector" and r.get("host") in INVENTORY:   # what the platform says about a machine doesn't count as the machine speaking

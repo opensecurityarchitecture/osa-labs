@@ -1,0 +1,17 @@
+{
+  "why": "The DMZ's own list has each scan of the web server already",
+  "change": {
+    "score": {
+      "title": {
+        "Password file read with administrator rights": 20,
+        "Log archive tampered with": 20,
+        "Administrator rights given": -15,
+        "Company account at the monitoring sign-in": -15,
+        "Order to the isolation controls refused": -15,
+        "Log source silent": -30,
+        "Many wrong passwords, then a sign-in": 5,
+        "Scan of the web server": -10
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+SP-031 Its alerts, its archive, its isolation controls and the signed list of what may happen without a person
+SP-057 SPIRE issues the identities of the gateway, the service and the register of approved versions

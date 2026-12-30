@@ -33,6 +33,7 @@ These labs require this one, and `./lab up` starts it for them:
 | --- | --- | --- |
 | [SP-030 API Security](../SP-030/) | `login.osa.test:8443`, `people.osa.test:8443` | The customers with their passkeys, and the service desk |
 | [SP-032 Modern Authentication](../SP-032/) | `login.osa.test:8444`, `partner.osa.test:8443`, `people.osa.test:8443`, image `osa-people:lab` | The sign-in service with its people, passkeys, partner and watch. SP-032 adds applications, a check of the device and emergency accounts to the same realm |
+| [SP-056 Backup and Recovery Vault](../SP-056/) | `login.osa.test:8443`, `login.osa.test:8444` | The company whose sign-in service, leave system and expenses system are backed up, and rebuilt in the clean room |
 
 ## Personas
 

@@ -4,6 +4,7 @@ import base64
 import datetime
 import hashlib
 import hmac
+import re
 import ssl
 import urllib.error
 import urllib.parse
@@ -39,6 +40,10 @@ class Archive:
             return error.code, error.read(), dict(error.headers)
 
     def names(self, bucket="logs", prefix=""):
-        import re
-        code, text, _ = self.call("GET", f"/{bucket}", {"list-type": "2", "prefix": prefix, "max-keys": "1000"})
-        return re.findall(r"<Key>([^<]+)</Key>", text.decode()) if code == 200 else []
+        found = []
+        while True:   # a thousand names at a time
+            code, text, _ = self.call("GET", f"/{bucket}", {"list-type": "2", "prefix": prefix, "max-keys": "1000", **({"start-after": found[-1]} if found else {})})
+            page = re.findall(r"<Key>([^<]+)</Key>", text.decode()) if code == 200 else []
+            found += page
+            if len(page) < 1000:
+                return found

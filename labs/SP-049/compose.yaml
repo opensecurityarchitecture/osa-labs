@@ -1,0 +1,63 @@
+# SP-049 AI in Security Operations: a model without a network, the program that checks what goes in and out, the register of approved versions, and the gate to the monitoring platform.
+name: osa-sp-049
+x-program: &program
+  image: osa-assist:lab
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-049/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+x-identity: &identity {type: volume, source: identity, target: /run/spire, read_only: true}
+x-week: &week {type: bind, source: ./week.json, target: /week.json, read_only: true}
+services:
+  model:                                                # llama.cpp's server with one model file, or the stand-in on a small machine. It has no network at all
+    image: ${LAB_MODEL_IMAGE:-ghcr.io/ggml-org/llama.cpp:server-b13559@sha256:21ca0d5996b9044230b7c1d8837be7d29ded897f8864cd8c92658c81f5af4907}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "${LAB_UID}:${LAB_GID}"
+    network_mode: none
+    entrypoint: [/bin/sh, /start.sh]
+    environment: {THREADS: "${LAB_MODEL_THREADS:-6}"}
+    mem_limit: 6g
+    healthcheck: {disable: true}                        # the image asks a web port, and this server has none
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: ["./plane/start.sh:/start.sh:ro", "${LAB_HOME}/sp-049/model:/model:ro", "${LAB_HOME}/sp-049/socket:/run/model", "${LAB_HOME}/sp-049/state/model:/state:ro"]
+  ai-service:
+    <<: *program
+    command: [python, -Bu, /ai_service.py]
+    labels: {osa.lab/service: ai-service}
+    environment: {CHECK_AGAIN_AFTER: "86400"}
+    volumes: [*lab, *hosts, *identity, "./lookups.json:/lookups.json:ro", "./hidden.json:/hidden.json:ro", "${LAB_HOME}/sp-049/people.json:/people.json:ro", "${LAB_HOME}/sp-049/keys/service:/keys:ro", "${LAB_HOME}/sp-049/model:/model:ro",
+      "${LAB_HOME}/sp-049/socket:/run/model", "${LAB_HOME}/evidence/sp-049/service:/evidence"]
+    networks: {assist: {ipv4_address: "${LAB_NET}.180.10"}}
+  ai-register:
+    <<: *program
+    command: [python, -Bu, /ai_register.py]
+    labels: {osa.lab/service: ai-register}
+    volumes: [*lab, *hosts, *identity, *week, "${LAB_HOME}/sp-049/state/register:/state", "${LAB_HOME}/evidence/sp-049/register:/evidence"]
+    networks: {assist: {ipv4_address: "${LAB_NET}.180.11"}}
+  ai-gate:                                              # on the platform's side. The switch that turns the AI off is here
+    <<: *program
+    command: [python, -Bu, /ai_gate.py]
+    labels: {osa.lab/service: ai-gate}
+    environment: {ASK_NEXT_AFTER: "20", TOKEN_HOLDS: "300"}
+    volumes: [*lab, *hosts, *identity, *week, "${LAB_HOME}/sp-031/inventory.json:/inventory.json:ro", "${LAB_HOME}/evidence/sp-031/events.jsonl:/events.jsonl:ro", "${LAB_HOME}/sp-049/phones:/phones", "${LAB_HOME}/sp-049/state/gate:/state",
+      "${LAB_HOME}/evidence/sp-049/gate:/evidence"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.120"}}
+  vendor:                                               # a rented model on the lab's internet. It writes down what it's sent
+    <<: *program
+    command: [python, -Bu, /player.py]
+    env_file: ["${LAB_HOME}/sp-049/keys/vendor.env"]
+    volumes: [*hosts, "${LAB_HOME}/sp-049/keys/vendor:/keys:ro", "${LAB_HOME}/sp-049/state/vendor:/state:ro", "${LAB_HOME}/evidence/sp-049/vendor:/evidence"]
+    networks: {outside: {ipv4_address: 203.0.113.95}}
+volumes:
+  identity: {name: osa-identity-socket, external: true}
+networks:
+  assist: {name: osa-assist, external: true}
+  security: {name: osa-security, external: true}
+  outside: {name: osa-outside, external: true}

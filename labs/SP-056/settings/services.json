@@ -1,0 +1,11 @@
+{
+  "directory": {"kind": "data", "agent": "backup-agent", "rpo_minutes": 60, "rto_minutes": 60},
+  "leave": {"kind": "data", "agent": "app-agent", "rpo_minutes": 240, "rto_minutes": 240},
+  "expenses": {"kind": "data", "agent": "app-agent", "rpo_minutes": 240, "rto_minutes": 240},
+  "hr": {"kind": "data", "agent": "app-agent", "rpo_minutes": 240, "rto_minutes": 480},
+  "people": {"kind": "data", "agent": "app-agent", "rpo_minutes": 240, "rto_minutes": 480},
+  "settings": {"kind": "settings", "agent": "app-agent", "rpo_minutes": 1440, "rto_minutes": 60},
+  "keys": {"kind": "keys and certificates", "agent": "app-agent", "rpo_minutes": 1440, "rto_minutes": 60},
+  "images": {"kind": "list of images", "agent": "app-agent", "rpo_minutes": 1440, "rto_minutes": 60},
+  "code": {"kind": "code", "agent": "app-agent", "rpo_minutes": 1440, "rto_minutes": 60}
+}

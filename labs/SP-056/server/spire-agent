@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for the identity service, which isn't rebuilt here: the pipeline made this server's certificate, and this hands it to the program.
+while [ $# -gt 0 ]; do [ "$1" != -write ] || out=$2; shift; done
+cp /keys/server.pem "$out/svid.0.pem" && cp /keys/server-key.pem "$out/svid.0.key"

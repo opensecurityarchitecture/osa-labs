@@ -10,7 +10,8 @@
         "SP-010",
         "SP-029",
         "SP-030",
-        "SP-032"
+        "SP-032",
+        "SP-056"
       ],
       "does": "Sign-in service: OpenID Connect, passkeys and account provisioning"
     },
@@ -28,6 +29,7 @@
         "SP-026",
         "SP-028",
         "SP-037",
+        "SP-056",
         "SP-057",
         "SP-058",
         "SP-071",
@@ -51,6 +53,7 @@
         "SP-031",
         "SP-032",
         "SP-037",
+        "SP-049",
         "SP-057",
         "SP-058",
         "SP-071"
@@ -127,6 +130,7 @@
       "licence": "AGPL-3.0 for the engine, GPL-2.0 for the rest",
       "tried_in": [
         "SP-031",
+        "SP-049",
         "SP-059"
       ],
       "does": "SIEM: collects the records and searches them with detection rules"
@@ -207,7 +211,11 @@
     "restic": {
       "name": "restic",
       "source": "https://github.com/restic/restic",
-      "licence": "BSD-2-Clause"
+      "licence": "BSD-2-Clause",
+      "tried_in": [
+        "SP-056"
+      ],
+      "does": "Encrypted backups, with every file named after the sum of its content"
     },
     "victorialogs": {
       "name": "VictoriaLogs",
@@ -217,7 +225,11 @@
     "llama-cpp": {
       "name": "llama.cpp",
       "source": "https://github.com/ggml-org/llama.cpp",
-      "licence": "MIT"
+      "licence": "MIT",
+      "tried_in": [
+        "SP-049"
+      ],
+      "does": "Runs a language model from one file, on processors without a graphics card"
     },
     "agent-router": {
       "name": "Agent Router",
@@ -239,6 +251,7 @@
         "SP-017",
         "SP-026",
         "SP-030",
+        "SP-056",
         "SP-057",
         "SP-059",
         "SP-074"
@@ -272,7 +285,11 @@
     "clamav": {
       "name": "ClamAV",
       "source": "https://github.com/Cisco-Talos/clamav",
-      "licence": "GPL-2.0"
+      "licence": "GPL-2.0",
+      "tried_in": [
+        "SP-056"
+      ],
+      "does": "Malware scan of the copies before a service is rebuilt from them"
     },
     "gvisor": {
       "name": "gVisor",
@@ -356,6 +373,7 @@
         "SP-030",
         "SP-031",
         "SP-032",
+        "SP-056",
         "SP-074"
       ],
       "does": "Firewall between the network zones"
@@ -432,6 +450,8 @@
       "tried_in": [
         "SP-026",
         "SP-031",
+        "SP-049",
+        "SP-056",
         "SP-074"
       ],
       "does": "S3 storage with object lock, for records that nobody may change"
@@ -530,6 +550,15 @@
         "SP-074"
       ],
       "does": "Load balancer: directs customers to a site, checks each server and refuses load in a set order"
+    },
+    "gemma": {
+      "name": "Gemma",
+      "source": "https://huggingface.co/google",
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-049"
+      ],
+      "does": "Google's open language models. The lab runs the E4B size without a graphics card"
     }
   },
   "types": {
