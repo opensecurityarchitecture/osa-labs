@@ -1,0 +1,383 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--ec321bcf-c41d-5c84-855b-b14c6240aedf",
+  "name": "Emergency by hand: the response",
+  "description": "The alert is the same as for a change that nobody wanted. This one was right, so Omar keeps it. Ana writes it into the code and Ines approves, and production never lets the address in.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "mitigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-028",
+    "emergency-by-hand",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-028",
+      "description": "Secure DevOps Pipeline",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+    },
+    {
+      "name": "OSA SP-028",
+      "external_id": "T-DSO-007",
+      "description": "Production is changed outside the pipeline",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--ec321bcf-c41d-5c84-855b-b14c6240aedf",
+  "workflow": {
+    "start--ec321bcf-c41d-5c84-855b-b14c6240aedf": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--24bcf8d8-bc07-5f9f-927c-97e8be6d8304"
+    },
+    "action--24bcf8d8-bc07-5f9f-927c-97e8be6d8304": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "The comparison runs every two minutes here. A real one runs at least daily",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "drift",
+          "description": "Detect drift from the code",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 280000,
+      "on_success": "action--787f60a8-4329-5042-a751-86ee03aed911",
+      "on_failure": "end--1459be84-7595-556f-b0ad-74594915ebac",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline alerts --wait \"isn't as written\" 260 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c9bd90de-fc69-55d4-bec6-75a404b69937"
+      ]
+    },
+    "action--787f60a8-4329-5042-a751-86ee03aed911": {
+      "type": "action",
+      "name": "Read who set it and why",
+      "description": "The alert has the name, the time and the reason. Running the approved code again would undo it",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "investigate",
+          "description": "Investigate unusual activity",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--b2e40c6f-0857-5255-9ccd-6e67f03bd6e6",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline alerts --since __round_begins__:value | grep -F \"isn't as written\" | tail -1 | grep -F 'It has to stay'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c9bd90de-fc69-55d4-bec6-75a404b69937"
+      ]
+    },
+    "action--b2e40c6f-0857-5255-9ccd-6e67f03bd6e6": {
+      "type": "action",
+      "name": "Write the change into the code",
+      "description": "The code says what production has, and the reason stands in the change",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "submit",
+          "description": "Submit the change for review",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--9825fefd-db75-58a7-bd52-66e021aa89b0",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline propose 'Turn 203.0.113.66 away, as Omar asked' settings.json='{\"firewall\": {\"from the internet\": [\"443\"], \"from the office\": []}, \"backups\": \"daily\", \"logging\": \"on\", \"turned away\": [\"203.0.113.66\"]}' | grep -F 'is waiting'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--5c194794-3110-5c83-9e34-bb8772457c66"
+      ]
+    },
+    "action--9825fefd-db75-58a7-bd52-66e021aa89b0": {
+      "type": "action",
+      "name": "Approve the change",
+      "description": "Production's settings change, so this is for the service owner",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "submit",
+          "description": "Submit the change for review",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        }
+      ],
+      "timeout": 100000,
+      "on_success": "action--7566a847-23e3-5944-ad48-75227c21fdb8",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline review last | grep -F 'is written down'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8bcaba0a-8ae5-5fc1-a30f-9b1296afc57a"
+      ]
+    },
+    "action--7566a847-23e3-5944-ad48-75227c21fdb8": {
+      "type": "action",
+      "name": "Let the change in",
+      "description": "The service owner approves and doesn't write code, so Ana does this part",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "submit",
+          "description": "Submit the change for review",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        }
+      ],
+      "timeout": 100000,
+      "on_success": "action--f2144fb7-cfab-52c0-b14c-86042036729f",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline merge last | grep -F 'is in'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--5c194794-3110-5c83-9e34-bb8772457c66"
+      ]
+    },
+    "action--f2144fb7-cfab-52c0-b14c-86042036729f": {
+      "type": "action",
+      "name": "Wait for a clean comparison",
+      "description": "The next one finds no difference",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "drift",
+          "description": "Detect drift from the code",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 260000,
+      "on_success": "action--7cd9235b-237c-545e-9741-8d641d4e86ec",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until pipeline runs | grep -F 'drift.yml' | head -1 | grep -F 'success'; do sleep 3; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--5c194794-3110-5c83-9e34-bb8772457c66"
+      ]
+    },
+    "action--7cd9235b-237c-545e-9741-8d641d4e86ec": {
+      "type": "action",
+      "name": "See that the address is still turned away",
+      "description": "Production has the setting, and now it comes from the code",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "drift",
+          "description": "Detect drift from the code",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--bf3dcbcc-fc55-5f0b-a2d9-1b1b7bb4da41",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline production | grep -F '\"turned away\": [\"203.0.113.66\"]'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--c9bd90de-fc69-55d4-bec6-75a404b69937"
+      ]
+    },
+    "action--bf3dcbcc-fc55-5f0b-a2d9-1b1b7bb4da41": {
+      "type": "action",
+      "name": "Look back over the whole round",
+      "description": "The code has run again, and at no moment did production let the address in",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "log",
+          "description": "Send logs off the platform",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--e1fca408-8fc3-58fe-9f2e-03e86419e192",
+      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh shut"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--80b18315-d22b-53d8-9b87-90d8993620d9"
+      ]
+    },
+    "end--e1fca408-8fc3-58fe-9f2e-03e86419e192": {
+      "type": "end",
+      "name": "The code has what the emergency needed",
+      "description": "Agree on how long the address stays turned away, and write the date beside it"
+    },
+    "end--1459be84-7595-556f-b0ad-74594915ebac": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the last comparison: pipeline runs"
+    },
+    "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--c9bd90de-fc69-55d4-bec6-75a404b69937": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--c9bd90de-fc69-55d4-bec6-75a404b69937"
+    },
+    "ssh--5c194794-3110-5c83-9e34-bb8772457c66": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--5c194794-3110-5c83-9e34-bb8772457c66"
+    },
+    "ssh--8bcaba0a-8ae5-5fc1-a30f-9b1296afc57a": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--8bcaba0a-8ae5-5fc1-a30f-9b1296afc57a"
+    },
+    "ssh--80b18315-d22b-53d8-9b87-90d8993620d9": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--c9bd90de-fc69-55d4-bec6-75a404b69937": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--5c194794-3110-5c83-9e34-bb8772457c66": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    },
+    "user-auth--8bcaba0a-8ae5-5fc1-a30f-9b1296afc57a": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

@@ -32,10 +32,10 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Lea | Customer | `./lab as lea` | Buy in the shop with `visit`, and pay on the payment page with `pci pay` |
-| Paul | Manager | `./lab as paul` | Take a card payment at the counter, at the till with the terminal beside it |
-| Ines | Service Owner | `./lab as ines` | Own the card systems: read the payments, refund one, and call the bank in an emergency. Ines sees tokens, and never a card number |
-| Omar | Security Operations | `./lab as omar` | Read the alerts, and search twelve months of logs. Omar can't delete one |
+| Lea Byers | Customer | `./lab as lea` | Buy in the shop with `visit`, and pay on the payment page with `pci pay` |
+| Paul Reeve | Manager | `./lab as paul` | Take a card payment at the counter, at the till with the terminal beside it |
+| Ines Steward | Service Owner | `./lab as ines` | Own the card systems: read the payments, refund one, and call the bank in an emergency. Ines sees tokens, and never a card number |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the alerts, and search twelve months of logs. Omar can't delete one |
 
 ## Entry points
 
@@ -90,6 +90,10 @@ It plays a threat of the pattern: Card data is stored in unknown places. The eve
 `./lab play card-in-a-log` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play card-in-a-log event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play card-in-a-log --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 1 of 1 proofs held (alert 1 s, contained 45 s, normal work 46 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/card-in-a-log/event.json) and [`defence.json`](scenarios/card-in-a-log/defence.json).
 

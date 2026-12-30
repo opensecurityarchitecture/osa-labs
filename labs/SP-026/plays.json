@@ -1,0 +1,27 @@
+{
+  "card-in-a-log": {
+    "with": [
+      {
+        "when": "2026-12-30",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 1,
+          "contained": 45,
+          "normal": 46
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        0,
+        1
+      ],
+      "as it should": true
+    }
+  }
+}

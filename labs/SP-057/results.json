@@ -74,8 +74,8 @@
     {
       "id": "grant",
       "step": "Give only the access needed",
-      "tested": "in part",
-      "waits": "A second person's approval of each new rule, which SP-071 adds",
+      "tested": "in full",
+      "waits": "",
       "checks": [
         {
           "test": "the orders service calls a method it doesn't need, and is refused and logged",

@@ -40,11 +40,11 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Noor | Security Architect | `./lab as noor` | Propose and approve firewall rules, question a connection, and read the traffic records |
-| Nils | Network Administrator | `./lab as nils` | Propose and approve firewall rules, reload the approved set, and roll back to the previous one. Nils can't change a traffic record |
-| Omar | Security Operations | `./lab as omar` | Read the traffic records and their alerts, and isolate a zone at the firewall itself |
-| Ines | Service Owner | `./lab as ines` | Own the ledger, and receive a notice when one of its rules is about to end |
-| Ana | Developer | `./lab as ana` | Use an office computer: open the ledger, install a signed package, and probe other systems |
+| Noor Finch | Security Architect | `./lab as noor` | Propose and approve firewall rules, question a connection, and read the traffic records |
+| Nils Wall | Network Administrator | `./lab as nils` | Propose and approve firewall rules, reload the approved set, and roll back to the previous one. Nils can't change a traffic record |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the traffic records and their alerts, and isolate a zone at the firewall itself |
+| Ines Steward | Service Owner | `./lab as ines` | Own the ledger, and receive a notice when one of its rules is about to end |
+| Ana Cody | Developer | `./lab as ana` | Use an office computer: open the ledger, install a signed package, and probe other systems |
 
 ## Entry points
 
@@ -93,6 +93,10 @@ It plays these threats of the pattern: An old rule leaves a path between zones. 
 
 `./lab play path-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
 
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 8 s, contained 10 s, normal work 11 s) | 0 of 2 proofs held |
+
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/path-by-hand/event.json) and [`defence.json`](scenarios/path-by-hand/defence.json).
 
 | Step of the event | Persona | Purpose | Pattern step | Measured |
@@ -118,7 +122,7 @@ Possible outcomes of the response:
 
 `./lab up SP-037 SP-017` puts both on one network. SP-037's broker becomes the one way to a server's administration port. SP-017's rule for that port names the broker, so the firewall turns away an administrator's own computer and every other machine in the administration zone.
 
-The last run was on 2026-12-29: 6 of 6 checks passed.
+The last run was on 2026-12-30: 6 of 6 checks passed.
 
 | Control | Checks |
 | --- | --- |

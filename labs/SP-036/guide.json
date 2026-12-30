@@ -1,0 +1,146 @@
+{
+  "title": "Incident Response",
+  "people": [
+    {
+      "who": "grace",
+      "desk": "incident",
+      "may": "Lead the response: call the team, decide, admit an analyst, let a server back in and close the case"
+    },
+    {
+      "who": "noor",
+      "desk": "incident",
+      "may": "Stand in for Grace. Noor may isolate a vital system, once its owner has been heard"
+    },
+    {
+      "who": "omar",
+      "desk": "incident",
+      "may": "Take a case, judge how bad it is, isolate a server and keep the evidence. A vital server is for Grace or Noor"
+    },
+    {
+      "who": "june",
+      "desk": "incident",
+      "may": "Decide which reports the law asks for, send them, and approve each word on the status page"
+    },
+    {
+      "who": "mei",
+      "desk": "incident",
+      "may": "Rebuild a server for the team. With the company's own sign-in, restart one and replace a password"
+    },
+    {
+      "who": "ines",
+      "desk": "incident",
+      "may": "Say what stops when one of the three servers stops. Ines owns all of them",
+      "acts": {
+        "work": {
+          "run": "incident use dispatch",
+          "sees": "sent out"
+        }
+      }
+    },
+    {
+      "who": "felix",
+      "desk": "incident",
+      "may": "Examine a copy of the evidence of one case, for as long as Grace has allowed"
+    },
+    {
+      "who": "nils",
+      "desk": "incident",
+      "may": "Work as an administrator with an everyday account, which the isolation controls refuse"
+    },
+    {
+      "who": "ana",
+      "desk": "incident",
+      "may": "Send out deliveries, open files, and report something odd",
+      "acts": {
+        "work": {
+          "run": "incident use dispatch",
+          "sees": "sent out"
+        }
+      }
+    },
+    {
+      "who": "lea",
+      "desk": "incident",
+      "may": "Ask for a price as a customer, and read the status page",
+      "acts": {
+        "work": {
+          "run": "incident price",
+          "sees": "12.40"
+        }
+      }
+    }
+  ],
+  "entryPoints": [
+    {
+      "name": "The desk",
+      "at": "incident, on the desks of everybody in this lab",
+      "how": "./lab as omar incident plan",
+      "about": "The command `incident`. The team's desks stand in a zone of their own, and sign in with a key that the company doesn't know"
+    },
+    {
+      "name": "The page with prices",
+      "at": "https://quotes.osa.test:8443/price",
+      "how": "./lab as lea incident price",
+      "about": "One of the company's three servers, as a customer sees it"
+    },
+    {
+      "name": "The status page",
+      "at": "https://status.labs.test:8443/",
+      "how": "./lab as lea incident status",
+      "about": "It stands at another provider, so it answers while the company's servers are off"
+    },
+    {
+      "name": "Records",
+      "at": "{lab}/evidence/sp-036",
+      "how": "tail -n 3 {lab}/evidence/sp-036/sign-ins.jsonl",
+      "about": "The cases line by line, each order, the alerts, and what the authority received"
+    }
+  ],
+  "try": [
+    {
+      "title": "Ask who may isolate a vital server",
+      "run": "./lab as omar incident plan dispatch",
+      "sees": "020 7946 0101",
+      "expect": "Grace or Noor, each with two numbers. The plan is in the team's own rooms, so it's there when the company's servers aren't"
+    },
+    {
+      "title": "Report something odd",
+      "run": "./lab as ana incident report 'My screen went black for a moment'",
+      "sees": "keep the power on",
+      "expect": "A case number and an answer. Ana can't read the case"
+    },
+    {
+      "title": "Look at the newest case",
+      "run": "./lab as omar incident take last",
+      "sees": "\"aware\": \"2",
+      "expect": "From this moment the company is aware, and most legal deadlines count from here"
+    },
+    {
+      "title": "Cut off a vital server alone",
+      "run": "./lab as omar incident isolate dispatch last 'To be on the safe side'",
+      "sees": "Grace or Noor decides",
+      "expect": "Omar may cut off any other server at once. This one takes the commander, who hears the owner first"
+    },
+    {
+      "title": "Give an order with an everyday account",
+      "run": "./lab as nils incident isolate files last 'I am an administrator'",
+      "sees": "own sign-in alone",
+      "expect": "The controls refuse it, and Omar hears of the try. An intruder with an administrator's account gets no further"
+    },
+    {
+      "title": "Start a legal clock",
+      "run": "./lab as june incident duties last gdpr",
+      "sees": "hours left",
+      "expect": "72 hours from the moment of awareness. Here they last twelve minutes"
+    }
+  ],
+  "notes": [
+    "An hour of the law lasts ten seconds here. DORA's four hours are over in 40 seconds, and the 72 hours of the GDPR take twelve minutes.",
+    "To play an incident by hand: `./lab play restarted-too-soon event` starts one, and `./lab as omar incident alerts` shows where it begins.",
+    "`docker stop osa-sp-036-company-signin-1` switches the company's sign-in off, and the team works on. `docker start` with the same name brings it back.",
+    "`bash labs/SP-036/afresh.sh` puts the lab back to its first day. Evidence stays locked for seven days, until `./lab down` deletes the lab.",
+    "The hours of a guest are real ones, so `incident admit felix last 8` lasts for eight hours.",
+    "The lab says that the company is aware once somebody takes the case. By law it may be earlier, for example when a person's report leaves no doubt. That is a question for your lawyer.",
+    "The company, its reports and its authority are made up. The hours in `duties.json` come from the pattern as it stood in December 2026. Ask a lawyer about yours."
+  ]
+}

@@ -34,7 +34,7 @@ def main(lab="", who=""):
     else:
         title, link = "Build a security pattern, attack it, fix it", f"{SITE}/foundations/pattern-labs/"
     person = json.loads((ROOT / "people.json").read_text()).get(who)
-    desk = [f"You are {person['name']}, {person['role']}", "Leave with: exit"] if person else ["", ""]
+    desk = [f"You are {person['full']}, {person['role']}", "Leave with: exit"] if person else ["", ""]
     words = [f"{bold}Open Security Architecture{off}  Pattern Labs", title, f"{blue}{link}{off}", "", *desk]
     lines = ["", *(f"  {blue}{mark}{off}  {line}" for mark, line in zip(MARK, words)), "",
              *([textwrap.fill(may, 78, initial_indent="  ", subsequent_indent="  "), ""] if may else []),

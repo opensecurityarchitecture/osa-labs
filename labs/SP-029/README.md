@@ -33,14 +33,14 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Read the confidential plans, the news and the trial application |
-| Noor | Security Architect | `./lab as noor` | Read and change the plans. Noor approves changes to the access policy as the security architect |
-| Ines | Service Owner | `./lab as ines` | Propose a change to the access policy, and approve somebody else's. Ines owns the plans |
-| Hana | Human Resources | `./lab as hana` | Read the plans, and write the news |
-| Dora | Service Desk | `./lab as dora` | Read the news. The policy doesn't name Dora for the plans |
-| Mei | Platform Engineer | `./lab as mei` | Open the repair tools, also through the emergency accounts, and propose or approve policy changes |
-| Omar | Security Operations | `./lab as omar` | Read every decision and alert, mark a computer as infected or lost, close sessions, and extend them in an outage |
-| Kit | Penetration Tester | `./lab as kit` | Attack from outside, with a copy of Ana's session cookies and no company computer |
+| Ana Cody | Developer | `./lab as ana` | Read the confidential plans, the news and the trial application |
+| Noor Finch | Security Architect | `./lab as noor` | Read and change the plans. Noor approves changes to the access policy as the security architect |
+| Ines Steward | Service Owner | `./lab as ines` | Propose a change to the access policy, and approve somebody else's. Ines owns the plans |
+| Hana Hyer | Human Resources | `./lab as hana` | Read the plans, and write the news |
+| Dora Bell | Service Desk | `./lab as dora` | Read the news. The policy doesn't name Dora for the plans |
+| Mei Decker | Platform Engineer | `./lab as mei` | Open the repair tools, also through the emergency accounts, and propose or approve policy changes |
+| Omar Vigil | Security Operations | `./lab as omar` | Read every decision and alert, mark a computer as infected or lost, close sessions, and extend them in an outage |
+| Kit Probert | Penetration Tester | `./lab as kit` | Attack from outside, with a copy of Ana's session cookies and no company computer |
 
 ## Entry points
 
@@ -99,9 +99,57 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `office-apps.osa.test` | `decision-log.osa.test` | 8443 | The same |
 | `plans-data.osa.test` | `decision-log.osa.test` | 8443 | Records of what was read and refused |
 
+## Scenario: many-records
+
+Ana may read the plans and the leases, and needs one or two in a day. Ana opens 24 leases, one after the other. Omar hears that one person read far more than usual. Noor looks for an agreement. With one, Ana works on. Without one, Omar ends Ana's sessions, and Ines and Noor close the plans to Ana while everything else stays open.
+
+It plays a threat of the pattern: A person with valid access copies data. The event is a misuse.
+
+`./lab play many-records` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play many-records event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play many-records --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | Back story | With the response | Without it |
+| --- | --- | --- | --- |
+| 2026-12-30 | `unannounced` | 2 of 2 proofs held (alert 2 s, contained 14 s, normal work 16 s) | 1 of 2 proofs held |
+| 2026-12-30 | `agreed` | 1 of 1 proofs held (alert 3 s) | 1 of 2 proofs held |
+
+The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play many-records --story agreed` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.
+
+| Back story | What happened | The right end of the response |
+| --- | --- | --- |
+| `unannounced` | Ana copies the leases, and nobody agreed to it. The records don't say why | The plans are closed to Ana |
+| `agreed` | Ines asked Ana to take the leases to the lawyer, and Noor wrote that beside the first one | The copying was agreed |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/many-records/event.json) and [`defence.json`](scenarios/many-records/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Open every lease | `ana` | Each page is allowed, so nothing refuses it | Call the data service | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | It counts the records that one person read within two minutes. Fifteen is far above anybody's usual work here | Record every decision | Time to the alert |
+| Look for an agreement | `noor` | Whoever looks after the plans writes it beside the first lease. Look before you act: an alert about volume says nothing about the reason | Call the data service |  |
+| Let Ana work on | `ana` | Nothing was closed, so the plans still open | Ask for a decision | Proof |
+| Close Ana's sessions | `omar` | What is running ends within seconds. Ana can sign in again, so the next two steps have to follow | End the open sessions |  |
+| Ask to close the plans to Ana | `ines` | The owner of the plans asks for it. The change is for this one application, so Ana's other work goes on | Request the application |  |
+| Approve the change | `noor` | The second person. The build and the decision point try the new policy first | Request the application |  |
+| Try the plans as Ana | `ana` | The decision point has the new policy within seconds | Ask for a decision | Time to containment |
+| Open the news as Ana | `ana` | Ana's other work goes on, because nobody has shown that Ana did anything wrong | Ask for a decision | Proof |
+| Open the plans as Hana | `hana` | The others work as before | Ask for a decision | Time to normal work |
+| Try the plans as Ana again | `ana` | They stay closed, also after a new sign-in | Ask for a decision | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Read the data service's records for who opened the leases, and mend the alert
+- The copying was agreed. Nobody was cut off. Next time, tell security operations before work like this begins
+- Call the owner of the plans. A step failed, so people decide what comes next
+- The plans are closed to Ana. The records say what Ana read, and they can't say why. Ask Ana, together with HR, before anybody decides what it was. Keep the records as they are
+
 ## Test coverage
 
-The last run was on 2026-12-29: 77 of 77 checks passed.
+The last run was on 2026-12-30: 77 of 77 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

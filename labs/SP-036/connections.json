@@ -1,0 +1,138 @@
+[
+ {
+  "from": "security",
+  "host": "watcher.osa.test",
+  "to": "incident-cases.osa.test",
+  "port": 8444,
+  "why": "An alert opens a case. This door takes signed alerts and reports, and shows nothing"
+ },
+ {
+  "from": "users",
+  "to": "incident-cases.osa.test",
+  "port": 8444,
+  "why": "Staff report something odd"
+ },
+ {
+  "from": "security",
+  "host": "watcher.osa.test",
+  "to": "dispatch.osa.test",
+  "port": 8443,
+  "why": "The watcher looks at the server every two seconds"
+ },
+ {
+  "from": "security",
+  "host": "watcher.osa.test",
+  "to": "quotes.osa.test",
+  "port": 8443,
+  "why": "The watcher looks at the server every two seconds"
+ },
+ {
+  "from": "security",
+  "host": "watcher.osa.test",
+  "to": "files.osa.test",
+  "port": 8443,
+  "why": "The watcher looks at the server every two seconds"
+ },
+ {
+  "from": "response",
+  "to": "containment.osa.test",
+  "port": 8451,
+  "why": "Orders of the response team"
+ },
+ {
+  "from": "admin",
+  "to": "containment.osa.test",
+  "port": 8451,
+  "why": "Administrators reach the controls, and an everyday account is refused there"
+ },
+ {
+  "from": "users",
+  "to": "company-signin.osa.test",
+  "port": 8443,
+  "why": "Staff sign in"
+ },
+ {
+  "from": "admin",
+  "to": "company-signin.osa.test",
+  "port": 8443,
+  "why": "Administrators sign in, and replace secrets"
+ },
+ {
+  "from": "apps",
+  "host": "dispatch.osa.test",
+  "to": "company-signin.osa.test",
+  "port": 8443,
+  "why": "Asks whether a pass still holds"
+ },
+ {
+  "from": "dmz",
+  "host": "quotes.osa.test",
+  "to": "company-signin.osa.test",
+  "port": 8443,
+  "why": "Asks whether a pass still holds"
+ },
+ {
+  "from": "data",
+  "host": "files.osa.test",
+  "to": "company-signin.osa.test",
+  "port": 8443,
+  "why": "Asks whether a pass still holds"
+ },
+ {
+  "from": "users",
+  "to": "dispatch.osa.test",
+  "port": 8443,
+  "why": "Staff send out deliveries"
+ },
+ {
+  "from": "users",
+  "to": "files.osa.test",
+  "port": 8443,
+  "why": "Staff open their files"
+ },
+ {
+  "from": "admin",
+  "to": "dispatch.osa.test",
+  "port": 8443,
+  "why": "Administrators look after the server"
+ },
+ {
+  "from": "admin",
+  "to": "quotes.osa.test",
+  "port": 8443,
+  "why": "Administrators look after the server"
+ },
+ {
+  "from": "admin",
+  "to": "files.osa.test",
+  "port": 8443,
+  "why": "Administrators look after the server"
+ },
+ {
+  "from": "outside",
+  "to": "quotes.osa.test",
+  "port": 8443,
+  "why": "Customers ask for a price"
+ },
+ {
+  "from": "apps",
+  "host": "dispatch.osa.test",
+  "to": "files.osa.test",
+  "port": 8443,
+  "why": "The month's deliveries are copied when a month ends"
+ },
+ {
+  "from": "response",
+  "host": "incident-cases.osa.test",
+  "to": "regulator.labs.test",
+  "port": 8443,
+  "why": "The reports that the law requires"
+ },
+ {
+  "from": "response",
+  "host": "incident-cases.osa.test",
+  "to": "status.labs.test",
+  "port": 8443,
+  "why": "Statements that the lawyer has approved"
+ }
+]

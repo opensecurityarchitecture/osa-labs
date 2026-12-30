@@ -1,7 +1,7 @@
 {
   "title": "High Availability and Disaster Recovery",
   "people": [
-    {"who": "lea", "desk": "sites", "may": "Book a stay, pay for it, and watch the page during a move"},
+    {"who": "lea", "desk": "sites", "may": "Book a stay, pay for it, and watch the page during a move", "acts": {"work": {"run": "stay book 1 'a night'", "sees": "\"by\": \""}}},
     {"who": "mei", "desk": "sites", "may": "Run both sites: release a version, run the daily check, save and repair the old site's data, and restore a table. This everyday account can't order a move"},
     {"who": "ines", "desk": "sites", "may": "Answer for the service: read its state, and decide whether saved bookings count"},
     {"who": "mei-critical", "desk": "sites", "may": "Order a move or approve one, with a move key"},

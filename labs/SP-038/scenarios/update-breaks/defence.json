@@ -1,0 +1,387 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--7ba1556a-5125-59d1-98d1-95d1045e3808",
+  "name": "Update breaks: the response",
+  "description": "The rollout stops at the test systems, which go back to the version before. Mei finds the version that the flaw's record names and sends that one out, with Noor's approval.",
+  "playbook_types": [
+    "detection",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-038",
+    "update-breaks",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-038",
+      "description": "Vulnerability Management and Patching",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    },
+    {
+      "name": "OSA SP-038",
+      "external_id": "T-VM-010",
+      "description": "An update causes an outage",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--7ba1556a-5125-59d1-98d1-95d1045e3808",
+  "workflow": {
+    "start--7ba1556a-5125-59d1-98d1-95d1045e3808": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--5930a12d-c6ce-5bd0-a3d4-a40c58fc953a"
+    },
+    "action--5930a12d-c6ce-5bd0-a3d4-a40c58fc953a": {
+      "type": "action",
+      "name": "Wait until the rollout stops",
+      "description": "The test systems aren't well with it, so nothing else gets it",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "fix",
+          "description": "Fix in stages, within hours",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 90000,
+      "on_success": "action--75f7f265-c4f0-52db-9a43-838a6ad6d3f4",
+      "on_failure": "end--742571a4-94ff-562d-b79d-439b4f8ff746",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until patches rollouts | tail -1 | grep -F 'stopped at stage test'; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--75f7f265-c4f0-52db-9a43-838a6ad6d3f4": {
+      "type": "action",
+      "name": "Wait until the test systems are back",
+      "description": "The patch service gives them the version before by itself",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "fix",
+          "description": "Fix in stages, within hours",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--a562b0d2-9e7f-58af-bb3c-68f5b71ef51e",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until patches systems > /tmp/all && grep -F 'system ring-1' /tmp/all | grep -F 1.4.0 && grep -F 'system ring-2' /tmp/all | grep -F 1.4.0; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--a562b0d2-9e7f-58af-bb3c-68f5b71ef51e": {
+      "type": "action",
+      "name": "Find the version that mends the flaw",
+      "description": "The flaw's record names it, and it isn't the newest",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "feed",
+          "description": "Collect news of new flaws",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--7c9b96a9-46b7-5e4c-8d65-2a822ca65706",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches news | grep -F '\"mended\": \"1.5.0\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--7c9b96a9-46b7-5e4c-8d65-2a822ca65706": {
+      "type": "action",
+      "name": "Fetch that one",
+      "description": "Older by a day, and well",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "fetch",
+          "description": "Fetch the signed update",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--c39a0e15-4cbd-5652-9c90-4a7c9360897d",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches fetch 1.5.0 | grep -F 'signature'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--c39a0e15-4cbd-5652-9c90-4a7c9360897d": {
+      "type": "action",
+      "name": "Ask for the rollout again",
+      "description": "The reason names the one that failed",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "approve",
+          "description": "Approve the rollout",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--683e6d2b-bf0f-5bfe-a0a9-75fb74d70bc0",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches roll 1.5.0 '1.5.1 was not well on the test systems' | grep -F 'waits for a second person'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--683e6d2b-bf0f-5bfe-a0a9-75fb74d70bc0": {
+      "type": "action",
+      "name": "Approve the rollout",
+      "description": "Another second person, since Ines is at lunch",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "approve",
+          "description": "Approve the rollout",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--49839e2b-9f70-5988-afe0-78eaa14b27e4",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches approve last | grep -F 'approved by'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f5aa601b-0602-58fa-b6c8-61097ca037cd"
+      ]
+    },
+    "action--49839e2b-9f70-5988-afe0-78eaa14b27e4": {
+      "type": "action",
+      "name": "Wait until every system runs it",
+      "description": "The same three stages",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "fix",
+          "description": "Fix in stages, within hours",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 200000,
+      "on_success": "action--8ddffcde-9b40-57a2-ae09-bd631a9e02d0",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until patches rollouts | tail -1 | grep -F 'state done'; do patches rollouts | tail -1 | grep -F stopped && exit 1; sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--8ddffcde-9b40-57a2-ae09-bd631a9e02d0": {
+      "type": "action",
+      "name": "See what the website runs",
+      "description": "The mended version",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "rescan",
+          "description": "Rescan to prove the fix",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--224365b5-6752-552e-a106-66d900d6ad5c",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches systems | grep -F 'system web-1' | grep -F 1.5.0"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+      ]
+    },
+    "action--224365b5-6752-552e-a106-66d900d6ad5c": {
+      "type": "action",
+      "name": "Look back over the whole round",
+      "description": "Only the test systems ever had the update with the mistake",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "fix",
+          "description": "Fix in stages, within hours",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--697d6c98-02b0-5e9f-82d9-0a49a02590ce",
+      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh only-test"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--cd92f35c-5ecb-534d-b4fa-e895335e0590"
+      ]
+    },
+    "end--697d6c98-02b0-5e9f-82d9-0a49a02590ce": {
+      "type": "end",
+      "name": "Every system runs the version that is well",
+      "description": "Tell the maker what failed, and on which systems"
+    },
+    "end--742571a4-94ff-562d-b79d-439b4f8ff746": {
+      "type": "end",
+      "name": "The rollout never stopped",
+      "description": "Look at the last one: patches rollouts"
+    },
+    "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f"
+    },
+    "ssh--f5aa601b-0602-58fa-b6c8-61097ca037cd": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f5aa601b-0602-58fa-b6c8-61097ca037cd"
+    },
+    "ssh--cd92f35c-5ecb-534d-b4fa-e895335e0590": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--3bb95ac3-cf95-5191-81c0-aaeb37d3de4f": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--f5aa601b-0602-58fa-b6c8-61097ca037cd": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

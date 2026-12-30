@@ -1,0 +1,155 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--71250ab7-14cd-53ea-8400-669bcc7e3a86",
+  "name": "A signature is missing: the event",
+  "description": "An old build machine makes release 9.1 and signs it with the older algorithm alone. Ana doesn't know that, and installs it.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-040",
+    "signature-missing",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-040",
+      "description": "Post-Quantum Cryptography",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+    },
+    {
+      "name": "OSA SP-040",
+      "external_id": "T-40-008",
+      "description": "Signature forgery and non-repudiation loss",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+    },
+    {
+      "name": "OSA SP-040",
+      "external_id": "T-40-005",
+      "description": "Supply chain cryptographic dependency",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--71250ab7-14cd-53ea-8400-669bcc7e3a86",
+  "workflow": {
+    "start--71250ab7-14cd-53ea-8400-669bcc7e3a86": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--424ecd1a-e2ab-542f-9946-6fecd8b6ef63"
+    },
+    "action--424ecd1a-e2ab-542f-9946-6fecd8b6ef63": {
+      "type": "action",
+      "name": "The old build machine makes the release",
+      "description": "It never heard of the new policy",
+      "timeout": 60000,
+      "on_success": "action--bd907c34-e6f3-546b-82d8-935faa900eff",
+      "on_failure": "end--ff4e233d-477a-519e-9d93-d31ecfa0ce3f",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh build"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2520ea35-38d6-58cb-b6fb-3dff55f83cd4"
+      ]
+    },
+    "action--bd907c34-e6f3-546b-82d8-935faa900eff": {
+      "type": "action",
+      "name": "Install release 9.1",
+      "description": "Ana expects it to work, and the installer refuses it",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "verify",
+          "description": "Install only verified software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--bdadeb41-fe81-58e2-ba03-a88c13104440",
+      "on_failure": "end--ff4e233d-477a-519e-9d93-d31ecfa0ce3f",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "crypto install 9.1 2>&1 | grep -F 'signature is missing'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d613bf7b-ec89-5e37-adff-f214c14b43fb"
+      ]
+    },
+    "end--bdadeb41-fe81-58e2-ba03-a88c13104440": {
+      "type": "end",
+      "name": "A release waits, and the old one runs",
+      "description": "The rest is for the people who respond"
+    },
+    "end--ff4e233d-477a-519e-9d93-d31ecfa0ce3f": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--2520ea35-38d6-58cb-b6fb-3dff55f83cd4": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--d613bf7b-ec89-5e37-adff-f214c14b43fb": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d613bf7b-ec89-5e37-adff-f214c14b43fb"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--d613bf7b-ec89-5e37-adff-f214c14b43fb": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

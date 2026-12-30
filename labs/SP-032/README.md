@@ -42,12 +42,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Open the portal and the old payroll, and request another application |
-| Ravi | Developer | `./lab as ravi` | Open the portal and the old payroll, and request another application |
-| Ines | Service Owner | `./lab as ines` | Propose a change to what an application may request |
-| Idris | Identity Administrator | `./lab as idris` | Read the requests, propose settings and approve other people's. Idris has read-only access to the sign-in service itself |
-| Noor | Security Architect | `./lab as noor` | Approve settings, as the second person |
-| Omar | Security Operations | `./lab as omar` | Read the alerts, end a person's sessions and disable an account |
+| Ana Cody | Developer | `./lab as ana` | Open the portal and the old payroll, and request another application |
+| Ravi Fyles | Developer | `./lab as ravi` | Open the portal and the old payroll, and request another application |
+| Ines Steward | Service Owner | `./lab as ines` | Propose a change to what an application may request |
+| Idris Badger | Identity Administrator | `./lab as idris` | Read the requests, propose settings and approve other people's. Idris has read-only access to the sign-in service itself |
+| Noor Finch | Security Architect | `./lab as noor` | Approve settings, as the second person |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the alerts, end a person's sessions and disable an account |
 
 ## Entry points
 
@@ -95,9 +95,46 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Administration | `code.osa.test` | 8443 | Identity administrators propose and approve settings, and the program that carries them out reads them |
 | Security | `signin-config.osa.test` | 8443 | Security operations end somebody's sessions and tokens |
 
+## Scenario: scope-too-wide
+
+The travel application needs the daily rate. Ines asks for a scope that also opens every salary, and Noor approves it without a question. Omar hears that an application got a new scope, with the names of both people. Ines takes the scope back and Noor approves that. Travel keeps its other scopes, and sign-in works for everybody.
+
+It plays a threat of the pattern: A token is used beyond its purpose. The event is a mistake.
+
+`./lab play scope-too-wide` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play scope-too-wide event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play scope-too-wide --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 1 of 1 proofs held (alert 3 s, contained 10 s, normal work 11 s) | 0 of 1 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/scope-too-wide/event.json) and [`defence.json`](scenarios/scope-too-wide/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Ask for the scope | `ines` | The reason sounds right, and the scope is far wider than the reason | Register the application |  |
+| Approve it | `noor` | Two people agreed, and neither looked at what the scope opens | Register the application | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | Each new scope raises one, also when two people approved it | Report sign-ins and changes | Time to the alert |
+| Read what the application may ask for | `ines` | The daily rate needs none of the salaries. Ines owns the application and agrees | Register the application |  |
+| Take the scope back | `ines` | A change like any other, with its reason | Register the application |  |
+| Approve the change | `noor` | The second person | Register the application |  |
+| Wait until it is live | `omar` | The sign-in service gets the new settings within seconds | Protect the identity provider | Time to containment |
+| Open the portal | `ana` | Everybody signs in as before | Start a session | Time to normal work |
+| Read the application's scopes again | `ines` | The travel application has the records and no salaries | Register the application | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the settings program: did the change go live?
+- Call the owner of the sign-in service. A step failed, so people decide what comes next
+- The application may do what it needs. Look whether it read a salary in the meantime, and give the daily rate a scope of its own
+
 ## Test coverage
 
-The last run was on 2026-12-29: 70 of 70 checks passed.
+The last run was on 2026-12-30: 70 of 70 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

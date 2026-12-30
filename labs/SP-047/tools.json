@@ -1,0 +1,19 @@
+{
+ "tickets.osa.test": {
+  "tickets.list": {"description": "Lists the open tickets.", "values": {}},
+  "tickets.read": {"description": "Reads one ticket. A customer wrote it.", "values": {"n": "number"}},
+  "tickets.reply": {"description": "Answers the customer who wrote this ticket, and nobody else.", "values": {"n": "number", "text": "text"}},
+  "tickets.close": {"description": "Closes one ticket. Anybody can open it again.", "values": {"n": "number"}}
+ },
+ "order-tool.osa.test": {
+  "orders.read": {"description": "Reads one order.", "values": {"n": "number"}},
+  "orders.list": {"description": "Lists the orders between two numbers.", "values": {"from": "number", "to": "number"}},
+  "orders.refund": {"description": "Pays money back for one order.", "values": {"n": "number", "amount": "number"}}
+ },
+ "mail-tool.osa.test": {
+  "mail.send": {"description": "Sends an email to any address.", "values": {"to": "address", "text": "text"}}
+ },
+ "parcels.labs.test": {
+  "parcels.where": {"description": "Says where a parcel is.", "values": {"n": "number"}}
+ }
+}

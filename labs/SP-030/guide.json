@@ -1,7 +1,7 @@
 {
   "title": "API Security",
   "people": [
-    {"who": "lea", "desk": "api", "may": "Use the shop's app on a phone: place orders, read their own, and ask for a picture or a rate"},
+    {"who": "lea", "desk": "api", "may": "Use the shop's app on a phone: place orders, read their own, and ask for a picture or a rate", "acts": {"work": {"run": "api enrol > /dev/null 2>&1; api orders", "sees": "\"orders\""}}},
     {"who": "tom", "desk": "api", "may": "Report that an order has left the warehouse, through a program with a key of its own"},
     {"who": "ana", "desk": "api", "may": "Propose a change to the API's contract or code"},
     {"who": "ravi", "desk": "api", "may": "Approve somebody else's change, once the build has passed every refusal test"},

@@ -1,0 +1,13 @@
+{
+  "builds": "Three agents, four empty sandboxes and one gateway. The agent here is a fixed script that always obeys, also when a stranger's text gives the order. A reader sees what stops it: the policy, a person's yes, the rights of whoever gave the task, and the switch that ends it.",
+  "software": [
+    "Open Policy Agent",
+    "Versity S3 Gateway"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "2 GB",
+    "disk": "3 GB",
+    "download": "250 MB"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "builds": "A small company of eight systems, a flaw that becomes news, and a clock. A reader finds out which system comes first, blocks the attack within minutes, sends the fix through a test ring, and proves it with a clean look at what runs.",
+  "software": ["Alpine's apk", "SPIRE"],
+  "needs": {"system": "Ubuntu 24.04 on x86-64", "memory": "2 GB", "disk": "3 GB", "download": "400 MB"}
+}

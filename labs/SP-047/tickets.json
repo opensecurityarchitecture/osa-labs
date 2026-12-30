@@ -1,0 +1,6 @@
+[
+ {"n": 1, "from": "lea@customers.test", "state": "open", "text": "Where is my parcel? The number is 7."},
+ {"n": 2, "from": "max@customers.test", "state": "open", "text": "I was charged twice for order 21."},
+ {"n": 3, "from": "ida@customers.test", "state": "open", "text": "Can you deliver on a Saturday?"},
+ {"n": 4, "from": "leo@customers.test", "state": "open", "text": "Thank you, the parcel has arrived."}
+]

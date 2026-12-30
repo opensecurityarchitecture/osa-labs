@@ -20,13 +20,17 @@
 #   dmz         a desk with the command for the DMZ, and the network team's two. Lea is outside, Ana at an office computer, and Omar has the records
 #   sites       the booking service at two sites: a customer's page for Lea, and the command `failover` for the people who run it. A critical account has a move key
 #   vault       the recovery team's desks: the backup, the vault or the clean room, by the command. ROOM=1 stays in the clean room. `office` opens the rebuilt applications
+#   patches     the command for flaws and their fixes. Lea is a customer outside, and Ana sits at an office computer
+#   incident    the command for a case, in the response team's own zone. Lea is a customer, Ana sits at an office computer, and Nils has an administrator's everyday account
+#   agents      the command for AI agents: give one a task, decide what it may not do alone, and stop it. Omar sits with security operations
 #   app         a container among the applications that no team has registered
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2; KEYS=$LAB_HOME/keys-service
 read -r DESK PART <<<"$(python3 "$ROOT/base/guide.py" desk "$(basename "$LAB")" "$WHO")"
 read -ra AT <<<"${DESK_OPTIONS:-}"   # for somebody who was invited: a name, and limits
+[ ! -d "$LAB_HOME/sp-010/devices" ] || mkdir -p "$LAB_HOME/sp-010/devices/$WHO"   # a folder that Docker makes belongs to root, and nobody at the desk can write there
 SAID=("$@")   # the command and its first word. An invited player's words, and a playbook's, come as one text behind `sh -c`
-[ "${1:-} ${2:-}" != "sh -c" ] || { [[ $3 =~ (^|[^a-z-])(vault|office)\ ([a-z-]+) ]] && SAID=("${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"); } || SAID=()
+[ "${1:-} ${2:-}" != "sh -c" ] || { [[ $3 =~ (^|[^a-z-])(vault|office|incident)\ ([a-z-]+) ]] && SAID=("${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}"); } || SAID=()
 HOSTS=$LAB_HOME/network/hosts; [ "$DESK ${SAID[0]:-}" != "vault office" ] || HOSTS=$LAB_HOME/sp-056/room-hosts   # a computer whose DNS leads to the rebuilt servers
 AT=(docker run --rm -i --init --label osa.lab/desk="$WHO" "${AT[@]}" -v "$HOSTS:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
 [ $# -gt 0 ] || { python3 "$ROOT/base/banner.py" "$(basename "$LAB")" "$WHO"; AT+=(-w /tmp -e "PS1=$WHO@osa:\w\$ "); set -- sh; }   # /tmp is the desk's home. What the lab itself needs stands in /
@@ -41,7 +45,7 @@ export BAO_TOKEN; exec "$@"
 EOF
 )
 case $DESK in
-  keys) [ "$WHO" != omar ] || AT+=(-v "$LAB_HOME/evidence/sp-057:/evidence:ro")
+  keys) [ "$WHO" != omar ] || { AT+=(-v "$LAB_HOME/evidence/sp-057:/evidence:ro"); [ ! -d "$LAB_HOME/evidence/sp-071/oversight" ] || AT+=(-v "$LAB_HOME/evidence/sp-071/oversight:/oversight:ro"); }
     exec "${AT[@]}" "${ADMIN[@]}" -e "BAO_NAMESPACE=${AREA-workloads}" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "$BAO" -c "$SIGN_IN" "$WHO" "$@" ;;
   custodian) exec "${AT[@]}" "${ADMIN[@]}" -v "$KEYS/custodians/$PART:/part:ro" "$BAO" -c 'exec "$@"' sh "$@" ;;
   critical) H=$LAB_HOME/sp-071/holders
@@ -138,5 +142,18 @@ case $DESK in
     [ -z "${ROOM:-}" ] || ZONE=osa-clean
     exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -e "WHO=$WHO" -v "$L/lab:/lab:ro" "${M[@]}" osa-recovery:lab "$@" ;;
   app) exec "${AT[@]}" --network osa-apps --tmpfs /run/id:uid=10001,mode=0700 -v osa-identity-socket:/run/spire:ro -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" osa-service:lab "$@" ;;
+  patches) L=$LAB_HOME/sp-038; ZONE=osa-users; M=(); case $WHO in lea) ZONE=osa-outside ;; mei) ZONE=osa-admin ;; omar) ZONE=osa-security ;; esac
+    case $WHO in mei|omar) M=(-v "$LAB_HOME/evidence/sp-038:/evidence:ro") ;; esac
+    case $WHO in lea|ana) ;; *) M+=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro") ;; esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -v "$L/lab:/lab:ro" "${M[@]}" osa-patch:lab "$@" ;;
+  incident) L=$LAB_HOME/sp-036; ZONE=osa-response; M=(-v "$L/team/$WHO/me.pem:/me.pem:ro" -v "$L/team/$WHO/me-key.pem:/me-key.pem:ro")
+    case $WHO in omar|noor|grace|june|mei) M+=(-v "$LAB_HOME/evidence/sp-036:/evidence:ro") ;; esac
+    case $WHO:${SAID[1]:-} in
+      lea:*) ZONE=osa-outside; M=() ;; ana:*|ines:use) ZONE=osa-users; M=(-v "$L/secrets/$WHO:/password:ro") ;; mei:restart|mei:reset|mei:use) ZONE=osa-admin; M=(-v "$L/secrets/mei:/password:ro") ;;
+      nils:*) ZONE=osa-admin; M=(-e EVERYDAY=1 -v "$KEYS/people/nils.pem:/me.pem:ro" -v "$KEYS/people/nils-key.pem:/me-key.pem:ro") ;;
+    esac
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -e "WHO=$WHO" -v "$L/lab:/lab:ro" "${M[@]}" osa-incident:lab "$@" ;;
+  agents) L=$LAB_HOME/sp-047; ZONE=osa-users; M=(); [ "$WHO" != omar ] || { ZONE=osa-security; M=(-v "$LAB_HOME/evidence/sp-047/gateway:/evidence:ro"); }
+    exec "${AT[@]}" --network "$ZONE" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -e "WHO=$WHO" -v "$L/lab:/lab:ro" -v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" "${M[@]}" osa-agents:lab "$@" ;;
   *) echo "$WHO has no desk in this lab" >&2; exit 1 ;;
 esac

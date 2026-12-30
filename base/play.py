@@ -10,12 +10,17 @@ What goes wrong is an attack, or an event: a fault, a mistake or a misuse.
     ./lab play leaver --without-response     the event alone, and then the proof. The proof has to fail, or it shows nothing
     ./lab play stolen-key defence --by-hand  the steps of that side, for a person or an AI to take
     ./lab play stolen-key defence --soarca 192.0.2.10   the same playbook for SOARCA, which reaches this machine at that address
+    ./lab play leaver --with everyday        other people are on stage too, with a script from casting/. This one is everybody's usual work
+    ./lab play many-records --story agreed   the same act with another reason behind it. The records tell the defender, and the right end differs
+    ./lab play --acts                        everybody does each of their acts once, in the labs that are up
     ./lab play --check                       reads every playbook in this repository, and runs nothing
 
 A step is one command at one desk. It succeeds when the command ends with 0, and the playbook says what comes next in each case. So the end that a side reaches says how it went.
 A step at the target `lab` is something that no person does at a desk, such as a network that fails. It runs `cut`, or `event.sh` from the scenario's own folder, and nothing else.
 A command may hold `__round_begins__:value`, a variable of the playbook. It becomes the time at which the round began, so that a wait or a proof counts this round alone.
 Some steps carry a mark: `begins`, `alert`, `contained`, `normal` or `proof`. The times and the result at the end of a round come from them.
+Some events have back stories, in stories.json beside them. Each says what the stage writes into the records, and which end of the response is right. The first one counts when nobody names one.
+The other people never touch the event or the response. A script in casting/ names acts, such as `work`, and the guide.json of each lab says what that is for each person there.
 What happened is in evidence/plays.jsonl, one line for each step, with everything the commands printed beside it.
 """
 
@@ -34,6 +39,7 @@ SIDES = ("attack", "event", "defence")   # a scenario has the first or the secon
 MARKS = ("begins", "alert", "contained", "normal", "proof")
 OF_THE_LAB = "lab"
 BEGINS = "__round_begins__"
+SLOW = 5   # seconds. Somebody who waits longer for their own work notices it
 PLACES = {"breach": "the breached service", "kali": "the workstation", "alerts": "the virtual SOC"}   # words that lead from a desk to somewhere else
 write = threading.Lock()
 
@@ -54,6 +60,10 @@ def prevented(lab, scene, labs):
     """The lab that is up and refuses this scenario's event, and a word of its refusal. That lab names both in its own guide.json, under `prevents`."""
     found = ((other, json.loads((ROOT / "labs" / other / "guide.json").read_text()).get("prevents", {}).get(lab, {}).get(scene)) for other in labs)
     return next(((other, word) for other, word in found if word), None)
+
+
+def stories(folder):
+    return json.loads((folder / "stories.json").read_text()) if (folder / "stories.json").exists() else {}
 
 
 def target(book, step):
@@ -175,12 +185,82 @@ def play(book, side, lab, run, say, stop, scene, since, only=None):
     stop[side] = step["name"]
 
 
-def result(taken, books):
+def proofs(book, right=None):
+    """How many steps are a proof. With a back story these are the ones on the way to the end that is right for it, since a response with two ends has proofs for each."""
+    flow = book["workflow"]
+
+    def leads(at, seen=()):
+        nexts = [flow[at][k] for k in ("on_completion", "on_success", "on_failure") if k in flow[at]]
+        return flow[at]["name"] == right or any(n not in seen and leads(n, (*seen, at)) for n in nexts)
+    return [s["name"] for at, s in flow.items() if "proof" in marks(s) and (right is None or leads(at))]
+
+
+def result(taken, books, right=None):
     """The times from the step where it begins, and how much of the proof held. A step that failed gives no time."""
     began = next((s["from"] for s in taken if "begins" in s["marks"]), None)
     times = {m: round(s["from"] + s["seconds"] - began) for m in ("alert", "contained", "normal") for s in taken if m in s["marks"] and s["ended"] == 0} if began else {}
-    asked = sum("proof" in marks(s) for book in books.values() for s in book["workflow"].values())
-    return times, sum("proof" in s["marks"] and s["ended"] == 0 for s in taken), asked
+    asked = [name for side, book in books.items() for name in proofs(book, right if side == "defence" else None)]
+    return times, sum(s["step"] in asked and "proof" in s["marks"] and s["ended"] == 0 for s in taken), len(asked)
+
+
+def script(name):
+    """A script for the other people on stage. It names acts and never a command."""
+    file = ROOT / "casting" / f"{name}.json"
+    return json.loads(file.read_text()) if file.exists() else sys.exit("the scripts are: " + ", ".join(sorted(f.stem for f in (ROOT / "casting").glob("*.json"))))
+
+
+def cast(labs, wanted=None):
+    """Who is on stage: everybody to whom a lab gives an act that the script names. Without a script, everybody and every act."""
+    return [(lab, person["who"], act, does) for lab in labs for person in json.loads((ROOT / "labs" / lab / "guide.json").read_text())["people"]
+            for act, does in person.get("acts", {}).items() if wanted is None or act in wanted]
+
+
+def act(lab, who, does):
+    """One act, the way of an invited player. It worked when the command ends with 0 and shows what the lab says it shows."""
+    code, out = take({"target_definitions": {"at": {"name": who}}}, {"targets": ["at"], "commands": [{"command": does["run"]}], "timeout": 45000}, "others", lab, None, now())
+    return code == 0 and does["sees"] in out, out
+
+
+class Others:
+    """The other people on stage. Everybody acts once before the round, goes on during it, and acts once more after it. The last time counts: the response has to leave their work whole."""
+
+    def __init__(self, name, labs, say):
+        self.play, self.say, self.done, self.over = script(name), say, [], threading.Event()
+        self.cast = cast(labs, self.play["acts"]) or sys.exit(f"nobody in the labs that are up has an act for {name}")
+        if missing := self.once("before"):
+            sys.exit("before the round these already fail: " + ", ".join(missing))
+        self.thread = threading.Thread(target=self.during)
+
+    def once(self, when):
+        failed = []
+        for lab, who, name, does in self.cast:
+            if when == "during" and self.over.is_set():
+                break
+            begun = time.time()
+            good, out = act(lab, who, does)
+            took = time.time() - begun
+            self.done.append((when, good, took, f"{who} in {lab}"))
+            if not good:
+                failed.append(f"{who} in {lab}")
+            if not good or when != "during" or took > SLOW:
+                self.say(f"{'others':<8} {who:<5} {'done' if good else 'no':<4} {name} in {lab}, {when} the round  ({took:.0f} s)" + ("" if good else f"\n{'':<28} {(out.strip().splitlines() or ['no words'])[-1][:150]}"),
+                         {"time": now(), "side": "others", "who": who, "lab": lab, "act": name, "when": when, "good": good, "seconds": round(took, 1)})
+        return failed
+
+    def during(self):
+        while not self.over.is_set():
+            self.once("during")
+            self.over.wait(self.play.get("pause", 2))
+
+    def end(self):
+        """Ends the round for them, and says what it cost them. True when all of it works again."""
+        self.over.set()
+        self.thread.join()
+        failed, during = self.once("after"), [(took, who, good) for when, good, took, who in self.done if when == "during"]
+        went, waited = [good for *_, good in during], max(during, default=(0, "", True))
+        self.say(f"{self.play['title'].lower()}: {sum(went)} of {len(went)} acts worked during the round" + (f", and {waited[1]} waited {waited[0]:.0f} s" if waited[0] > SLOW else "") + ". " + (f"After it these still fail: {', '.join(failed)}" if failed else "After it everybody's works"),
+                 {"side": "others", "script": self.play["title"], "during": [sum(went), len(went)], "longest": round(waited[0], 1), "after": failed})
+        return not failed
 
 
 def for_soarca(book, lab, address):
@@ -226,9 +306,26 @@ def main(*given):
             for fault in check(json.loads(file.read_text()), people, file.parent):
                 bad += 1
                 print(f"{file.relative_to(ROOT)}: {fault}")
+        for file in sorted((ROOT / "labs").glob("*/scenarios/*/stories.json")):
+            ends = [s["name"] for s in json.loads((file.parent / "defence.json").read_text())["workflow"].values() if s["type"] == "end"]
+            for name, story in json.loads(file.read_text()).items():
+                if set(story) != {"about", "right"} or story["right"] not in ends or not (file.parent / "stage.sh").exists():
+                    bad += 1
+                    print(f"{file.relative_to(ROOT)}: the story {name} needs `about`, and in `right` one of the ends of the response: {'; '.join(ends)}")
+        for file in sorted((ROOT / "labs").glob("*/guide.json")):   # everybody who is on stage has a script to be there for, and shows something
+            for person in json.loads(file.read_text())["people"]:
+                for name, does in person.get("acts", {}).items():
+                    if set(does) != {"run", "sees"} or not all(does.values()):
+                        bad += 1
+                        print(f"{file.relative_to(ROOT)}: the act {name} of {person['who']} needs `run` and `sees`")
         sys.exit(f"{bad} faults" if bad else 0)
     labs = (Path(os.environ["LAB_HOME"]) / "current").read_text().split() if (Path(os.environ["LAB_HOME"]) / "current").exists() else []
-    known, rest = scenarios(labs), [x for n, x in enumerate(given) if not x.startswith("--") and given[n - 1:n] != ("--soarca",)]
+    if "--acts" in given:
+        tried = [(act(lab, who, does), lab, who, name) for lab, who, name, does in cast(labs)]
+        for (good, out), lab, who, name in tried:
+            print(f"{'pass' if good else 'FAIL'} | {lab} {who}: {name}" + ("" if good else f" | {(out.strip().splitlines() or ['no words'])[-1][:150]}"))
+        sys.exit(not tried or not all(good for (good, _), *_ in tried))
+    known, rest = scenarios(labs), [x for n, x in enumerate(given) if not x.startswith("--") and given[n - 1:n] not in (("--soarca",), ("--with",), ("--story",))]
     if not rest or rest[0] not in known:
         for name, folder in known.items():
             print(f"{name:<16} {json.loads((folder / f'{sides_of(folder)[0]}.json').read_text())['description']}")
@@ -242,6 +339,13 @@ def main(*given):
     books = {side: json.loads((scene / f"{side}.json").read_text()) for side in (both if alone else sides)}
     if faults := [f for book in books.values() for f in check(book, people, scene)]:
         sys.exit("\n".join(faults))
+    told = stories(scene)
+    story = (given[given.index("--story") + 1:] or ("",))[0] if "--story" in given else next(iter(told), None)
+    if story is not None and story not in told:
+        sys.exit(f"the stories of {rest[0]} are: {', '.join(told)}" if told else f"{rest[0]} has no back stories")
+    right = told[story]["right"] if story else None
+    if alone and story != next(iter(told), None):
+        sys.exit("Only the first back story is played without a response. In another one the right response may be to leave things as they are, and then the proof holds by itself")
     if "--soarca" in given:
         address = given[given.index("--soarca") + 1:][:1]
         if len(books) != 1 or not address:
@@ -262,11 +366,12 @@ def main(*given):
 
     def stage(when):
         """`before` sets the lab up for a round, and `after` leaves it as the lab's own checks and guide expect it."""
-        ready = subprocess.run(["bash", str(scene / "stage.sh"), when], capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "ROOT": str(ROOT)})
+        ready = subprocess.run(["bash", str(scene / "stage.sh"), when], capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "ROOT": str(ROOT), "STORY": story or ""})
         if ready.returncode:
             sys.exit(f"the stage isn't ready ({when} the round): " + (ready.stdout + ready.stderr).strip()[-300:])
 
     stage("before")
+    others = Others((given[given.index("--with") + 1:] or ("",))[0], labs, say) if "--with" in given and not alone else None
     begun, since = time.time(), now()
     if both[0] in books and (stops := prevented(lab, rest[0], labs)):
         play(books[both[0]], both[0], lab, run, say, ends, scene, since)
@@ -278,24 +383,30 @@ def main(*given):
     if alone:
         play(books[both[0]], both[0], lab, run, say, ends, scene, since)
         play(books["defence"], "defence", lab, run, say, ends, scene, since, only="proof")
-        _, held, asked = result(taken, books)
+        _, held, asked = result(taken, books, right)
         good = 0 < asked != held
         say(f"without a response {held} of {asked} proofs hold. " + ("So the proof depends on the response" if good else "The proof shows nothing, since it holds without the response"), {"run": run, "without response": True, "proof": [held, asked]})
         stage("after")
         sys.exit(not good)
     threads = [threading.Thread(target=play, args=(book, side, lab, run, say, ends, scene, since)) for side, book in books.items()]
+    if others:
+        others.thread.start()
     for thread in threads:
         thread.start()
     for thread in threads:
         thread.join()
-    times, held, asked = result(taken, books)
+    whole = others.end() if others else True
+    times, held, asked = result(taken, books, right)
+    fair = not story or "defence" not in books or ends.get("defence") == right
+    if story and "defence" in books:
+        say(f"the story was: {told[story]['about']}. " + ("The response reached the right end for it" if fair else f"The right end for it was: {right}"), {"run": run, "story": story, "end": ends.get("defence"), "right": fair})
     if len(books) == len(both):
         if asked:
             names = {"alert": "the alert", "contained": "containment", "normal": "normal work"}
             say(("; ".join(f"{names[m]} after {s} s" for m, s in times.items()) or "no time was measured") + f". {held} of {asked} proofs hold", {"run": run, "seconds": times, "proof": [held, asked]})
         stage("after")   # ready for the next round. A person who plays the other side may still be at it
     print(f"What each step printed: {os.environ['LAB_HOME']}/evidence/plays/{run}")
-    sys.exit(len(ends) != len(books) or len(books) == len(both) and held != asked)
+    sys.exit(not whole or not fair or len(ends) != len(books) or len(books) == len(both) and held != asked)
 
 
 if __name__ == "__main__":

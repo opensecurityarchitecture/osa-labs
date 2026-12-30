@@ -1,0 +1,120 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--ae8045db-8b68-581c-98d4-c59da64c73f0",
+  "name": "Many records: the event",
+  "description": "Ana may read the plans and the leases, and needs one or two in a day. Ana opens 24 leases, one after the other.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-029",
+    "many-records",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-029",
+      "description": "Zero Trust Architecture",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+    },
+    {
+      "name": "OSA SP-029",
+      "external_id": "T-ZTA-003",
+      "description": "A person with valid access copies data",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--ae8045db-8b68-581c-98d4-c59da64c73f0",
+  "workflow": {
+    "start--ae8045db-8b68-581c-98d4-c59da64c73f0": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--a83c3d88-9755-5255-858a-46aff20b7087"
+    },
+    "action--a83c3d88-9755-5255-858a-46aff20b7087": {
+      "type": "action",
+      "name": "Open every lease",
+      "description": "Each page is allowed, so nothing refuses it",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "call",
+          "description": "Call the data service",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 120000,
+      "on_success": "end--8f80c06a-53a1-5cd9-b0c8-fe637575f157",
+      "on_failure": "end--9abb9505-4fa6-54a2-973b-b2cd58a6afc7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "sh -c 'for n in $(seq 11 34); do work open plans/$n; done' | grep -c 'The rent is reviewed' | grep -x 24"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--56dfa8a0-5aa3-58e8-8197-2d51424d50d5"
+      ]
+    },
+    "end--8f80c06a-53a1-5cd9-b0c8-fe637575f157": {
+      "type": "end",
+      "name": "Ana has a copy of every lease",
+      "description": "Nobody knows yet whether that is all right. The rest is for the people who respond"
+    },
+    "end--9abb9505-4fa6-54a2-973b-b2cd58a6afc7": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--56dfa8a0-5aa3-58e8-8197-2d51424d50d5": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--56dfa8a0-5aa3-58e8-8197-2d51424d50d5"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--56dfa8a0-5aa3-58e8-8197-2d51424d50d5": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

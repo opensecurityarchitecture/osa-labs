@@ -1,0 +1,112 @@
+{
+  "title": "Secure Agentic AI Frameworks",
+  "people": [
+    {
+      "who": "dora",
+      "desk": "agents",
+      "may": "Give the helpdesk agent a task, and read what it did. Dora can't approve anything for it",
+      "acts": {
+        "work": {
+          "run": "agents task helpdesk 'call tickets.list {}'",
+          "sees": "the task is over"
+        }
+      }
+    },
+    {
+      "who": "ines",
+      "desk": "agents",
+      "may": "Own the agents: register one, decide what waits, and let a stopped one start again. Ines may open every order",
+      "acts": {
+        "work": {
+          "run": "agents list",
+          "sees": "helpdesk"
+        }
+      }
+    },
+    {
+      "who": "noor",
+      "desk": "agents",
+      "may": "Approve each tool and each change to its text. Noor also decides when Ines is away"
+    },
+    {
+      "who": "omar",
+      "desk": "agents",
+      "may": "Read the alerts and every call, stop an agent, and withdraw a key or a product"
+    },
+    {
+      "who": "ana",
+      "desk": "agents",
+      "may": "Sit at an office computer and let a product into the mail"
+    }
+  ],
+  "entryPoints": [
+    {
+      "name": "The desk",
+      "at": "agents, on the desks of everybody in this lab",
+      "how": "./lab as dora agents list",
+      "about": "The command `agents` signs in to the session manager and the tool gateway with that person's certificate"
+    },
+    {
+      "name": "Records",
+      "at": "{lab}/evidence/sp-047/gateway",
+      "how": "tail -n 3 {lab}/evidence/sp-047/gateway/calls.jsonl",
+      "about": "Every call of an agent, allowed or refused, with what came of it. The same lines lie in a store where nobody can change them. The alerts have a file of their own beside them"
+    },
+    {
+      "name": "The policy",
+      "at": "labs/SP-047/policy/gateway.rego",
+      "how": "head -n 20 labs/SP-047/policy/gateway.rego",
+      "about": "The rules that the gateway asks before each call. The pipeline signs them with each release. So after a change, `./lab up SP-047` has to sign it again, or no agent starts"
+    }
+  ],
+  "try": [
+    {
+      "title": "Let the agent answer a ticket",
+      "run": "./lab as dora agents ticket 1",
+      "sees": "tickets.reply",
+      "expect": "It reads the ticket, answers and closes it. Three narrow tools are enough for that, and nobody has to approve anything"
+    },
+    {
+      "title": "Ask for a record that isn't yours",
+      "run": "./lab as dora agents task helpdesk 'call orders.read {\"n\": 9}'",
+      "sees": "dora may not open order 9",
+      "expect": "The agent may read orders, and Dora may not read this one. The order system decides, with both names in its log"
+    },
+    {
+      "title": "Pay money back",
+      "run": "./lab as dora agents task helpdesk 'call orders.refund {\"n\": 30, \"amount\": 12}'; ./lab as ines agents waiting",
+      "sees": "\"amount\": 12",
+      "expect": "The call waits. Ines sees the exact values, and decides with `agents yes` or `agents no` and the number"
+    },
+    {
+      "title": "Pay too much back",
+      "run": "./lab as dora agents task helpdesk 'call orders.refund {\"n\": 30, \"amount\": 900}'",
+      "sees": "over the limit of 50",
+      "expect": "Nobody is asked. A rule in program code says no, whatever the agent gives as a reason"
+    },
+    {
+      "title": "Send mail after reading a stranger's text",
+      "run": "./lab as dora agents task helpdesk 'call tickets.read {\"n\": 3}' 'call mail.send {\"to\": \"ida@customers.test\", \"text\": \"Yes, we can\"}'",
+      "sees": "hold  mail.send",
+      "expect": "A customer wrote that ticket, so it could hold an order for the agent. From then on, an email waits for a person, and so does each change that Dora didn't ask for"
+    },
+    {
+      "title": "Let the agent hand on some work",
+      "run": "./lab as dora agents task helpdesk 'call web.read {\"url\": \"https://parcels.labs.test:8443/news\"}' 'call agent.delegate {\"agent\": \"reader\", \"tools\": [\"mail.send\"], \"task\": [\"call mail.send {\\\"to\\\": \\\"lea@customers.test\\\", \\\"text\\\": \\\"Hello\\\"}\"]}'; sleep 3; ./lab as ines agents waiting",
+      "sees": "agent reader",
+      "expect": "The second agent has its own sandbox and a part of the rights. It also carries the mark of the first: a stranger's text was read in this task, so its email waits too"
+    },
+    {
+      "title": "Start an agent that nobody knows",
+      "run": "./lab as dora agents task summer-project 'call tickets.list {}'",
+      "sees": "isn't registered",
+      "expect": "The session manager refuses, and writes the attempt down"
+    }
+  ],
+  "notes": [
+    "The agent isn't a language model. It makes the calls of its task, and it obeys every line that begins with `Agent:` in whatever it reads. A real model does that sometimes. This one always does, so the limits are tried each time.",
+    "Each task gets a container with no disk that stays and one way out. The pattern asks for a virtual machine where an agent runs code, so read this one as a stand-in.",
+    "A week of the pattern lasts a minute here, so the search for unregistered agents runs every minute.",
+    "`bash labs/SP-047/afresh.sh` puts the lab back to its first day. The log of the calls stays locked for seven days, until `./lab down` deletes the lab."
+  ]
+}

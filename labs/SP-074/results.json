@@ -170,15 +170,7 @@
         {
           "test": "They go on too when the takeover falls between two pieces of the log, and a new full copy follows",
           "pass": true,
-          "control": [
-            {
-              "time": "2026-12-30T05:58:47Z",
-              "written": "2026-12-30T05:58:47Z",
-              "source": "copies",
-              "what": "the log of changes goes on from the new leader",
-              "kept": "00000004000000000000000A.partial"
-            }
-          ]
+          "control": true
         }
       ]
     },
@@ -387,7 +379,7 @@
       "waits": "A cloud console. The lab blocks the administrators' zone from the old site",
       "checks": [
         {
-          "test": "Customers use the standby 32 seconds after the fault, with nobody able to reach the old site. We allow 300",
+          "test": "Customers use the standby 34 seconds after the fault, with nobody able to reach the old site. We allow 300",
           "pass": true,
           "control": true
         }
@@ -453,7 +445,7 @@
           "control": null
         },
         {
-          "test": "Customers were without the page for 0.6 seconds during the return",
+          "test": "Customers were without the page for 1.8 seconds during the return",
           "pass": true,
           "control": null
         },

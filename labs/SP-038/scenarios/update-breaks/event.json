@@ -1,0 +1,191 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--2243e646-5bdb-5eb0-bfda-6c1fc1614dc7",
+  "name": "Update breaks: the event",
+  "description": "Mei takes the newest update, and Ines approves it. It has the maker's signature, and it has a mistake.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-038",
+    "update-breaks",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-038",
+      "description": "Vulnerability Management and Patching",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    },
+    {
+      "name": "OSA SP-038",
+      "external_id": "T-VM-010",
+      "description": "An update causes an outage",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--2243e646-5bdb-5eb0-bfda-6c1fc1614dc7",
+  "workflow": {
+    "start--2243e646-5bdb-5eb0-bfda-6c1fc1614dc7": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--af45c5ac-92e2-596c-b4b0-533423890a10"
+    },
+    "action--af45c5ac-92e2-596c-b4b0-533423890a10": {
+      "type": "action",
+      "name": "Fetch the newest update",
+      "description": "The signature is right. It says who made the update, and not whether it works",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "fetch",
+          "description": "Fetch the signed update",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--cb9a47d7-51d3-54a8-8827-9a49da48aecd",
+      "on_failure": "end--33daf73d-770e-5be8-943f-75df2e85ab93",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches fetch 1.5.1 | grep -F 'signature'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--28cd0f70-e84d-5405-9544-fc786a16d3db"
+      ]
+    },
+    "action--cb9a47d7-51d3-54a8-8827-9a49da48aecd": {
+      "type": "action",
+      "name": "Ask for the rollout",
+      "description": "The newest one sounds like the best one",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "approve",
+          "description": "Approve the rollout",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4c222f78-f90a-5413-9ba1-a09dfe6088a2",
+      "on_failure": "end--33daf73d-770e-5be8-943f-75df2e85ab93",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches roll 1.5.1 'The newest one' | grep -F 'waits for a second person'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--28cd0f70-e84d-5405-9544-fc786a16d3db"
+      ]
+    },
+    "action--4c222f78-f90a-5413-9ba1-a09dfe6088a2": {
+      "type": "action",
+      "name": "Approve the rollout",
+      "description": "Nothing speaks against it yet",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "approve",
+          "description": "Approve the rollout",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--9654923b-1def-5e6e-afed-aa793f4342dd",
+      "on_failure": "end--33daf73d-770e-5be8-943f-75df2e85ab93",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches approve last | grep -F 'approved by'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--834ef0f1-f2fb-51f6-848f-cbc665bcb49f"
+      ]
+    },
+    "end--9654923b-1def-5e6e-afed-aa793f4342dd": {
+      "type": "end",
+      "name": "An update with a mistake is on its way",
+      "description": "The test systems get it first. The rest is for the people who respond"
+    },
+    "end--33daf73d-770e-5be8-943f-75df2e85ab93": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--28cd0f70-e84d-5405-9544-fc786a16d3db": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--28cd0f70-e84d-5405-9544-fc786a16d3db"
+    },
+    "ssh--834ef0f1-f2fb-51f6-848f-cbc665bcb49f": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--834ef0f1-f2fb-51f6-848f-cbc665bcb49f"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--28cd0f70-e84d-5405-9544-fc786a16d3db": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--834ef0f1-f2fb-51f6-848f-cbc665bcb49f": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

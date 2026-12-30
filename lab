@@ -64,6 +64,7 @@ containers() { [ ! -f "$ROOT/labs/$1/nodes.json" ]; }   # a lab of containers. T
 cluster() { for p in $(labs); do containers "$p" || { echo "$p"; return; }; done; echo "This needs a lab with a cluster, such as SP-059." >&2; exit 1; }
 declare -A ON=(   # a command that is on some desks only, and the kinds of desk that have it
   [access]="access"
+  [ai]="assist"
   [api]="api"
   [bao]="keys custodian"
   [critical]="critical"
@@ -83,6 +84,9 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [zones]="zones dmz"
   [try]="zones dmz"
   [install]="zones"
+  [incident]="incident"
+  [patches]="patches"
+  [agents]="agents"
   [ledger]="zones"
   [visit]="shop cards"
 )
@@ -159,7 +163,7 @@ case ${1:-} in
   cut) labs >/dev/null || exit 1; [ -n "${2:-}" ] || { echo "Say which zone or machine: ./lab cut north" >&2; exit 1; }
       if [ "${3:-}" = "--mend" ]; then exec python3 "$ROOT/base/network.py" mend "$2"; else exec python3 "$ROOT/base/network.py" cut "$2"; fi ;;
   reach) labs >/dev/null || exit 1; exec python3 "$ROOT/base/reach.py" "${@:2}" ;;
-  scan) [ -f "$LAB_HOME/sp-026/state/payments.json" ] || { echo "SP-026 looks for card numbers. Start it with: ./lab up SP-026" >&2; exit 1; }; exec bash "$ROOT/labs/SP-026/scan.sh" ;;
+  scan) [ -n "$(docker ps -q --filter name=^osa-sp-026-vault-1$)" ] || { echo "SP-026 looks for card numbers. Start it with: ./lab up SP-026" >&2; exit 1; }; exec bash "$ROOT/labs/SP-026/scan.sh" ;;
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
   test) if [ -n "${2:-}" ]; then run_tests "$2"; else mapfile -t UP < <(labs); each run_tests && python3 "$ROOT/base/guide.py" together "${UP[@]}"; fi ;;

@@ -1,7 +1,7 @@
 {
   "title": "Public Web Server",
   "people": [
-    {"who": "lea", "desk": "shop", "may": "Use the shop from outside: register, sign in, buy, comment and upload a picture"},
+    {"who": "lea", "desk": "shop", "may": "Use the shop from outside: register, sign in, buy, comment and upload a picture", "acts": {"work": {"run": "visit search tea", "sees": "tea"}}},
     {"who": "kit", "desk": "shop", "may": "Attack the shop from outside, as another customer and with the tools of the Kali workstation"},
     {"who": "ana", "desk": "shop", "may": "Propose a change to the shop, and request a release"},
     {"who": "ravi", "desk": "shop", "may": "Review Ana's changes, and approve a release"},

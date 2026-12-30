@@ -1,0 +1,191 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--06dc0978-c886-576e-9b9a-e9986effedc0",
+  "name": "The lawyer wasn't told: the event",
+  "description": "Ana sent the customer list to a wrong address and says so at once. Omar takes the case and looks into it. Nobody thinks of the lawyer, and the clock of the law runs.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-036",
+    "lawyer-not-told",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-036",
+      "description": "Incident Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    },
+    {
+      "name": "OSA SP-036",
+      "external_id": "T-IR-002",
+      "description": "A legal reporting deadline is missed",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--06dc0978-c886-576e-9b9a-e9986effedc0",
+  "workflow": {
+    "start--06dc0978-c886-576e-9b9a-e9986effedc0": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--dc2ce728-c7ff-5a74-84bc-7604cc6a4691"
+    },
+    "action--dc2ce728-c7ff-5a74-84bc-7604cc6a4691": {
+      "type": "action",
+      "name": "Report the mistake",
+      "description": "Ana does the right thing",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "staff",
+          "description": "Report a suspected incident",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2c8787bf-ad29-57f2-995c-c1d7bcefe487",
+      "on_failure": "end--fd0f2dc7-a02d-579e-aa9e-6971c34d6d6d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident report 'I sent the list of customers to a wrong address' | grep -F 'Thank you'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--52277b94-8e93-5749-8bb4-adb905fe5c6d"
+      ]
+    },
+    "action--2c8787bf-ad29-57f2-995c-c1d7bcefe487": {
+      "type": "action",
+      "name": "Take the case",
+      "description": "From this moment the company is aware, and the 72 hours run",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "alert",
+          "description": "Open a case from an alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d6ff3759-f8cd-5390-9424-402575901d77",
+      "on_failure": "end--fd0f2dc7-a02d-579e-aa9e-6971c34d6d6d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident take last | grep -F '\"taken by\": \"omar\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--60f073bb-de8c-53e1-a14a-20316b417208"
+      ]
+    },
+    "action--d6ff3759-f8cd-5390-9424-402575901d77": {
+      "type": "action",
+      "name": "Look into it",
+      "description": "Good work, and nobody has told June",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "alert",
+          "description": "Open a case from an alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--f8b0bafe-9c59-55ad-8fb5-7815ab976506",
+      "on_failure": "end--fd0f2dc7-a02d-579e-aa9e-6971c34d6d6d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "incident note last 'I have asked the receiver to delete the list' | grep -F '\"status\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--60f073bb-de8c-53e1-a14a-20316b417208"
+      ]
+    },
+    "end--f8b0bafe-9c59-55ad-8fb5-7815ab976506": {
+      "type": "end",
+      "name": "The case is in good hands, and the lawyer knows nothing",
+      "description": "The rest is for the people who respond"
+    },
+    "end--fd0f2dc7-a02d-579e-aa9e-6971c34d6d6d": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--52277b94-8e93-5749-8bb4-adb905fe5c6d": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--52277b94-8e93-5749-8bb4-adb905fe5c6d"
+    },
+    "ssh--60f073bb-de8c-53e1-a14a-20316b417208": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--60f073bb-de8c-53e1-a14a-20316b417208"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--52277b94-8e93-5749-8bb4-adb905fe5c6d": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    },
+    "user-auth--60f073bb-de8c-53e1-a14a-20316b417208": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

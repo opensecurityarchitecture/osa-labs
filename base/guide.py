@@ -25,6 +25,7 @@ from pathlib import Path
 
 import flow
 import play
+import plays
 from network import NAMES, NET
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,7 +69,7 @@ def show(lab, guide):
     print(f"\n{lab}: personas, entry points and exercises\n\nPersonas")
     for p in guide["people"]:
         c = CAST[p["who"]]
-        print(f"  {'./lab as ' + p['who']:<15} {c['name']}, {c['role']}. {p['may']}")
+        print(f"  {'./lab as ' + p['who']:<15} {c['full']}, {c['role']}. {p['may']}")
     print("\nEntry points")
     for e in guide["entryPoints"]:
         if "soc" in e["how"] and not (HOME / "soc").is_dir():
@@ -135,7 +136,7 @@ def check(lab, guide):
         got = subprocess.run(["bash", "-c", t["run"].replace("{lab}", at["lab"])], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, env={**os.environ, "IN": lab})
         ok = (got.stdout + got.stderr).lower().count(t["sees"].lower()) >= t.get("times", 1)   # `times` is for an exercise that several people do
         wrong += not ok
-        print("pass" if ok else "FAIL", "|", t["run"], "" if ok else "| " + (got.stdout + got.stderr).strip()[:200])
+        print("pass" if ok else "FAIL", "|", t["run"], "" if ok else "| " + (got.stdout + got.stderr).strip()[:700])
     for e in guide["entryPoints"]:
         if "soc" in e["how"] and not (HOME / "soc").is_dir():
             continue
@@ -146,7 +147,7 @@ def check(lab, guide):
 
 
 ZONES = {"outside": "Outside", "edge": "Between the firewalls", "dmz": "DMZ", "apps": "Applications", "data": "Data", "shared": "Shared services", "admin": "Administration", "security": "Security",
-         "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems", "north": "Site North", "south": "Site South", "third": "Third place", "backup": "Production's backup", "clean": "Clean room"}
+         "users": "Users", "cards": "Card systems", "recovery": "Recovery", "build": "Build machines", "old": "Old systems", "north": "Site North", "south": "Site South", "third": "Third place", "backup": "Production's backup", "clean": "Clean room", "response": "Response team", "agents": "Agents"}
 WATCHES = {"falco": "Falco's events", "kubernetes": "The cluster's audit log", "linux": "The system logs of the machines"}
 
 
@@ -262,7 +263,10 @@ def memory(words):
                 continue
             lab, service = re.match(r"osa-(sp-\d{3})-", name), next((s for s in of_service if name.startswith(f"osa-{s}-")), None)
             what = lab[1].upper() if lab else of_service[service] if service else "soc" if name.startswith("osa-soc-") else "kali" if name.startswith("osa-kali") else "firewall" if name == "osa-firewall" else with_cluster
-            stat = dict(x.split() for x in Path(f"/sys/fs/cgroup/system.slice/docker-{number}.scope/memory.stat").read_text().splitlines())
+            try:
+                stat = dict(x.split() for x in Path(f"/sys/fs/cgroup/system.slice/docker-{number}.scope/memory.stat").read_text().splitlines())
+            except FileNotFoundError:   # it ended while we were looking
+                continue
             parts[what], many[what] = parts.get(what, 0) + sum(int(stat.get(x, 0)) for x in held) / 2**20, many.get(what, 0) + 1
         whole = in_use()
         each = (whole - got["empty"] - sum(parts.values())) / sum(many.values())
@@ -366,7 +370,7 @@ def page(folder):
            table(["Lab", "Interface", "Purpose"], [[named([p]), ", ".join(calls(folder.parent / p, owners()).get(lab, ())), needs_labs(folder.parent / p)[lab]] for p in over])] if over else []),
         "## Personas",
         "The personas are shared across all labs. In this lab they have the following rights when you sign in:",
-        table(["Persona", "Role", "Sign in", "Rights in this lab"], [[CAST[p["who"]]["name"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),
+        table(["Persona", "Role", "Sign in", "Rights in this lab"], [[CAST[p["who"]]["full"], CAST[p["who"]]["role"], f"`./lab as {p['who']}`", p["may"]] for p in guide["people"]]),
         "## Entry points",
         "`./lab guide` prints each address and the command that opens it. The entry points are reachable from the VM only.",
         table(["Entry point", "Address", "Description"], [[e["name"], "`{}`{}{}".format(*fill(e["at"], generic).partition(", ")), e["about"]] for e in guide["entryPoints"]]),   # `soc`, on the desks of …
@@ -390,6 +394,9 @@ def page(folder):
                   f"{'It plays a threat' if len(threats) == 1 else 'It plays these threats'} of the pattern: {'. '.join(threats)}. The event is a {sides['event']['labels'][2]}.",
                   f"`./lab play {name}` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play {name} event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.",
                   f"`./lab play {name} --without-response` plays the event alone. The proof has to fail then, or it would show nothing.",
+                  table(["Last played", *(["Back story"] if any(r[2] for r in played) else []), "With the response", "Without it"], [[r[5], *([f"`{r[2]}`" if r[2] else ""] if any(x[2] for x in played) else []), r[3], r[4]] for r in played]) if (played := [r for r in plays.rows() if r[:2] == (lab, name) and r[5]]) else "Nobody has published a round of it yet.",
+                  *([f"The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play {name} --story {list(told)[-1]}` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.",
+                     table(["Back story", "What happened", "The right end of the response"], [[f"`{one}`", says["about"], says["right"]] for one, says in told.items()])] if (told := play.stories(scene.parent)) else []),
                   f"Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/{name}/event.json) and [`defence.json`](scenarios/{name}/defence.json)."]
         for side, book in sides.items():
             parts += [table([f"Step of the {'event' if side == 'event' else 'response'}", "Persona", "Purpose", "Pattern step", "Measured"],
@@ -399,7 +406,7 @@ def page(folder):
     for scene in sorted(folder.glob("scenarios/*/attack.json")):
         name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("attack", "defence")}
         parts += [f"## Scenario: {name}", f"{sides['attack']['description']} {sides['defence']['description']}",
-                  f"`./lab play {name}` plays both sides at once, with the virtual SOC up. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.",
+                  f"`./lab play {name}` plays both sides at once. Start the lab with `./lab up {lab} --with soc` first, without SP-031, which loads its own detection rules. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.",
                   f"Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/{name}/attack.json) and [`defence.json`](scenarios/{name}/defence.json). [`attack-flow.json`](scenarios/{name}/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/)."]
         for side, book in sides.items():
             steps = [(s, f"`{play.target(book, s)}`" + (f", {at}" if (at := play.where(book, s)) != play.target(book, s) else "")) for _, s in play.order(book) if s["type"] == "action"]
@@ -434,7 +441,7 @@ def readme(check_only):
                      needs["memory"], needs["disk"], needs["download"]])
     main = (ROOT / "README.md").read_text()
     listed = main
-    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "VM memory", "Disk", "Download"], rows)), ("products", products()), ("together", together()), ("memory", memory_table()), ("names", network_names())):
+    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "VM memory", "Disk", "Download"], rows)), ("products", products()), ("together", together()), ("memory", memory_table()), ("plays", table(["Lab", "Scenario", "Back story", "With the response", "Without it", "Last played"], [[f"[{r[0]}](labs/{r[0]}/)", f"`{r[1]}`", f"`{r[2]}`" if r[2] else "", r[3], r[4], r[5]] for r in plays.rows()])), ("names", network_names())):
         listed, n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], listed, flags=re.S)
         if n != 1:
             sys.exit(f"README.md has no place for: {place}")

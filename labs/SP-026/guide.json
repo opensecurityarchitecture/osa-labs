@@ -2,8 +2,8 @@
   "title": "PCI Full Environment",
   "people": [
     {"who": "lea", "desk": "cards", "may": "Buy in the shop with `visit`, and pay on the payment page with `pci pay`"},
-    {"who": "paul", "desk": "cards", "may": "Take a card payment at the counter, at the till with the terminal beside it"},
-    {"who": "ines", "desk": "cards", "may": "Own the card systems: read the payments, refund one, and call the bank in an emergency. Ines sees tokens, and never a card number"},
+    {"who": "paul", "desk": "cards", "may": "Take a card payment at the counter, at the till with the terminal beside it", "acts": {"work": {"run": "pci tap 480", "sees": "PAY-"}}},
+    {"who": "ines", "desk": "cards", "may": "Own the card systems: read the payments, refund one, and call the bank in an emergency. Ines sees tokens, and never a card number", "acts": {"work": {"run": "pci payments", "sees": "PAY-"}}},
     {"who": "omar", "desk": "cards", "may": "Read the alerts, and search twelve months of logs. Omar can't delete one"}
   ],
   "entryPoints": [

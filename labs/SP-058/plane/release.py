@@ -244,5 +244,7 @@ if __name__ == "__main__":
         except (ValueError, KeyError, TypeError):
             reason = error.text
         sys.exit(f"refused: {error.code} {plain(reason)[:240]}")
+    except OSError as error:
+        sys.exit(f"no answer: {getattr(error, 'reason', error)}. The network may not allow this from your desk")
     except TypeError:
         sys.exit(__doc__.strip())

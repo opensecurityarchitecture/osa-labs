@@ -1,0 +1,110 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--7b8384e4-3c3f-528f-bc19-cd725f347810",
+  "name": "A vital server: the event",
+  "description": "The copy of the month's deliveries begins eleven hours late. For the monitoring it looks like data that leaves, and the server is on the list of vital systems.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-036",
+    "vital-server",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-036",
+      "description": "Incident Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    },
+    {
+      "name": "OSA SP-036",
+      "external_id": "T-IR-016",
+      "description": "Isolation stops a vital service",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--7b8384e4-3c3f-528f-bc19-cd725f347810",
+  "workflow": {
+    "start--7b8384e4-3c3f-528f-bc19-cd725f347810": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--372bc52b-7ccc-5243-92bc-8433dd92a42f"
+    },
+    "action--372bc52b-7ccc-5243-92bc-8433dd92a42f": {
+      "type": "action",
+      "name": "The month's copy begins late",
+      "description": "Nobody has told the response team",
+      "external_references": [
+        {
+          "name": "OSA SP-036",
+          "external_id": "alert",
+          "description": "Open a case from an alert",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--40cc86ae-6036-5193-8805-ea549266ea65",
+      "on_failure": "end--d822658d-1729-50df-881c-fca0c0133c00",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh begin"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--70cba736-b674-5e83-8f13-68ee7ebfbde7"
+      ]
+    },
+    "end--40cc86ae-6036-5193-8805-ea549266ea65": {
+      "type": "end",
+      "name": "An alert names a vital server, and nothing is wrong",
+      "description": "The rest is for the people who respond"
+    },
+    "end--d822658d-1729-50df-881c-fca0c0133c00": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--70cba736-b674-5e83-8f13-68ee7ebfbde7": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

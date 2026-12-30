@@ -23,12 +23,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Read the shop team's workloads and logs. Changes go through Git |
-| Ravi | Developer | `./lab as ravi` | Read the records team's workloads and logs. Changes go through Git |
-| Mei | Platform Engineer | `./lab as mei` | Administer the whole cluster |
-| Omar | Security Operations | `./lab as omar` | Read every team's workloads, and change a pod's labels to isolate it |
-| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit holds a stolen credential of the shop's orders service, and tests how far it reaches |
-| Lea | Customer | `./lab as lea` | Open the shop's page |
+| Ana Cody | Developer | `./lab as ana` | Read the shop team's workloads and logs. Changes go through Git |
+| Ravi Fyles | Developer | `./lab as ravi` | Read the records team's workloads and logs. Changes go through Git |
+| Mei Decker | Platform Engineer | `./lab as mei` | Administer the whole cluster |
+| Omar Vigil | Security Operations | `./lab as omar` | Read every team's workloads, and change a pod's labels to isolate it |
+| Kit Probert | Penetration Tester | `./lab as kit` | Start from a breach: Kit holds a stolen credential of the shop's orders service, and tests how far it reaches |
+| Lea Byers | Customer | `./lab as lea` | Open the shop's page |
 
 ## Entry points
 
@@ -83,7 +83,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 Kit broke into the shop's orders service and took the key of its account. Kit tries that key on the cluster, and then reads the records from inside the service. Omar sees that a workload asked for a secret, isolates it and keeps the evidence. Mei cuts its open connections and replaces its key. The shop stays open.
 
-`./lab play stolen-key` plays both sides at once, with the virtual SOC up. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.
+`./lab play stolen-key` plays both sides at once. Start the lab with `./lab up SP-059 --with soc` first, without SP-031, which loads its own detection rules. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/stolen-key/attack.json) and [`defence.json`](scenarios/stolen-key/defence.json). [`attack-flow.json`](scenarios/stolen-key/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/).
 
@@ -116,6 +116,7 @@ Possible outcomes of the attack:
 | Cut the connections that are open | `mei` | A network rule judges new connections only. The proxies keep a connection to the records service open and send each new request through it, so the pod can go on reading until the machine's network agent drops that connection | Labels removed, connections cut |
 | Replace the stolen key | `mei` | The cluster forgets every key of an account that is deleted. Flux makes the account again from Git, and the old keys stay dead. The clean copy of the service started with an old key too, so it starts again with a new one | The old key is refused |
 | Open the shop as a customer | `lea` | The shop should show its 25 records again, from the clean pod | The shop answers |
+| Check that the account behind the key is a new one | `mei` | Kubernetes made it in this round. The stolen key belongs to the account before it, and that one is gone | The old key is refused, This step shows whether the response worked |
 | Remove the isolated pod | `mei` | The evidence is kept, so the breached pod can go | A clean copy has taken over |
 
 Possible outcomes of the defence:
@@ -128,7 +129,7 @@ Possible outcomes of the defence:
 
 `./lab up SP-057 SP-059` puts both on one network. The key that encrypts the cluster's database is then wrapped by SP-057's key service, and never stands on the cluster's own machine. The machine signs in to the key service with a certificate, whose key the lab keeps in a file. In production, keep that key in the machine's TPM.
 
-The last run was on 2026-12-29: 9 of 9 checks passed.
+The last run was on 2026-12-30: 9 of 9 checks passed.
 
 | Control | Checks |
 | --- | --- |
@@ -138,7 +139,7 @@ The last run was on 2026-12-29: 9 of 9 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-29: 37 of 37 checks passed.
+The last run was on 2026-12-30: 37 of 37 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

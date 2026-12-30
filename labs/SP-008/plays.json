@@ -1,0 +1,27 @@
+{
+  "odd-file": {
+    "with": [
+      {
+        "when": "2026-12-30",
+        "proofs": [
+          3,
+          3
+        ],
+        "seconds": {
+          "alert": 2,
+          "contained": 3,
+          "normal": 4
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        2,
+        3
+      ],
+      "as it should": true
+    }
+  }
+}

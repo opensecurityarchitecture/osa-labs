@@ -1,0 +1,110 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--18f09527-7618-588e-8e27-414ac5c946a5",
+  "name": "Flaw under attack: the event",
+  "description": "A flaw that everybody knew becomes news again: attackers use it now. It is on seven systems, and two of them face the internet.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-038",
+    "flaw-under-attack",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-038",
+      "description": "Vulnerability Management and Patching",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    },
+    {
+      "name": "OSA SP-038",
+      "external_id": "T-VM-001",
+      "description": "A known flaw is used on an internet-facing system",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--18f09527-7618-588e-8e27-414ac5c946a5",
+  "workflow": {
+    "start--18f09527-7618-588e-8e27-414ac5c946a5": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--cedc2e57-f66c-5550-8d47-19df206a5e69"
+    },
+    "action--cedc2e57-f66c-5550-8d47-19df206a5e69": {
+      "type": "action",
+      "name": "The feeds say that the flaw is under attack",
+      "description": "It is a line in a list, at an hour that nobody chose",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "feed",
+          "description": "Collect news of new flaws",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--74276359-8222-514e-853c-bef1a2baf7a1",
+      "on_failure": "end--d85fd3b2-9ba1-5ed4-af2b-1addf05d369b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh attacked"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--979b37fb-4207-5c83-97cf-3c576bbe6b18"
+      ]
+    },
+    "end--74276359-8222-514e-853c-bef1a2baf7a1": {
+      "type": "end",
+      "name": "Attackers know the flaw, and seven systems have it",
+      "description": "Each one has four hours. The rest is for the people who respond"
+    },
+    "end--d85fd3b2-9ba1-5ed4-af2b-1addf05d369b": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--979b37fb-4207-5c83-97cf-3c576bbe6b18": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

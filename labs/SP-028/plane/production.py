@@ -89,7 +89,9 @@ def who_calls(handler):
 
 def change(role, who, path, body):
     if path == "/settings" and role in ("deploy", "console") and (role == "deploy" or who == "mei"):
+        why = f": {str(body['why'])[:200]}" if body.get("why") else ""
         state["settings"] = body["settings"] if role == "deploy" else {**state["settings"], **body["settings"]}
+        state["by_hand"] = {} if role == "deploy" else {**state.get("by_hand", {}), **{name: f"{who} at {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}{why}" for name in body["settings"]}}
         return {"settings": state["settings"]}
     if path == "/release" and role == "deploy":
         version = str(body["version"])

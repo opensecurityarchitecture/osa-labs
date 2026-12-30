@@ -1,0 +1,68 @@
+{
+ "patch": {
+  "owner": "mei",
+  "purpose": "Checks each update and sends it out in stages",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "findings": {
+  "owner": "grace",
+  "purpose": "Keeps the systems, their flaws, the fix times and the exceptions",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "scanner": {
+  "owner": "mei",
+  "purpose": "Looks at each system from outside",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "greeting": {
+  "owner": "omar",
+  "purpose": "The web filter in front of the greeting",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "web-1": {
+  "owner": "ravi",
+  "purpose": "The shop's greeting on the web, first copy",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "web-2": {
+  "owner": "ravi",
+  "purpose": "The shop's greeting on the web, second copy",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "app-1": {
+  "owner": "ines",
+  "purpose": "Greets the staff at the till",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "app-2": {
+  "owner": "ines",
+  "purpose": "Greets the staff in the stockroom",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "app-3": {
+  "owner": "ines",
+  "purpose": "Greets the staff in the office",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "ring-1": {
+  "owner": "mei",
+  "purpose": "A test system that gets every update first",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ },
+ "ring-2": {
+  "owner": "mei",
+  "purpose": "The other test system",
+  "environment": "lab",
+  "image": "osa-patch:lab"
+ }
+}

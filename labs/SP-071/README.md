@@ -31,12 +31,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei, critical account | Critical Administrator | `./lab as mei-critical` | Request a change to the key service's rules, sign-ins and accounts, and lock an account. The account works on the critical workstation only |
-| Ines, critical account | Critical System Owner | `./lab as ines-critical` | Read what a request changes, and approve it. Ines can't write a request or add to one |
-| Mei | Platform Engineer | `./lab as mei` | Mei's everyday account: read every rule, and change none |
-| Omar | Security Operations | `./lab as omar` | Stop all critical actions at the key service itself, and go on cutting off compromised services |
-| Nia | Key Custodian | `./lab as nia` | Put the gate in place and lift a freeze, together with Sol |
-| Sol | Key Custodian | `./lab as sol` | Put the gate in place and lift a freeze, together with Nia |
+| Mei Decker, critical account | Critical Administrator | `./lab as mei-critical` | Request a change to the key service's rules, sign-ins and accounts, and lock an account. The account works on the critical workstation only |
+| Ines Steward, critical account | Critical System Owner | `./lab as ines-critical` | Read what a request changes, and approve it. Ines can't write a request or add to one |
+| Mei Decker | Platform Engineer | `./lab as mei` | Mei's everyday account: read every rule, and change none |
+| Omar Vigil | Security Operations | `./lab as omar` | Stop all critical actions at the key service itself, and go on cutting off compromised services |
+| Nia Locke | Key Custodian | `./lab as nia` | Put the gate in place and lift a freeze, together with Sol |
+| Sol Keyes | Key Custodian | `./lab as sol` | Put the gate in place and lift a freeze, together with Nia |
 
 ## Entry points
 
@@ -75,9 +75,46 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `oversight.osa.test` | `critical.osa.test` | 8443 | The oversight zone reads the register of critical roles |
 | Users | Nothing |  | Everyday computers. They reach neither the key service nor the workflow |
 
+## Scenario: path-by-mistake
+
+Pia is new and should read the reports. Mei asks for the account and Ines approves it. Neither sees that the group for reports lies inside another one, whose members may write rules. The oversight zone finds the new path and tells Omar, step by step. Mei takes the request back, which needs no second person. The path is gone, and the work of the others goes on.
+
+It plays these threats of the pattern: A routine change opens a new path. Approvers agree without reading. The event is a mistake.
+
+`./lab play path-by-mistake` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play path-by-mistake event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play path-by-mistake --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 5 s, contained 12 s, normal work 14 s) | 1 of 2 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/path-by-mistake/event.json) and [`defence.json`](scenarios/path-by-mistake/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Ask for an account for Pia | `mei-critical` | It looks like any other request | Request a critical action |  |
+| Approve it | `ines-critical` | One small file, so Ines agrees. Seconds later the account is there | Approve the critical action | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | The oversight zone reads the rules every few seconds here. It names the holder and each step of the path | Detect a new path or holder | Time to the alert |
+| Read the path | `omar` | Pia's account is in one group, that group lies in another, and the second one may write rules | Map attack paths to the roles |  |
+| Undo the request | `mei-critical` | An exact undo needs no approval, so a mistake is quickly put right | Undo a wrong change |  |
+| Wait until the path is gone | `omar` | The next reading doesn't have it | Map attack paths to the roles | Time to containment |
+| Look for Pia's account | `mei` | It's gone from the key service | Undo a wrong change | Proof |
+| Read a rule, as every day | `mei` | The everyday accounts work as before | Refuse everyday accounts | Time to normal work |
+| Hold the people against the register | `omar` | Every account with a critical right is on it. Two groups still aren't, and they are the way that Pia came in | List the critical roles | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the oversight zone: has it read the rules in the last minute?
+- Call the owner of the key service. A step failed. Omar can freeze every critical action, and people decide what comes next
+- Nobody has a right by mistake. Take the group for reports out of the other one, and then give Pia the account
+
 ## Test coverage
 
-The last run was on 2026-12-29: 36 of 36 checks passed.
+The last run was on 2026-12-30: 36 of 36 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

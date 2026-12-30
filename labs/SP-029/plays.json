@@ -1,0 +1,40 @@
+{
+  "many-records": {
+    "with": [
+      {
+        "story": "unannounced",
+        "when": "2026-12-30",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 2,
+          "contained": 14,
+          "normal": 16
+        },
+        "as it should": true
+      },
+      {
+        "story": "agreed",
+        "when": "2026-12-30",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 3
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        1,
+        2
+      ],
+      "as it should": true
+    }
+  }
+}

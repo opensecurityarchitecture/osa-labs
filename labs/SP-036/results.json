@@ -1,0 +1,325 @@
+{
+  "pattern": "SP-036",
+  "when": "2026-12-30",
+  "sleuthkit": "4.15.0",
+  "e2fsprogs": "1.47.4",
+  "versitygw": "1.12.0",
+  "passed": 37,
+  "checks": 37,
+  "complete": true,
+  "steps": [
+    {
+      "id": "plan",
+      "step": "Write the response plan",
+      "tested": "in part",
+      "waits": "People who know the plan by heart",
+      "checks": [
+        {
+          "test": "the plan says who may isolate a vital system: the commander and a deputy, with two numbers each",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "practise",
+      "step": "Practise the response plan",
+      "tested": "in part",
+      "waits": "Real people, at night",
+      "checks": [
+        {
+          "test": "with the company's sign-in off, the commander, the deputy, the lawyer and the duty role are on one call",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "alert",
+      "step": "Open a case from an alert",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an alert opens a case within a minute, with the server and the time",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "step": "Report a suspected incident",
+      "tested": "in part",
+      "waits": "A phone line that a person answers",
+      "checks": [
+        {
+          "test": "whoever reports something odd gets a case number and an answer at once",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the same person can't read the case, from an office computer and with a good pass of the company",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "separate",
+      "step": "Use a separate sign-in",
+      "tested": "in part",
+      "waits": "A FIDO2 key and a managed laptop. A key file stands in for both",
+      "checks": [
+        {
+          "test": "with the company's sign-in off, the team still reads its cases, keeps evidence and isolates a server",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "declare",
+      "step": "Declare the incident",
+      "tested": "in part",
+      "waits": "Two people who judge the same five stories for themselves. The lab shows that the plan's rule gives one answer",
+      "checks": [
+        {
+          "test": "the plan's written criteria give each of five stories one severity, whoever applies them",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "step": "Order the isolation",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an everyday administrator's account can't isolate anything, and security operations hear of the try",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the duty role can't cut off a vital system, and the answer names who can",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the commander can't either, before the owner has been heard",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "once Ines has been heard, Grace cuts the vital system off, and lets it back in",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate systems and accounts",
+      "tested": "in part",
+      "waits": "An agent on each device, and filtering for a flood of traffic. The firewall stands between the zones, so a neighbour in the same zone still reaches the server",
+      "checks": [
+        {
+          "test": "nobody reaches the isolated server but the isolation controls",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "preserve",
+      "step": "Preserve memory, then disks",
+      "tested": "in part",
+      "waits": "A copy of a whole machine's memory. Each program hands over its own here",
+      "checks": [
+        {
+          "test": "the memory is kept first, and then the disk, each with its hash, the collector and the time",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody can delete an item before its time, the store's own keeper included",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a line of the case that somebody changes later stands out",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so does a record that somebody wrote again without its last line",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a server of the company has no way to the team's records",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "step": "Report within the legal deadline",
+      "tested": "in part",
+      "waits": "The forms of a real authority",
+      "checks": [
+        {
+          "test": "the first report is out more than two hours before its deadline, and it says since when the company is aware",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each duty runs from the moment that its law names: four hours from the assessment, 72 from awareness",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody but the lawyer speaks for the company",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a report that nobody sends raises an alert, first at half of the time and then at its end",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "step": "Tell the people affected",
+      "tested": "in part",
+      "waits": "Signed email",
+      "checks": [
+        {
+          "test": "the company's own page is down, and the status page still answers, with the words that the lawyer approved",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "admit",
+      "step": "Admit the forensic firm",
+      "tested": "in part",
+      "waits": "A contract, and an analyst who comes tonight",
+      "checks": [
+        {
+          "test": "a named analyst signs in to one case, and to no other",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the team's messages stay with the team",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody but the commander admits a guest",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "after the last hour the analyst is refused",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "analyse",
+      "step": "Analyse a copy",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the copy tells when each file was written, and the stranger's program is among them",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the memory has what the disk hasn't: where the program came from",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a file inside the image can be read",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the copy can't be written to, and afterwards the copy and the original still have the hash from the collection",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a copy with one byte changed fails its hash",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "step": "Rebuild from a clean image",
+      "tested": "in part",
+      "waits": "Data from a locked backup, which SP-056's lab restores",
+      "checks": [
+        {
+          "test": "the server is back on its release, and every program matches its hash",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody reaches it before the commander has said so",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "step": "Reset every exposed secret",
+      "tested": "in part",
+      "waits": "A Windows domain, whose krbtgt account is reset twice",
+      "checks": [
+        {
+          "test": "a password, a program's key and a pass from before the reset all fail",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "with the new password the work goes on",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "step": "Review and fix the causes",
+      "tested": "in part",
+      "waits": "The two weeks between",
+      "checks": [
+        {
+          "test": "a case with an action that has no owner, no date and no test stays open",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "with all three the case closes, and the action stays on the list",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

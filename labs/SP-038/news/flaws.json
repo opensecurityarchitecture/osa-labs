@@ -1,0 +1,13 @@
+[
+ {
+  "id": "LAB-2026-0101",
+  "package": "lab-greeting",
+  "versions": [
+   "1.4.0"
+  ],
+  "mended": "1.5.0",
+  "cvss": 7.5,
+  "epss": 0.42,
+  "about": "A made-up flaw for this lab: one word in the address shows a record that nobody should see"
+ }
+]

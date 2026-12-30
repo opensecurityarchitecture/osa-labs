@@ -1,0 +1,11 @@
+{
+  "title": "Ana works on the plans again",
+  "files": {
+    "policy.json": [
+      [
+        "\"read\": [\"noor\", \"hana\"],",
+        "\"read\": [\"ana\", \"noor\", \"hana\"],"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "builds": "The response team's own rooms: a sign-in, cases, a channel, a locked evidence store and a workspace. Beside them stands a small company with three servers. A reader takes an incident from the first alert to the last action, with the company's sign-in switched off, and a clock runs for each report that the law asks for.",
+  "software": [
+    "The Sleuth Kit",
+    "Versity S3 Gateway",
+    "nftables"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "2 GB",
+    "disk": "3 GB",
+    "download": "300 MB"
+  }
+}

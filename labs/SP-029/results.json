@@ -1,6 +1,6 @@
 {
   "pattern": "SP-029",
-  "when": "2026-12-29",
+  "when": "2026-12-30",
   "keycloak": "26.8.4",
   "gitea": "28.5.0",
   "spire": "1.17.0",
@@ -30,7 +30,7 @@
           "control": true
         },
         {
-          "test": "once Noor approves it, it's in force in seconds (0 s)",
+          "test": "once Noor approves it, it's in force in seconds (1 s)",
           "pass": true,
           "control": null
         },
@@ -353,7 +353,7 @@
           "control": null
         },
         {
-          "test": "each of the 124 lines carries the hash of the one before it",
+          "test": "each of the 297 lines carries the hash of the one before it",
           "pass": true,
           "control": null
         },
@@ -376,7 +376,7 @@
       "waits": "",
       "checks": [
         {
-          "test": "Ana's laptop is marked as infected during a long download, which stops within five minutes (1.0 s)",
+          "test": "Ana's laptop is marked as infected during a long download, which stops within five minutes (1.4 s)",
           "pass": true,
           "control": true
         },

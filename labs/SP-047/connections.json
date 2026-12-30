@@ -1,0 +1,120 @@
+[
+ {
+  "from": "agents",
+  "to": "tool-gateway.osa.test",
+  "port": 8443,
+  "why": "The one way out of a sandbox"
+ },
+ {
+  "from": "apps",
+  "host": "sessions.osa.test",
+  "to": "sandbox-1.osa.test",
+  "port": 8443,
+  "why": "The session manager brings a task to an empty sandbox"
+ },
+ {
+  "from": "apps",
+  "host": "sessions.osa.test",
+  "to": "sandbox-2.osa.test",
+  "port": 8443,
+  "why": "The session manager brings a task to an empty sandbox"
+ },
+ {
+  "from": "apps",
+  "host": "sessions.osa.test",
+  "to": "sandbox-3.osa.test",
+  "port": 8443,
+  "why": "The session manager brings a task to an empty sandbox"
+ },
+ {
+  "from": "apps",
+  "host": "sessions.osa.test",
+  "to": "sandbox-4.osa.test",
+  "port": 8443,
+  "why": "The session manager brings a task to an empty sandbox"
+ },
+ {
+  "from": "users",
+  "to": "sessions.osa.test",
+  "port": 8443,
+  "why": "People give tasks, and decide what waits"
+ },
+ {
+  "from": "users",
+  "to": "tool-gateway.osa.test",
+  "port": 8443,
+  "why": "People give tasks, and decide what waits"
+ },
+ {
+  "from": "security",
+  "to": "sessions.osa.test",
+  "port": 8443,
+  "why": "Security operations follow the agents and stop them"
+ },
+ {
+  "from": "security",
+  "to": "tool-gateway.osa.test",
+  "port": 8443,
+  "why": "Security operations follow the agents and stop them"
+ },
+ {
+  "from": "apps",
+  "host": "tool-gateway.osa.test",
+  "to": "tickets.osa.test",
+  "port": 8443,
+  "why": "The gateway calls the tools. No agent does"
+ },
+ {
+  "from": "apps",
+  "host": "tool-gateway.osa.test",
+  "to": "order-tool.osa.test",
+  "port": 8443,
+  "why": "The gateway calls the tools. No agent does"
+ },
+ {
+  "from": "apps",
+  "host": "tool-gateway.osa.test",
+  "to": "mail-tool.osa.test",
+  "port": 8443,
+  "why": "The gateway calls the tools. No agent does"
+ },
+ {
+  "from": "apps",
+  "host": "tool-gateway.osa.test",
+  "to": "parcels.labs.test",
+  "port": 8443,
+  "why": "The parcel firm's tool and its pages"
+ },
+ {
+  "from": "apps",
+  "host": "tool-gateway.osa.test",
+  "to": "agent-log.osa.test",
+  "port": 8443,
+  "why": "Every call is written down"
+ },
+ {
+  "from": "security",
+  "to": "tickets.osa.test",
+  "port": 8443,
+  "why": "The search for agents that nobody registered, and security operations withdraw a key"
+ },
+ {
+  "from": "security",
+  "to": "mail-tool.osa.test",
+  "port": 8443,
+  "why": "The search for agents that nobody registered, and security operations withdraw a key"
+ },
+ {
+  "from": "users",
+  "to": "mail-tool.osa.test",
+  "port": 8443,
+  "why": "Staff let a product into their mail"
+ },
+ {
+  "from": "apps",
+  "host": "ticket-counter.osa.test",
+  "to": "tickets.osa.test",
+  "port": 8443,
+  "why": "The older door for personal keys, which this helper uses"
+ }
+]

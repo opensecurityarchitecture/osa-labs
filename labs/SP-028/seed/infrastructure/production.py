@@ -21,7 +21,8 @@ def ask(path, body=None):
 
 
 want, version, now = json.load(open("settings.json")), json.load(open("release.json"))["version"], ask("")
-apart = [f"{name}: {json.dumps(now['settings'].get(name))} in production, {json.dumps(want.get(name))} in the code" for name in sorted(set(want) | set(now["settings"])) if now["settings"].get(name) != want.get(name)]
+hand = now.get("by_hand", {})   # who set it at the console, and when. So the same change made twice is two cases
+apart = [f"{name}: {json.dumps(now['settings'].get(name))} in production, {json.dumps(want.get(name))} in the code" + (f", set by hand by {hand[name]}" if name in hand else "") for name in sorted(set(want) | set(now["settings"])) if now["settings"].get(name) != want.get(name)]
 runs = (now["release"] or {}).get("release")
 if runs != version:
     apart.append(f"release: {runs} in production, {version} in the code")

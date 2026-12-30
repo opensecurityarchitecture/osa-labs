@@ -1,11 +1,11 @@
 {
   "title": "Zero Trust Architecture",
   "people": [
-    {"who": "ana", "desk": "work", "may": "Read the confidential plans, the news and the trial application"},
+    {"who": "ana", "desk": "work", "may": "Read the confidential plans, the news and the trial application", "acts": {"work": {"run": "office enrol > /dev/null 2>&1; work report > /dev/null; work open plans", "sees": "Move the warehouse in May"}}},
     {"who": "noor", "desk": "work", "may": "Read and change the plans. Noor approves changes to the access policy as the security architect"},
     {"who": "ines", "desk": "work", "may": "Propose a change to the access policy, and approve somebody else's. Ines owns the plans"},
-    {"who": "hana", "desk": "work", "may": "Read the plans, and write the news"},
-    {"who": "dora", "desk": "work", "may": "Read the news. The policy doesn't name Dora for the plans"},
+    {"who": "hana", "desk": "work", "may": "Read the plans, and write the news", "acts": {"work": {"run": "office enrol > /dev/null 2>&1; work report > /dev/null; work open news", "sees": "The new warehouse opens in May"}}},
+    {"who": "dora", "desk": "work", "may": "Read the news. The policy doesn't name Dora for the plans", "acts": {"work": {"run": "office enrol > /dev/null 2>&1; work report > /dev/null; work open news", "sees": "The new warehouse opens in May"}}},
     {"who": "mei", "desk": "work", "may": "Open the repair tools, also through the emergency accounts, and propose or approve policy changes"},
     {"who": "omar", "desk": "work", "may": "Read every decision and alert, mark a computer as infected or lost, close sessions, and extend them in an outage"},
     {"who": "kit", "desk": "work", "may": "Attack from outside, with a copy of Ana's session cookies and no company computer"}

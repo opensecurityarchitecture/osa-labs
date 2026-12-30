@@ -25,6 +25,13 @@
   "markings": [
     "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
   ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
   "workflow_start": "start--3fb315a3-5719-466e-8731-cce251a91cca",
   "workflow": {
     "start--3fb315a3-5719-466e-8731-cce251a91cca": {
@@ -204,7 +211,7 @@
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
         }
       ],
-      "on_success": "action--100a4a9f-0097-401d-8900-e9a2139e6d2f",
+      "on_success": "action--ad5356ad-8811-584d-be28-c8f34e9c823b",
       "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
       "timeout": 120000,
       "commands": [
@@ -216,6 +223,37 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--9fc7d653-64ae-4a24-8f3a-7a1d0ad83080"
+      ]
+    },
+    "action--ad5356ad-8811-584d-be28-c8f34e9c823b": {
+      "type": "action",
+      "name": "Check that the account behind the key is a new one",
+      "description": "Kubernetes made it in this round. The stolen key belongs to the account before it, and that one is gone",
+      "external_references": [
+        {
+          "name": "OSA SP-059",
+          "external_id": "fetch",
+          "description": "The old key is refused",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "on_success": "action--100a4a9f-0097-401d-8900-e9a2139e6d2f",
+      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "timeout": 40000,
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "kubectl -n team-shop get serviceaccount orders -o jsonpath='{.metadata.creationTimestamp}{\"\\n\"}' | awk '$0 >= \"__round_begins__:value\"' | grep ."
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3378bba9-2c8e-4925-b4cf-0fbe9821705a"
       ]
     },
     "action--100a4a9f-0097-401d-8900-e9a2139e6d2f": {

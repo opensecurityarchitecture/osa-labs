@@ -1,0 +1,27 @@
+{
+  "path-by-mistake": {
+    "with": [
+      {
+        "when": "2026-12-30",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 5,
+          "contained": 12,
+          "normal": 14
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        1,
+        2
+      ],
+      "as it should": true
+    }
+  }
+}

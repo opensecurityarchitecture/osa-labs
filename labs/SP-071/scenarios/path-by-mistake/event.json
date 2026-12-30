@@ -1,0 +1,171 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--51eafc3d-30da-5382-bb59-f5d4714f48e3",
+  "name": "A path by mistake: the event",
+  "description": "Pia is new and should read the reports. Mei asks for the account and Ines approves it. Neither sees that the group for reports lies inside another one, whose members may write rules.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-071",
+    "path-by-mistake",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-071",
+      "description": "Critical Role Separation",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+    },
+    {
+      "name": "OSA SP-071",
+      "external_id": "T-CRS-013",
+      "description": "A routine change opens a new path",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+    },
+    {
+      "name": "OSA SP-071",
+      "external_id": "T-CRS-014",
+      "description": "Approvers agree without reading",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--51eafc3d-30da-5382-bb59-f5d4714f48e3",
+  "workflow": {
+    "start--51eafc3d-30da-5382-bb59-f5d4714f48e3": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--97ceb804-6de9-52e5-b852-4f6037c77db6"
+    },
+    "action--97ceb804-6de9-52e5-b852-4f6037c77db6": {
+      "type": "action",
+      "name": "Ask for an account for Pia",
+      "description": "It looks like any other request",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "request",
+          "description": "Request a critical action",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--476ff868-df27-5453-9524-14dfdec640a6",
+      "on_failure": "end--d77facb9-fcb0-50a0-97b6-7d89eac49ae7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "critical request 'Pia is new and reads the reports' 'accounts/pia.json={\"groups\": [\"report-readers\"], \"locked\": false}' | grep -F 'is waiting'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--dc76bc6c-36e3-592f-a8e7-dec1c35b0c22"
+      ]
+    },
+    "action--476ff868-df27-5453-9524-14dfdec640a6": {
+      "type": "action",
+      "name": "Approve it",
+      "description": "One small file, so Ines agrees. Seconds later the account is there",
+      "external_references": [
+        {
+          "name": "OSA SP-071",
+          "external_id": "approve",
+          "description": "Approve the critical action",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--37fb4126-a0b6-5512-91fc-309e1e17f220",
+      "on_failure": "end--d77facb9-fcb0-50a0-97b6-7d89eac49ae7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "n=$(critical approve last | sed -n 's/^approved request //p') && until critical status \"$n\" | grep -F 'It ran'; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--85e92d92-5b48-5b41-a0a4-1f25134f625f"
+      ]
+    },
+    "end--37fb4126-a0b6-5512-91fc-309e1e17f220": {
+      "type": "end",
+      "name": "A new colleague can rewrite the rules",
+      "description": "Nobody meant it. The rest is for the people who respond"
+    },
+    "end--d77facb9-fcb0-50a0-97b6-7d89eac49ae7": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--dc76bc6c-36e3-592f-a8e7-dec1c35b0c22": {
+      "type": "ssh",
+      "name": "mei-critical",
+      "description": "Mei, critical account's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--dc76bc6c-36e3-592f-a8e7-dec1c35b0c22"
+    },
+    "ssh--85e92d92-5b48-5b41-a0a4-1f25134f625f": {
+      "type": "ssh",
+      "name": "ines-critical",
+      "description": "Ines, critical account's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--85e92d92-5b48-5b41-a0a4-1f25134f625f"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--dc76bc6c-36e3-592f-a8e7-dec1c35b0c22": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei-critical let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei-critical"
+    },
+    "user-auth--85e92d92-5b48-5b41-a0a4-1f25134f625f": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines-critical let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines-critical"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

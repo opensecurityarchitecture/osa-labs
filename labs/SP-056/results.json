@@ -195,7 +195,7 @@
           "control": null
         },
         {
-          "test": "The directory and the sign-in service run in the clean room after 19.5 seconds, from the copy alone",
+          "test": "The directory and the sign-in service run in the clean room after 23.9 seconds, from the copy alone",
           "pass": true,
           "control": null
         },

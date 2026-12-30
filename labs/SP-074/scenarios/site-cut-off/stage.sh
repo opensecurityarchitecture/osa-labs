@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets the stage for a round: North is joined to the others and serves the customers, and South follows it. `stage.sh after` does the same.
+# Sets the stage for a round: North is joined to the others and serves the customers, South follows it, and the changes reach the vault. `stage.sh after` does the same.
 set -euo pipefail
 export IN=SP-074
 does() { "$ROOT/lab" as "$1" failover "${@:2}" </dev/null 2>&1; }
@@ -14,6 +14,7 @@ says = list(s.get("databases", {}).values())
 sys.exit(not (len(says) == 3 and sum(d.startswith("leader, running") for d in says) == 1 and sum("streaming" in d for d in says) == 2 and any("sync_standby" in d for d in says) and not s["order"]))
 PY
 }
+vault() { does mei copies | grep -qF '"changes arrive": true'; }
 move_home() {
   does mei-critical order north --planned "a round begins at North" >/dev/null
   does ines-critical approve >/dev/null
@@ -29,4 +30,5 @@ if is '"site": "south"'; then
   move_home
 fi
 soon 60 well
+soon 60 vault
 status && is '"site": "north"'

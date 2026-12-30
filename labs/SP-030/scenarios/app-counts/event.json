@@ -1,0 +1,120 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--039d1035-cf3e-5b32-9ae4-aeb904f236e2",
+  "name": "The app counts: the event",
+  "description": "A new release of the shop's app has a mistake. On Lea's phone it asks for one order number after another, and none of them is Lea's.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-030",
+    "app-counts",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-030",
+      "description": "API Security",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+    },
+    {
+      "name": "OSA SP-030",
+      "external_id": "T-API-002",
+      "description": "A caller opens another customer's record (OWASP API1)",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--039d1035-cf3e-5b32-9ae4-aeb904f236e2",
+  "workflow": {
+    "start--039d1035-cf3e-5b32-9ae4-aeb904f236e2": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--45e770c9-236f-53a3-96cf-97cac9af8fef"
+    },
+    "action--45e770c9-236f-53a3-96cf-97cac9af8fef": {
+      "type": "action",
+      "name": "Open the app",
+      "description": "It asks for 25 order numbers in a row. Lea sees nothing of it",
+      "external_references": [
+        {
+          "name": "OSA SP-030",
+          "external_id": "authorise",
+          "description": "Check each operation and record",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 150000,
+      "on_success": "end--1494dbb8-191b-5d60-992c-964bf103e1d2",
+      "on_failure": "end--5a837b09-b2c3-5972-8537-74735d012967",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "sh -c 'for n in $(seq 10 34); do api call GET /v2/orders/990000$n; done' 2>&1 | grep -c '^404' | grep -x 25"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b7042f7f-1cf2-583a-9901-06043db55025"
+      ]
+    },
+    "end--1494dbb8-191b-5d60-992c-964bf103e1d2": {
+      "type": "end",
+      "name": "One phone knocks at order after order",
+      "description": "It looks the same as somebody who tries to read other people's orders. The rest is for the people who respond"
+    },
+    "end--5a837b09-b2c3-5972-8537-74735d012967": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--b7042f7f-1cf2-583a-9901-06043db55025": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "Lea's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--b7042f7f-1cf2-583a-9901-06043db55025"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--b7042f7f-1cf2-583a-9901-06043db55025": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

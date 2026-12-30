@@ -34,6 +34,7 @@ These labs require this one, and `./lab up` starts it for them:
 | [SP-031 Security Monitoring and Response](../SP-031/) | image `osa-service:lab`, SPIFFE identities for `laptop-2`, `billing`, `arrivals`, `console`, `automation`, `isolation`, `rules-pipeline`, `cases`, `platform-watch` | SPIRE issues the identities of the platform's programs. The lab's certificate authority signs the certificates of the log agents, the collector and the archive |
 | [SP-032 Modern Authentication](../SP-032/) | SPIFFE identities for `portal`, `records-api`, `legacy-gateway`, `payroll-old`, `signin-config` | SPIRE issues the identities of the portal, the API, the gateway and the old payroll. The lab's certificate authority signs people's certificates |
 | [SP-037 Privileged User Management](../SP-037/) | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-038 Vulnerability Management and Patching](../SP-038/) | image `osa-service:lab`, SPIFFE identities for `patch`, `findings`, `scanner`, `greeting`, `web-1`, `web-2`, `app-1`, `app-2`, `app-3`, `ring-1`, `ring-2` | SPIRE issues the identities of the patch service, the findings platform, the scanner, the filter and every system. The lab's certificate authority signs the rest |
 | [SP-049 AI in Security Operations](../SP-049/) | SPIFFE identities for `ai-gate`, `ai-service`, `ai-register` | SPIRE issues the identities of the gateway, the service and the register of approved versions |
 | [SP-058 Software Supply Chain](../SP-058/) | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `intake`, `release-signer`, `till` | OpenBao's transit engine signs each release with a key that never leaves it. SPIRE issues the identities of the intake, the signer and the till |
 | [SP-071 Critical Role Separation](../SP-071/) | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `critical-actions`, `oversight` | The gate stands in front of SP-057's OpenBao: its rules, roles and leases change through one approved workflow. SPIRE issues the identities of that workflow and of the oversight zone |
@@ -44,12 +45,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Administer the area of the key service where workloads get their passwords, its rules included. Changing the root key or a signing key takes two custodians |
-| Nia | Key Custodian | `./lab as nia` | Unseal the key service after a restart, together with a second custodian. Nia's share of the key is in `/part` |
-| Sol | Key Custodian | `./lab as sol` | Unseal the key service after a restart, together with a second custodian. Sol's share of the key is in `/part` |
-| Omar | Security Operations | `./lab as omar` | Revoke an identity, and every password that it was given |
-| Ravi | Developer | `./lab as ravi` | List the passwords that exist. The records service can read them, and Ravi can't |
-| Kit | Penetration Tester | `./lab as kit` | Start from a breach: Kit controls a container in the Applications zone, and tries to impersonate a service |
+| Mei Decker | Platform Engineer | `./lab as mei` | Administer the area of the key service where workloads get their passwords, its rules included. Changing the root key or a signing key takes two custodians |
+| Nia Locke | Key Custodian | `./lab as nia` | Unseal the key service after a restart, together with a second custodian. Nia's share of the key is in `/part` |
+| Sol Keyes | Key Custodian | `./lab as sol` | Unseal the key service after a restart, together with a second custodian. Sol's share of the key is in `/part` |
+| Omar Vigil | Security Operations | `./lab as omar` | Revoke an identity, and every password that it was given |
+| Ravi Fyles | Developer | `./lab as ravi` | List the passwords that exist. The records service can read them, and Ravi can't |
+| Kit Probert | Penetration Tester | `./lab as kit` | Start from a breach: Kit controls a container in the Applications zone, and tries to impersonate a service |
 
 ## Entry points
 
@@ -99,6 +100,10 @@ It plays a threat of the pattern: A certificate expires and a service stops. The
 
 `./lab play certificate-not-renewed --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
 
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 1 of 1 proofs held (alert 165 s, contained 166 s, normal work 175 s) | 0 of 1 proofs held |
+
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/certificate-not-renewed/event.json) and [`defence.json`](scenarios/certificate-not-renewed/defence.json).
 
 | Step of the event | Persona | Purpose | Pattern step | Measured |
@@ -128,7 +133,7 @@ The last run was on 2026-12-30: 30 of 30 checks passed.
 | Create the root key | in part | A hardware security module, and a witness or a video |
 | Protect the signing keys | in part | A FIPS 140-3 module, and a change of key on its schedule |
 | Register each workload | in full |  |
-| Give only the access needed | in part | A second person's approval of each new rule, which SP-071 adds |
+| Give only the access needed | in full |  |
 | Prove where the workload runs | in full |  |
 | Issue a short-lived credential | in full |  |
 | Fetch a stored secret | in full |  |

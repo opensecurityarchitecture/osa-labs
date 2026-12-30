@@ -160,6 +160,8 @@ if __name__ == "__main__":
             print(json.dumps(said, indent=1))
     except No as no:
         sys.exit(f"refused ({no.code}): {no.why}")
+    except OSError as error:
+        sys.exit(f"no answer: {getattr(error, 'reason', error)}")
     except IndexError:
         sys.exit(__doc__)
     except KeyboardInterrupt:

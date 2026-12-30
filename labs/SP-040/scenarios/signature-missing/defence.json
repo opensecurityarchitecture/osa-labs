@@ -1,0 +1,338 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--6ffb7bc4-0064-5695-8adb-543f1ce1c2a7",
+  "name": "A signature is missing: the response",
+  "description": "The installer refuses the release and tells Omar which signature is missing. The old release still runs. Ana signs again with both algorithms, and the installer takes it.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-040",
+    "signature-missing",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-040",
+      "description": "Post-Quantum Cryptography",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+    },
+    {
+      "name": "OSA SP-040",
+      "external_id": "T-40-008",
+      "description": "Signature forgery and non-repudiation loss",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+    },
+    {
+      "name": "OSA SP-040",
+      "external_id": "T-40-005",
+      "description": "Supply chain cryptographic dependency",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--6ffb7bc4-0064-5695-8adb-543f1ce1c2a7",
+  "workflow": {
+    "start--6ffb7bc4-0064-5695-8adb-543f1ce1c2a7": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--59ca534e-3525-5f91-ab16-db504940b9b9"
+    },
+    "action--59ca534e-3525-5f91-ab16-db504940b9b9": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It comes from the installer, and has the release and the reason",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "verify",
+          "description": "Install only verified software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--0bd050c7-89f8-500e-b345-4db16fe212a7",
+      "on_failure": "end--e5a5ffc6-4edc-5433-8b9d-600a9eef6991",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until awk -F'\"' -v s=__round_begins__:value '$4 >= s && /an installer refused a release/ && /9[.]1/ { print; f = 1 } END { exit !f }' /inventory/alerts.jsonl; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--06c11866-6d21-5f02-9464-cde9052d57d9"
+      ]
+    },
+    "action--0bd050c7-89f8-500e-b345-4db16fe212a7": {
+      "type": "action",
+      "name": "See which release runs",
+      "description": "The refused one changed nothing",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "verify",
+          "description": "Install only verified software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--64350460-3744-5ded-b654-982a4e54a677",
+      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cat /data/installed | grep -F '9.0'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+      ]
+    },
+    "action--64350460-3744-5ded-b654-982a4e54a677": {
+      "type": "action",
+      "name": "Look at the release's signatures",
+      "description": "The older one is there. A missing signature can be a mistake or a forgery, so nobody installs it by another way",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "sign-code",
+          "description": "Add a post-quantum signature",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--fba9e39e-41e6-524e-93ab-c45dc82b5769",
+      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "! grep -F 'ML-DSA' /data/releases/9.1/signatures.json"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+      ]
+    },
+    "action--fba9e39e-41e6-524e-93ab-c45dc82b5769": {
+      "type": "action",
+      "name": "Sign the release again",
+      "description": "On the machine that has both keys, from the program itself",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "sign-code",
+          "description": "Add a post-quantum signature",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--621fde02-d7df-556b-a409-409968d50fae",
+      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "crypto sign 9.1 | grep -F 'ML-DSA'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+      ]
+    },
+    "action--621fde02-d7df-556b-a409-409968d50fae": {
+      "type": "action",
+      "name": "Install release 9.1 again",
+      "description": "The installer checks both signatures",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "verify",
+          "description": "Install only verified software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--c060c078-7d7c-55b4-872a-7d3037110b71",
+      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "crypto install 9.1"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+      ]
+    },
+    "action--c060c078-7d7c-55b4-872a-7d3037110b71": {
+      "type": "action",
+      "name": "See which release runs now",
+      "description": "The new one",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "verify",
+          "description": "Install only verified software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--dc570e8e-4c92-5211-a473-f384fd18cb47",
+      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cat /data/installed | grep -F '9.1'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+      ]
+    },
+    "action--dc570e8e-4c92-5211-a473-f384fd18cb47": {
+      "type": "action",
+      "name": "Try the older release",
+      "description": "The installer doesn't go back, so an old flaw can't return",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "verify",
+          "description": "Install only verified software",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--b4a04c14-c93a-5b0c-be32-91e84c412135",
+      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "crypto install 9.0 2>&1 | grep -F 'this one is older'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+      ]
+    },
+    "end--b4a04c14-c93a-5b0c-be32-91e84c412135": {
+      "type": "end",
+      "name": "The release has both signatures",
+      "description": "Find every build machine that still signs with one, and give it the new policy"
+    },
+    "end--e5a5ffc6-4edc-5433-8b9d-600a9eef6991": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the installer's output on Ana's desk"
+    },
+    "end--118dfb63-ef07-5161-a71f-a7a4336df01d": {
+      "type": "end",
+      "name": "Call the owner of the release process",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--06c11866-6d21-5f02-9464-cde9052d57d9": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--06c11866-6d21-5f02-9464-cde9052d57d9"
+    },
+    "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--e4ad958c-09f3-584b-87e7-bf346c19cec9"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--06c11866-6d21-5f02-9464-cde9052d57d9": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--e4ad958c-09f3-584b-87e7-bf346c19cec9": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

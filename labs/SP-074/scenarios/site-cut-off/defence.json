@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T16:46:00.000Z",
   "labels": [
     "SP-074",
     "site-cut-off",
@@ -42,9 +42,6 @@
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
     }
   ],
-  "markings": [
-    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
-  ],
   "playbook_variables": {
     "__round_begins__": {
       "type": "string",
@@ -52,6 +49,9 @@
       "external": true
     }
   },
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
   "workflow_start": "start--3a25947a-9331-5fbe-8a8e-2a12af13e9e2",
   "workflow": {
     "start--3a25947a-9331-5fbe-8a8e-2a12af13e9e2": {
@@ -371,7 +371,7 @@
         }
       ],
       "timeout": 260000,
-      "on_success": "action--6ceaa8c6-c604-5348-b7fd-a00011d2d59d",
+      "on_success": "action--5fc5db80-77bf-5729-8743-341b5baf58e3",
       "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
       "commands": [
         {
@@ -384,7 +384,38 @@
         "ssh--37f77fed-78f4-567a-9654-148466ab18b7"
       ]
     },
-    "action--6ceaa8c6-c604-5348-b7fd-a00011d2d59d": {
+    "action--5fc5db80-77bf-5729-8743-341b5baf58e3": {
+      "type": "action",
+      "name": "See the changes reach the vault again",
+      "description": "A takeover can end the log that the vault follows. Then no new copy arrives, and the service works as if nothing were wrong",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "earlier-copies",
+          "description": "Keep earlier copies in a vault",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--f6cec4f4-33ff-59e1-b061-c79869431502",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until failover copies | grep -F '\"changes arrive\": true'; do sleep 3; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--37f77fed-78f4-567a-9654-148466ab18b7"
+      ]
+    },
+    "action--f6cec4f4-33ff-59e1-b061-c79869431502": {
       "type": "action",
       "name": "Count the front desk's bookings",
       "description": "Each number that North's front desk was given is there once, and no more",
@@ -408,7 +439,7 @@
         }
       ],
       "timeout": 40000,
-      "on_success": "action--af12162f-eeb7-5530-ad9c-7fff772d846e",
+      "on_success": "action--5ba4a625-3ec6-55f8-a4b2-276ab23a5dc5",
       "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
       "commands": [
         {
@@ -421,7 +452,7 @@
         "ssh--4e56838a-1eb6-50dd-8e26-eea72799ac78"
       ]
     },
-    "action--af12162f-eeb7-5530-ad9c-7fff772d846e": {
+    "action--5ba4a625-3ec6-55f8-a4b2-276ab23a5dc5": {
       "type": "action",
       "name": "Find the booking made at South",
       "description": "It came back with the service",
@@ -439,7 +470,7 @@
         }
       ],
       "timeout": 40000,
-      "on_success": "action--c3c25071-54c7-5e12-824d-92c3d3cda5c1",
+      "on_success": "action--cbb03152-f674-51c3-a94e-d958945eee0f",
       "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
       "commands": [
         {
@@ -452,7 +483,7 @@
         "ssh--2d370660-2242-52ca-abfa-4eeb1bdec38e"
       ]
     },
-    "action--c3c25071-54c7-5e12-824d-92c3d3cda5c1": {
+    "action--cbb03152-f674-51c3-a94e-d958945eee0f": {
       "type": "action",
       "name": "Book once more",
       "description": "The service takes bookings at North",

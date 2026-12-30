@@ -11,7 +11,9 @@ case ${1:-} in
     docker stop -t 5 osa-sp-031-billing-log-1 >/dev/null
     for n in $(seq 10); do docker exec osa-sp-031-billing-1 logger -t payments "round $(cat "$L/round") payment $n"; sleep 0.5; done
     echo "ten payments, and no record of them has left the server" ;;
-  start) docker start osa-sp-031-billing-log-1 >/dev/null; date -u +%Y-%m-%dT%H:%M:%SZ > "$L/round-over"; echo "the program runs again" ;;
+  start)
+    if [ "$(docker inspect -f '{{.State.Running}}' osa-sp-031-billing-log-1)" = true ]; then echo "the program was running already, so nothing changed"; exit 0; fi
+    docker start osa-sp-031-billing-log-1 >/dev/null; date -u +%Y-%m-%dT%H:%M:%SZ > "$L/round-over"; echo "the program runs again" ;;
   count)
     [ -f "$L/round-over" ] || { echo "the program doesn't run, so nothing has arrived"; exit 1; }
     for _ in $(seq 30); do

@@ -2,15 +2,15 @@
   "title": "Identity Management",
   "people": [
     {"who": "hana", "desk": "office", "may": "Register a new employee, change a job, and end a contract"},
-    {"who": "paul", "desk": "office", "may": "Approve access to the roles in the applications, confirm the identity of somebody who lost their keys, and review access rights"},
+    {"who": "paul", "desk": "office", "may": "Approve access to the roles in the applications, confirm the identity of somebody who lost their keys, and review access rights", "acts": {"work": {"run": "office enrol > /dev/null 2>&1; office open leave", "sees": "\"you\": \"paul\""}}},
     {"who": "noor", "desk": "office", "may": "Approve access to security roles, and read the register of every identity"},
     {"who": "dora", "desk": "office", "may": "Start the replacement of a lost sign-in method. The manager confirms it"},
-    {"who": "ana", "desk": "office", "may": "Request leave, and request more access"},
+    {"who": "ana", "desk": "office", "may": "Request leave, and request more access", "acts": {"work": {"run": "office enrol > /dev/null 2>&1; office open leave", "sees": "\"you\": \"ana\""}}},
     {"who": "ravi", "desk": "office", "may": "Request leave, and request more access"},
     {"who": "zoe", "desk": "office", "may": "Request leave and more access, once Hana has registered Zoe"},
     {"who": "idris", "desk": "office", "may": "Change the sign-in service, from the administrators' zone and with both keys. The private halves of the signing keys stay hidden here too"},
     {"who": "omar", "desk": "office", "may": "Read the identity alerts, and take the case"},
-    {"who": "vera", "desk": "office", "may": "Sign in at the partner, a firm of accountants, and read the expense claims with that account"},
+    {"who": "vera", "desk": "office", "may": "Sign in at the partner, a firm of accountants, and read the expense claims with that account", "acts": {"work": {"run": "office open expenses", "sees": "\"you\""}}},
     {"who": "kit", "desk": "office", "may": "Run a phishing copy of the sign-in page, at a look-alike address"}
   ],
   "entryPoints": [

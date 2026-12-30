@@ -313,6 +313,8 @@ def health_():
     held = json.loads(file.read_text())
     held["seq"] += 1
     held["devices"]["ana.devices.osa.test"]["report"]["at"] -= 3660   # the last report, an hour and a minute ago
+    if "ines.devices.osa.test" in held["devices"]:
+        held["devices"]["ines.devices.osa.test"]["report"] = None   # and Ines's computer, as if it had never reported
     file.write_text(json.dumps(held))
     run("docker", "start", "osa-sp-029-device-health-1")
     wait(lambda: (json.loads((L / "state/decision/decide.json").read_text())["devices"]["ana.devices.osa.test"].get("report") or {}).get("at") == held["devices"]["ana.devices.osa.test"]["report"]["at"], 40)

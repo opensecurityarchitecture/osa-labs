@@ -32,12 +32,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Ana | Developer | `./lab as ana` | Propose a change to the shop's program or to production, and read the gate's findings |
-| Ravi | Developer | `./lab as ravi` | Propose the same changes as Ana, and review Ana's |
-| Mei | Platform Engineer | `./lab as mei` | Approve changes to workflow files, and change a setting by hand at production's console |
-| Noor | Security Architect | `./lab as noor` | Change the list of approved actions, with Omar's review |
-| Ines | Service Owner | `./lab as ines` | Approve a major release, which is a change to production's settings |
-| Omar | Security Operations | `./lab as omar` | Read the archive's alerts, stop the whole pipeline, and block a release in production |
+| Ana Cody | Developer | `./lab as ana` | Propose a change to the shop's program or to production, and read the gate's findings |
+| Ravi Fyles | Developer | `./lab as ravi` | Propose the same changes as Ana, and review Ana's |
+| Mei Decker | Platform Engineer | `./lab as mei` | Approve changes to workflow files, and change a setting by hand at production's console |
+| Noor Finch | Security Architect | `./lab as noor` | Change the list of approved actions, with Omar's review |
+| Ines Steward | Service Owner | `./lab as ines` | Approve a major release, which is a change to production's settings |
+| Omar Vigil | Security Operations | `./lab as omar` | Read the archive's alerts, stop the whole pipeline, and block a release in production |
 
 ## Entry points
 
@@ -79,6 +79,43 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `production.osa.test` | `tokens.osa.test` | 8443 | Production asks for the key that statements are signed with |
 | `production.osa.test` | `code.osa.test` | 8443 | Production fetches a release with its signature and its approval |
 
+## Scenario: emergency-by-hand
+
+An address tries one password after another at the shop. Omar asks Mei to turn it away at once, so Mei does it by hand at production's console. The alert is the same as for a change that nobody wanted. This one was right, so Omar keeps it. Ana writes it into the code and Ines approves, and production never lets the address in.
+
+It plays a threat of the pattern: Production is changed outside the pipeline. The event is a mistake.
+
+`./lab play emergency-by-hand` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play emergency-by-hand event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play emergency-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 93 s, normal work 155 s) | 1 of 2 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/emergency-by-hand/event.json) and [`defence.json`](scenarios/emergency-by-hand/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Turn an address away by hand | `mei` | It can't wait for a review. Mei gives the reason, and production keeps it |  | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | The comparison runs every two minutes here. A real one runs at least daily | Detect drift from the code | Time to the alert |
+| Read who set it and why | `omar` | The alert has the name, the time and the reason. Running the approved code again would undo it | Investigate unusual activity |  |
+| Write the change into the code | `ana` | The code says what production has, and the reason stands in the change | Submit the change for review |  |
+| Approve the change | `ines` | Production's settings change, so this is for the service owner | Submit the change for review |  |
+| Let the change in | `ana` | The service owner approves and doesn't write code, so Ana does this part | Submit the change for review |  |
+| Wait for a clean comparison | `ana` | The next one finds no difference | Detect drift from the code | Time to normal work |
+| See that the address is still turned away | `omar` | Production has the setting, and now it comes from the code | Detect drift from the code | Proof |
+| Look back over the whole round | The lab itself | The code has run again, and at no moment did production let the address in | Send logs off the platform | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the last comparison: pipeline runs
+- Call the service owner. A step failed, so people decide what comes next
+- The code has what the emergency needed. Agree on how long the address stays turned away, and write the date beside it
+
 ## Scenario: setting-by-hand
 
 Mei opens a port of the production firewall to the internet by hand, at the console. The code says something else. The next comparison finds the difference, and Omar gets it with both values. Ana and Ravi run the approved code again, which closes the port. The difference stays in the archive as evidence.
@@ -88,6 +125,10 @@ It plays a threat of the pattern: Production is changed outside the pipeline. Th
 `./lab play setting-by-hand` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play setting-by-hand event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
 `./lab play setting-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 35 s, contained 43 s, normal work 96 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/setting-by-hand/event.json) and [`defence.json`](scenarios/setting-by-hand/defence.json).
 

@@ -1,0 +1,477 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--a01dad82-2264-51d3-9594-a284e05cce90",
+  "name": "Many records: the response",
+  "description": "Omar hears that one person read far more than usual. Noor looks for an agreement. With one, Ana works on. Without one, Omar ends Ana's sessions, and Ines and Noor close the plans to Ana while everything else stays open.",
+  "playbook_types": [
+    "detection",
+    "investigation",
+    "containment"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-029",
+    "many-records",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-029",
+      "description": "Zero Trust Architecture",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+    },
+    {
+      "name": "OSA SP-029",
+      "external_id": "T-ZTA-003",
+      "description": "A person with valid access copies data",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--a01dad82-2264-51d3-9594-a284e05cce90",
+  "workflow": {
+    "start--a01dad82-2264-51d3-9594-a284e05cce90": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--6f0200d4-8735-5d5b-acfc-c6a9d981c17c"
+    },
+    "action--6f0200d4-8735-5d5b-acfc-c6a9d981c17c": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It counts the records that one person read within two minutes. Fifteen is far above anybody's usual work here",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "record",
+          "description": "Record every decision",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--cbf826d0-2ed2-5bce-b6f1-b18a60212dd7",
+      "on_failure": "end--39cb8997-0bb3-53bf-99c9-16d72e835a8a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work alerts --wait 'far more records than usual' 90 __round_begins__:value | grep -F '\"who\": \"ana\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7e5d8c59-4dd8-594b-9874-6dfc4d932c1c"
+      ]
+    },
+    "action--cbf826d0-2ed2-5bce-b6f1-b18a60212dd7": {
+      "type": "action",
+      "name": "Look for an agreement",
+      "description": "Whoever looks after the plans writes it beside the first lease. Look before you act: an alert about volume says nothing about the reason",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "call",
+          "description": "Call the data service",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--87345652-9ed0-5cdc-a475-cc7aabe76774",
+      "on_failure": "action--17ccde5d-5d8b-542e-891c-d166df89b583",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work open plans/11 | grep -F 'Agreed with Ines'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f1f65492-3b77-55f9-b897-eb90cf8779c4"
+      ]
+    },
+    "action--87345652-9ed0-5cdc-a475-cc7aabe76774": {
+      "type": "action",
+      "name": "Let Ana work on",
+      "description": "Nothing was closed, so the plans still open",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "decide",
+          "description": "Ask for a decision",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--052ea719-dbb6-54aa-9305-647ed0112ca6",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work open plans | grep -F 'A shop in Leeds'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2fe1185c-1093-5427-b4e3-a369b0d3cedb"
+      ]
+    },
+    "action--17ccde5d-5d8b-542e-891c-d166df89b583": {
+      "type": "action",
+      "name": "Close Ana's sessions",
+      "description": "What is running ends within seconds. Ana can sign in again, so the next two steps have to follow",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "end",
+          "description": "End the open sessions",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--542aebbf-c0ff-5e13-9b07-53fcd5f43e3e",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work close ana"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7e5d8c59-4dd8-594b-9874-6dfc4d932c1c"
+      ]
+    },
+    "action--542aebbf-c0ff-5e13-9b07-53fcd5f43e3e": {
+      "type": "action",
+      "name": "Ask to close the plans to Ana",
+      "description": "The owner of the plans asks for it. The change is for this one application, so Ana's other work goes on",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "request",
+          "description": "Request the application",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--da762d8b-d06e-55b9-8d9f-1171fdf81168",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work propose not-ana-for-now 'Ana read 24 leases, and we want to ask why' | grep -F 'proposed'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3a358523-c899-5ec1-974e-4890da2531c5"
+      ]
+    },
+    "action--da762d8b-d06e-55b9-8d9f-1171fdf81168": {
+      "type": "action",
+      "name": "Approve the change",
+      "description": "The second person. The build and the decision point try the new policy first",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "request",
+          "description": "Request the application",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        }
+      ],
+      "timeout": 150000,
+      "on_success": "action--2ccc58ca-7ecc-5cf3-b356-ff63fe5bf3b0",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work approve last | grep -F 'asked by'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f1f65492-3b77-55f9-b897-eb90cf8779c4"
+      ]
+    },
+    "action--2ccc58ca-7ecc-5cf3-b356-ff63fe5bf3b0": {
+      "type": "action",
+      "name": "Try the plans as Ana",
+      "description": "The decision point has the new policy within seconds",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "decide",
+          "description": "Ask for a decision",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--758f0c53-c902-5fba-a6f2-d9647d15fe58",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "sh -c 'until work open plans | grep -F \"on the list of plans\"; do sleep 2; done'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2fe1185c-1093-5427-b4e3-a369b0d3cedb"
+      ]
+    },
+    "action--758f0c53-c902-5fba-a6f2-d9647d15fe58": {
+      "type": "action",
+      "name": "Open the news as Ana",
+      "description": "Ana's other work goes on, because nobody has shown that Ana did anything wrong",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "decide",
+          "description": "Ask for a decision",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--cf3be013-d787-5d21-bca8-5a1b2993e9e1",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work open news | grep -F 'The new warehouse opens in May'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2fe1185c-1093-5427-b4e3-a369b0d3cedb"
+      ]
+    },
+    "action--cf3be013-d787-5d21-bca8-5a1b2993e9e1": {
+      "type": "action",
+      "name": "Open the plans as Hana",
+      "description": "The others work as before",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "decide",
+          "description": "Ask for a decision",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--05849c78-3840-54ed-b25c-40d2a3d1ab0a",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work open plans | grep -F 'Move the warehouse in May'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--9a843e30-5606-5d1b-9cdd-8c91e4a0714e"
+      ]
+    },
+    "action--05849c78-3840-54ed-b25c-40d2a3d1ab0a": {
+      "type": "action",
+      "name": "Try the plans as Ana again",
+      "description": "They stay closed, also after a new sign-in",
+      "external_references": [
+        {
+          "name": "OSA SP-029",
+          "external_id": "decide",
+          "description": "Ask for a decision",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--cb370ba2-30f5-5452-9a1b-af328c64c114",
+      "on_failure": "end--4a328514-6cd9-5099-8e80-f496f5e19b5d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "work open plans | grep -F 'on the list of plans'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2fe1185c-1093-5427-b4e3-a369b0d3cedb"
+      ]
+    },
+    "end--cb370ba2-30f5-5452-9a1b-af328c64c114": {
+      "type": "end",
+      "name": "The plans are closed to Ana",
+      "description": "The records say what Ana read, and they can't say why. Ask Ana, together with HR, before anybody decides what it was. Keep the records as they are"
+    },
+    "end--052ea719-dbb6-54aa-9305-647ed0112ca6": {
+      "type": "end",
+      "name": "The copying was agreed",
+      "description": "Nobody was cut off. Next time, tell security operations before work like this begins"
+    },
+    "end--39cb8997-0bb3-53bf-99c9-16d72e835a8a": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Read the data service's records for who opened the leases, and mend the alert"
+    },
+    "end--4a328514-6cd9-5099-8e80-f496f5e19b5d": {
+      "type": "end",
+      "name": "Call the owner of the plans",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--7e5d8c59-4dd8-594b-9874-6dfc4d932c1c": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--7e5d8c59-4dd8-594b-9874-6dfc4d932c1c"
+    },
+    "ssh--f1f65492-3b77-55f9-b897-eb90cf8779c4": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f1f65492-3b77-55f9-b897-eb90cf8779c4"
+    },
+    "ssh--2fe1185c-1093-5427-b4e3-a369b0d3cedb": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2fe1185c-1093-5427-b4e3-a369b0d3cedb"
+    },
+    "ssh--3a358523-c899-5ec1-974e-4890da2531c5": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--3a358523-c899-5ec1-974e-4890da2531c5"
+    },
+    "ssh--9a843e30-5606-5d1b-9cdd-8c91e4a0714e": {
+      "type": "ssh",
+      "name": "hana",
+      "description": "Hana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--9a843e30-5606-5d1b-9cdd-8c91e4a0714e"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--7e5d8c59-4dd8-594b-9874-6dfc4d932c1c": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--f1f65492-3b77-55f9-b897-eb90cf8779c4": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    },
+    "user-auth--2fe1185c-1093-5427-b4e3-a369b0d3cedb": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    },
+    "user-auth--3a358523-c899-5ec1-974e-4890da2531c5": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    },
+    "user-auth--9a843e30-5606-5d1b-9cdd-8c91e4a0714e": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite hana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "hana"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

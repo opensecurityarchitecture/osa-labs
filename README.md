@@ -8,7 +8,7 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 | Refine an implementation design | Change a product, a rule or a connection, run the same tests again, and settle the design before you build it | `./lab up` and `./lab test` after each change |
 | Learn a product | Run and secure Kubernetes, Keycloak, nginx, Squid and others in a typical enterprise configuration, with network zones, single sign-on, certificates and central logs | `./lab guide`, with a lab from [Products](#products) |
 | Test detection and response | Run attacks, measure the time to detection, tune the rules and practise the response | `./lab detect`, with [the virtual SOC](soc/) |
-| Run a CTF or an adversary simulation | Set a red team or a scripted attacker against your defenders. AI agents on either side are planned | `./lab play` and `./lab invite`, in [Scenarios](#scenarios) |
+| Run a CTF or an adversary simulation | Set a red team or a scripted attacker against your defenders. AI agents that respond are planned | `./lab play` and `./lab invite`, in [Scenarios](#scenarios) |
 
 ## Labs
 
@@ -16,24 +16,27 @@ Reference builds and tests for the patterns of [Open Security Architecture](http
 
 | Lab | Pattern | Steps tested | Checks passed | Last run | VM memory | Disk | Download |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [SP-008](labs/SP-008/) | [Public Web Server](https://www.opensecurityarchitecture.org/patterns/sp-008/) | 8 in full, 8 in part, of 16 | 80 of 80 | 2026-12-29 | 4 GB | 7 GB | 550 MB |
+| [SP-008](labs/SP-008/) | [Public Web Server](https://www.opensecurityarchitecture.org/patterns/sp-008/) | 8 in full, 8 in part, of 16 | 80 of 80 | 2026-12-30 | 4 GB | 7 GB | 550 MB |
 | [SP-010](labs/SP-010/) | [Identity Management](https://www.opensecurityarchitecture.org/patterns/sp-010/) | 9 in full, 6 in part, of 16 | 64 of 64 | 2026-12-30 | 4 GB | 7 GB | 650 MB |
-| [SP-016](labs/SP-016/) | [DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/) | 8 in full, 8 in part, of 16 | 53 of 53 | 2026-12-29 | 4 GB | 7 GB | 650 MB |
+| [SP-016](labs/SP-016/) | [DMZ Module](https://www.opensecurityarchitecture.org/patterns/sp-016/) | 8 in full, 8 in part, of 16 | 53 of 53 | 2026-12-30 | 4 GB | 7 GB | 650 MB |
 | [SP-017](labs/SP-017/) | [Network Zones and Segmentation](https://www.opensecurityarchitecture.org/patterns/sp-017/) | 7 in full, 7 in part, of 16 | 53 of 53 | 2026-12-30 | 4 GB | 7 GB | 550 MB |
 | [SP-026](labs/SP-026/) | [PCI Full Environment](https://www.opensecurityarchitecture.org/patterns/sp-026/) | 5 in full, 9 in part, of 16 | 35 of 35 | 2026-12-30 | 4 GB | 8 GB | 600 MB |
 | [SP-028](labs/SP-028/) | [Secure DevOps Pipeline](https://www.opensecurityarchitecture.org/patterns/sp-028/) | 8 in full, 8 in part, of 16 | 52 of 52 | 2026-12-30 | 4 GB | 6 GB | 550 MB |
-| [SP-029](labs/SP-029/) | [Zero Trust Architecture](https://www.opensecurityarchitecture.org/patterns/sp-029/) | 9 in full, 7 in part, of 16 | 77 of 77 | 2026-12-29 | 6 GB | 9 GB | 950 MB |
-| [SP-030](labs/SP-030/) | [API Security](https://www.opensecurityarchitecture.org/patterns/sp-030/) | 10 in full, 6 in part, of 16 | 71 of 71 | 2026-12-29 | 6 GB | 9 GB | 950 MB |
+| [SP-029](labs/SP-029/) | [Zero Trust Architecture](https://www.opensecurityarchitecture.org/patterns/sp-029/) | 9 in full, 7 in part, of 16 | 77 of 77 | 2026-12-30 | 6 GB | 9 GB | 950 MB |
+| [SP-030](labs/SP-030/) | [API Security](https://www.opensecurityarchitecture.org/patterns/sp-030/) | 10 in full, 6 in part, of 16 | 71 of 71 | 2026-12-30 | 6 GB | 9 GB | 950 MB |
 | [SP-031](labs/SP-031/) | [Security Monitoring and Response](https://www.opensecurityarchitecture.org/patterns/sp-031/) | 5 in full, 11 in part, of 16 | 55 of 55 | 2026-12-30 | 12 GB | 12 GB | 2.2 GB |
-| [SP-032](labs/SP-032/) | [Modern Authentication](https://www.opensecurityarchitecture.org/patterns/sp-032/) | 8 in full, 8 in part, of 16 | 70 of 70 | 2026-12-29 | 6 GB | 9 GB | 900 MB |
+| [SP-032](labs/SP-032/) | [Modern Authentication](https://www.opensecurityarchitecture.org/patterns/sp-032/) | 8 in full, 8 in part, of 16 | 70 of 70 | 2026-12-30 | 6 GB | 9 GB | 900 MB |
+| [SP-036](labs/SP-036/) | [Incident Response](https://www.opensecurityarchitecture.org/patterns/sp-036/) | 3 in full, 13 in part, of 16 | 37 of 37 | 2026-12-30 | 2 GB | 3 GB | 300 MB |
 | [SP-037](labs/SP-037/) | [Privileged User Management](https://www.opensecurityarchitecture.org/patterns/sp-037/) | 4 in full, 12 in part, of 16 | 52 of 52 | 2026-12-30 | 4 GB | 6 GB | 350 MB |
-| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-29 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
+| [SP-038](labs/SP-038/) | [Vulnerability Management and Patching](https://www.opensecurityarchitecture.org/patterns/sp-038/) | 7 in full, 9 in part, of 16 | 39 of 39 | 2026-12-30 | 2 GB | 3 GB | 400 MB |
+| [SP-040](labs/SP-040/) | [Post-Quantum Cryptography and Quantum Readiness](https://www.opensecurityarchitecture.org/patterns/sp-040/) | 8 in full, 6 in part, of 16 | 34 of 34 | 2026-12-30 | 2 GB | 3 GB | 110 MB, and 200 MB more for Kit's workstation |
+| [SP-047](labs/SP-047/) | [Secure Agentic AI Frameworks](https://www.opensecurityarchitecture.org/patterns/sp-047/) | 4 in full, 12 in part, of 16 | 58 of 58 | 2026-12-30 | 2 GB | 3 GB | 250 MB |
 | [SP-049](labs/SP-049/) | [AI in Security Operations](https://www.opensecurityarchitecture.org/patterns/sp-049/) | 8 in full, 8 in part, of 16 | 60 of 60 | 2026-12-30 | 14 GB | 16 GB | 4.8 GB |
 | [SP-056](labs/SP-056/) | [Backup and Recovery Vault](https://www.opensecurityarchitecture.org/patterns/sp-056/) | 7 in full, 5 in part, of 12 | 52 of 52 | 2026-12-30 | 6 GB | 8 GB | 900 MB |
-| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 7 in full, 6 in part, of 13 | 30 of 30 | 2026-12-30 | 4 GB | 5 GB | 350 MB |
+| [SP-057](labs/SP-057/) | [Workload Identity and Secrets](https://www.opensecurityarchitecture.org/patterns/sp-057/) | 8 in full, 5 in part, of 13 | 30 of 30 | 2026-12-30 | 4 GB | 5 GB | 350 MB |
 | [SP-058](labs/SP-058/) | [Software Supply Chain](https://www.opensecurityarchitecture.org/patterns/sp-058/) | 8 in full, 4 in part, of 13 | 33 of 33 | 2026-12-30 | 4 GB | 6 GB | 550 MB |
-| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-29 | 8 GB | 30 GB | 1.8 GB |
-| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-29 | 4 GB | 6 GB | 450 MB |
+| [SP-059](labs/SP-059/) | [Container Platform](https://www.opensecurityarchitecture.org/patterns/sp-059/) | 11 in full, 4 in part, of 15 | 37 of 37 | 2026-12-30 | 8 GB | 30 GB | 1.8 GB |
+| [SP-071](labs/SP-071/) | [Critical Role Separation](https://www.opensecurityarchitecture.org/patterns/sp-071/) | 9 in full, 5 in part, of 16 | 36 of 36 | 2026-12-30 | 4 GB | 6 GB | 450 MB |
 | [SP-074](labs/SP-074/) | [High Availability and Disaster Recovery](https://www.opensecurityarchitecture.org/patterns/sp-074/) | 7 in full, 9 in part, of 16 | 67 of 67 | 2026-12-30 | 4 GB | 6 GB | 600 MB |
 
 <!-- end -->
@@ -48,6 +51,7 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 
 | Product | What it does in the labs | Licence | Labs |
 | --- | --- | --- | --- |
+| [Alpine's apk](https://gitlab.alpinelinux.org/alpine/apk-tools) | Makes, signs, checks and installs packages | GPL-2.0-only | [SP-038](labs/SP-038/) |
 | [Calico](https://github.com/projectcalico/calico) | Network policies in the cluster | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [ClamAV](https://github.com/Cisco-Talos/clamav) | Malware scan of the copies before a service is rebuilt from them | GPL-2.0 | [SP-056](labs/SP-056/) |
 | conntrack | Cuts the open connections of an isolated workload | part of Linux | [SP-059](labs/SP-059/) |
@@ -66,8 +70,9 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 | [Kyverno](https://github.com/kyverno/kyverno) | Admission rules in the cluster, such as signed images only | Apache-2.0 | [SP-059](labs/SP-059/) |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Runs a language model from one file, on processors without a graphics card | MIT | [SP-049](labs/SP-049/) |
 | [ModSecurity with the OWASP Core Rule Set](https://github.com/coreruleset/modsecurity-crs-docker) | Web application firewall | Apache-2.0 | [SP-016](labs/SP-016/) |
-| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-056](labs/SP-056/), [SP-074](labs/SP-074/) |
+| nftables | Firewall between the network zones | part of Linux | [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-036](labs/SP-036/), [SP-056](labs/SP-056/), [SP-074](labs/SP-074/) |
 | [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-028](labs/SP-028/), [SP-030](labs/SP-030/), [SP-032](labs/SP-032/), [SP-040](labs/SP-040/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [Open Policy Agent](https://github.com/open-policy-agent/opa) | Decides from written rules whether a call may be made | Apache-2.0 | [SP-047](labs/SP-047/) |
 | [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 | [SP-008](labs/SP-008/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-037](labs/SP-037/), [SP-056](labs/SP-056/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/), [SP-074](labs/SP-074/) |
 | [OpenSSH](https://github.com/openssh/openssh-portable) | Remote administration, with certificates | BSD, and freer | [SP-031](labs/SP-031/), [SP-037](labs/SP-037/) |
 | [OpenSSL](https://github.com/openssl/openssl) | Post-quantum key exchange and signatures | Apache-2.0 | [SP-040](labs/SP-040/) |
@@ -75,11 +80,12 @@ The products that run in the labs, and the labs that run them. Each lab holds th
 | [Postfix](https://github.com/vdukhovni/postfix) | Mail relay | IPL-1.0 or EPL-2.0 | [SP-016](labs/SP-016/) |
 | [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-030](labs/SP-030/), [SP-056](labs/SP-056/), [SP-057](labs/SP-057/), [SP-059](labs/SP-059/), [SP-074](labs/SP-074/) |
 | [restic](https://github.com/restic/restic) | Encrypted backups, with every file named after the sum of its content | BSD-2-Clause | [SP-056](labs/SP-056/) |
-| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-037](labs/SP-037/), [SP-049](labs/SP-049/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 | [SP-008](labs/SP-008/), [SP-010](labs/SP-010/), [SP-016](labs/SP-016/), [SP-017](labs/SP-017/), [SP-026](labs/SP-026/), [SP-028](labs/SP-028/), [SP-029](labs/SP-029/), [SP-030](labs/SP-030/), [SP-031](labs/SP-031/), [SP-032](labs/SP-032/), [SP-037](labs/SP-037/), [SP-038](labs/SP-038/), [SP-049](labs/SP-049/), [SP-057](labs/SP-057/), [SP-058](labs/SP-058/), [SP-071](labs/SP-071/) |
 | [Squid](https://github.com/squid-cache/squid) | Outbound proxy with a list of allowed sites | GPL-2.0 | [SP-016](labs/SP-016/), [SP-030](labs/SP-030/) |
+| [The Sleuth Kit](https://github.com/sleuthkit/sleuthkit) | Reads a disk image as evidence: which files it has, when each was written, and what is in them | IPL-1.0, CPL-1.0 and GPL-2.0-or-later | [SP-036](labs/SP-036/) |
 | [Trivy](https://github.com/aquasecurity/trivy) | Scans images and packages for known vulnerabilities | Apache-2.0 | [SP-008](labs/SP-008/), [SP-058](labs/SP-058/) |
 | [Unbound](https://github.com/NLnetLabs/unbound) | DNS resolver | BSD-3-Clause | [SP-016](labs/SP-016/) |
-| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/), [SP-049](labs/SP-049/), [SP-056](labs/SP-056/), [SP-074](labs/SP-074/) |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 | [SP-026](labs/SP-026/), [SP-031](labs/SP-031/), [SP-036](labs/SP-036/), [SP-047](labs/SP-047/), [SP-049](labs/SP-049/), [SP-056](labs/SP-056/), [SP-074](labs/SP-074/) |
 | [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest | [SP-031](labs/SP-031/), [SP-049](labs/SP-049/), [SP-059](labs/SP-059/) |
 
 <!-- end -->
@@ -149,7 +155,7 @@ Run `up` again to repair a lab, or with another lab's name to add it to the ones
 | --- | --- | --- | --- |
 | Ubuntu and Docker | 0.9 GB |  |  |
 | [SP-008](labs/SP-008/) | 0.1 GB | 1.4 GB, with SP-057 and SP-058 | 1.7 GB |
-| [SP-010](labs/SP-010/) | 1.0 GB | 1.8 GB, with SP-057 | 2.0 GB |
+| [SP-010](labs/SP-010/) | 0.9 GB | 1.8 GB, with SP-057 | 2.0 GB |
 | [SP-016](labs/SP-016/) | 0.3 GB | 1.8 GB, with SP-017, SP-057 and SP-058 | 2.4 GB |
 | [SP-017](labs/SP-017/) | 0.2 GB | 1.5 GB, with SP-057 and SP-058 | 1.9 GB |
 | [SP-026](labs/SP-026/) | 0.2 GB | 1.6 GB, with SP-008, SP-057 and SP-058 | 2.1 GB |
@@ -158,19 +164,22 @@ Run `up` again to repair a lab, or with another lab's name to add it to the ones
 | [SP-030](labs/SP-030/) | 0.2 GB | 2.4 GB, with SP-010, SP-032, SP-057 and SP-058 | 2.7 GB |
 | [SP-031](labs/SP-031/) | 0.3 GB | 5.5 GB, with SP-057, SP-058 and the virtual SOC | 5.9 GB |
 | [SP-032](labs/SP-032/) | 0.1 GB | 2.2 GB, with SP-010, SP-057 and SP-058 | 2.6 GB |
+| [SP-036](labs/SP-036/) | 0.3 GB | 1.1 GB | 1.2 GB |
 | [SP-037](labs/SP-037/) | 0.1 GB | 1.1 GB, with SP-057 | 1.2 GB |
+| [SP-038](labs/SP-038/) | 0.4 GB | 1.4 GB, with SP-057 | 1.5 GB |
 | [SP-040](labs/SP-040/) | 0.1 GB | 0.9 GB | 1.0 GB |
+| [SP-047](labs/SP-047/) | 0.3 GB | 1.1 GB | 1.3 GB |
 | [SP-049](labs/SP-049/) | 0.1 GB | 8.3 GB, with SP-031, SP-057, SP-058 and the virtual SOC | 9.5 GB |
 | [SP-056](labs/SP-056/) | 0.2 GB | 2.0 GB, with SP-010 and SP-057 | 2.8 GB |
 | [SP-057](labs/SP-057/) | 0.2 GB | 1.0 GB | 1.1 GB |
-| [SP-058](labs/SP-058/) | 0.2 GB | 1.3 GB, with SP-057 | 1.7 GB |
-| [SP-059](labs/SP-059/) | 2.9 GB | 3.7 GB | 4.0 GB |
+| [SP-058](labs/SP-058/) | 0.3 GB | 1.3 GB, with SP-057 | 1.7 GB |
+| [SP-059](labs/SP-059/) | 2.7 GB | 3.7 GB | 4.0 GB |
 | [SP-071](labs/SP-071/) | 0.2 GB | 1.2 GB, with SP-057 | 1.3 GB |
 | [SP-074](labs/SP-074/) | 0.9 GB | 1.6 GB | 1.8 GB |
 | [The virtual SOC](soc/) | 4.5 GB |  |  |
-| Everything at once | 12.9 GB |  |  |
+| Everything at once | 13.6 GB |  |  |
 
-The first two columns were measured with the labs idle. Measured on 2026-12-29, on a VM with 16 GB of memory.
+The first two columns were measured with the labs idle. Measured on 2026-12-30, on a VM with 16 GB of memory.
 
 <!-- end -->
 
@@ -189,27 +198,30 @@ Read from the row to the column: SP-058 requires SP-057.
 
 <!-- together -->
 
-|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-037 | SP-040 | SP-049 | SP-056 | SP-057 | SP-058 | SP-059 | SP-071 | SP-074 |
-| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
-| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | · | ○ | ● | · | · | · | · |
-| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
-| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | +6 | · | · | · | ● | ● | · | · | · |
-| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | · | · | ● | · | · | · | · |
-| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
-| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | · | · | ● | ● | · | · | · |
-| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | · | · | ● | ● | · | · | · |
-| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | ○ | · | ● | ● | · | · | · |
-| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | · | · | ● | ● | · | · | · |
-| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · |  | · | · | · | ● | · | · | · | · |
-| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · | · | · |
-| [SP-049](labs/SP-049/) | · | · | · | · | · | · | · | · | ● | · | · | · |  | · | ● | · | · | · | · |
-| [SP-056](labs/SP-056/) | · | ● | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · |
-| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | ○ | · |  | ○ | +9 | ○ | · |
-| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | · | · | ● |  | · | · | · |
-| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · | · |
-| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  | · |
-| [SP-074](labs/SP-074/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  |
+|  | SP-008 | SP-010 | SP-016 | SP-017 | SP-026 | SP-028 | SP-029 | SP-030 | SP-031 | SP-032 | SP-036 | SP-037 | SP-038 | SP-040 | SP-047 | SP-049 | SP-056 | SP-057 | SP-058 | SP-059 | SP-071 | SP-074 |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [SP-008](labs/SP-008/) |  | · | · | · | ○ | · | · | · | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-010](labs/SP-010/) | · |  | · | · | · | · | · | ○ | · | ○ | · | · | · | · | · | · | ○ | ● | · | · | · | · |
+| [SP-016](labs/SP-016/) | · | · |  | ● | · | · | · | · | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-017](labs/SP-017/) | · | · | ○ |  | · | · | · | · | · | · | · | +6 | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-026](labs/SP-026/) | ● | · | · | · |  | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · | · | · |
+| [SP-028](labs/SP-028/) | · | · | · | · | · |  | · | · | · | · | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-029](labs/SP-029/) | · | · | · | · | · | · |  | · | · | ● | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-030](labs/SP-030/) | · | ● | · | · | · | · | · |  | · | ● | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-031](labs/SP-031/) | · | · | · | · | · | · | · | · |  | · | · | · | · | · | · | ○ | · | ● | ● | · | · | · |
+| [SP-032](labs/SP-032/) | · | ● | · | · | · | · | ○ | ○ | · |  | · | · | · | · | · | · | · | ● | ● | · | · | · |
+| [SP-036](labs/SP-036/) | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · | · | · | · | · | · | · |
+| [SP-037](labs/SP-037/) | · | · | · | +6 | · | · | · | · | · | · | · |  | · | · | · | · | · | ● | · | · | · | · |
+| [SP-038](labs/SP-038/) | · | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | ● | · | · | · | · |
+| [SP-040](labs/SP-040/) | · | · | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · | · | · | · |
+| [SP-047](labs/SP-047/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · | · | · |
+| [SP-049](labs/SP-049/) | · | · | · | · | · | · | · | · | ● | · | · | · | · | · | · |  | · | ● | · | · | · | · |
+| [SP-056](labs/SP-056/) | · | ● | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  | · | · | · | · | · |
+| [SP-057](labs/SP-057/) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | · | ○ | ○ | · | · | ○ | · |  | ○ | +9 | ○ | · |
+| [SP-058](labs/SP-058/) | ○ | · | ○ | ○ | · | ○ | ○ | ○ | ○ | ○ | · | · | · | · | · | · | · | ● |  | · | · | · |
+| [SP-059](labs/SP-059/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | +9 | · |  | · | · |
+| [SP-071](labs/SP-071/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | ● | · | · |  | · |
+| [SP-074](labs/SP-074/) | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |  |
 
 ### Interfaces between labs
 
@@ -241,6 +253,7 @@ Read from the row to the column: SP-058 requires SP-057.
 | [SP-032](labs/SP-032/) | SP-057 | requires | SPIFFE identities for `portal`, `records-api`, `legacy-gateway`, `payroll-old`, `signin-config` | SPIRE issues the identities of the portal, the API, the gateway and the old payroll. The lab's certificate authority signs people's certificates |
 | [SP-032](labs/SP-032/) | SP-058 | requires | `code.osa.test:8443` | The code server holds the approved settings of the sign-in service, and a second person approves each change there |
 | [SP-037](labs/SP-037/) | SP-057 | requires | `keys.osa.test:8200`, image `osa-service:lab`, SPIFFE identities for `access`, `broker`, `recordings` | OpenBao signs an SSH certificate for each session, in a namespace of its own with one signing key per tier. SPIRE issues the identities of the request service, the broker and the recording store |
+| [SP-038](labs/SP-038/) | SP-057 | requires | image `osa-service:lab`, SPIFFE identities for `patch`, `findings`, `scanner`, `greeting`, `web-1`, `web-2`, `app-1`, `app-2`, `app-3`, `ring-1`, `ring-2` | SPIRE issues the identities of the patch service, the findings platform, the scanner, the filter and every system. The lab's certificate authority signs the rest |
 | [SP-049](labs/SP-049/) | SP-031 | requires | `console.osa.test:8443`, image `osa-monitor:lab` | Its alerts, its archive, its isolation controls and the signed list of what may happen without a person |
 | [SP-049](labs/SP-049/) | SP-057 | requires | SPIFFE identities for `ai-gate`, `ai-service`, `ai-register` | SPIRE issues the identities of the gateway, the service and the register of approved versions |
 | [SP-056](labs/SP-056/) | SP-010 | requires | `login.osa.test:8443`, `login.osa.test:8444` | The company whose sign-in service, leave system and expenses system are backed up, and rebuilt in the clean room |
@@ -278,6 +291,8 @@ The zones come from [SP-016 DMZ Module](https://www.opensecurityarchitecture.org
 | Production's backup | 10.77.160.0/24 | The backup server of production, with its repository |
 | Clean room | 10.77.170.0/24 | Empty servers and the pipeline that rebuilds services on them. Closed until a service is released |
 | AI workspace | 10.77.180.0/24 | The AI service and its register. The model itself has no network. One way leads out, to the approved vendor |
+| Response team | 10.77.190.0/24 | The response team's own sign-in, cases, messages and evidence. The company's zones reach one door there, which takes alerts and reports |
+| Agents | 10.77.200.0/24 | Four empty sandboxes for AI agents. One way leads out, to the tool gateway |
 
 The container `osa-firewall` has `.1` in every zone and routes between them, with a default policy of drop. Replies to an accepted connection pass. ICMP echo follows the same list between server zones, and is dropped from Outside and Users. No zone has a route to the internet or to the VM. Traffic inside a zone doesn't cross the firewall. `./lab network` prints each accepted connection with its packet count.
 
@@ -441,6 +456,47 @@ Every lab uses the same `/etc/hosts`, written from `base/names.txt`.
 | `10.77.180.10` | `ai-service.osa.test` | SP-049 | The AI service: it marks and masks what goes to a model, and checks what comes back |
 | `10.77.180.11` | `ai-register.osa.test` | SP-049 | The register of what the AI may run |
 | `203.0.113.95` | `model-vendor.labs.test` | SP-049 | A vendor's language model, played by a program of ours |
+| `203.0.113.100` | `maker.labs.test` | SP-038 | A software maker's site, with signed updates |
+| `203.0.113.101` | `feeds.labs.test` | SP-038 | The news of flaws: the records, the flaws under attack, and the scores |
+| `10.77.10.90` | `web-1.osa.test` | SP-038 | The greeting on the web, first copy |
+| `10.77.10.91` | `web-2.osa.test` | SP-038 | The greeting on the web, second copy |
+| `10.77.10.92` | `greeting.osa.test` | SP-038 | The web filter in front of both copies |
+| `10.77.20.64` | `app-1.osa.test` | SP-038 | Greets the staff at the till |
+| `10.77.20.65` | `app-2.osa.test` | SP-038 | Greets the staff in the stockroom |
+| `10.77.20.66` | `app-3.osa.test` | SP-038 | Greets the staff in the office |
+| `10.77.20.67` | `new-1.osa.test` | SP-038 | A server that somebody started and told nobody about |
+| `10.77.100.70` | `ring-1.osa.test` | SP-038 | A test system that gets every update first |
+| `10.77.100.71` | `ring-2.osa.test` | SP-038 | The other test system |
+| `10.77.110.70` | `press.osa.test` | SP-038 | The label press, whose maker is gone |
+| `10.77.50.95` | `patch.osa.test` | SP-038 | The patch service, which checks each update and sends it out in stages |
+| `10.77.60.105` | `findings.osa.test` | SP-038 | The systems, their flaws, the fix times and the exceptions |
+| `10.77.60.106` | `scanner.osa.test` | SP-038 | The scanner |
+| `10.77.190.1` | `containment.osa.test` | SP-036 | The isolation controls of the response team, on the firewall itself |
+| `10.77.190.10` | `response-signin.osa.test` | SP-036 | The response team's own sign-in |
+| `10.77.190.11` | `incident-cases.osa.test` | SP-036 | The cases, and the clock of each legal duty |
+| `10.77.190.12` | `channel.osa.test` | SP-036 | The response team's messages and calls |
+| `10.77.190.13` | `evidence.osa.test` | SP-036 | The evidence store, where nothing can be deleted before its time |
+| `10.77.190.14` | `workspace.osa.test` | SP-036 | The machine where an analyst opens a copy of the evidence |
+| `10.77.40.140` | `company-signin.osa.test` | SP-036 | The sign-in that staff use every day |
+| `10.77.60.107` | `watcher.osa.test` | SP-036 | Watches three servers, and raises an alert |
+| `10.77.20.68` | `dispatch.osa.test` | SP-036 | Sends out the day's deliveries. It's on the list of vital systems |
+| `10.77.10.95` | `quotes.osa.test` | SP-036 | The page where customers ask for a price |
+| `10.77.30.70` | `files.osa.test` | SP-036 | The files of the office |
+| `203.0.113.102` | `regulator.labs.test` | SP-036 | An authority that takes reports of incidents |
+| `203.0.113.103` | `status.labs.test` | SP-036 | The company's status page, at another provider |
+| `10.77.200.11` | `sandbox-1.osa.test` | SP-047 | An empty sandbox, which waits for one task of an agent |
+| `10.77.200.12` | `sandbox-2.osa.test` | SP-047 | The second sandbox |
+| `10.77.200.13` | `sandbox-3.osa.test` | SP-047 | The third sandbox |
+| `10.77.200.14` | `sandbox-4.osa.test` | SP-047 | The fourth sandbox |
+| `10.77.20.71` | `sessions.osa.test` | SP-047 | The session manager of the agents, with their registry |
+| `10.77.20.72` | `tool-gateway.osa.test` | SP-047 | The one way from an agent to a tool |
+| `10.77.20.73` | `ticket-counter.osa.test` | SP-047 | A small helper that a developer started, with a key of their own |
+| `10.77.30.75` | `tickets.osa.test` | SP-047 | The customers' tickets, with four tools for agents |
+| `10.77.30.76` | `order-tool.osa.test` | SP-047 | The orders, with three tools for agents |
+| `10.77.30.77` | `mail-tool.osa.test` | SP-047 | Sends mail for agents, and knows the products that staff have let in |
+| `10.77.60.108` | `agent-watch.osa.test` | SP-047 | Watches the agents, and looks for those that nobody registered |
+| `10.77.60.109` | `agent-log.osa.test` | SP-047 | Versity S3 Gateway: every call of an agent, where nobody can change it |
+| `203.0.113.104` | `parcels.labs.test` | SP-047 | A parcel firm, with a tool for agents and a few pages |
 
 <!-- end -->
 
@@ -459,6 +515,10 @@ A scenario is something that goes wrong in one lab, and the response to it. It s
 ./lab play leaver                          # a fault and the response, with the time to the alert, to containment and to normal work
 ./lab play leaver event                    # the fault happens, and you respond
 ./lab play leaver --without-response       # the fault alone. The proof has to fail then, or it would show nothing
+./lab play leaver --with everyday          # everybody else does their usual work meanwhile, and you see what the response breaks
+
+./lab up SP-029
+./lab play many-records --story agreed     # the same act with another reason behind it, which the records hold
 ```
 
 | | |
@@ -466,8 +526,51 @@ A scenario is something that goes wrong in one lab, and the response to it. It s
 | `scenarios/<name>/attack.json` or `event.json`, and `defence.json` | The two playbooks. Each step names its ATT&CK technique, the Sigma rule that should find it, or the pattern's step that it tries. An event names the pattern's threats |
 | `scenarios/<name>/event.sh` | What no person does at a desk, such as a feed that publishes an advisory. The steps of the lab itself run this script or `./lab cut`, and nothing else |
 | `scenarios/<name>/attack-flow.json` | The attack in [Attack Flow](https://center-for-threat-informed-defense.github.io/attack-flow/), which `./lab readme` makes from `attack.json` |
+| `scenarios/<name>/stories.json` | The back stories of an event, where it has some. Each says what happened and which end of the response is right |
+| `casting/<name>.json` | A script for the other people on stage. It names acts, and the `guide.json` of each lab says what an act is for each person there |
 | `scenarios/<name>/stage.sh` | Sets the lab up for a round, and leaves it whole afterwards |
 | `~/.osa-labs/evidence/plays.jsonl` | Every step of every round, with its time and its exit code. What each command printed is in `plays/` beside it |
+
+Each scenario below was played twice by its script, with the response and without it. With it, every proof has to hold. Without it, at least one has to fail. `python3 base/plays.py` writes the results of your own machine's last rounds into each lab's `plays.json`, and `./lab readme` puts them here.
+
+<!-- plays -->
+
+| Lab | Scenario | Back story | With the response | Without it | Last played |
+| --- | --- | --- | --- | --- | --- |
+| [SP-008](labs/SP-008/) | `odd-file` |  | 3 of 3 proofs held (alert 2 s, contained 3 s, normal work 4 s) | 2 of 3 proofs held | 2026-12-30 |
+| [SP-010](labs/SP-010/) | `leaver` |  | 3 of 3 proofs held (alert 12 s, contained 14 s, normal work 15 s) | 2 of 3 proofs held | 2026-12-30 |
+| [SP-010](labs/SP-010/) | `partner-nobody-asked-for` |  | 2 of 2 proofs held (alert 5 s, contained 6 s, normal work 9 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-016](labs/SP-016/) | `resolver-stops` |  | 2 of 2 proofs held (alert 22 s, contained 24 s, normal work 28 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-017](labs/SP-017/) | `path-by-hand` |  | 2 of 2 proofs held (alert 8 s, contained 10 s, normal work 11 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-026](labs/SP-026/) | `card-in-a-log` |  | 1 of 1 proofs held (alert 1 s, contained 45 s, normal work 46 s) | 0 of 1 proofs held | 2026-12-30 |
+| [SP-028](labs/SP-028/) | `emergency-by-hand` |  | 2 of 2 proofs held (alert 93 s, normal work 155 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-028](labs/SP-028/) | `setting-by-hand` |  | 2 of 2 proofs held (alert 35 s, contained 43 s, normal work 96 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-029](labs/SP-029/) | `many-records` | `unannounced` | 2 of 2 proofs held (alert 2 s, contained 14 s, normal work 16 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-029](labs/SP-029/) | `many-records` | `agreed` | 1 of 1 proofs held (alert 3 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-030](labs/SP-030/) | `app-counts` |  | 2 of 2 proofs held (alert 6 s, contained 8 s, normal work 10 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-031](labs/SP-031/) | `silent-path` |  | 2 of 2 proofs held (alert 121 s, contained 123 s, normal work 218 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-031](labs/SP-031/) | `silent-server` |  | 2 of 2 proofs held (alert 73 s, contained 75 s, normal work 78 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-032](labs/SP-032/) | `scope-too-wide` |  | 1 of 1 proofs held (alert 3 s, contained 10 s, normal work 11 s) | 0 of 1 proofs held | 2026-12-30 |
+| [SP-036](labs/SP-036/) | `lawyer-not-told` |  | 2 of 2 proofs held (alert 62 s, contained 65 s, normal work 71 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-036](labs/SP-036/) | `restarted-too-soon` |  | 2 of 2 proofs held (alert 4 s, contained 8 s, normal work 21 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-036](labs/SP-036/) | `vital-server` |  | 2 of 2 proofs held (alert 7 s, normal work 14 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-037](labs/SP-037/) | `admin-by-hand` |  | 2 of 2 proofs held (alert 4 s, contained 5 s, normal work 10 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-038](labs/SP-038/) | `flaw-under-attack` |  | 2 of 2 proofs held (alert 8 s, contained 10 s, normal work 41 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-038](labs/SP-038/) | `forgotten-system` |  | 2 of 2 proofs held (alert 11 s, contained 12 s, normal work 13 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-038](labs/SP-038/) | `update-breaks` |  | 2 of 2 proofs held (alert 4 s, contained 8 s, normal work 36 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-040](labs/SP-040/) | `signature-missing` |  | 2 of 2 proofs held (alert 2 s, contained 2 s, normal work 4 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-047](labs/SP-047/) | `nobody-registered` |  | 2 of 2 proofs held (alert 17 s, contained 18 s, normal work 22 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-047](labs/SP-047/) | `orders-in-a-ticket` |  | 2 of 2 proofs held (alert 3 s, contained 5 s, normal work 10 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-047](labs/SP-047/) | `tool-changed` |  | 1 of 1 proofs held (alert 4 s, contained 6 s, normal work 10 s) | 0 of 1 proofs held | 2026-12-30 |
+| [SP-049](labs/SP-049/) | `ai-away` |  | 2 of 2 proofs held (alert 49 s, contained 52 s, normal work 57 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-056](labs/SP-056/) | `copies-deleted` |  | 2 of 2 proofs held (alert 9 s, contained 17 s, normal work 54 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-057](labs/SP-057/) | `certificate-not-renewed` |  | 1 of 1 proofs held (alert 165 s, contained 166 s, normal work 175 s) | 0 of 1 proofs held | 2026-12-30 |
+| [SP-058](labs/SP-058/) | `component-flaw` |  | 2 of 2 proofs held (alert 1 s, contained 3 s, normal work 18 s) | 0 of 2 proofs held | 2026-12-30 |
+| [SP-059](labs/SP-059/) | `stolen-key` |  | 1 of 1 proofs held | 0 of 1 proofs held | 2026-12-30 |
+| [SP-071](labs/SP-071/) | `path-by-mistake` |  | 2 of 2 proofs held (alert 5 s, contained 12 s, normal work 14 s) | 1 of 2 proofs held | 2026-12-30 |
+| [SP-074](labs/SP-074/) | `site-cut-off` |  | 4 of 4 proofs held (alert 13 s, contained 33 s, normal work 89 s) | 0 of 4 proofs held | 2026-12-30 |
+
+<!-- end -->
 
 A step goes the same way as the words of an invited player, below, with the same limits.
 
@@ -495,7 +598,7 @@ Sam then runs `ssh osa@your-vm`, or one command: `ssh osa@your-vm kubectl get po
 A result is published after two runs, each from nothing: build, test, destroy, build again from the code, test again. Every check has to pass in both.
 
 - A check carries the name of the pattern's step that it tries.
-- A check that expects a refusal has a control: the same request from a caller who may make it. If the control fails, so does the check.
+- A check that expects a refusal should have a control: the same request from a caller who may make it. If the control fails, so does the check. `results.json` records it as `control`. In some older checks another check of the same step shows the allowed request, and a few still need one.
 - A refusal counts when the far end or the firewall gave it. A tool that didn't start is a failure.
 - A step that the lab can show only in part says in `results.json` what waits.
 
@@ -532,7 +635,7 @@ New detections, checks, events and playbooks are welcome. [CONTRIBUTING.md](CONT
 
 | What | Licence |
 | --- | --- |
-| The playbooks: every JSON file in `labs/*/scenarios/` and the scenario sections of each lab's README | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| The playbooks: every JSON file in `labs/*/scenarios/`, the scripts in `casting/`, and the scenario sections of each lab's README | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | The code, the lab setups, the tests and everything else in this repository | [Apache 2.0](LICENSE) |
 | [The patterns](https://github.com/opensecurityarchitecture/osa-data) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | The software that a lab downloads, such as Kubernetes, Wazuh and Kali Linux | Its own licence and its own trademarks |

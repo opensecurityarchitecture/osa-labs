@@ -1,8 +1,8 @@
 {
   "title": "DMZ Module",
   "people": [
-    {"who": "lea", "desk": "dmz", "may": "Use the company's public services from outside: send a question with a file, and write an email"},
-    {"who": "ana", "desk": "dmz", "may": "Use an office computer: open an approved site through the web proxy"},
+    {"who": "lea", "desk": "dmz", "may": "Use the company's public services from outside: send a question with a file, and write an email", "acts": {"work": {"run": "dmz ask 'Do you open on Sunday?'", "sees": "\"answer\": 200"}}},
+    {"who": "ana", "desk": "dmz", "may": "Use an office computer: open an approved site through the web proxy", "acts": {"work": {"run": "dmz open https://supplier.test/", "sees": "This is supplier.test"}}},
     {"who": "noor", "desk": "dmz", "may": "Propose a service for the DMZ, and read the register of published services"},
     {"who": "nils", "desk": "dmz", "may": "Approve a published service, and reload the approved firewall rules"},
     {"who": "omar", "desk": "dmz", "may": "Read the alerts and the DMZ's logs, and isolate a server on both firewalls"}

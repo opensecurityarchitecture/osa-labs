@@ -1,0 +1,52 @@
+{
+  "silent-path": {
+    "with": [
+      {
+        "when": "2026-12-30",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 121,
+          "contained": 123,
+          "normal": 218
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        0,
+        2
+      ],
+      "as it should": true
+    }
+  },
+  "silent-server": {
+    "with": [
+      {
+        "when": "2026-12-30",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 73,
+          "contained": 75,
+          "normal": 78
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-30",
+      "proofs": [
+        0,
+        2
+      ],
+      "as it should": true
+    }
+  }
+}

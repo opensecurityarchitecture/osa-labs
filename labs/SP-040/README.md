@@ -23,12 +23,12 @@ The personas are shared across all labs. In this lab they have the following rig
 
 | Persona | Role | Sign in | Rights in this lab |
 | --- | --- | --- | --- |
-| Mei | Platform Engineer | `./lab as mei` | Apply a cryptography policy, scan every system, and write the inventory |
-| Ana | Developer | `./lab as ana` | Write backups, and sign and install releases |
-| Nia | Key Custodian | `./lab as nia` | Replace certificate authorities, certificates and the keys that wrap the backups' keys |
-| Omar | Security Operations | `./lab as omar` | Read which key exchange each session used, and what a broken algorithm would expose |
-| Noor | Security Architect | `./lab as noor` | Decide from the inventory what migrates next |
-| Kit | Penetration Tester | `./lab as kit` | Connect from outside with any algorithm, through OpenSSL |
+| Mei Decker | Platform Engineer | `./lab as mei` | Apply a cryptography policy, scan every system, and write the inventory |
+| Ana Cody | Developer | `./lab as ana` | Write backups, and sign and install releases |
+| Nia Locke | Key Custodian | `./lab as nia` | Replace certificate authorities, certificates and the keys that wrap the backups' keys |
+| Omar Vigil | Security Operations | `./lab as omar` | Read which key exchange each session used, and what a broken algorithm would expose |
+| Noor Finch | Security Architect | `./lab as noor` | Decide from the inventory what migrates next |
+| Kit Probert | Penetration Tester | `./lab as kit` | Connect from outside with any algorithm, through OpenSSL |
 
 ## Entry points
 
@@ -71,9 +71,46 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | Nothing |  | Security operations read the logs. They connect to nothing |
 | Old systems | Nothing |  | The old controller. It connects to nothing |
 
+## Scenario: signature-missing
+
+An old build machine makes release 9.1 and signs it with the older algorithm alone. Ana doesn't know that, and installs it. The installer refuses the release and tells Omar which signature is missing. The old release still runs. Ana signs again with both algorithms, and the installer takes it.
+
+It plays these threats of the pattern: Signature forgery and non-repudiation loss. Supply chain cryptographic dependency. The event is a mistake.
+
+`./lab play signature-missing` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play signature-missing event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play signature-missing --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-30 | 2 of 2 proofs held (alert 2 s, contained 2 s, normal work 4 s) | 0 of 2 proofs held |
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/signature-missing/event.json) and [`defence.json`](scenarios/signature-missing/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The old build machine makes the release | The lab itself | It never heard of the new policy |  |  |
+| Install release 9.1 | `ana` | Ana expects it to work, and the installer refuses it | Install only verified software | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | It comes from the installer, and has the release and the reason | Install only verified software | Time to the alert |
+| See which release runs | `ana` | The refused one changed nothing | Install only verified software | Time to containment |
+| Look at the release's signatures | `ana` | The older one is there. A missing signature can be a mistake or a forgery, so nobody installs it by another way | Add a post-quantum signature |  |
+| Sign the release again | `ana` | On the machine that has both keys, from the program itself | Add a post-quantum signature |  |
+| Install release 9.1 again | `ana` | The installer checks both signatures | Install only verified software | Time to normal work |
+| See which release runs now | `ana` | The new one | Install only verified software | Proof |
+| Try the older release | `ana` | The installer doesn't go back, so an old flaw can't return | Install only verified software | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the installer's output on Ana's desk
+- Call the owner of the release process. A step failed, so people decide what comes next
+- The release has both signatures. Find every build machine that still signs with one, and give it the new policy
+
 ## Test coverage
 
-The last run was on 2026-12-29: 34 of 34 checks passed.
+The last run was on 2026-12-30: 34 of 34 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

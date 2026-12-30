@@ -1,0 +1,361 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--6e2eba14-be7d-5d96-b134-6a1292f7a85b",
+  "name": "Forgotten system: the response",
+  "description": "The scanner finds the server. Mei asks around, and the server gets an owner. Its findings have been there since the first scan, and now they have somebody to go to. The owner has it switched off until it stands on an approved build.",
+  "playbook_types": [
+    "detection",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
+  "labels": [
+    "SP-038",
+    "forgotten-system",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-038",
+      "description": "Vulnerability Management and Patching",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    },
+    {
+      "name": "OSA SP-038",
+      "external_id": "T-VM-009",
+      "description": "A system nobody listed stays unpatched",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--6e2eba14-be7d-5d96-b134-6a1292f7a85b",
+  "workflow": {
+    "start--6e2eba14-be7d-5d96-b134-6a1292f7a85b": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--dc9ab5b4-b656-599f-9cef-6dcc2a0148ff"
+    },
+    "action--dc9ab5b4-b656-599f-9cef-6dcc2a0148ff": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "The scanner also looks at addresses that no list has",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "list",
+          "description": "Record every system and owner",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 100000,
+      "on_success": "action--c5e30c42-51c9-5d72-acc7-327f7805ecca",
+      "on_failure": "end--7e3afc5b-41f3-53dd-9228-9c65b23fd56c",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches alerts --wait \"nobody listed\" 90 __round_begins__:value | grep -F 'new-1'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--30eaa82a-5255-5c8a-8160-fcdda2bc3c86"
+      ]
+    },
+    "action--c5e30c42-51c9-5d72-acc7-327f7805ecca": {
+      "type": "action",
+      "name": "See what the scanner found on it",
+      "description": "The flaw, and the password from the factory",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "scan",
+          "description": "Scan every system for flaws",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--0a4d463f-77a6-58e2-97fb-07ed498d6fca",
+      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until patches list | grep -F 'system new-1' | grep -F 'FACTORY-PASSWORD'; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--30eaa82a-5255-5c8a-8160-fcdda2bc3c86"
+      ]
+    },
+    "action--0a4d463f-77a6-58e2-97fb-07ed498d6fca": {
+      "type": "action",
+      "name": "Give it an owner",
+      "description": "Mei asked the teams. The server is for a project of Ines",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "list",
+          "description": "Record every system and owner",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--f2156082-865f-5f46-a028-f085840553ef",
+      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches adopt new-1 ines inside | grep -F '\"owner\": \"ines\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--00981c2a-9540-5556-ae19-67521b8f46af"
+      ]
+    },
+    "action--f2156082-865f-5f46-a028-f085840553ef": {
+      "type": "action",
+      "name": "Switch it off",
+      "description": "Ines agrees. The project can wait until the server stands on an approved build",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "isolate",
+          "description": "Isolate unsupported systems",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--67cfadcb-1de7-5597-87bb-dcee5799c7f6",
+      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh stop"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6b474fe2-771e-5e7b-b012-a057fd41791f"
+      ]
+    },
+    "action--67cfadcb-1de7-5597-87bb-dcee5799c7f6": {
+      "type": "action",
+      "name": "Open the greeting as a customer",
+      "description": "Nothing else depended on that server",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "scan",
+          "description": "Scan every system for flaws",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--32a2055e-1b80-5e93-beab-1dc16903957b",
+      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches greet Lea | grep -F 'Good day, Lea'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0d539d88-4879-57ad-9882-d84ec12c94a8"
+      ]
+    },
+    "action--32a2055e-1b80-5e93-beab-1dc16903957b": {
+      "type": "action",
+      "name": "Find the owner on the list",
+      "description": "The next question about this server has somebody to go to",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "list",
+          "description": "Record every system and owner",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--009b5462-3232-5b04-b17f-0e944b9914cd",
+      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "patches systems | grep -F 'system new-1' | grep -F 'owner ines'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--30eaa82a-5255-5c8a-8160-fcdda2bc3c86"
+      ]
+    },
+    "action--009b5462-3232-5b04-b17f-0e944b9914cd": {
+      "type": "action",
+      "name": "Knock at the server",
+      "description": "It answers no more",
+      "external_references": [
+        {
+          "name": "OSA SP-038",
+          "external_id": "isolate",
+          "description": "Isolate unsupported systems",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "end--aabdb6c7-82c0-586d-8123-dc1136a77964",
+      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh gone"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6b474fe2-771e-5e7b-b012-a057fd41791f"
+      ]
+    },
+    "end--aabdb6c7-82c0-586d-8123-dc1136a77964": {
+      "type": "end",
+      "name": "The server has an owner, and it is off",
+      "description": "Give teams a way to ask for a server that starts from an approved build, so that nobody needs to start one alone"
+    },
+    "end--7e3afc5b-41f3-53dd-9228-9c65b23fd56c": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the scanner: docker logs osa-sp-038-scanner-1"
+    },
+    "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--30eaa82a-5255-5c8a-8160-fcdda2bc3c86": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--30eaa82a-5255-5c8a-8160-fcdda2bc3c86"
+    },
+    "ssh--00981c2a-9540-5556-ae19-67521b8f46af": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--00981c2a-9540-5556-ae19-67521b8f46af"
+    },
+    "ssh--6b474fe2-771e-5e7b-b012-a057fd41791f": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--0d539d88-4879-57ad-9882-d84ec12c94a8": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "Lea's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0d539d88-4879-57ad-9882-d84ec12c94a8"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--30eaa82a-5255-5c8a-8160-fcdda2bc3c86": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--00981c2a-9540-5556-ae19-67521b8f46af": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--0d539d88-4879-57ad-9882-d84ec12c94a8": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

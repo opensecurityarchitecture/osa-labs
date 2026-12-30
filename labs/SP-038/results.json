@@ -1,0 +1,334 @@
+{
+  "pattern": "SP-038",
+  "when": "2026-12-30",
+  "apk-tools": "3.0.12-r0",
+  "spire": "1.17.0",
+  "passed": 39,
+  "checks": 39,
+  "complete": true,
+  "steps": [
+    {
+      "id": "list",
+      "step": "Record every system and owner",
+      "tested": "in part",
+      "waits": "Discovery through a cloud provider's interface and over every address, and a parts list for each system. The lab's scanner looks at a fixed set of addresses, and one of them is on no list",
+      "checks": [
+        {
+          "test": "a server that nobody announced is on the list within minutes, and Mei can read the alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "it has no owner until somebody gives it one",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a system on the list keeps its owner and its place, whatever an administrator asks",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "times",
+      "step": "Set the fix times",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "only the security manager changes a fix time",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a serious flaw on the web, one inside that somebody can use, and a routine one get three limits: 4 hours, 48 hours, and 14 days inside or 5 on the web",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a flaw under attack has 4 hours on every system, inside as well",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "scan",
+      "step": "Scan every system for flaws",
+      "tested": "in part",
+      "waits": "A scanner with a public list of flaws. The lab has made-up ones",
+      "checks": [
+        {
+          "test": "the scanner signs in to it with the password that it was sold with",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "an old package and a factory password on one server are both in the next scan",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "with a new password the finding closes by itself",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "feed",
+      "step": "Collect news of new flaws",
+      "tested": "in part",
+      "waits": "The real feeds, since a lab has no way out to the internet",
+      "checks": [
+        {
+          "test": "a flaw that the feed publishes is on the platform within two hours, which last 20 seconds here",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "step": "Match flaws to systems",
+      "tested": "in part",
+      "waits": "Libraries inside a program, by its parts list. The lab matches whole packages",
+      "checks": [
+        {
+          "test": "one search names every system that runs a version of a program",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "rank",
+      "step": "Rank by exposure and attack",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a 7.5 under attack on the website comes before a 9.8 on a test system",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "alert",
+      "step": "Alert the on-call team",
+      "tested": "in part",
+      "waits": "A person who answers the page on a Sunday",
+      "checks": [
+        {
+          "test": "security operations are told at once, with the system, its owner and the time that is left",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "block",
+      "step": "Block the attack within minutes",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a harmless copy of the attack is stopped within minutes of the request for a rule",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "customers go on as before",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a rule that would stop ordinary calls is refused, and so is a rule from somebody else",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "compromise",
+      "step": "Check for signs of compromise",
+      "tested": "in part",
+      "waits": "A copy of the memory. The lab copies the disk",
+      "checks": [
+        {
+          "test": "the disk is copied before the fix, with the old program and the file that somebody left",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a file that no package brought is reported, and the fix doesn't hide it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the copies have the call that used the flaw before the rule stood",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "step": "Fetch the signed update",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an update with one byte changed stays out, and security operations are told",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "so does one with somebody else's signature",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "step": "Approve the rollout",
+      "tested": "in part",
+      "waits": "Sign-in with a passkey, which SP-010's lab builds",
+      "checks": [
+        {
+          "test": "nobody sends an update to every system alone",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a second person lets it begin",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "step": "Fix in stages, within hours",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an update that isn't well stops at the test systems",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "they go back to the version before, and no other system ever had it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a good one goes to the test systems, then to one real system, and then to the rest",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "rescan",
+      "step": "Rescan to prove the fix",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an update without the restart leaves the finding open",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "after the restart it closes, once the scanner has seen the new version as well, and nobody closed it by hand",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the installer's own word closes nothing. The finding waits for the scanner",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "without the web filter's rule the attack finds nothing",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "escalate",
+      "step": "Escalate at 24, 48 and 72 hours",
+      "tested": "in part",
+      "waits": "Three days. The test sets the opening time of a finding back",
+      "checks": [
+        {
+          "test": "a finding with a limit of hours that stays open goes to three named people, after 24, 48 and 72 hours",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "exception",
+      "step": "Approve a time-limited exception",
+      "tested": "in part",
+      "waits": "The end of an exception after days. The test sets it back",
+      "checks": [
+        {
+          "test": "an exception has a reason, a rule that blocks this attack and an end within 90 days",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a system that the web filter doesn't protect gets none",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the risk owner approves it, and nobody else can",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the rule stays for as long as the exception leans on it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "on its last day the finding opens again, and the risk owner hears of it",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "nobody brings the old one back. Whoever needs it asks again",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "isolate",
+      "step": "Isolate unsupported systems",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "from an office computer the old system shows one open port of the 1,027 that were tried, and it's the listed one",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the old system has no way out to the internet",
+          "pass": true,
+          "control": true
+        }
+      ]
+    }
+  ]
+}

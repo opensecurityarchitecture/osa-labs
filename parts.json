@@ -53,6 +53,7 @@
         "SP-031",
         "SP-032",
         "SP-037",
+        "SP-038",
         "SP-049",
         "SP-057",
         "SP-058",
@@ -77,7 +78,11 @@
     "opa": {
       "name": "Open Policy Agent",
       "source": "https://github.com/open-policy-agent/opa",
-      "licence": "Apache-2.0"
+      "licence": "Apache-2.0",
+      "tried_in": [
+        "SP-047"
+      ],
+      "does": "Decides from written rules whether a call may be made"
     },
     "gitea": {
       "name": "Gitea",
@@ -373,6 +378,7 @@
         "SP-030",
         "SP-031",
         "SP-032",
+        "SP-036",
         "SP-056",
         "SP-074"
       ],
@@ -450,6 +456,8 @@
       "tried_in": [
         "SP-026",
         "SP-031",
+        "SP-036",
+        "SP-047",
         "SP-049",
         "SP-056",
         "SP-074"
@@ -559,6 +567,24 @@
         "SP-049"
       ],
       "does": "Google's open language models. The lab runs the E4B size without a graphics card"
+    },
+    "apk-tools": {
+      "name": "Alpine's apk",
+      "source": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+      "licence": "GPL-2.0-only",
+      "tried_in": [
+        "SP-038"
+      ],
+      "does": "Makes, signs, checks and installs packages"
+    },
+    "sleuthkit": {
+      "name": "The Sleuth Kit",
+      "source": "https://github.com/sleuthkit/sleuthkit",
+      "licence": "IPL-1.0, CPL-1.0 and GPL-2.0-or-later",
+      "tried_in": [
+        "SP-036"
+      ],
+      "does": "Reads a disk image as evidence: which files it has, when each was written, and what is in them"
     }
   },
   "types": {
@@ -1265,7 +1291,8 @@
     "update-service": {
       "mark": "real",
       "with": [
-        "flux"
+        "flux",
+        "apk-tools"
       ],
       "runs": "Tested updates, applied from the registry"
     },
