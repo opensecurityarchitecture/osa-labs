@@ -18,11 +18,13 @@ The command `vault`, on the desks of the recovery team. Each person sees the par
           vault report                    the time each service took and the work it lost, beside the targets
           vault records                   who opened what, after which restore
           vault alerts                    the alerts on your phone
+          vault alerts --wait "WORDS" [SECONDS] [SINCE]    wait for a new one with those words, and fail without one
 """
 
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 from common import No, call
@@ -52,8 +54,21 @@ def open_():
     return show({"open": True})
 
 
-def alerts():
+def wait_for(read, words, seconds="120", since=""):
+    """The first alert with those words from that time on, or else from now on."""
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for found in read():
+            if found.get("queued", found["time"]) >= since and words.lower() in json.dumps(found, ensure_ascii=False).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
+
+
+def alerts(option=None, *words):
     file = Path("/phone/alerts.jsonl")
+    if option == "--wait":
+        return show(wait_for(lambda: [json.loads(line) for line in file.read_text().splitlines()[-25:]] if file.exists() else [], *words))
     for line in file.read_text().splitlines()[-25:] if file.exists() else ["no alerts"]:
         print(line)
     return 0
@@ -66,7 +81,7 @@ def main(what="help", *rest):
         "open": open_, "send": lambda: show(call(f"{VAULT}/send", "POST", {"until": rest[0]} if rest else {}, timeout=300)), "close": lambda: show(call(f"{VAULT}/close", "POST", {})),
         "build": lambda: show(call(f"{ROOM}/build/{rest[0]}", "POST", {}, timeout=400)), "passed": lambda: show(call(f"{ROOM}/passed/{rest[0]}", "POST", {"what": " ".join(rest[1:])})),
         "release": lambda: show(call(f"{ROOM}/release/{rest[0]}", "POST", {})), "room": lambda: show(call(f"{ROOM}/state")), "report": lambda: show(call(f"{ROOM}/report")),
-        "clear": lambda: show(call(f"{ROOM}/clear", "POST", {}, timeout=60)), "records": lambda: show(call(f"{ROOM}/records")), "alerts": alerts}
+        "clear": lambda: show(call(f"{ROOM}/clear", "POST", {}, timeout=60)), "records": lambda: show(call(f"{ROOM}/records")), "alerts": lambda: alerts(*rest)}
     if what not in calls:
         print(__doc__.strip())
         return 0 if what in ("help", "--help", "-h") else 2

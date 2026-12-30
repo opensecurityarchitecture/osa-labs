@@ -174,7 +174,10 @@ def fetch():
 
 def ask():
     step = "Call the service"
-    got = workload("", "python", "-c", "import ssl,urllib.request as u; c=ssl._create_unverified_context(); print(u.urlopen('https://records.osa.test:8443/records',context=c,timeout=5).read())")
+    for _ in range(5):   # the connection can end before the caller has read why. Then it asks again
+        got = workload("", "python", "-c", "import ssl,urllib.request as u; c=ssl._create_unverified_context(); print(u.urlopen('https://records.osa.test:8443/records',context=c,timeout=5).read())")
+        if "connection reset" not in got.lower():
+            break
     record(step, "a caller without a certificate is refused", "certificate required" in got.lower(), got[-200:], inside("orders", *CALL, "GET", "/records").startswith("200"))
     with tempfile.TemporaryDirectory() as folder:
         for file in ("svid.0.pem", "svid.0.key", "bundle.0.pem"):

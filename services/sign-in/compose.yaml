@@ -34,6 +34,7 @@ services:
       KC_PROXY_HEADERS: xforwarded
       KC_SPI_X509CERT_LOOKUP__PROVIDER: nginx                     # a device's certificate comes from the door, and is checked here as well
       KC_SPI_X509CERT_LOOKUP__NGINX__SSL_CLIENT_CERT: ssl-client-cert
+      KC_SPI_CONNECTIONS_HTTP_CLIENT__DEFAULT__ESTABLISH_CONNECTION_TIMEOUT_MILLIS: "2000"   # an application that was cut off never answers, and a sign-out waits for each one
       KC_HEALTH_ENABLED: "true"
       KC_CACHE: local
       JAVA_OPTS_KC_HEAP: -Xms256m -Xmx768m

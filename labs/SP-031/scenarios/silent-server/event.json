@@ -1,0 +1,97 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--c65a7ddc-cab3-5a00-8f8c-9b8d4ba9bc1d",
+  "name": "Silent server: the event",
+  "description": "The billing server stops sending its records. It goes on working, and ten payments go through.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-031",
+    "silent-server",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-031",
+      "description": "Security Monitoring and Response",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+    },
+    {
+      "name": "OSA SP-031",
+      "external_id": "T-SMR-014",
+      "description": "A log source goes silent and nobody notices",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+    }
+  ],
+  "workflow_start": "start--c65a7ddc-cab3-5a00-8f8c-9b8d4ba9bc1d",
+  "workflow": {
+    "start--c65a7ddc-cab3-5a00-8f8c-9b8d4ba9bc1d": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--c4c84037-5a09-5a59-a672-f797b4511f54"
+    },
+    "action--c4c84037-5a09-5a59-a672-f797b4511f54": {
+      "type": "action",
+      "name": "The billing server's agent stops",
+      "description": "The records of ten payments stay on the server's own disk",
+      "external_references": [
+        {
+          "name": "OSA SP-031",
+          "external_id": "send",
+          "description": "Send logs off the system",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-031/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--45341092-19b8-5f60-869a-4d3508a43502",
+      "on_failure": "end--82cbc717-18e0-53e0-bd1e-aa2f72315b35",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh stop"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--05c20a6d-cefc-552a-9080-c19fa5b02053"
+      ]
+    },
+    "end--45341092-19b8-5f60-869a-4d3508a43502": {
+      "type": "end",
+      "name": "The server works, and nobody sees what happens there",
+      "description": "The rest is for the people who respond"
+    },
+    "end--82cbc717-18e0-53e0-bd1e-aa2f72315b35": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--05c20a6d-cefc-552a-9080-c19fa5b02053": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--6315f1e8-e491-5a80-8b51-978cf304710e",
+  "name": "Partner nobody asked for: the response",
+  "description": "Omar gets an alert with the name of whoever made the change. Idris looks whether anybody came in through the new partner, and removes it. The partner that was agreed still works.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-010",
+    "partner-nobody-asked-for",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-010",
+      "description": "Identity Management Pattern",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    },
+    {
+      "name": "OSA SP-010",
+      "external_id": "T-IM-014",
+      "description": "An attacker adds a sign-in service of their own",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    },
+    {
+      "name": "OSA SP-010",
+      "external_id": "T-IM-009",
+      "description": "An administrator grants themselves access",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--6315f1e8-e491-5a80-8b51-978cf304710e",
+  "workflow": {
+    "start--6315f1e8-e491-5a80-8b51-978cf304710e": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--b2827114-2d3d-57bc-a061-a302a34024cd"
+    },
+    "action--b2827114-2d3d-57bc-a061-a302a34024cd": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "Every change that could let somebody in raises one",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "watch",
+          "description": "Report sign-ins and changes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 80000,
+      "on_success": "action--4d004561-44b4-5054-a090-bbec7521cfe3",
+      "on_failure": "end--89974219-eb05-53df-9306-b3b10f3d274d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office alerts --wait '\"to\": \"IDENTITY_PROVIDER\"' 60 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f9852adc-f9e0-50d0-ba78-1e3990d707f3"
+      ]
+    },
+    "action--4d004561-44b4-5054-a090-bbec7521cfe3": {
+      "type": "action",
+      "name": "See who came in through it",
+      "description": "Before it's removed, since the list goes with it. Nobody did",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "trust",
+          "description": "Accept a partner's sign-in",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA SP-010",
+          "external_id": "watch",
+          "description": "Report sign-ins and changes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--b1623d47-c7fe-5858-a83e-961b67276d24",
+      "on_failure": "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office admin '/users?idpAlias=fast-books' | grep -Fx '[]'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b6f824d-8e6b-5d8f-b469-057ec26a59c2"
+      ]
+    },
+    "action--b1623d47-c7fe-5858-a83e-961b67276d24": {
+      "type": "action",
+      "name": "Remove the partner",
+      "description": "Omar has called, and there is no request",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "trust",
+          "description": "Accept a partner's sign-in",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--34d23ec0-199b-5e18-ac56-95eca2e02cb5",
+      "on_failure": "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office distrust fast-books"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b6f824d-8e6b-5d8f-b469-057ec26a59c2"
+      ]
+    },
+    "action--34d23ec0-199b-5e18-ac56-95eca2e02cb5": {
+      "type": "action",
+      "name": "Find the removal in the records",
+      "description": "It names who did it as well",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "watch",
+          "description": "Report sign-ins and changes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--bdba0c5c-37f9-5fc4-a528-568b0f894549",
+      "on_failure": "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until office alerts | grep -F 'fast-books' | grep -F '\"DELETE\"'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f9852adc-f9e0-50d0-ba78-1e3990d707f3"
+      ]
+    },
+    "action--bdba0c5c-37f9-5fc4-a528-568b0f894549": {
+      "type": "action",
+      "name": "Read the list of partners",
+      "description": "The new one isn't among them",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "trust",
+          "description": "Accept a partner's sign-in",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--441d8fb6-069c-53c8-97fb-25640795751f",
+      "on_failure": "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office admin /identity-provider/instances > /tmp/partners && ! grep -F 'fast-books' /tmp/partners"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b6f824d-8e6b-5d8f-b469-057ec26a59c2"
+      ]
+    },
+    "action--441d8fb6-069c-53c8-97fb-25640795751f": {
+      "type": "action",
+      "name": "Sign in through the agreed partner",
+      "description": "Vera works for the accountants, and nothing has changed for them",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "trust",
+          "description": "Accept a partner's sign-in",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA SP-010",
+          "external_id": "enter",
+          "description": "Single sign-on",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--53e99750-883e-5cf8-9ac0-66c1767adfdb",
+      "on_failure": "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office open expenses | grep -F '\"you\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--73f9b584-0467-5e11-9c1f-bc6505110b69"
+      ]
+    },
+    "end--53e99750-883e-5cf8-9ac0-66c1767adfdb": {
+      "type": "end",
+      "name": "People sign in through the partner that was agreed, and no other",
+      "description": "Let a second person approve each new partner"
+    },
+    "end--89974219-eb05-53df-9306-b3b10f3d274d": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the watch over the sign-in service's records"
+    },
+    "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--f9852adc-f9e0-50d0-ba78-1e3990d707f3": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f9852adc-f9e0-50d0-ba78-1e3990d707f3"
+    },
+    "ssh--3b6f824d-8e6b-5d8f-b469-057ec26a59c2": {
+      "type": "ssh",
+      "name": "idris",
+      "description": "Idris's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--3b6f824d-8e6b-5d8f-b469-057ec26a59c2"
+    },
+    "ssh--73f9b584-0467-5e11-9c1f-bc6505110b69": {
+      "type": "ssh",
+      "name": "vera",
+      "description": "Vera's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--73f9b584-0467-5e11-9c1f-bc6505110b69"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--f9852adc-f9e0-50d0-ba78-1e3990d707f3": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--3b6f824d-8e6b-5d8f-b469-057ec26a59c2": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite idris let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "idris"
+    },
+    "user-auth--73f9b584-0467-5e11-9c1f-bc6505110b69": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite vera let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "vera"
+    }
+  }
+}

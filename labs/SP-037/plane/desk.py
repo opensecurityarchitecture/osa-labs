@@ -10,6 +10,8 @@ The command `access`, on the desk of everybody in this lab.
   access owner server-1 ravi           ask for one more approver. Two owners of tier 0 have to agree
   access end mei                       security operations: close every session of an account, and lock it
   access unlock mei                    the security architect: open a locked account again
+  access alerts                        security operations: the last alerts of the request service
+  access alerts --wait "WORDS" [SECONDS] [SINCE]    wait for a new alert with those words, and fail without one
   access recordings                    the last recordings
   access watch NAME 17                 security operations: play a recording, with the number of a case
   access visit [command]               a supplier's engineer: the session that an employee opened for you
@@ -54,6 +56,26 @@ def with_key(source, whom, command, certificate=None):
         return connect(f"{folder}/key", whom, command)
 
 
+def wait_for(read, words, seconds="120", since=""):
+    """The first alert with those words from that time on, or else from now on."""
+    since, until = since or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), time.time() + int(seconds)
+    while time.time() < until:
+        for found in read():
+            if found.get("queued", found["time"]) >= since and words.lower() in json.dumps(found, ensure_ascii=False).lower():
+                return found
+        time.sleep(1)
+    sys.exit(f"no alert with those words in {seconds} seconds")
+
+
+def alerts(option=None, *words):
+    file = Path("/alerts/alerts.jsonl")
+    if not file.parent.exists():
+        sys.exit("refused: security operations read the alerts")
+    read = lambda: [json.loads(line) for line in file.read_text().splitlines()[-30:]] if file.exists() else []   # noqa: E731
+    for found in [wait_for(read, *words)] if option == "--wait" else read():
+        print(json.dumps(found))
+
+
 def show_list():
     got = ask(ME, ACCESS + "list", {})
     for r in got["requests"]:
@@ -95,6 +117,8 @@ def main(what, *rest):
     elif what in ("end", "unlock"):
         ask(ME, ACCESS + what, {"who": rest[0]})
         print(f"{rest[0]} is {'locked, and every session is closing' if what == 'end' else 'open again'}")
+    elif what == "alerts":
+        alerts(*rest)
     elif what == "recordings":
         print("\n".join(ask(ME, RECORDINGS + "recordings", {})["recordings"]) or "nothing yet")
     elif what == "watch":

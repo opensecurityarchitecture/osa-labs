@@ -42,6 +42,7 @@ services:
       - ${LAB_HOME}/sp-058/release.pub:/lab/release.pub:ro
       - ${LAB_HOME}/sp-028/production:/keys:ro
       - ${LAB_HOME}/sp-028/state:/state
+      - ./seed/infrastructure/settings.json:/first.json:ro
       - ${LAB_HOME}/evidence/sp-028/production:/evidence
     networks: {apps: {ipv4_address: "${LAB_NET}.20.60"}}
   archive:

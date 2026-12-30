@@ -14,7 +14,7 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-HERE, SUPPLIER = "https://public.osa.test:8443", Path("/supplier")
+HERE, SUPPLIER, NEWS = "https://public.osa.test:8443", Path("/supplier"), Path("/news/advisories.json")   # a scenario may hold today's advisories back, and then let them out
 DAY = 86400
 GREETING = "def greeting(name):\n    return f'Good day, {name}'\n"
 # name, version, licence, age in days, code, and what is odd about it
@@ -28,7 +28,7 @@ PACKAGES = [
     ("colour-names", "1.0", "MIT", 200, "RED = 'red'\n", {"source_only": True}),                         # runs its own code when it is installed
     ("round-cash", "1.2", "MIT", 120, "def cash(x):\n    return round(x * 20) / 20\n", {"swapped": True}),  # the file isn't the one the index describes
 ]
-ADVISORIES = [{"id": "LAB-2026-0001", "component": "greeting", "versions": ["1.4.0"], "exploited": True, "summary": "A made-up flaw for this lab"}]
+ADVISORIES = [{"id": "LAB-2026-0001", "component": "greeting", "versions": ["1.4.0"], "exploited": True, "mended": "1.5.0", "summary": "A made-up flaw for this lab"}]
 
 
 def wheel(name, version, licence, code, status=None):
@@ -73,7 +73,7 @@ class Public(BaseHTTPRequestHandler):
         elif path[0] == "files" and len(path) == 2:
             body = FILES.get(path[1])
         elif path == ["advisories.json"]:
-            body = json.dumps(ADVISORIES).encode()
+            body = NEWS.read_bytes() if NEWS.exists() else json.dumps(ADVISORIES).encode()
         elif path[0] == "supplier" and len(path) == 2 and (SUPPLIER / os.path.basename(path[1])).is_file():
             body = (SUPPLIER / os.path.basename(path[1])).read_bytes()
         self.send_response(200 if body is not None else 404)

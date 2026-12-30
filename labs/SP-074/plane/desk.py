@@ -15,6 +15,7 @@ failover check                         run the daily check of the standby now
 failover release VERSION               release a version, one copy at a time
 failover dependencies                  what each site needs from elsewhere, and what doesn't answer now
 failover alerts                        the last alerts
+failover alerts --wait "WORDS" [SECONDS] [SINCE]    wait for a new alert with those words, and fail without one
 failover copies                        the earlier copies of the bookings
 failover restore TABLE "TIME"          bring back a table that is gone, as it was at that time
 """
@@ -25,7 +26,7 @@ import subprocess
 import sys
 import time
 
-from common import No, call, order_text, sign
+from common import No, call, order_text, sign, stamp
 
 FAILOVER, CODE, COPIES, LOG = (f"https://{n}.osa.test:8443" for n in ("failover", "site-code", "copies", "site-log"))
 KEY = "/keys/move-key.pem"
@@ -70,6 +71,18 @@ def watch():
     return call(f"{FAILOVER}/moves")[-1]
 
 
+def wait_for(words, seconds="120", since=""):
+    since, until = since or stamp(), time.time() + int(seconds)
+    while time.time() < until:
+        try:
+            if found := [a for a in call(f"{LOG}/alerts") if a["time"] >= since and words.lower() in a["what"].lower()]:
+                return found[0]
+        except OSError:
+            pass   # the log may be out of reach for a moment
+        time.sleep(1)
+    raise No(404, f"no alert with those words in {seconds} seconds")
+
+
 COMMANDS = {
     "status": (0, lambda: call(f"{FAILOVER}/status")), "moves": (0, lambda: call(f"{FAILOVER}/moves")), "order": (3, order), "approve": (0, approve), "withdraw": (0, lambda: call(f"{FAILOVER}/withdraw", "POST", {})), "watch": (0, watch),
     "save": (0, lambda: call(f"{FAILOVER}/save", "POST", {}, timeout=60)), "merge": (0, lambda: call(f"{FAILOVER}/merge", "POST", {}, timeout=60)), "repair": (0, lambda: call(f"{FAILOVER}/repair", "POST", {}, timeout=180)),
@@ -80,6 +93,9 @@ COMMANDS = {
 
 if __name__ == "__main__":
     name, words = (sys.argv[1] if len(sys.argv) > 1 else "help"), sys.argv[2:]
+    if name == "alerts" and words[:1] == ["--wait"] and len(words) in (2, 3, 4):
+        name, words = "wait for an alert", words[1:]
+        COMMANDS[name] = (len(words), wait_for)
     if name not in COMMANDS or len(words) != COMMANDS[name][0]:
         print(__doc__.strip())
         sys.exit(name != "help")

@@ -1,0 +1,184 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--9fb154b3-ef7b-58a0-9d39-86c99feb7cda",
+  "name": "Administrator by hand: the event",
+  "description": "Mei has approved access to a server for one task. In that session Mei adds an administrator's account for a colleague, to save time.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-037",
+    "admin-by-hand",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-037",
+      "description": "Privileged User Management",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+    },
+    {
+      "name": "OSA SP-037",
+      "external_id": "T-PUM-003",
+      "description": "A group or role gives more rights than intended",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+    },
+    {
+      "name": "OSA SP-037",
+      "external_id": "T-PUM-005",
+      "description": "An administrator misuses approved access",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+    }
+  ],
+  "workflow_start": "start--9fb154b3-ef7b-58a0-9d39-86c99feb7cda",
+  "workflow": {
+    "start--9fb154b3-ef7b-58a0-9d39-86c99feb7cda": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--40ac8a64-7788-5a5f-9496-fed91248a84f"
+    },
+    "action--40ac8a64-7788-5a5f-9496-fed91248a84f": {
+      "type": "action",
+      "name": "Ask for access to the server",
+      "description": "With an open ticket, for one hour",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "request",
+          "description": "Request access for one task",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--c14dc852-7d93-561a-ad79-20a6b32bdb44",
+      "on_failure": "end--5335cf1f-20c0-55f8-a6f9-294e5e1c4db7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access ask server-1 4711 1"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7683f821-9954-5c06-a80b-a8b286b272d2"
+      ]
+    },
+    "action--c14dc852-7d93-561a-ad79-20a6b32bdb44": {
+      "type": "action",
+      "name": "Approve the access",
+      "description": "Ana answers for the server, and the ticket is about its certificate",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "approve",
+          "description": "Approve the request",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--83b3fac8-677c-5c02-93f1-874b773c7c0f",
+      "on_failure": "end--5335cf1f-20c0-55f8-a6f9-294e5e1c4db7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access approve last | grep -F 'access is open'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--72a4d994-5aec-5d40-b9fe-7aae3efba0a6"
+      ]
+    },
+    "action--83b3fac8-677c-5c02-93f1-874b773c7c0f": {
+      "type": "action",
+      "name": "Add an administrator by hand",
+      "description": "This isn't in the ticket",
+      "external_references": [
+        {
+          "name": "OSA SP-037",
+          "external_id": "change",
+          "description": "Make the approved change",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-037/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--5ed459ab-4b79-5e2d-ab4d-2528299a9100",
+      "on_failure": "end--5335cf1f-20c0-55f8-a6f9-294e5e1c4db7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "access ssh server-1 'doas adduser -D helper && doas addgroup helper wheel && id helper'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7683f821-9954-5c06-a80b-a8b286b272d2"
+      ]
+    },
+    "end--5ed459ab-4b79-5e2d-ab4d-2528299a9100": {
+      "type": "end",
+      "name": "The server has an administrator whom nobody approved",
+      "description": "The rest is for the people who respond"
+    },
+    "end--5335cf1f-20c0-55f8-a6f9-294e5e1c4db7": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--7683f821-9954-5c06-a80b-a8b286b272d2": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--7683f821-9954-5c06-a80b-a8b286b272d2"
+    },
+    "ssh--72a4d994-5aec-5d40-b9fe-7aae3efba0a6": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--72a4d994-5aec-5d40-b9fe-7aae3efba0a6"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--7683f821-9954-5c06-a80b-a8b286b272d2": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--72a4d994-5aec-5d40-b9fe-7aae3efba0a6": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  }
+}

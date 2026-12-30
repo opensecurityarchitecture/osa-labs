@@ -50,16 +50,17 @@ def register(lab, workloads, today):
         register_file[name] = {**w, "identity": f"spiffe://osa.test/{name}", "image": image, "review": str(today + datetime.timedelta(days=180))}
         for service, calls in w.get("calls", {}).items():
             access.setdefault(service, {})[f"spiffe://osa.test/{name}"] = calls
-        if name in there:
-            issuer("entry", "delete", "-entryID", there[name])
+        # An entry that is there gets changed in place. Without it for a moment, the workload could have no identity until the agent's next look, five seconds later.
+        how = ("update", "-entryID", there[name]) if name in there else ("create",)
         # The label says which service it claims to be, and the image has to be the one we built.
-        code, said = issuer("entry", "create", "-parentID", PARENT, "-spiffeID", f"spiffe://osa.test/{name}", "-dns", f"{name}.osa.test",
+        code, said = issuer("entry", *how, "-parentID", PARENT, "-spiffeID", f"spiffe://osa.test/{name}", "-dns", f"{name}.osa.test",
                             "-selector", f"docker:label:osa.lab/service:{name}", "-selector", f"docker:image_config_digest:{image}")
         if code:
             sys.exit(f"{name}: {said[:300]}")
     write(folder / "register.json", register_file)
     for callers in access.values():
         write(folder / "rules/access.json", callers)
+        write(folder / "rules/owners.json", {f"spiffe://osa.test/{name}": w["owner"] for name, w in workloads.items()})
     print(f"registered: {', '.join(workloads)}")
 
 

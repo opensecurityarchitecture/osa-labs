@@ -1,0 +1,260 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--c23a01ad-f0bb-5fd3-8789-1692680891b4",
+  "name": "Certificate not renewed: the response",
+  "description": "The records service sees that its caller's certificate is running out, and Omar gets the alert before it ends. The orders service goes back in the register, and has a new certificate in time.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-057",
+    "certificate-not-renewed",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-057",
+      "description": "Workload Identity, Secrets and Certificates",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+    },
+    {
+      "name": "OSA SP-057",
+      "external_id": "T-WIS-011",
+      "description": "A certificate expires and a service stops",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--c23a01ad-f0bb-5fd3-8789-1692680891b4",
+  "workflow": {
+    "start--c23a01ad-f0bb-5fd3-8789-1692680891b4": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--09b2fe8b-46c2-5d9b-bb83-f912f79d8ff3"
+    },
+    "action--09b2fe8b-46c2-5d9b-bb83-f912f79d8ff3": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "Whoever is called sees how long the caller's certificate lasts. The alert comes with 100 seconds left. In production, allow days",
+      "external_references": [
+        {
+          "name": "OSA SP-057",
+          "external_id": "report",
+          "description": "Report unusual use",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 240000,
+      "on_success": "action--d5d2f659-3575-5e93-bfde-e0e35e16fff2",
+      "on_failure": "end--5360a2a0-fe62-569a-9a4f-be41ff3b2170",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until awk -F'\"' -v s=__round_begins__:value '$4 >= s && /orders/ { print; f = 1 } END { exit !f }' /evidence/alerts.jsonl; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f3bc4c74-e980-54d3-aba8-0da1636cdc5b"
+      ]
+    },
+    "action--d5d2f659-3575-5e93-bfde-e0e35e16fff2": {
+      "type": "action",
+      "name": "See whose service it is",
+      "description": "The register names one owner for each workload, and the alert carries that name",
+      "external_references": [
+        {
+          "name": "OSA SP-057",
+          "external_id": "register",
+          "description": "Register each workload",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--5f3f5c1d-a225-5709-a27b-542a21088dd5",
+      "on_failure": "end--fb31c181-d87b-574b-8263-adcc35271280",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "tail -1 /evidence/alerts.jsonl | grep -F '\"owner\": \"ana\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f3bc4c74-e980-54d3-aba8-0da1636cdc5b"
+      ]
+    },
+    "action--5f3f5c1d-a225-5709-a27b-542a21088dd5": {
+      "type": "action",
+      "name": "Put the service back in the register",
+      "description": "The platform team's work, which the lab does for them. The entry has an owner, a purpose and a review date",
+      "external_references": [
+        {
+          "name": "OSA SP-057",
+          "external_id": "register",
+          "description": "Register each workload",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--2afc61ed-e0d5-5413-a428-d586a62e455a",
+      "on_failure": "end--fb31c181-d87b-574b-8263-adcc35271280",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh register"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e884ba41-6d3b-5f4a-a999-219055d19225"
+      ]
+    },
+    "action--2afc61ed-e0d5-5413-a428-d586a62e455a": {
+      "type": "action",
+      "name": "Wait for a call with a new certificate",
+      "description": "The service asks again every ten seconds, so nobody restarts it",
+      "external_references": [
+        {
+          "name": "OSA SP-057",
+          "external_id": "issue",
+          "description": "Issue a short-lived credential",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        },
+        {
+          "name": "OSA SP-057",
+          "external_id": "check",
+          "description": "Verify the caller",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 90000,
+      "on_success": "action--85550736-439f-5f2c-83ce-f76225faa28d",
+      "on_failure": "end--fb31c181-d87b-574b-8263-adcc35271280",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until grep orders /evidence/calls.jsonl | tail -1 | grep -E '\"seconds_left\": (1[1-9][0-9]|[23][0-9][0-9])'; do sleep 1; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f3bc4c74-e980-54d3-aba8-0da1636cdc5b"
+      ]
+    },
+    "action--85550736-439f-5f2c-83ce-f76225faa28d": {
+      "type": "action",
+      "name": "Look back once the old certificate has ended",
+      "description": "Every call was answered, before that moment and after it",
+      "external_references": [
+        {
+          "name": "OSA SP-057",
+          "external_id": "ask",
+          "description": "Call the service",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-057/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 360000,
+      "on_success": "end--05f44a9b-4e04-569c-afdc-b08842a548bd",
+      "on_failure": "end--fb31c181-d87b-574b-8263-adcc35271280",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh after"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e884ba41-6d3b-5f4a-a999-219055d19225"
+      ]
+    },
+    "end--05f44a9b-4e04-569c-afdc-b08842a548bd": {
+      "type": "end",
+      "name": "The service never stopped",
+      "description": "Find out who took the entry away, and why nobody had to agree"
+    },
+    "end--5360a2a0-fe62-569a-9a4f-be41ff3b2170": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the records of the service that is called, and at the limit for the alert"
+    },
+    "end--fb31c181-d87b-574b-8263-adcc35271280": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--f3bc4c74-e980-54d3-aba8-0da1636cdc5b": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f3bc4c74-e980-54d3-aba8-0da1636cdc5b"
+    },
+    "ssh--e884ba41-6d3b-5f4a-a999-219055d19225": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--f3bc4c74-e980-54d3-aba8-0da1636cdc5b": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    }
+  }
+}

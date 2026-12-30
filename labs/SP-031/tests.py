@@ -213,7 +213,7 @@ def rule():
     record(step, "the author approves a rule of their own, and then merges it alone", "refused (422)" in str(own) and "refused" in str(alone), f"{own} {alone}")
     soc("omar", "rule", "approve", numbers[1])
     merged = soc("yara", "rule", "merge", numbers[1])
-    live = wait(lambda: json.loads((E / "register.json").read_text()).get("sign-in-from-elsewhere", {}).get("tested", "") > BEGUN["all"], 60)
+    live = wait(lambda: json.loads((E / "register.json").read_text()).get("sign-in-from-elsewhere", {}).get("tested", "") > BEGUN["all"], 240)   # new detectors take about a minute to look, and longer on a busy machine
     record(step, "with a passed test and a second person the rule goes live by itself", isinstance(merged, dict) and live, f"{seen[1]} {merged}")
     engine = docker("inspect", "-f", "{{(index .NetworkSettings.Networks \"osa\").IPAddress}}", "osa-soc-indexer-1")
     reach = f"nc -z -w 3 {engine} 9200 && echo open || echo closed"

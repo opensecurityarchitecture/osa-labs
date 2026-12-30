@@ -1,0 +1,635 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--3a25947a-9331-5fbe-8a8e-2a12af13e9e2",
+  "name": "Site cut off: the response",
+  "description": "Omar gets the alert, and two people order the move to South. When North is back, Mei saves the bookings that only North has, Ines decides that they count, and the service returns.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-074",
+    "site-cut-off",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-074",
+      "description": "High Availability and Disaster Recovery",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    },
+    {
+      "name": "OSA SP-074",
+      "external_id": "T-HAF-003",
+      "description": "Split brain: both sites accept writes",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    },
+    {
+      "name": "OSA SP-074",
+      "external_id": "T-HAF-014",
+      "description": "Confirmed work is missing after a move",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    },
+    {
+      "name": "OSA SP-074",
+      "external_id": "T-HAF-015",
+      "description": "Power or the network fails at one site",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--3a25947a-9331-5fbe-8a8e-2a12af13e9e2",
+  "workflow": {
+    "start--3a25947a-9331-5fbe-8a8e-2a12af13e9e2": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--d6c9dc7f-46f0-5309-8e17-3ba715304be6"
+    },
+    "action--d6c9dc7f-46f0-5309-8e17-3ba715304be6": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "At least two outside networks have to see the fault",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "report",
+          "description": "Report a failed site",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--6307f1d3-1e74-5809-b979-ac39fd7ef1b9",
+      "on_failure": "end--41868d49-d4e6-5511-9971-baa741971dff",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover alerts --wait \"customers can't use the service\" 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--5e989a15-e042-5369-8734-58edee2702f3"
+      ]
+    },
+    "action--6307f1d3-1e74-5809-b979-ac39fd7ef1b9": {
+      "type": "action",
+      "name": "Order the move",
+      "description": "Nothing moves by itself. The order takes a move key, which an everyday account doesn't have",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "order",
+          "description": "Order the move with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--8b4ac515-eece-514f-855a-401fcb8106c1",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover order south --lost \"North doesn't answer\""
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--28c28e51-6606-5c48-b0d3-f2fa1aa50daf"
+      ]
+    },
+    "action--8b4ac515-eece-514f-855a-401fcb8106c1": {
+      "type": "action",
+      "name": "Approve the move",
+      "description": "The second person",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "order",
+          "description": "Order the move with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--e6892427-10ee-55ad-998d-078f149db72b",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover approve"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1b9dea35-4f35-551b-9040-7b16324801ac"
+      ]
+    },
+    "action--e6892427-10ee-55ad-998d-078f149db72b": {
+      "type": "action",
+      "name": "Follow the move",
+      "description": "North's lease ends first, then South's database takes writes, and then the customers follow",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "fence",
+          "description": "Stop writes at the old site",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA SP-074",
+          "external_id": "move",
+          "description": "Move traffic to the standby",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 260000,
+      "on_success": "action--741c664d-8b7b-5d38-9869-9fd8045e8968",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover watch | tee /tmp/move; grep -qF '\"faults\": []' /tmp/move"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--37f77fed-78f4-567a-9654-148466ab18b7"
+      ]
+    },
+    "action--741c664d-8b7b-5d38-9869-9fd8045e8968": {
+      "type": "action",
+      "name": "Book a stay at South",
+      "description": "Customers have the service again",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "move",
+          "description": "Move traffic to the standby",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--c0bfdc64-fb86-56c3-b56a-7e6f9882019b",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "stay book 1 'the first at South'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2d370660-2242-52ca-abfa-4eeb1bdec38e"
+      ]
+    },
+    "action--c0bfdc64-fb86-56c3-b56a-7e6f9882019b": {
+      "type": "action",
+      "name": "Join North to the network again",
+      "description": "The network team's work, which the lab does for them",
+      "timeout": 30000,
+      "on_success": "action--db00b22b-1e1b-5d80-83af-8364ef403dfb",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cut north --mend"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4e56838a-1eb6-50dd-8e26-eea72799ac78"
+      ]
+    },
+    "action--db00b22b-1e1b-5d80-83af-8364ef403dfb": {
+      "type": "action",
+      "name": "Save the bookings that only North has",
+      "description": "Before anything at North is repaired, because the repair would delete them",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 120000,
+      "on_success": "action--f287101e-ba36-5dd1-927b-7e4d09bce927",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until failover save; do sleep 3; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--37f77fed-78f4-567a-9654-148466ab18b7"
+      ]
+    },
+    "action--f287101e-ba36-5dd1-927b-7e4d09bce927": {
+      "type": "action",
+      "name": "Decide that these bookings count",
+      "description": "Whoever answers for the service decides, since customers hold a confirmation",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 80000,
+      "on_success": "action--cd174e40-3276-597e-afd7-7c1c33455cd8",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover merge"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--f7a24dfd-fedd-501a-8bfa-b7db1b777133"
+      ]
+    },
+    "action--cd174e40-3276-597e-afd7-7c1c33455cd8": {
+      "type": "action",
+      "name": "Make North's databases copies of South's",
+      "description": "Only now, with the old data safe",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 250000,
+      "on_success": "action--cf981e70-3bad-5172-a5ad-3122d1789250",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover repair"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--37f77fed-78f4-567a-9654-148466ab18b7"
+      ]
+    },
+    "action--cf981e70-3bad-5172-a5ad-3122d1789250": {
+      "type": "action",
+      "name": "Order the return",
+      "description": "A planned move, with the traffic in stages",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "order",
+          "description": "Order the move with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--f969d5cb-fd5d-5476-94e5-050bca6bc593",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until failover order north --planned 'North is repaired'; do sleep 3; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--28c28e51-6606-5c48-b0d3-f2fa1aa50daf"
+      ]
+    },
+    "action--f969d5cb-fd5d-5476-94e5-050bca6bc593": {
+      "type": "action",
+      "name": "Approve the return",
+      "description": "Two people again",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "order",
+          "description": "Order the move with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--70de4cda-1794-5c72-b137-ae38df1adeb3",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover approve"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--1b9dea35-4f35-551b-9040-7b16324801ac"
+      ]
+    },
+    "action--70de4cda-1794-5c72-b137-ae38df1adeb3": {
+      "type": "action",
+      "name": "Follow the return",
+      "description": "5% of the traffic, 25%, and then all of it",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 260000,
+      "on_success": "action--6ceaa8c6-c604-5348-b7fd-a00011d2d59d",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover watch | tee /tmp/move; grep -qF '\"faults\": []' /tmp/move"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--37f77fed-78f4-567a-9654-148466ab18b7"
+      ]
+    },
+    "action--6ceaa8c6-c604-5348-b7fd-a00011d2d59d": {
+      "type": "action",
+      "name": "Count the front desk's bookings",
+      "description": "Each number that North's front desk was given is there once, and no more",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "fence",
+          "description": "Stop writes at the old site",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--af12162f-eeb7-5530-ad9c-7fff772d846e",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh count"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4e56838a-1eb6-50dd-8e26-eea72799ac78"
+      ]
+    },
+    "action--af12162f-eeb7-5530-ad9c-7fff772d846e": {
+      "type": "action",
+      "name": "Find the booking made at South",
+      "description": "It came back with the service",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--c3c25071-54c7-5e12-824d-92c3d3cda5c1",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "stay list | grep -F 'the first at South'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2d370660-2242-52ca-abfa-4eeb1bdec38e"
+      ]
+    },
+    "action--c3c25071-54c7-5e12-824d-92c3d3cda5c1": {
+      "type": "action",
+      "name": "Book once more",
+      "description": "The service takes bookings at North",
+      "external_references": [
+        {
+          "name": "OSA SP-074",
+          "external_id": "go-back",
+          "description": "Return in stages",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--8ae5a769-135f-5779-b421-c7e5fe0fffb4",
+      "on_failure": "end--d4569f61-1a92-5871-9ef3-13970722dd7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "stay book 1 'after the return' | grep -F '\"by\": \"north'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2d370660-2242-52ca-abfa-4eeb1bdec38e"
+      ]
+    },
+    "end--8ae5a769-135f-5779-b421-c7e5fe0fffb4": {
+      "type": "end",
+      "name": "North serves again, with every confirmed booking",
+      "description": "Write the faults that the move showed into its record, with their fixes"
+    },
+    "end--41868d49-d4e6-5511-9971-baa741971dff": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the outside checks, and at the way their reports take"
+    },
+    "end--d4569f61-1a92-5871-9ef3-13970722dd7a": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--5e989a15-e042-5369-8734-58edee2702f3": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--5e989a15-e042-5369-8734-58edee2702f3"
+    },
+    "ssh--28c28e51-6606-5c48-b0d3-f2fa1aa50daf": {
+      "type": "ssh",
+      "name": "mei-critical",
+      "description": "Mei, critical account's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--28c28e51-6606-5c48-b0d3-f2fa1aa50daf"
+    },
+    "ssh--1b9dea35-4f35-551b-9040-7b16324801ac": {
+      "type": "ssh",
+      "name": "ines-critical",
+      "description": "Ines, critical account's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--1b9dea35-4f35-551b-9040-7b16324801ac"
+    },
+    "ssh--37f77fed-78f4-567a-9654-148466ab18b7": {
+      "type": "ssh",
+      "name": "mei",
+      "description": "Mei's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--37f77fed-78f4-567a-9654-148466ab18b7"
+    },
+    "ssh--2d370660-2242-52ca-abfa-4eeb1bdec38e": {
+      "type": "ssh",
+      "name": "lea",
+      "description": "Lea's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2d370660-2242-52ca-abfa-4eeb1bdec38e"
+    },
+    "ssh--4e56838a-1eb6-50dd-8e26-eea72799ac78": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--f7a24dfd-fedd-501a-8bfa-b7db1b777133": {
+      "type": "ssh",
+      "name": "ines",
+      "description": "Ines's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--f7a24dfd-fedd-501a-8bfa-b7db1b777133"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--5e989a15-e042-5369-8734-58edee2702f3": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--28c28e51-6606-5c48-b0d3-f2fa1aa50daf": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei-critical let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei-critical"
+    },
+    "user-auth--1b9dea35-4f35-551b-9040-7b16324801ac": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines-critical let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines-critical"
+    },
+    "user-auth--37f77fed-78f4-567a-9654-148466ab18b7": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite mei let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "mei"
+    },
+    "user-auth--2d370660-2242-52ca-abfa-4eeb1bdec38e": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite lea let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "lea"
+    },
+    "user-auth--f7a24dfd-fedd-501a-8bfa-b7db1b777133": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ines let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ines"
+    }
+  }
+}

@@ -80,6 +80,43 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `clean-leave.osa.test` | 8443 | People use the rebuilt leave system |
 | Users | `clean-expenses.osa.test` | 8443 | People use the rebuilt expenses system |
 
+## Scenario: copies-deleted
+
+Every backup copy on the backup server is deleted. Whoever did that could go for production next. The vault notices and keeps its own copies. Two keepers open it, and the newest copy goes to the clean room, where every file is checked. Mei rebuilds the company's sign-in from it, which shows that the copy works. Then a new backup is made.
+
+It plays a threat of the pattern: Attacker destroys the backups, then encrypts production. The event is a misuse.
+
+`./lab play copies-deleted` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play copies-deleted event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play copies-deleted --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/copies-deleted/event.json) and [`defence.json`](scenarios/copies-deleted/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The copies on the backup server are deleted | The lab itself | The lab moves them aside, and brings them back after the round | Back up data and settings | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | It comes to a phone that needs no company sign-in | Report changes to the copies | Time to the alert |
+| See which copies the vault has | `nia` | It keeps what it has, whatever happens at the source | Lock the copy for a set time |  |
+| Give one part of the key | `nia` | One part opens nothing | Open the vault with two people |  |
+| Give the second part | `sol` | Now the vault is open | Open the vault with two people |  |
+| Send the newest copy to the clean room | `nia` | Nothing in the clean room can reach production | Restore a clean copy |  |
+| Wait until every file is checked | `mei` | Each one has the sum that was written down when it was copied, and the scan is clean | Restore a clean copy, Scan, patch and test | Time to containment |
+| Rebuild the company's sign-in | `mei` | From the copy alone, with new keys | Rebuild company sign-in first |  |
+| Make a new backup | `mei` | The backup server has a copy again | Back up data and settings |  |
+| Fetch it into the vault | `nia` | The usual way works again | Copy the backup to the vault | Time to normal work |
+| Close the vault | `sol` | The next opening takes two people again | Open the vault with two people |  |
+| See that sign-in runs in the clean room | `mei` | Built from a copy that somebody tried to destroy | Rebuild company sign-in first | Proof |
+| Try the rebuilt sign-in | The lab itself | It answers in the clean room, with a certificate of its own | Test that a copy restores | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the vault's rounds, and at the way to Omar's phone
+- Call the incident's commander. A step failed, so people decide what comes next
+- The company could have been rebuilt from the vault. Find out whose account deleted the copies, and what else it can reach
+
 ## Test coverage
 
 The last run was on 2026-12-30: 52 of 52 checks passed.

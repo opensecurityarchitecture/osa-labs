@@ -1,0 +1,97 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--c89f4f71-7bab-56d3-a07e-7c509935eb43",
+  "name": "Copies deleted: the event",
+  "description": "Every backup copy on the backup server is deleted. Whoever did that could go for production next.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-056",
+    "copies-deleted",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-056",
+      "description": "Backup and Recovery Vault",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+    },
+    {
+      "name": "OSA SP-056",
+      "external_id": "T-BRV-001",
+      "description": "Attacker destroys the backups, then encrypts production",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+    }
+  ],
+  "workflow_start": "start--c89f4f71-7bab-56d3-a07e-7c509935eb43",
+  "workflow": {
+    "start--c89f4f71-7bab-56d3-a07e-7c509935eb43": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--09c2eb3d-bc41-53ba-a591-ccad3978a320"
+    },
+    "action--09c2eb3d-bc41-53ba-a591-ccad3978a320": {
+      "type": "action",
+      "name": "The copies on the backup server are deleted",
+      "description": "The lab moves them aside, and brings them back after the round",
+      "external_references": [
+        {
+          "name": "OSA SP-056",
+          "external_id": "copy",
+          "description": "Back up data and settings",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--09b30e90-c31e-5f1d-90c8-f58d35f6cb8b",
+      "on_failure": "end--91e07164-ff3c-5047-8560-a544da90449e",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh delete"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--909fb998-10d5-5134-b38e-79dd77b4fc46"
+      ]
+    },
+    "end--09b30e90-c31e-5f1d-90c8-f58d35f6cb8b": {
+      "type": "end",
+      "name": "The backup server has no copies any more",
+      "description": "The rest is for the people who respond"
+    },
+    "end--91e07164-ff3c-5047-8560-a544da90449e": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--909fb998-10d5-5134-b38e-79dd77b4fc46": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  }
+}

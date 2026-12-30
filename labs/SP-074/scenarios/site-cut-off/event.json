@@ -1,0 +1,122 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--ffff8407-3379-52a0-a0f7-f5b7b9a4dc3f",
+  "name": "Site cut off: the event",
+  "description": "North loses its connection to everything else. Its machines still run, and its front desk goes on confirming bookings for a few seconds.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-074",
+    "site-cut-off",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-074",
+      "description": "High Availability and Disaster Recovery",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    },
+    {
+      "name": "OSA SP-074",
+      "external_id": "T-HAF-003",
+      "description": "Split brain: both sites accept writes",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    },
+    {
+      "name": "OSA SP-074",
+      "external_id": "T-HAF-014",
+      "description": "Confirmed work is missing after a move",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    },
+    {
+      "name": "OSA SP-074",
+      "external_id": "T-HAF-015",
+      "description": "Power or the network fails at one site",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
+    }
+  ],
+  "workflow_start": "start--ffff8407-3379-52a0-a0f7-f5b7b9a4dc3f",
+  "workflow": {
+    "start--ffff8407-3379-52a0-a0f7-f5b7b9a4dc3f": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--49cce7e1-9104-56b1-92f5-33571e2b1535"
+    },
+    "action--49cce7e1-9104-56b1-92f5-33571e2b1535": {
+      "type": "action",
+      "name": "North's front desk takes bookings",
+      "description": "A program inside North books again and again, and keeps each number that it was given",
+      "timeout": 30000,
+      "on_success": "action--86f5e9e9-f003-5f21-98fc-282848cabe02",
+      "on_failure": "end--f08d45cd-7070-51ab-be09-f62ebcc78c18",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh front-desk"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--48f70c34-9b97-5f7e-b06c-690b04c025eb"
+      ]
+    },
+    "action--86f5e9e9-f003-5f21-98fc-282848cabe02": {
+      "type": "action",
+      "name": "North is cut off",
+      "description": "From outside it looks like a site without power",
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "delay": 6000,
+      "timeout": 30000,
+      "on_success": "end--176cce3b-e924-5832-bc45-173ca8c550cf",
+      "on_failure": "end--f08d45cd-7070-51ab-be09-f62ebcc78c18",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cut north"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--48f70c34-9b97-5f7e-b06c-690b04c025eb"
+      ]
+    },
+    "end--176cce3b-e924-5832-bc45-173ca8c550cf": {
+      "type": "end",
+      "name": "North runs, and nobody can reach it",
+      "description": "The rest is for the people who respond"
+    },
+    "end--f08d45cd-7070-51ab-be09-f62ebcc78c18": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--48f70c34-9b97-5f7e-b06c-690b04c025eb": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  }
+}

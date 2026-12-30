@@ -83,6 +83,41 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `ai-register.osa.test` | 8443 | Detection engineers propose a change, and the security manager signs it |
 | Administration | `ai-register.osa.test` | 8443 | A platform engineer who tries to write to the register is refused there, so that there's a record |
 
+## Scenario: ai-away
+
+The program that puts alerts to the AI stops. Then somebody reads the password file on the billing server with administrator rights. The alert comes from a rule, so it needs no AI. Paul switches the AI off, and Omar decides on the alert alone. Grace switches the AI on again, and it reads what came in meanwhile.
+
+It plays a threat of the pattern: The AI is unavailable during an attack. The event is a fault.
+
+`./lab play ai-away` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play ai-away event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play ai-away --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/ai-away/event.json) and [`defence.json`](scenarios/ai-away/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The AI stops | The lab itself | Its model still runs, and nothing reaches it |  |  |
+| The password file is read | `mei` | An attacker would do the same. Mei does it here, and has told nobody | Raise the alert | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | It comes from a rule of the monitoring platform, as always | Raise the alert | Time to the alert |
+| Find it at the top of the queue | `omar` | An alert that the AI hasn't read stands before all those that it has | Return a checked answer |  |
+| Switch the AI off | `paul` | Paul leads this shift. From now on the rules give the order, and nobody waits for an answer | Switch off a misled AI |  |
+| Decide without the AI | `omar` | Omar reads the record, calls Mei, and writes down what Mei said | Decide with the evidence shown | Time to containment |
+| Start the AI's program again | The lab itself | The platform team's work, which the lab does for them |  |  |
+| Switch the AI on again | `grace` | It takes the security manager or the duty lead | Switch off a misled AI |  |
+| Wait until the AI has read the alert | `omar` | It takes up what came in while it was away | Return a checked answer | Time to normal work |
+| Find a person's decision beside the alert | `omar` | It was made while the AI was off, and it still stands | Decide with the evidence shown | Proof |
+| See that the AI is on | `grace` | And which approved version runs | Run only the approved version | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the rules of the monitoring platform. The AI has no part in this alert
+- Call the duty lead. A step failed, so people decide what comes next
+- The alert was handled in time, without the AI. Practise this once a quarter, so that people keep the skill
+
 ## Test coverage
 
 The last run was on 2026-12-30: 60 of 60 checks passed.

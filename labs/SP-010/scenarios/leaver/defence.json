@@ -1,0 +1,440 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--2390c5c3-d685-56f1-a7ce-584739169eec",
+  "name": "Leaver: the response",
+  "description": "Omar hears that an account is still open. Idris confirms that Zoe can't sign in anywhere. The expenses system comes back, and Noor waits until it has confirmed.",
+  "playbook_types": [
+    "detection",
+    "mitigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-010",
+    "leaver",
+    "fault"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-010",
+      "description": "Identity Management Pattern",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    },
+    {
+      "name": "OSA SP-010",
+      "external_id": "T-IM-004",
+      "description": "A leaver's account still works",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--2390c5c3-d685-56f1-a7ce-584739169eec",
+  "workflow": {
+    "start--2390c5c3-d685-56f1-a7ce-584739169eec": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--e5802f41-fa43-5f2c-82e0-1b7faaf4ab9a"
+    },
+    "action--e5802f41-fa43-5f2c-82e0-1b7faaf4ab9a": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "An account that should be closed is still open after ten seconds. In production, allow an hour",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "watch",
+          "description": "Report sign-ins and changes",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA SP-010",
+          "external_id": "leave",
+          "description": "Close the account everywhere",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--4a16e6b7-cc73-568a-9d53-b39d977bb550",
+      "on_failure": "end--155ced7e-208e-5383-b194-c3b33dcc5f09",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office alerts --wait 'still open' 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--6c1bb5a9-6fe7-55d2-a236-86a3f2852c99"
+      ]
+    },
+    "action--4a16e6b7-cc73-568a-9d53-b39d977bb550": {
+      "type": "action",
+      "name": "See which application hasn't confirmed",
+      "description": "The register names the applications that the change still waits for",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "leave",
+          "description": "Close the account everywhere",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--690bfe3a-5c27-55a0-889d-c13386af01a6",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office register zoe | grep -F '\"waits for\": [\"expenses\"]'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e64ddb05-3ab6-5ef3-89da-7949a9d3db76"
+      ]
+    },
+    "action--690bfe3a-5c27-55a0-889d-c13386af01a6": {
+      "type": "action",
+      "name": "Check that sign-in is closed",
+      "description": "Every application sends people to the one sign-in service, so this ends each new sign-in at once",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "leave",
+          "description": "Close the account everywhere",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA SP-010",
+          "external_id": "enter",
+          "description": "Single sign-on",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--b3170857-41de-5ba1-b442-6bd13d262a06",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office admin '/users?exact=true&username=zoe' | grep -F '\"enabled\": false'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--884dd7e1-2b8b-5c92-9205-19a9a0beb943"
+      ]
+    },
+    "action--b3170857-41de-5ba1-b442-6bd13d262a06": {
+      "type": "action",
+      "name": "Bring the expenses system back",
+      "description": "The platform team's work, which the lab does for them",
+      "timeout": 30000,
+      "on_success": "action--80b553ae-006a-502a-b20f-1beb684fa6dd",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "cut expenses.osa.test --mend"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--ecf9e41d-4354-51fe-a813-2cbac891a067"
+      ]
+    },
+    "action--80b553ae-006a-502a-b20f-1beb684fa6dd": {
+      "type": "action",
+      "name": "Wait until every application has confirmed",
+      "description": "The people service goes on asking by itself, and then writes down when the account closed",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "leave",
+          "description": "Close the account everywhere",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 90000,
+      "on_success": "action--2844bbff-4346-53d1-b60b-5d28c5ca11ce",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until office register zoe | grep -F '\"closed\": \"2'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e64ddb05-3ab6-5ef3-89da-7949a9d3db76"
+      ]
+    },
+    "action--2844bbff-4346-53d1-b60b-5d28c5ca11ce": {
+      "type": "action",
+      "name": "Open the expenses system as Zoe",
+      "description": "The session from before has ended, and a new sign-in is refused. The answer has to come from a system that is running",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "leave",
+          "description": "Close the account everywhere",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--a4fbe426-b361-573b-b5bc-34972c6b26ae",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office open expenses | grep -E 'Unknown user|no open account'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--39f96548-883b-570b-9618-58b24452d587"
+      ]
+    },
+    "action--a4fbe426-b361-573b-b5bc-34972c6b26ae": {
+      "type": "action",
+      "name": "Read who may do what in the expenses system",
+      "description": "Zoe isn't among them",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "review",
+          "description": "Review access rights",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--b8f1c016-7b07-55a7-8cc1-2046290e6a1e",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office review expenses > /tmp/rights && ! grep -F '\"zoe\"' /tmp/rights"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7aaf2c6e-51a2-524c-8a55-23db585aff9e"
+      ]
+    },
+    "action--b8f1c016-7b07-55a7-8cc1-2046290e6a1e": {
+      "type": "action",
+      "name": "Open the leave system as Ana",
+      "description": "The others work as before",
+      "external_references": [
+        {
+          "name": "OSA SP-010",
+          "external_id": "enter",
+          "description": "Single sign-on",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--6d878b13-40c7-5964-899d-340aacc6fbbf",
+      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "office open leave | grep -F '\"you\": \"ana\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--23d1ab72-239c-514a-baff-7a4c252d8ef7"
+      ]
+    },
+    "end--6d878b13-40c7-5964-899d-340aacc6fbbf": {
+      "type": "end",
+      "name": "Zoe's access has ended everywhere",
+      "description": "Ask the owner of the expenses system what Zoe did there between the end of the contract and the closing"
+    },
+    "end--155ced7e-208e-5383-b194-c3b33dcc5f09": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Read the people service's log for Zoe, and mend the alert"
+    },
+    "end--05d2091e-4d0e-5471-8946-9d15b307ea1a": {
+      "type": "end",
+      "name": "Call the owner of the expenses system",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--6c1bb5a9-6fe7-55d2-a236-86a3f2852c99": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--6c1bb5a9-6fe7-55d2-a236-86a3f2852c99"
+    },
+    "ssh--e64ddb05-3ab6-5ef3-89da-7949a9d3db76": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--e64ddb05-3ab6-5ef3-89da-7949a9d3db76"
+    },
+    "ssh--884dd7e1-2b8b-5c92-9205-19a9a0beb943": {
+      "type": "ssh",
+      "name": "idris",
+      "description": "Idris's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--884dd7e1-2b8b-5c92-9205-19a9a0beb943"
+    },
+    "ssh--ecf9e41d-4354-51fe-a813-2cbac891a067": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--39f96548-883b-570b-9618-58b24452d587": {
+      "type": "ssh",
+      "name": "zoe",
+      "description": "Zoe's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--39f96548-883b-570b-9618-58b24452d587"
+    },
+    "ssh--7aaf2c6e-51a2-524c-8a55-23db585aff9e": {
+      "type": "ssh",
+      "name": "paul",
+      "description": "Paul's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--7aaf2c6e-51a2-524c-8a55-23db585aff9e"
+    },
+    "ssh--23d1ab72-239c-514a-baff-7a4c252d8ef7": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--23d1ab72-239c-514a-baff-7a4c252d8ef7"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--6c1bb5a9-6fe7-55d2-a236-86a3f2852c99": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--e64ddb05-3ab6-5ef3-89da-7949a9d3db76": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    },
+    "user-auth--884dd7e1-2b8b-5c92-9205-19a9a0beb943": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite idris let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "idris"
+    },
+    "user-auth--39f96548-883b-570b-9618-58b24452d587": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite zoe let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "zoe"
+    },
+    "user-auth--7aaf2c6e-51a2-524c-8a55-23db585aff9e": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite paul let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "paul"
+    },
+    "user-auth--23d1ab72-239c-514a-baff-7a4c252d8ef7": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    }
+  }
+}

@@ -398,4 +398,4 @@ if __name__ == "__main__":
     access("noor", "unlock", "mei")  # the tests ask more often than a person would
     for test in (password, change, store, investigate, end, emergency, restore):  # these lock the account, or stop a service for everyone
         guarded(test)
-    sys.exit(finish(HERE, STEPS, {"openssh": run("docker", "run", "--rm", "osa-access:lab", "ssh", "-V").split(",")[0].removeprefix("OpenSSH_"), "openbao": "2.7.4", "spire": "1.17.0"}, begun))
+    sys.exit(finish(HERE, STEPS, {"openssh": run("docker", "run", "--rm", "-u", "root", "osa-access:lab", "ssh", "-V").split(",")[0].removeprefix("OpenSSH_"), "openbao": "2.7.4", "spire": "1.17.0"}, begun))

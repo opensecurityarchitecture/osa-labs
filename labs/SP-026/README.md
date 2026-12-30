@@ -81,9 +81,39 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `card-archive.osa.test` | 8443 | The card log writes to its store, and an analyst searches it |
 | `page-watch.osa.test` | `checkout.osa.test` | 8443 | The page watch reads the payment page as a customer gets it |
 
+## Scenario: card-in-a-log
+
+Somebody leaves a debug setting on, and the payment program writes a whole card number into its record. The number is a published test card. The card log refuses the record and tells Omar which program sent it. A scan finds the place where the number lies. The record goes back in with the last four digits alone, and a second scan finds nothing.
+
+It plays a threat of the pattern: Card data is stored in unknown places. The event is a mistake.
+
+`./lab play card-in-a-log` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play card-in-a-log event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play card-in-a-log --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/card-in-a-log/event.json) and [`defence.json`](scenarios/card-in-a-log/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| A record holds a card number | The lab itself | The card log refuses it, and the program keeps the refused record in a file of its own | Encrypt the stored card number | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | It names the program, and leaves the number out | Send logs to a separate store | Time to the alert |
+| Look for every copy | The lab itself | The scan reads the databases, logs, backups and program output of all labs. It prints the place and the last four digits | Map where card data goes, Scan, test and patch |  |
+| Mask the record and remove the copy | The lab itself | The payment team's work, which the lab does for them. The debug setting is off again | Keep less card data | Time to containment |
+| Find the masked record in the log | `omar` | The program's records arrive again, with the last four digits | Send logs to a separate store | Time to normal work |
+| Look for every copy again | The lab itself | No card number is left anywhere | Map where card data goes, Keep less card data | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the check for card numbers at the card log
+- Call the service owner. A step failed, so people decide what comes next
+- No card number is left outside the vault. Check whether the security code was stored too, and whether anybody read the file. If so, call the bank
+
 ## Test coverage
 
-The last run was on 2026-12-29: 35 of 35 checks passed.
+The last run was on 2026-12-30: 35 of 35 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

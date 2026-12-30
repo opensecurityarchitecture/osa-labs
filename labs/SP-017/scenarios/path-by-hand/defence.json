@@ -1,0 +1,335 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--44f49d00-863a-5bab-bbc5-f902786c63d5",
+  "name": "Path by hand: the response",
+  "description": "The policy manager compares the live rules with the approved ones, and Omar gets the difference. Nils loads the approved rules again, which closes the path. Then every zone is tested against the register.",
+  "playbook_types": [
+    "detection",
+    "mitigation",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-017",
+    "path-by-hand",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-017",
+      "description": "Network Zones and Segmentation",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+    },
+    {
+      "name": "OSA SP-017",
+      "external_id": "T-NZ-006",
+      "description": "An old rule leaves a path between zones",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+    },
+    {
+      "name": "OSA SP-017",
+      "external_id": "T-NZ-012",
+      "description": "An attacker changes the zone rules",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "workflow_start": "start--44f49d00-863a-5bab-bbc5-f902786c63d5",
+  "workflow": {
+    "start--44f49d00-863a-5bab-bbc5-f902786c63d5": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--c51bb1e1-c9b5-54a3-a54e-d2fd9025529c"
+    },
+    "action--c51bb1e1-c9b5-54a3-a54e-d2fd9025529c": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It has the rule that is live and that nobody approved",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "record",
+          "description": "Record and check the traffic",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 110000,
+      "on_success": "action--8a50408d-fb55-5728-9ac3-bbede1f3ea68",
+      "on_failure": "end--f9a1f558-8471-5c40-950f-b5f6a32f5e83",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "zones alerts --wait 'The live rules differ' 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0513e4ae-d554-562b-9971-3438feab2e12"
+      ]
+    },
+    "action--8a50408d-fb55-5728-9ac3-bbede1f3ea68": {
+      "type": "action",
+      "name": "See which rule it is",
+      "description": "The rule goes into the case before it disappears",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "check",
+          "description": "Check every connection",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--30dca0d5-bcff-5fae-9c7f-4ec7b635ad9e",
+      "on_failure": "end--3df26c21-2c7a-59e1-8bbf-a8821731e107",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "zones live | grep -F '\"as approved\": false'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--38d7de57-8317-522b-9023-870c36ab2944"
+      ]
+    },
+    "action--30dca0d5-bcff-5fae-9c7f-4ec7b635ad9e": {
+      "type": "action",
+      "name": "Load the approved rules again",
+      "description": "One command puts the whole set back, so nobody edits the firewall by hand",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "enforce",
+          "description": "Enforce one zone at a time",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA SP-017",
+          "external_id": "remove",
+          "description": "Remove old rules",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--00bddc8e-e0d9-51f1-aae0-b2dfb871f4cc",
+      "on_failure": "end--3df26c21-2c7a-59e1-8bbf-a8821731e107",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "zones again"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--d79c35f7-7b67-5309-a0f2-b8889843cd08"
+      ]
+    },
+    "action--00bddc8e-e0d9-51f1-aae0-b2dfb871f4cc": {
+      "type": "action",
+      "name": "Compare again",
+      "description": "The firewall has what was approved, and nothing else",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "check",
+          "description": "Check every connection",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "action--b1e0ab6a-e06e-5784-b2eb-aa876cea680a",
+      "on_failure": "end--3df26c21-2c7a-59e1-8bbf-a8821731e107",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "until zones live | grep -F '\"as approved\": true'; do sleep 2; done"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--38d7de57-8317-522b-9023-870c36ab2944"
+      ]
+    },
+    "action--b1e0ab6a-e06e-5784-b2eb-aa876cea680a": {
+      "type": "action",
+      "name": "Try the path again",
+      "description": "The first test machine no longer reaches the second",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "test",
+          "description": "Test that the boundaries hold",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d015dad1-9f13-5e0f-aaa9-f7f45d2c1860",
+      "on_failure": "end--3df26c21-2c7a-59e1-8bbf-a8821731e107",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh knock"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7dd3cbf6-2b14-5e26-92de-4fe380c21f1a"
+      ]
+    },
+    "action--d015dad1-9f13-5e0f-aaa9-f7f45d2c1860": {
+      "type": "action",
+      "name": "Test every zone against the register",
+      "description": "An unknown machine in each zone tries every address. It finds what the register says",
+      "external_references": [
+        {
+          "name": "OSA SP-017",
+          "external_id": "test",
+          "description": "Test that the boundaries hold",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 400000,
+      "on_success": "end--e1bbed43-ab98-5b8b-9e70-19a77df2949b",
+      "on_failure": "end--3df26c21-2c7a-59e1-8bbf-a8821731e107",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh reach"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--7dd3cbf6-2b14-5e26-92de-4fe380c21f1a"
+      ]
+    },
+    "end--e1bbed43-ab98-5b8b-9e70-19a77df2949b": {
+      "type": "end",
+      "name": "The network is what was approved",
+      "description": "Ask who had a hand on the firewall, and what the test needed. A path with an end date would do"
+    },
+    "end--f9a1f558-8471-5c40-950f-b5f6a32f5e83": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Look at the policy manager's comparison"
+    },
+    "end--3df26c21-2c7a-59e1-8bbf-a8821731e107": {
+      "type": "end",
+      "name": "Call the service owner",
+      "description": "A step failed, so people decide what comes next"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--0513e4ae-d554-562b-9971-3438feab2e12": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0513e4ae-d554-562b-9971-3438feab2e12"
+    },
+    "ssh--38d7de57-8317-522b-9023-870c36ab2944": {
+      "type": "ssh",
+      "name": "noor",
+      "description": "Noor's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--38d7de57-8317-522b-9023-870c36ab2944"
+    },
+    "ssh--d79c35f7-7b67-5309-a0f2-b8889843cd08": {
+      "type": "ssh",
+      "name": "nils",
+      "description": "Nils's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--d79c35f7-7b67-5309-a0f2-b8889843cd08"
+    },
+    "ssh--7dd3cbf6-2b14-5e26-92de-4fe380c21f1a": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--0513e4ae-d554-562b-9971-3438feab2e12": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--38d7de57-8317-522b-9023-870c36ab2944": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite noor let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "noor"
+    },
+    "user-auth--d79c35f7-7b67-5309-a0f2-b8889843cd08": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite nils let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "nils"
+    }
+  }
+}

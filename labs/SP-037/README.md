@@ -85,9 +85,45 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `emergency.osa.test` | `server-1.osa.test` | 22 | Emergency access when the broker is down |
 | `emergency.osa.test` | `laptop-1.osa.test` | 22 | Emergency access when the broker is down |
 
+## Scenario: admin-by-hand
+
+Mei has approved access to a server for one task. In that session Mei adds an administrator's account for a colleague, to save time. The daily scan takes the new account off the administrators' list and tells Omar. Omar closes every session that Mei has, and reads in the recording what happened. Once that's clear, Mei removes the account under a new approval.
+
+It plays these threats of the pattern: A group or role gives more rights than intended. An administrator misuses approved access. The event is a misuse.
+
+`./lab play admin-by-hand` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play admin-by-hand event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play admin-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/admin-by-hand/event.json) and [`defence.json`](scenarios/admin-by-hand/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Ask for access to the server | `mei` | With an open ticket, for one hour | Request access for one task |  |
+| Approve the access | `ana` | Ana answers for the server, and the ticket is about its certificate | Approve the request |  |
+| Add an administrator by hand | `mei` | This isn't in the ticket | Make the approved change | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | The scan runs every 20 seconds here, and it has removed the right already | Review access every quarter | Time to the alert |
+| Close every session of the account | `omar` | Mei's account is locked until another person opens it | End a suspicious session | Time to containment |
+| Read what happened in the session | `omar` | The recording opens with the number of a case, and that is written down | Investigate unusual sessions, Store the recording separately |  |
+| Open the account again | `noor` | Mei has explained it to Omar. Omar can't open the account alone | End a suspicious session |  |
+| Ask for access to clean up | `mei` | A request of its own, so the approval is for this | Request access for one task |  |
+| Approve the clean-up | `ana` | Ana knows this time what will be done | Approve the request |  |
+| Remove the account | `mei` | The scan took its rights, and the account itself was still there | Make the approved change | Time to normal work |
+| Look for the account | `mei` | It's gone from the server | Review access every quarter | Proof |
+| Read the list of administrators | `mei` | The two accounts that were approved, and no other | Review access every quarter | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the daily scan, and at the list of approved administrators
+- Call the service owner. A step failed, so people decide what comes next
+- The server has the administrators that were approved. Give the colleague a way to ask for access, so that the next one needs no shortcut
+
 ## Test coverage
 
-The last run was on 2026-12-29: 52 of 52 checks passed.
+The last run was on 2026-12-30: 52 of 52 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

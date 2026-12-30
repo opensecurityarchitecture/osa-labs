@@ -2,7 +2,7 @@
 # Builds SP-058 on top of SP-057, whose key service signs its releases. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-058; E=$LAB_HOME/evidence/sp-058; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{public,supplier,intake,door,till,state,out,maker} "$L"/join/{code,builder} "$E/door"
+. "$ROOT/services/certs.sh"; mkdir -p "$L"/{public,news,supplier,intake,door,till,state,out,maker} "$L"/join/{code,builder} "$E/door"
 cert "$KEYS/people/noor" noor clientAuth DNS:noor.people.osa.test
 cert "$L/public/public" public.osa.test serverAuth DNS:public.osa.test
 cert "$L/intake/intake" intake.osa.test serverAuth DNS:intake.osa.test

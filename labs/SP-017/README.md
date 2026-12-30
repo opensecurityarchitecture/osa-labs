@@ -83,6 +83,37 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `policy.osa.test` | 8443 | Security operations reads the plan and the rules |
 | Users | `policy.osa.test` | 8443 | An owner reads which rules end soon |
 
+## Scenario: path-by-hand
+
+Somebody opens a path between two zones at the firewall itself, for a quick test, and forgets it. No request names it. The policy manager compares the live rules with the approved ones, and Omar gets the difference. Nils loads the approved rules again, which closes the path. Then every zone is tested against the register.
+
+It plays these threats of the pattern: An old rule leaves a path between zones. An attacker changes the zone rules. The event is a mistake.
+
+`./lab play path-by-hand` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play path-by-hand event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play path-by-hand --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/path-by-hand/event.json) and [`defence.json`](scenarios/path-by-hand/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| A rule is added at the firewall by hand | The lab itself | One test machine now reaches another in a zone of its own, on the port for file shares | Enforce one zone at a time | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | It has the rule that is live and that nobody approved | Record and check the traffic | Time to the alert |
+| See which rule it is | `noor` | The rule goes into the case before it disappears | Check every connection |  |
+| Load the approved rules again | `nils` | One command puts the whole set back, so nobody edits the firewall by hand | Enforce one zone at a time, Remove old rules | Time to containment |
+| Compare again | `noor` | The firewall has what was approved, and nothing else | Check every connection | Time to normal work |
+| Try the path again | The lab itself | The first test machine no longer reaches the second | Test that the boundaries hold | Proof |
+| Test every zone against the register | The lab itself | An unknown machine in each zone tries every address. It finds what the register says | Test that the boundaries hold | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the policy manager's comparison
+- Call the service owner. A step failed, so people decide what comes next
+- The network is what was approved. Ask who had a hand on the firewall, and what the test needed. A path with an end date would do
+
 ## Together with SP-037
 
 `./lab up SP-037 SP-017` puts both on one network. SP-037's broker becomes the one way to a server's administration port. SP-017's rule for that port names the broker, so the firewall turns away an administrator's own computer and every other machine in the administration zone.
@@ -95,7 +126,7 @@ The last run was on 2026-12-29: 6 of 6 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-29: 53 of 53 checks passed.
+The last run was on 2026-12-30: 53 of 53 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

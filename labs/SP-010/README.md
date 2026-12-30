@@ -112,9 +112,74 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `login.labs.test` | 8443 | A link in a message takes people to Kit's copy of the sign-in page |
 | Outside | `expenses.osa.test` | 8443 | Staff on the road and the accountants. The application checks every request itself |
 
+## Scenario: leaver
+
+The expenses system drops off the network. Soon after, Zoe's contract ends, so one application can't hear of it. Omar hears that an account is still open. Idris confirms that Zoe can't sign in anywhere. The expenses system comes back, and Noor waits until it has confirmed.
+
+It plays a threat of the pattern: A leaver's account still works. The event is a fault.
+
+`./lab play leaver` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play leaver event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play leaver --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/leaver/event.json) and [`defence.json`](scenarios/leaver/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| The expenses system drops off the network | The lab itself | Nobody reaches it, and the people service doesn't either |  |  |
+| End Zoe's contract | `hana` | Zoe has an account and an open session in the expenses system | Close the account everywhere | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | An account that should be closed is still open after ten seconds. In production, allow an hour | Report sign-ins and changes, Close the account everywhere | Time to the alert |
+| See which application hasn't confirmed | `noor` | The register names the applications that the change still waits for | Close the account everywhere |  |
+| Check that sign-in is closed | `idris` | Every application sends people to the one sign-in service, so this ends each new sign-in at once | Close the account everywhere, Single sign-on | Time to containment |
+| Bring the expenses system back | The lab itself | The platform team's work, which the lab does for them |  |  |
+| Wait until every application has confirmed | `noor` | The people service goes on asking by itself, and then writes down when the account closed | Close the account everywhere | Time to normal work |
+| Open the expenses system as Zoe | `zoe` | The session from before has ended, and a new sign-in is refused. The answer has to come from a system that is running | Close the account everywhere | Proof |
+| Read who may do what in the expenses system | `paul` | Zoe isn't among them | Review access rights | Proof |
+| Open the leave system as Ana | `ana` | The others work as before | Single sign-on | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Read the people service's log for Zoe, and mend the alert
+- Call the owner of the expenses system. A step failed, so people decide what comes next
+- Zoe's access has ended everywhere. Ask the owner of the expenses system what Zoe did there between the end of the contract and the closing
+
+## Scenario: partner-nobody-asked-for
+
+Idris adds a second firm to the sign-in service, as a favour. No request names it, and its people could sign in here from now on. Omar gets an alert with the name of whoever made the change. Idris looks whether anybody came in through the new partner, and removes it. The partner that was agreed still works.
+
+It plays these threats of the pattern: An attacker adds a sign-in service of their own. An administrator grants themselves access. The event is a misuse.
+
+`./lab play partner-nobody-asked-for` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play partner-nobody-asked-for event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
+
+`./lab play partner-nobody-asked-for --without-response` plays the event alone. The proof has to fail then, or it would show nothing.
+
+Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/partner-nobody-asked-for/event.json) and [`defence.json`](scenarios/partner-nobody-asked-for/defence.json).
+
+| Step of the event | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Accept a partner without a request | `idris` | The firm's name and address are made up | Accept a partner's sign-in | The clock starts |
+
+| Step of the response | Persona | Purpose | Pattern step | Measured |
+| --- | --- | --- | --- | --- |
+| Wait for the alert | `omar` | Every change that could let somebody in raises one | Report sign-ins and changes | Time to the alert |
+| See who came in through it | `idris` | Before it's removed, since the list goes with it. Nobody did | Accept a partner's sign-in, Report sign-ins and changes |  |
+| Remove the partner | `idris` | Omar has called, and there is no request | Accept a partner's sign-in | Time to containment |
+| Find the removal in the records | `omar` | It names who did it as well | Report sign-ins and changes | Time to normal work |
+| Read the list of partners | `idris` | The new one isn't among them | Accept a partner's sign-in | Proof |
+| Sign in through the agreed partner | `vera` | Vera works for the accountants, and nothing has changed for them | Accept a partner's sign-in, Single sign-on | Proof |
+
+Possible outcomes of the response:
+
+- No alert came. Look at the watch over the sign-in service's records
+- Call the service owner. A step failed, so people decide what comes next
+- People sign in through the partner that was agreed, and no other. Let a second person approve each new partner
+
 ## Test coverage
 
-The last run was on 2026-12-29: 61 of 61 checks passed.
+The last run was on 2026-12-30: 64 of 64 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

@@ -14,14 +14,40 @@ import app
 from common import No, keep, keep_fresh, note, program_call, serve, stamp
 from keycloak import BASE, REALM, Client, Refused
 
-COMPANY, BOOK, LOG = json.loads(Path("/company.json").read_text()), Path("/state/people.json"), "/evidence/people.jsonl"
+COMPANY, BOOK, LOG, ALERTS = json.loads(Path("/company.json").read_text()), Path("/state/people.json"), "/evidence/people.jsonl", "/evidence/alerts.jsonl"
+LATE, REST = 10, 5   # seconds. After the first, an account that should be closed raises an alert. For the second, an application that didn't answer isn't asked again
 ROLES, URN, SCIM = COMPANY["roles"], "urn:osa:params:scim:schemas:extension:lab:1.0:User", f"{BASE}/realms/{REALM}/scim/v2"
 APPS = {name: sorted({r for may in rules.values() for r in may}) for name, rules in json.loads(Path("/apps.json").read_text()).items()}
 me, busy = Client("people-service", key="/keys/key.pem"), threading.RLock()
 # A service that was rebuilt starts empty, and its record doesn't. The numbers of the requests go on from there, so that one number never names two approvals
 last = max(map(int, re.findall(r'"event": "access asked for", "id": (\d+)', Path(LOG).read_text() if Path(LOG).exists() else "")), default=0)
 book = json.loads(BOOK.read_text()) if BOOK.exists() else {"records": {}, "requests": [], "grants": [], "resets": {}, "codes": {}, "reviews": {}}
+book.setdefault("leaving", {})   # accounts that are closing, since when, and which applications haven't confirmed it
 book.setdefault("owed", {})   # changes that aren't complete, and whether a first code is among them. The daily round finishes what something cut off
+
+
+class Away(OSError):
+    """Some applications didn't answer. Everybody else's change goes on, and this one stays open."""
+
+    def __init__(self, names, asked=True):
+        super().__init__("no answer from " + " and ".join(names))
+        self.names, self.asked = names, asked
+
+
+silent = {}   # the applications that didn't answer, and when
+
+
+def at_app(name, path, method="GET", body=None):
+    """A call to one application. One that is away gets a few seconds and then a rest, since everybody's changes wait for this program."""
+    if time.time() - silent.get(name, 0) < REST:
+        raise Away([name], asked=False)
+    try:
+        got = program_call(f"https://{name}.osa.test:8443{path}", method, body, timeout=4)
+    except OSError as error:
+        silent[name] = time.time()
+        raise Away([name]) from error
+    silent.pop(name, None)
+    return got
 
 
 def scim(path, method="GET", body=None):
@@ -75,6 +101,10 @@ def drop(who, *kinds):
             me.admin(f"/users/{ident}/credentials/{held['id']}", "DELETE")
 
 
+def has_keys(who):
+    return {"webauthn", "webauthn-passwordless"} <= {c["type"] for c in me.admin(f"/users/{account(who)}/credentials")}
+
+
 def enrolled(who):
     """The passkeys are there, so the code goes."""
     with busy:
@@ -86,26 +116,39 @@ def enrolled(who):
 
 def sign_out(who):
     """Two ways, because one can fail without a word. When a sign-in code is used a second time, the sign-in service takes that application out of the person's
-    session, and from then on it doesn't tell the application of a sign-out. So this program tells each application as well."""
-    me.admin(f"/users/{account(who)}/logout", "POST")
+    session, and from then on it doesn't tell the application of a sign-out. So this program tells each application as well, also when the first way fails."""
+    late = None
+    try:
+        me.admin(f"/users/{account(who)}/logout", "POST")
+    except OSError as error:   # the sign-in service waits for an application that doesn't answer
+        late = error
     app.end(who)
     for name in ("hr", "leave", "expenses"):
         try:
-            program_call(f"https://{name}.osa.test:8443/forget", "POST", {"who": who})
+            at_app(name, "/forget", "POST", {"who": who})
         except (No, OSError) as error:
-            note(LOG, event="an application didn't hear of a sign-out", who=who, app=name, why=str(error)[:120])
+            if getattr(error, "asked", True):
+                note(LOG, event="an application didn't hear of a sign-out", who=who, app=name, why=str(error)[:120])
+    if late:
+        raise Away(["sign-in"]) from late
 
 
 def in_apps(who, now):
-    """The applications that keep accounts of their own hear of it by SCIM as well."""
+    """The applications that keep accounts of their own hear of it by SCIM as well. Each hears of it, whether or not another one is away."""
+    away = []
     for name in ("leave", "expenses"):
-        there = {a["userName"]: a["active"] for a in program_call(f"https://{name}.osa.test:8443/scim/v2/Users")["Resources"]}
-        wanted = bool(set(now) & set(APPS[name]))
-        if there.get(who, False) != wanted:
-            if who in there:
-                program_call(f"https://{name}.osa.test:8443/scim/v2/Users/{who}", "PATCH", {"schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "replace", "path": "active", "value": wanted}]})
-            else:
-                program_call(f"https://{name}.osa.test:8443/scim/v2/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": who, "active": wanted})
+        try:
+            there = {a["userName"]: a["active"] for a in at_app(name, "/scim/v2/Users")["Resources"]}
+            wanted = bool(set(now) & set(APPS[name]))
+            if there.get(who, False) != wanted:
+                if who in there:
+                    at_app(name, f"/scim/v2/Users/{who}", "PATCH", {"schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "replace", "path": "active", "value": wanted}]})
+                else:
+                    at_app(name, "/scim/v2/Users", "POST", {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": who, "active": wanted})
+        except Away:
+            away.append(name)
+    if away:
+        raise Away(away)
 
 
 def owe(who, code=False):
@@ -136,7 +179,7 @@ def give(who, wanted, why):
         patch(f"/Groups/{group(name)}", ("add", "members", [{"value": ident}]))
         note(LOG, event="role given", who=who, role=name, why=why)
     in_apps(who, wanted)
-    if change["code"]:
+    if change["code"] and not has_keys(who):   # after a restore of the directory, somebody can have their keys back already
         code(who, first=True)
     if again:
         note(LOG, event="finished what was cut off", who=who, why=why)
@@ -162,8 +205,13 @@ def heard(call):
         if before and before["job"] != record["job"]:
             book["grants"] = [g for g in book["grants"] if g["who"] != who]   # what was approved for the old job ends with it
         note(LOG, event="HR record", who=who, job=record["job"], by=record.get("by", "the first records"), end=record.get("end"))
-        bring_up_to_date(who)
         keep(BOOK, book)
+        try:
+            bring_up_to_date(who)
+        except Away as away:   # the record is in the book, and the daily round goes on until each application has confirmed
+            return {"heard": who, "waits for": away.names}
+        finally:
+            keep(BOOK, book)
     return {"heard": who}
 
 
@@ -171,6 +219,7 @@ def bring_up_to_date(who):
     record, today, ident = book["records"][who], stamp()[:10], account(who)
     if record.get("end") and record["end"] <= today:
         return close(who, "the contract ended") if ident and not record.get("closed") else None
+    book["leaving"].pop(who, None)   # somebody who came back before the old account was closed everywhere
     if record["start"] > today:
         return None   # the account comes on the first day
     first = not ident or not me.admin(f"/users/{ident}")["enabled"]
@@ -192,17 +241,34 @@ def bring_up_to_date(who):
 
 
 def close(who, why):
+    """The sign-in service comes first, then everything that this program holds itself, and the applications last. One that is away holds up its own account and nothing else.
+    The change stays open until every application has confirmed, and somebody hears of it when that takes too long."""
     begun, ident = time.time(), account(who)
+    leaving = book["leaving"].setdefault(who, {"since": begun, "told": False})
+    away = []
     patch(f"/Users/{ident}", ("replace", "active", False))
-    sign_out(who)
-    in_apps(who, [])
+    try:
+        sign_out(who)
+    except Away as late:
+        away += late.names
     book["grants"] = [g for g in book["grants"] if g["who"] != who]
     for name in set(roles(who)) - by_hand(roles(who)):   # a closed account has no use for the rest
         patch(f"/Groups/{group(name)}", ("remove", f'members[value eq "{ident}"]'))
     drop(who, "password", "webauthn", "webauthn-passwordless")
+    try:
+        in_apps(who, [])
+    except Away as late:
+        away += late.names
+    if away:
+        leaving["waits for"] = away
+        if not leaving["told"] and time.time() - leaving["since"] > LATE:
+            leaving["told"] = True
+            note(ALERTS, alert="an account that should be closed is still open", who=who, at=away, since=stamp(leaving["since"]), case="omar")
+        raise Away(away)
+    del book["leaving"][who]
     book["records"][who]["closed"] = stamp()
     book["owed"].pop(who, None)
-    note(LOG, event="account closed", who=who, why=why, seconds=round(time.time() - begun, 1))
+    note(LOG, event="account closed", who=who, why=why, seconds=round(time.time() - leaving["since"], 1))
 
 
 def ask(call, who):
@@ -323,12 +389,26 @@ def reviewed(call, by):
 
 
 def register(call, who):
-    """Every identity there is, of every kind, with where it comes from and who answers for it."""
+    """Every identity there is, of every kind, with where it comes from and who answers for it. `who` asks for one of them, and says how far the closing of an account is."""
+    if one := call.query.get("who"):
+        record = book["records"].get(one)
+        if not record:
+            raise No(404, f"there is no record of {one}")
+        waits = book["leaving"].get(one, {}).get("waits for", []) if not record.get("closed") else []
+        return {"who": one, "job": record["job"], "manager": record["manager"], "end": record.get("end"), "closed": record.get("closed"), "waits for": waits}
     said = [{"who": u["username"], "on": u["enabled"], **{k: u.get("attributes", {}).get(k, ["nothing"])[0] for k in ("kind", "source", "owner", "basis")}} for u in me.admin("/users?max=500&briefRepresentation=false")]
     kind = COMPANY["kinds"]["workload"]
     for file in sorted(Path("/registers").glob("*.json")):
         said += [{"who": name, "on": True, "kind": "workload", "source": kind["source"], "owner": w["owner"], "basis": kind["basis"]} for name, w in json.loads(file.read_text()).items()]
     return {"identities": said}
+
+
+def in_turn(who):
+    """One person's change that has to wait doesn't hold up the next person's."""
+    try:
+        bring_up_to_date(who)
+    except (No, OSError, Refused) as error:
+        print(who, "waits:", type(error).__name__, error, flush=True)
 
 
 def daily():
@@ -341,7 +421,7 @@ def daily():
                     drop(who, "password")
                     del book["codes"][who]
                 for who in [w for w in book["codes"] if book["records"].get(w, {}).get("kind") == "customer"]:   # a customer's phone reaches the sign-in service alone, so nobody tells this program
-                    if {"webauthn", "webauthn-passwordless"} <= {c["type"] for c in me.admin(f"/users/{account(who)}/credentials")}:
+                    if has_keys(who):
                         drop(who, "password")
                         del book["codes"][who]
                         note(LOG, event="sign-in methods made", who=who)
@@ -350,9 +430,9 @@ def daily():
                     give(who, due(who), "the time that was approved is over")
                 for who, record in list(book["records"].items()):
                     if (record.get("end", "9") <= stamp()[:10] and not record.get("closed")) or (record["start"] == stamp()[:10] and not record.get("closed") and not account(who)):
-                        bring_up_to_date(who)
+                        in_turn(who)
                 for who in list(book["owed"]):
-                    bring_up_to_date(who)
+                    in_turn(who)
                 keep(BOOK, book)
         except Exception as error:   # whatever it is, the next round comes
             print("daily round:", type(error).__name__, error, flush=True)
