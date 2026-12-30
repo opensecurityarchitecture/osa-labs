@@ -32,7 +32,7 @@
       "spec_version": "2.1",
       "id": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Open Security Architecture",
       "identity_class": "organization"
     },
@@ -42,7 +42,7 @@
       "id": "attack-flow--cedabbdb-183d-5fb2-ad5d-b66d81c1f5f6",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Stolen key: the attack",
       "description": "Kit broke into the shop's orders service and took the key of its account. Kit tries that key on the cluster, and then reads the records from inside the service.",
       "start_refs": [
@@ -61,7 +61,7 @@
       "id": "attack-action--466b2e87-aeb1-5460-aef0-e4425b1b9272",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "See what the stolen key may do",
       "technique_id": "T1613",
       "description": "Every account may ask this about itself. The answer shows Kit where to try next",
@@ -80,7 +80,7 @@
       "id": "attack-action--1619e0c5-5109-587f-b2bc-95981c483163",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Ask for the records team's secrets",
       "technique_id": "T1552.007",
       "description": "The password of the customer database is one of them",
@@ -99,7 +99,7 @@
       "id": "attack-condition--83fb05ce-fd95-59dc-a644-034712349e2f",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "It works",
       "on_true_refs": [
         "attack-condition--dc620baf-4415-550d-841a-d7f54879f50d"
@@ -119,7 +119,7 @@
       "id": "attack-action--23012740-e4c6-5477-91bb-31636f36a234",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Start a command in the records service",
       "technique_id": "T1609",
       "description": "From in there, Kit could read the password from its file",
@@ -138,7 +138,7 @@
       "id": "attack-condition--333c1020-8c0d-50a7-8def-ea519b8ac5fc",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "It works",
       "on_true_refs": [
         "attack-condition--834aeae6-7fa1-532a-b0b2-c1b30e432cca"
@@ -158,7 +158,7 @@
       "id": "attack-action--e442332f-0d82-5c86-9be7-c85a1568097b",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Start a container of Kit's own",
       "technique_id": "T1610",
       "description": "It would stay when the orders service is cleaned up",
@@ -177,7 +177,7 @@
       "id": "attack-condition--423881d0-1b19-5b95-918e-36bfcad19239",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "It works",
       "on_true_refs": [
         "attack-condition--12926609-2924-57b8-88cb-dac7ec6501aa"
@@ -197,7 +197,7 @@
       "id": "attack-action--29b24ff1-2e1c-52b6-8714-600d2fbe91b4",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Make the stolen key an administrator",
       "technique_id": "T1098.006",
       "description": "Kit asks the cluster to bind the account to its highest role",
@@ -216,7 +216,7 @@
       "id": "attack-condition--dcd17b69-a73b-5156-b2a1-bb334a8872fc",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "It works",
       "on_true_refs": [
         "attack-condition--f3d487a4-dca6-5868-af46-833a6af1481a"
@@ -236,7 +236,7 @@
       "id": "attack-action--3b6ec6a6-3589-5815-9c49-8b500b1bd65b",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Read the records as the orders service does",
       "technique_id": "T1213",
       "description": "The orders service may call the records service, so Kit can too, from inside it. Kit goes on for three minutes, or until three calls in a row fail",
@@ -255,7 +255,7 @@
       "id": "attack-condition--98c52c6a-fa7a-57fa-9e48-805b56688e30",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "It works",
       "on_true_refs": [
         "attack-condition--848817ac-6bc2-591b-a256-0f063cfcba98"
@@ -275,7 +275,7 @@
       "id": "attack-action--10251428-a1c7-5ee3-a5cd-12ec8c09be45",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "name": "Try the stolen key again",
       "technique_id": "T1078",
       "description": "Out of the service, Kit still has the key. This step fails when the cluster no longer knows it",
@@ -294,7 +294,7 @@
       "id": "attack-condition--d360d451-9d43-594e-8938-98937dd01d54",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "It works",
       "on_true_refs": [
         "attack-condition--55a73820-d0b8-5e84-82fb-ae31abbe09a8"
@@ -314,7 +314,7 @@
       "id": "attack-condition--dc620baf-4415-550d-841a-d7f54879f50d",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit has the records team's secrets. Check the roles of the workload accounts",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
@@ -328,7 +328,7 @@
       "id": "attack-condition--834aeae6-7fa1-532a-b0b2-c1b30e432cca",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit is inside the records service. Check who may start commands in a pod",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
@@ -342,7 +342,7 @@
       "id": "attack-condition--12926609-2924-57b8-88cb-dac7ec6501aa",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit has a container of its own. Check what a workload account may create",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
@@ -356,7 +356,7 @@
       "id": "attack-condition--f3d487a4-dca6-5868-af46-833a6af1481a",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit is administrator of the cluster. Check who may bind roles",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
@@ -370,7 +370,7 @@
       "id": "attack-condition--848817ac-6bc2-591b-a256-0f063cfcba98",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit read the records for three minutes, and nobody stopped it. The alert came too late, or nobody acted on it",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
@@ -384,7 +384,7 @@
       "id": "attack-condition--55a73820-d0b8-5e84-82fb-ae31abbe09a8",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit is out of the service, and the stolen key still works. The service was isolated, and its key wasn't replaced",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
@@ -398,7 +398,7 @@
       "id": "attack-condition--a9a36b68-737d-5ed2-8e25-4f90f7bdc443",
       "created_by_ref": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
       "created": "2026-12-28T19:00:00.000Z",
-      "modified": "2026-12-28T19:00:00.000Z",
+      "modified": "2026-12-30T15:30:00.000Z",
       "description": "Kit is shut out. The service is isolated and its key is replaced",
       "extensions": {
         "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {

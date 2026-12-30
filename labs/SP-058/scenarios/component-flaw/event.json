@@ -6,7 +6,7 @@
   "description": "An advisory names a component that the till's program uses. Attackers use the flaw already, and the mended version came out this morning.",
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
   "labels": [
     "SP-058",
     "component-flaw",
@@ -24,6 +24,9 @@
       "description": "A new flaw can't be located",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
     }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
   ],
   "workflow_start": "start--2af74465-88bf-5c7e-848e-f2e24acf395b",
   "workflow": {
@@ -86,6 +89,16 @@
         ]
       },
       "port": "22"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
     }
   }
 }

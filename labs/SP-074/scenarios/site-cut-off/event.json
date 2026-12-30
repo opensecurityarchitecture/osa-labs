@@ -6,7 +6,7 @@
   "description": "North loses its connection to everything else. Its machines still run, and its front desk goes on confirming bookings for a few seconds.",
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T15:30:00.000Z",
   "labels": [
     "SP-074",
     "site-cut-off",
@@ -36,6 +36,9 @@
       "description": "Power or the network fails at one site",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-074/"
     }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
   ],
   "workflow_start": "start--ffff8407-3379-52a0-a0f7-f5b7b9a4dc3f",
   "workflow": {
@@ -117,6 +120,16 @@
         ]
       },
       "port": "22"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
     }
   }
 }
