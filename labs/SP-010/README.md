@@ -124,7 +124,7 @@ It plays a threat of the pattern: A leaver's account still works. The event is a
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 3 of 3 proofs held (alert 12 s, contained 14 s, normal work 15 s) | 2 of 3 proofs held |
+| 2026-12-31 | 3 of 3 proofs held (alert 19 s, contained 20 s, normal work 25 s) | 2 of 3 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/leaver/event.json) and [`defence.json`](scenarios/leaver/defence.json).
 
@@ -136,7 +136,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | An account that should be closed is still open after ten seconds. In production, allow an hour | Report sign-ins and changes, Close the account everywhere | Time to the alert |
-| See which application hasn't confirmed | `noor` | The register names the applications that the change still waits for | Close the account everywhere |  |
+| See which application hasn't confirmed | `noor` | The register names the applications that the change still waits for | Close the account everywhere | Does this playbook fit? |
 | Check that sign-in is closed | `idris` | Every application sends people to the one sign-in service, so this ends each new sign-in at once | Close the account everywhere, Single sign-on | Time to containment |
 | Bring the expenses system back | The lab itself | The platform team's work, which the lab does for them |  |  |
 | Wait until every application has confirmed | `noor` | The people service goes on asking by itself, and then writes down when the account closed | Close the account everywhere | Time to normal work |
@@ -147,6 +147,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Read the people service's log for Zoe, and mend the alert
+- Ask for help: this playbook doesn't fit. The register waits for another application, or for none at all. Ask Idris, who runs the sign-in service, before you mend anything
 - Call the owner of the expenses system. A step failed, so people decide what comes next
 - Zoe's access has ended everywhere. Ask the owner of the expenses system what Zoe did there between the end of the contract and the closing
 
@@ -162,7 +163,7 @@ It plays these threats of the pattern: An attacker adds a sign-in service of the
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 5 s, contained 6 s, normal work 9 s) | 1 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 6 s, contained 8 s, normal work 11 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/partner-nobody-asked-for/event.json) and [`defence.json`](scenarios/partner-nobody-asked-for/defence.json).
 
@@ -173,7 +174,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | Every change that could let somebody in raises one | Report sign-ins and changes | Time to the alert |
-| See who came in through it | `idris` | Before it's removed, since the list goes with it. Nobody did | Accept a partner's sign-in, Report sign-ins and changes |  |
+| See who came in through it | `idris` | Before it's removed, since the list goes with it. Nobody did | Accept a partner's sign-in, Report sign-ins and changes | Does this playbook fit? |
 | Remove the partner | `idris` | Omar has called, and there is no request | Accept a partner's sign-in | Time to containment |
 | Find the removal in the records | `omar` | It names who did it as well | Report sign-ins and changes | Time to normal work |
 | Read the list of partners | `idris` | The new one isn't among them | Accept a partner's sign-in | Proof |
@@ -182,12 +183,13 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the watch over the sign-in service's records
+- Ask for help: this playbook doesn't fit. Somebody has signed in through it already. Removing it now would remove the list of who did. Ask Grace to lead this as an incident
 - Call the service owner. A step failed, so people decide what comes next
 - People sign in through the partner that was agreed, and no other. Let a second person approve each new partner
 
 ## Test coverage
 
-The last run was on 2026-12-30: 64 of 64 checks passed.
+The last run was on 2026-12-31: 67 of 67 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

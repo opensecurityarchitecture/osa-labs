@@ -293,6 +293,18 @@ def started(name):
         return None
 
 
+def begin_copy(name):
+    """Patroni stops what it is doing, once. If its own next job begins first, it answers that this one is in progress, and wants to be asked again."""
+    until = time.time() + 30
+    while True:
+        try:
+            return call(f"{member(name)}/reinitialize", "POST", {"force": True}, PATRONI, timeout=30)
+        except No as no:
+            if "already in progress" not in no.why or time.time() > until:
+                raise
+        time.sleep(1)
+
+
 def repair(ask):
     """The old databases start again as fresh copies of the new one."""
     if ask.person != "mei":
@@ -300,9 +312,10 @@ def repair(ask):
     if not state["saved"] or not state.get("merged"):
         raise No(409, "save the old data first, and let Ines add what is missing. A repair deletes it")
     old = [n for n, site in DATABASES.items() if site != state["site"]]
-    before = {n: started(n) for n in old}
+    before = {}
     for name in old:
-        call(f"{member(name)}/reinitialize", "POST", {"force": True}, PATRONI, timeout=30)
+        begin_copy(name)
+        before[name] = started(name)   # read now, since Patroni may have started the old database again a moment ago
     # For a moment the list still says "streaming" of the database that is about to be deleted, so its start time has to be a new one
     wait_for(lambda: all(started(n) not in (None, before[n]) and cluster().get(n, {}).get("state") == "streaming" for n in old), 90, "a copy doesn't follow yet")
     call(f"{member(leader(cluster()))}/config", "PATCH", {"postgresql": {"use_pg_rewind": True}}, PATRONI)

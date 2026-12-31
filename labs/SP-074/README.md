@@ -123,7 +123,7 @@ It plays these threats of the pattern: Split brain: both sites accept writes. Co
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 4 of 4 proofs held (alert 13 s, contained 33 s, normal work 89 s) | 0 of 4 proofs held |
+| 2026-12-31 | 4 of 4 proofs held (alert 11 s, contained 24 s, normal work 57 s) | 0 of 4 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/site-cut-off/event.json) and [`defence.json`](scenarios/site-cut-off/defence.json).
 
@@ -135,6 +135,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | At least two outside networks have to see the fault | Report a failed site | Time to the alert |
+| Look at the other site | `omar` | Its database answers and has the bookings. So the fault is at one site, and a move helps |  | Does this playbook fit? |
 | Order the move | `mei-critical` | Nothing moves by itself. The order takes a move key, which an everyday account doesn't have | Order the move with two people |  |
 | Approve the move | `ines-critical` | The second person | Order the move with two people |  |
 | Follow the move | `mei` | North's lease ends first, then South's database takes writes, and then the customers follow | Stop writes at the old site, Move traffic to the standby |  |
@@ -154,12 +155,13 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the outside checks, and at the way their reports take
+- Ask for help: this playbook doesn't fit. The other site isn't well either, so a move would help nobody. The fault may lie between our customers and both sites. Ask the service owner to open an incident
 - Call the service owner. A step failed, so people decide what comes next
 - North serves again, with every confirmed booking. Write the faults that the move showed into its record, with their fixes
 
 ## Test coverage
 
-The last run was on 2026-12-30: 67 of 67 checks passed.
+The last run was on 2026-12-31: 68 of 68 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
@@ -187,6 +189,6 @@ The last run was on 2026-12-30: 67 of 67 checks passed.
 - The lease lasts 20 seconds. A database that can't renew it stops taking writes within 15 seconds, so the old leader always stops before a new one starts. Keep that order if you change `ttl`, `loop_wait` or `retry_timeout` in `database/patroni.yml`.
 - In its last seconds a site that was cut off still confirms bookings. Patroni's automatic repair (`pg_rewind`) would delete them when the site returns, so a move from a lost site turns the repair off until they are saved.
 - A move key stands in for a hardware key. It works without the company's sign-in service, which may be down on the same day.
-- A database that failed may have sent changes to the vault that no other database has. `pg_receivewal` then asks the new leader for the next ones for ever, and the copies stop. `copies.py` keeps that piece apart, goes on from the new leader, and raises an alert when no changes arrive for 45 seconds.
+- A database that failed may have sent changes to the vault that no other database has. `pg_receivewal` then asks the new leader for the next ones for ever, and the copies stop. `copies.py` keeps that piece apart, goes on from the new leader, and raises an alert when no changes arrive for 45 seconds. A database that was copied afresh from the other site is missing the older pieces altogether. When it becomes the leader, `copies.py` begins again with a full copy and says from when on nothing was kept.
 - Automatic repair needs two settings that are easy to miss: `local replication` in `pg_hba` and `use_unix_socket_repl` in Patroni. Without them the old leader starts again and never catches up. Its state then reads `running`, where a copy that follows reads `streaming`.
 - A zone inside North takes over from the other by itself. To see it, run `docker kill osa-sp-074-db-north-a-1`, watch with `./lab as lea stay watch 40`, and start it again with `docker start osa-sp-074-db-north-a-1`.

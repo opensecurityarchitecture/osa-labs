@@ -1,6 +1,7 @@
 # SP-036 Incident Response: the response team's own rooms, the isolation controls on the firewall, and a small company that has the incident.
 name: osa-sp-036
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-incident:lab
   restart: unless-stopped
   init: true
@@ -32,6 +33,7 @@ services:
     volumes: [*lab, *hosts, "${LAB_HOME}/sp-036/keys/channel:/keys:ro", "${LAB_HOME}/sp-036/state/channel:/state"]
     networks: {response: {ipv4_address: "${LAB_NET}.190.12"}}
   evidence:                                             # nobody can delete an item for seven days, the keeper included
+    dns: [127.0.0.1]
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     restart: unless-stopped
     user: "${LAB_UID}:${LAB_GID}"
@@ -48,6 +50,7 @@ services:
     volumes: [*lab, *hosts, "${LAB_HOME}/sp-036/keys/workspace:/keys:ro"]
     networks: {response: {ipv4_address: "${LAB_NET}.190.14"}}
   containment:                                          # inside the firewall's own network, with the one right to change its set of isolated machines
+    dns: []
     <<: *program
     command: [python, -Bu, /containment.py]
     user: root

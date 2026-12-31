@@ -1,6 +1,7 @@
 # The identity service: SPIRE proves where a workload runs and gives it an identity that lasts minutes.
 name: osa-identity
 x-part: &part
+  dns: [127.0.0.1]
   restart: unless-stopped
   read_only: true
   cap_drop: [ALL]
@@ -18,18 +19,31 @@ services:
       - ${LAB_HOME}/network/hosts:/etc/hosts:ro
     tmpfs: ["/tmp:mode=1777"]
     networks: {shared: {ipv4_address: "${LAB_NET}.40.20"}}
-  # The agent sees every process of this machine and asks Docker about each. Docker's socket is as good as root here.
+  # Docker's socket is as good as root here. This program holds it, has no network, and tells the agent a container's image and labels, and nothing else.
+  # It isn't root, because the agent is: under one number the agent could reach the socket through this program's own files.
+  docker:
+    <<: *part
+    image: ${LAB_PYTHON}
+    command: [python, -B, /ask_docker.py]
+    user: "${LAB_UID}:${DOCKER_GID}"
+    network_mode: none
+    dns: []
+    volumes:
+      - ./ask_docker.py:/ask_docker.py:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${LAB_HOME}/identity/answers:/answers
+  # The agent sees every process of this machine, and asks that program about each.
   agent:
     <<: *part
     image: ghcr.io/spiffe/spire-agent:1.17.0@sha256:c4d41fa99d607d9dfc9c176fc461bbdf4afc980252a15958bb666ba477ac5221
     command: [-config, /lab/agent.conf]
     user: "0:0"
-    cap_add: [DAC_READ_SEARCH, SYS_PTRACE]
     pid: host
+    depends_on: [docker]
     volumes:
       - ./agent.conf:/lab/agent.conf:ro
       - ${LAB_HOME}/identity/machine:/keys:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${LAB_HOME}/identity/answers:/answers:ro
       - socket:/run/spire
       - ${LAB_HOME}/network/hosts:/etc/hosts:ro
     tmpfs: [/tmp, /data]

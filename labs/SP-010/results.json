@@ -1,11 +1,11 @@
 {
   "pattern": "SP-010",
-  "when": "2026-12-30",
+  "when": "2026-12-31",
   "keycloak": "26.8.4",
   "postgresql": "18",
   "spire": "1.17.0",
-  "passed": 64,
-  "checks": 64,
+  "passed": 67,
+  "checks": 67,
   "complete": true,
   "steps": [
     {
@@ -87,6 +87,11 @@
         },
         {
           "test": "somebody who starts tomorrow has no account today",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the people service was off on somebody's first day: the account comes once it is back",
           "pass": true,
           "control": true
         }
@@ -185,6 +190,11 @@
           "test": "nobody can ask for less: a call that names a level of its own is refused",
           "pass": true,
           "control": true
+        },
+        {
+          "test": "a question that somebody asks before they are signed in is answered after it, and no other one",
+          "pass": true,
+          "control": null
         }
       ]
     },
@@ -320,6 +330,11 @@
           "test": "every session of somebody who leaves ends",
           "pass": true,
           "control": true
+        },
+        {
+          "test": "the record says at what time the contract ended, beside the day",
+          "pass": true,
+          "control": null
         },
         {
           "test": "the account is closed in the directory and in the application, within seconds",

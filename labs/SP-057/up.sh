@@ -20,5 +20,5 @@ docker run --rm --network osa-admin -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network
   -v "$L/first:/first" -v "$HERE/setup.py:/setup.py:ro" "$LAB_PYTHON" python /setup.py
 python3 "$ROOT/services/identity/register.py" SP-057
 out=$(dc up -d 2>&1) || { echo "$out" | tail -3; exit 1; }
-for _ in $(seq 60); do docker logs --since 20s osa-sp-057-orders-1 2>&1 | grep -q "'records': 25" && { echo "the orders service reads its 25 records"; exit 0; }; sleep 1; done
+for _ in $(seq 60); do docker logs --since 20s osa-sp-057-orders-1 2>&1 | grep "'records': 25" >/dev/null && { echo "the orders service reads its 25 records"; exit 0; }; sleep 1; done
 echo "the orders service gets no records: docker logs osa-sp-057-orders-1"; exit 1

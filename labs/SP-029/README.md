@@ -111,8 +111,8 @@ It plays a threat of the pattern: A person with valid access copies data. The ev
 
 | Last played | Back story | With the response | Without it |
 | --- | --- | --- | --- |
-| 2026-12-30 | `unannounced` | 2 of 2 proofs held (alert 2 s, contained 14 s, normal work 16 s) | 1 of 2 proofs held |
-| 2026-12-30 | `agreed` | 1 of 1 proofs held (alert 3 s) | 1 of 2 proofs held |
+| 2026-12-31 | `unannounced` | 2 of 2 proofs held (alert 3 s, contained 14 s, normal work 16 s) | 1 of 2 proofs held |
+| 2026-12-31 | `agreed` | 1 of 1 proofs held (alert 2 s) | 1 of 2 proofs held |
 
 The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play many-records --story agreed` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.
 
@@ -130,7 +130,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It counts the records that one person read within two minutes. Fifteen is far above anybody's usual work here | Record every decision | Time to the alert |
-| Look for an agreement | `noor` | Whoever looks after the plans writes it beside the first lease. Look before you act: an alert about volume says nothing about the reason | Call the data service |  |
+| Look for an agreement | `noor` | Whoever looks after the plans writes it beside the first lease. Look before you act: an alert about volume says nothing about the reason | Call the data service | Does this playbook fit? |
 | Let Ana work on | `ana` | Nothing was closed, so the plans still open | Ask for a decision | Proof |
 | Close Ana's sessions | `omar` | What is running ends within seconds. Ana can sign in again, so the next two steps have to follow | End the open sessions |  |
 | Ask to close the plans to Ana | `ines` | The owner of the plans asks for it. The change is for this one application, so Ana's other work goes on | Request the application |  |

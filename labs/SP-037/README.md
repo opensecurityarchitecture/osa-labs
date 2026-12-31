@@ -97,7 +97,7 @@ It plays these threats of the pattern: A group or role gives more rights than in
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 4 s, contained 5 s, normal work 10 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 18 s, contained 20 s, normal work 27 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/admin-by-hand/event.json) and [`defence.json`](scenarios/admin-by-hand/defence.json).
 
@@ -110,6 +110,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | The scan runs every 20 seconds here, and it has removed the right already | Review access every quarter | Time to the alert |
+| See who had a session on the server | `omar` | The alert names the new account and not who made it. Mei had an approved session at that time |  | Does this playbook fit? |
 | Close every session of the account | `omar` | Mei's account is locked until another person opens it | End a suspicious session | Time to containment |
 | Read what happened in the session | `omar` | The recording opens with the number of a case, and that is written down | Investigate unusual sessions, Store the recording separately |  |
 | Open the account again | `noor` | Mei has explained it to Omar. Omar can't open the account alone | End a suspicious session |  |
@@ -122,6 +123,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the daily scan, and at the list of approved administrators
+- Ask for help: this playbook doesn't fit. Mei had no session there, so the account came from somewhere else. That is a worse day than this playbook was written for. Ask Grace to lead it as an incident
 - Call the service owner. A step failed, so people decide what comes next
 - The server has the administrators that were approved. Give the colleague a way to ask for access, so that the next one needs no shortcut
 

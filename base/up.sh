@@ -3,7 +3,7 @@
 set -uo pipefail
 C=$LAB_HOME/control; K=$LAB_HOME/keys; mkdir -p "$C" "$K" "$LAB_HOME"/evidence/{audit,events}; t0=$(date +%s)
 # Applies files, and tries again while a service that checks them is still starting. Stops the build if they never go in.
-put() { local out; for _ in $(seq 20); do out=$(kubectl "$@" 2>&1) && return 0; echo "$out" | grep -qE "AlreadyExists" && ! echo "$out" | grep -E "^Error|^error" | grep -qv "AlreadyExists" && return 0; sleep 3; done; echo "$out" | grep -iE "error|invalid|denied" | cut -c1-300; echo "stopped: kubectl $* did not go in" >&2; exit 1; }
+put() { local out; for _ in $(seq 20); do out=$(kubectl "$@" 2>&1) && return 0; echo "$out" | grep -E "AlreadyExists" >/dev/null && ! echo "$out" | grep -E "^Error|^error" | grep -v "AlreadyExists" >/dev/null && return 0; sleep 3; done; echo "$out" | grep -iE "error|invalid|denied" | cut -c1-300; echo "stopped: kubectl $* did not go in" >&2; exit 1; }
 load() { for n in $(kind get nodes --name osa); do docker save --platform linux/amd64 "$1" | docker exec -i "$n" ctr -n k8s.io images import - >/dev/null 2>&1 || echo "could not load $1 on $n"; done; }
 cp "$ROOT"/base/control/*.yaml "$C/"
 # With SP-057 beside it, the cluster's database key is wrapped by the key service. Otherwise it is made here and stays on this machine.
@@ -33,20 +33,27 @@ cat "$ROOT/base/control/authentication.yaml" > "$C/authentication.yaml"
 docker exec osa-control-plane sh -c 'crictl stop $(crictl ps -q --name kube-apiserver) >/dev/null'
 for _ in $(seq 40); do sleep 2; kubectl get --raw /readyz >/dev/null 2>&1 && break; done
 docker rm -f osa-registry osa-events >/dev/null 2>&1
-docker run -d --restart=always --name osa-registry --network kind -p 127.0.0.1:5001:5000 registry:3.1.4 >/dev/null
-docker run -d --restart=always --name osa-events --network kind --user "$(id -u)" -v "$LAB_HOME/evidence/events:/events" -v "$ROOT/base/collector.py:/c.py:ro" python:3.14-alpine python -u /c.py >/dev/null
-for n in $(kind get nodes --name osa); do docker exec "$n" sh -c 'mkdir -p /etc/containerd/certs.d/osa-registry:5000 && printf "server = \"http://osa-registry:5000\"\n[host.\"http://osa-registry:5000\"]\n  capabilities = [\"pull\",\"resolve\"]\n" > /etc/containerd/certs.d/osa-registry:5000/hosts.toml'; done
-for i in $(grep -E 'calico|kyverno|istio/|fluxcd|falco' "$ROOT/base/images.txt" | cut -d@ -f1); do load "$i" & [ "$(jobs -r | wc -l)" -ge 4 ] && wait -n; done; wait
+# The second name is for Istio's proxy: Kyverno 1.20.0 reads a signature of that kind over plain HTTP only from a name that ends in .localhost (kyverno issue 18349)
+docker run -d --restart=always --name osa-registry --dns 127.0.0.1 --network kind --network-alias osa-registry.localhost -p 127.0.0.1:5001:5000 registry:3.1.4 >/dev/null
+for _ in $(seq 40); do curl -fs -o /dev/null -m 2 "http://$REG/v2/" && break; sleep 0.5; done
+cosign load --dir "$LAB_HOME/dl/istio-proxy" "$REG/istio/proxyv2:1.32.2-distroless" >/dev/null 2>&1 || { echo "Istio's proxy didn't reach the lab's registry. Run this first: ./lab install SP-059"; exit 1; }
+docker run -d --restart=always --name osa-events --dns 127.0.0.1 --network kind --user "$(id -u)" -v "$LAB_HOME/evidence/events:/events" -v "$ROOT/base/collector.py:/c.py:ro" python:3.14-alpine python -u /c.py >/dev/null
+for n in $(kind get nodes --name osa); do docker exec "$n" sh -c 'for r in osa-registry osa-registry.localhost; do mkdir -p /etc/containerd/certs.d/$r:5000 && printf "server = \"http://osa-registry:5000\"\n[host.\"http://osa-registry:5000\"]\n  capabilities = [\"pull\",\"resolve\"]\n" > /etc/containerd/certs.d/$r:5000/hosts.toml; done'; done
+for i in $(grep -E 'calico|kyverno|istio/|fluxcd|falco' "$ROOT/base/images.txt" | grep -v proxyv2 | cut -d@ -f1); do load "$i" & [ "$(jobs -r | wc -l)" -ge 4 ] && wait -n; done; wait
 put apply -f "$LAB_HOME/dl/calico.yaml"
 kubectl -n kube-system set env daemonset/calico-node IP_AUTODETECTION_METHOD=kubernetes-internal-ip >/dev/null   # the machines have a second address, on the lab network
 kubectl label node osa-worker2 node-restriction.kubernetes.io/pool=sensitive --overwrite >/dev/null
 kubectl wait --for=condition=Ready nodes --all --timeout=150s >/dev/null || { echo "the machines aren't ready"; exit 1; }
+# The cluster's name server knows the cluster's own names and the two machines beside it. It passes nothing else on
+kubectl -n kube-system get configmap coredns -o json | python3 "$ROOT/base/control/names.py" | kubectl apply -f - >/dev/null 2>&1 || { echo "the cluster's name server kept its way out"; exit 1; }
+kubectl -n kube-system rollout restart deployment coredns >/dev/null
 echo "cluster ready after $(( $(date +%s)-t0 )) s"
 [ -f "$K/cosign.key" ] || (cd "$K" && COSIGN_PASSWORD='' cosign generate-key-pair >/dev/null 2>&1)
 put apply --server-side -f "$LAB_HOME/dl/gateway-api.yaml"
 put create -f "$LAB_HOME/dl/kyverno.yaml"
 kubectl -n kyverno patch deploy kyverno-admission-controller --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--allowInsecureRegistry=true"}]' >/dev/null
-istioctl install -y --set profile=minimal --set tag=1.32.2-distroless --set meshConfig.accessLogFile=/dev/stdout \
+istioctl install -y --set profile=minimal --set tag=1.32.2-distroless --set values.global.proxy.image=osa-registry.localhost:5000/istio/proxyv2:1.32.2-distroless \
+  --set values.global.proxy_init.image=osa-registry.localhost:5000/istio/proxyv2:1.32.2-distroless --set meshConfig.accessLogFile=/dev/stdout \
   --set components.cni.enabled=true --set components.cni.namespace=kube-system --set values.pilot.cni.enabled=true \
   --set values.pilot.seccompProfile.type=RuntimeDefault --set values.pilot.resources.requests.memory=256Mi --set values.global.proxy.seccompProfile.type=RuntimeDefault \
   --set values.global.proxy.resources.requests.cpu=10m --set values.global.proxy.resources.requests.memory=48Mi \

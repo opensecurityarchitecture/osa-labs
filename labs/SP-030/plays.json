@@ -2,21 +2,21 @@
   "app-counts": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 6,
-          "contained": 8,
-          "normal": 10
+          "alert": 5,
+          "contained": 6,
+          "normal": 8
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         1,
         2

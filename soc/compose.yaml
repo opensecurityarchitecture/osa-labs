@@ -3,6 +3,7 @@ name: osa-soc
 x-limits: &limits {memlock: {soft: -1, hard: -1}, nofile: {soft: 65536, hard: 65536}}
 services:
   indexer:
+    dns: [127.0.0.1]
     image: wazuh/wazuh-indexer:5.0.0@sha256:1be5e14fe24ad87935f8f7fd1b8a801ccb3829dac61ad7d2299ca508fd34d61e
     hostname: wazuh.indexer
     networks: {soc: {aliases: [wazuh.indexer]}}
@@ -28,6 +29,7 @@ services:
       - ${SOC}/certs/admin.pem:/usr/share/wazuh-indexer/config/certs/admin.pem:ro
       - ${SOC}/certs/admin-key.pem:/usr/share/wazuh-indexer/config/certs/admin-key.pem:ro
   manager:
+    dns: [127.0.0.1]
     image: wazuh/wazuh-manager:5.0.0@sha256:ae653083a01e0cd7c442e21e903e1f55184a331ef9269ecbbafee8866ad4c171
     hostname: wazuh.manager
     networks: {soc: {aliases: [wazuh.manager]}}
@@ -37,6 +39,7 @@ services:
     environment: ["WAZUH_INDEXER_HOSTS=wazuh.indexer:9200", WAZUH_NODE_NAME=manager, WAZUH_CLUSTER_NODES=wazuh.manager, WAZUH_CLUSTER_BIND_ADDR=wazuh.manager]
     healthcheck: {test: [CMD, /var/wazuh-manager/bin/wazuh-manager-control, status], interval: 10s, timeout: 5s, retries: 30}
     ports: ["127.0.0.1:55000:55000"]
+    tmpfs: ["/var/wazuh-manager/var/run:uid=0,gid=101,mode=0770"]   # the numbers of its programs. After a stop at once, or a power cut, the old ones would still be there, and a program whose number is taken by another isn't started
     volumes:
       - manager-api:/var/wazuh-manager/api/configuration
       - manager-etc:/etc/wazuh-manager
@@ -52,6 +55,7 @@ services:
       - ${SOC}/certs/apid.pem:/etc/wazuh-manager/certs/apid.pem:ro
       - ${SOC}/certs/apid-key.pem:/etc/wazuh-manager/certs/apid-key.pem:ro
   dashboard:
+    dns: [127.0.0.1]
     image: wazuh/wazuh-dashboard:5.0.0@sha256:8cada682eeda00c522f2926ee7e4a944db0a8e145c72d4021f251da09fea2db1
     hostname: wazuh.dashboard
     networks: {soc: {aliases: [wazuh.dashboard]}}
@@ -80,12 +84,14 @@ services:
       - ${SOC}/certs/ca.pem:/usr/share/wazuh-dashboard/config/certs/indexer-ca.pem:ro
       - ${SOC}/certs/ca.pem:/usr/share/wazuh-dashboard/config/certs/manager-ca.pem:ro
   collector:
+    dns: [127.0.0.1]
     image: wazuh/wazuh-agent:5.0.0@sha256:d87b12ff626ac3719fa6a6d3b5773fa7120788b24f76b1c3c862a9eeab1d5ef6
     hostname: collector
     networks: [soc]
     depends_on: {manager: {condition: service_healthy}}
     env_file: ["${SOC}/credentials/collector.env"]
     environment: [WAZUH_AGENT_NAME=collector]
+    tmpfs: ["/var/ossec/var/run:uid=0,gid=101,mode=0770"]
     healthcheck: {test: [CMD-SHELL, "grep -q \"status='connected'\" /var/ossec/var/run/wazuh-agentd.state"], interval: 5s, timeout: 5s, retries: 40}
     volumes:
       - collector-etc:/var/ossec/etc

@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-028",
     "setting-by-hand",
@@ -65,12 +65,43 @@
         }
       ],
       "timeout": 280000,
-      "on_success": "action--537d9b04-8547-5ffd-a5da-d5bc496daf3a",
+      "on_success": "action--56f86be8-2d1d-588a-90aa-69f931e9f7c6",
       "on_failure": "end--7b6b6f0e-0ccf-5948-9eac-e3b355ffc2ed",
       "commands": [
         {
           "type": "ssh",
           "command": "pipeline alerts --wait \"isn't as written\" 260 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--55199268-d745-501d-85db-66175356e315"
+      ]
+    },
+    "action--56f86be8-2d1d-588a-90aa-69f931e9f7c6": {
+      "type": "action",
+      "name": "Look for a reason to keep it",
+      "description": "Whoever changes production in an emergency writes down why it has to stay. Here nobody did",
+      "external_references": [
+        {
+          "name": "OSA SP-028",
+          "external_id": "investigate",
+          "description": "Investigate unusual activity",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--537d9b04-8547-5ffd-a5da-d5bc496daf3a",
+      "on_failure": "end--ce0b9a5b-4244-55b2-bc83-e46de3238181",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "pipeline alerts --since __round_begins__:value | grep -F \"isn't as written\" | tail -1 | grep -vF 'It has to stay'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -294,6 +325,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--ce0b9a5b-4244-55b2-bc83-e46de3238181": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "Somebody changed production on purpose, and the reason says that it has to stay. The approved code would undo it. Ask the service owner, and look at the playbook Emergency by hand"
     }
   },
   "agent_definitions": {

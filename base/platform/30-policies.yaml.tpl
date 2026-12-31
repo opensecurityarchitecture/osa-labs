@@ -22,7 +22,7 @@ spec:
           data: |
 COSIGN_PUB
         ctlog: {insecureIgnoreTlog: true, insecureIgnoreSCT: true}
-    # The one supplier on the list: Istio, whose proxy stands beside each workload.
+    # The one supplier on the list: Istio, whose proxy stands beside each workload. The lab's registry holds a copy with Istio's own signature.
     - name: istio
       cosign:
         key:
@@ -30,7 +30,7 @@ COSIGN_PUB
 ISTIO_PUB
         ctlog: {insecureIgnoreTlog: true, insecureIgnoreSCT: true}
   validations:
-    - expression: "(images.?containers.orValue([]) + images.?initContainers.orValue([]) + images.?ephemeralContainers.orValue([])).all(i, i.startsWith('docker.io/istio/proxyv2:') ? verifyImageSignatures(i, [attestors.istio]) > 0 : verifyImageSignatures(i, [attestors.build]) > 0)"
+    - expression: "(images.?containers.orValue([]) + images.?initContainers.orValue([]) + images.?ephemeralContainers.orValue([])).all(i, i.startsWith('osa-registry.localhost:5000/istio/proxyv2:') ? verifyImageSignatures(i, [attestors.istio]) > 0 : verifyImageSignatures(i, [attestors.build]) > 0)"
       message: "Every image needs the signature of our own build, or of a supplier on the list."
 ---
 # The machines kept for sensitive workloads accept only the namespaces marked sensitive.

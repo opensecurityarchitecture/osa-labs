@@ -1,6 +1,7 @@
 # SP-074 High Availability and Disaster Recovery: a booking service at two sites. North has two zones and takes the customers, South stands by, and a third place votes and directs the traffic.
 name: osa-sp-074
 x-safe: &safe
+  dns: [127.0.0.1]
   image: osa-booking:lab
   restart: unless-stopped
   init: true
@@ -10,6 +11,7 @@ x-safe: &safe
   user: "${LAB_UID}:${LAB_GID}"
   tmpfs: ["/tmp:mode=1777"]
 x-database: &database
+  dns: [127.0.0.1]
   image: osa-bookings-db:lab
   restart: unless-stopped
   init: true
@@ -20,6 +22,7 @@ x-database: &database
   tmpfs: ["/tmp:mode=1777"]
   shm_size: 128m
 x-keys: &keys
+  dns: [127.0.0.1]
   image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
   entrypoint: [bao, server, -config=/keys.hcl]
   restart: unless-stopped
@@ -109,6 +112,7 @@ services:
     volumes: [*lab, *hosts, *versions, "${LAB_HOME}/sp-074/keys/booking-south-b:/keys:ro", "${LAB_HOME}/sp-074/sites/south:/site:ro", "${LAB_HOME}/sp-074/spool/south-b:/spool"]
     networks: {south: {ipv4_address: "${LAB_NET}.140.11"}}
   director:
+    dns: [127.0.0.1]
     image: haproxy:3.4.10-alpine3.25@sha256:eb760ad68bff4bef110822057c299adf13919dcf21bcd4883e16516e8c7f9388
     command: [haproxy, -db, -f, /director/haproxy.cfg]
     restart: unless-stopped
@@ -140,6 +144,7 @@ services:
     volumes: [*lab, *hosts, "${LAB_HOME}/sp-074/keys/copies:/keys:ro", "${LAB_HOME}/sp-074/data/copies:/work", "${LAB_HOME}/sp-074/spool/copies:/spool"]
     networks: {recovery: {ipv4_address: "${LAB_NET}.90.40"}}
   copy-vault:
+    dns: [127.0.0.1]
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     restart: unless-stopped
     user: "${LAB_UID}:${LAB_GID}"

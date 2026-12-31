@@ -1,6 +1,7 @@
 # SP-026 PCI Full Environment: a payment page in the DMZ, the card systems in a zone of their own, a till with a card terminal, a bank outside, and a log that nobody can shorten.
 name: osa-sp-026
 x-safe: &safe
+  dns: [127.0.0.1]
   image: osa-cards:lab
   restart: unless-stopped
   init: true
@@ -32,6 +33,7 @@ services:
     volumes: [*lab, *hosts, *identity, "./callers.json:/callers.json:ro"]
     networks: {cards: {ipv4_address: "${LAB_NET}.80.20"}}
   vault-db:
+    dns: [127.0.0.1]
     image: "${LAB_POSTGRES}"
     restart: unless-stopped
     entrypoint: [sh, /lab/start.sh]
@@ -65,6 +67,7 @@ services:
     volumes: [*lab, *hosts, *identity, "./page/inventory.json:/inventory.json:ro", "${LAB_HOME}/evidence/sp-026/watch:/evidence"]
     networks: {security: {ipv4_address: "${LAB_NET}.60.81"}}
   card-archive:
+    dns: [127.0.0.1]
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     restart: unless-stopped
     user: "${LAB_UID}:${LAB_GID}"

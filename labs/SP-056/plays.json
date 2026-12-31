@@ -2,21 +2,21 @@
   "copies-deleted": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 9,
-          "contained": 17,
-          "normal": 54
+          "alert": 21,
+          "contained": 30,
+          "normal": 58
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2

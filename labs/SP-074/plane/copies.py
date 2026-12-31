@@ -17,7 +17,7 @@ from common import No, Records, load, serve, stamp
 from s3 import Archive
 
 WORK, WAL, KEEP_DAYS = Path("/work"), Path("/work/wal"), 7
-TLS = "sslmode=verify-full sslrootcert=/lab/sites-ca.pem sslcert=/keys/me.pem sslkey=/keys/me-key.pem user=keeper connect_timeout=3"
+TLS = "sslmode=verify-full sslrootcert=/lab/sites-ca.pem sslcert=/keys/me.pem sslkey=/keys/me-key.pem user=keeper connect_timeout=3 keepalives_idle=3 keepalives_interval=1 keepalives_count=3 tcp_user_timeout=6000"   # a site that is cut off sends no goodbye. Without a limit the watch below would wait for its answer for hours
 HOSTS = "bookings-db-north-a.osa.test,bookings-db-north-b.osa.test,bookings-db-south.osa.test"
 LIVE = f"host={HOSTS} target_session_attrs=read-write {TLS}"
 store, records, lock = Archive("writer", os.environ["WRITER_KEY"], "/lab/trust.pem"), Records("copies"), threading.Lock()
@@ -55,6 +55,21 @@ def begin_again():
     records.tell("the log of changes goes on from the new leader", kept=ahead.name if ahead else "nothing")
 
 
+def start_over():
+    """A leader that was copied afresh from another site never had the piece that we need next, and the place it holds for us lies before its own first piece. So the place is given up, Patroni makes a new one, and a full copy follows.
+    What was written in between is in no copy, and somebody has to know that."""
+    last = max((f.stat().st_mtime for f in WAL.iterdir()), default=None)
+    with lock, psycopg.connect(f"{LIVE} dbname=bookings", autocommit=True) as db:
+        send_changes()
+        for file in WAL.glob("*.partial"):
+            put(f"kept/{file.name}", file.read_bytes())
+        db.execute("select pg_drop_replication_slot(slot_name) from pg_replication_slots where slot_name = 'copies'")
+        for file in WAL.iterdir():
+            file.unlink()
+        full_due.set()
+    records.tell("a piece of the log of changes is gone, so the copies begin again with a full one", alert=True, nothing_since=stamp(last) if last else "unknown")
+
+
 def receive():
     """PostgreSQL's own program follows the leader, wherever it is, and starts again after a move."""
     said = None
@@ -66,18 +81,21 @@ def receive():
             said = why
             print("the log of changes stopped:", why, flush=True)
         try:
-            if "START_REPLICATION" in whole and "is active" not in whole:   # the leader was reached and has nothing after the piece we hold. With an empty reason, the old lease ended exactly there
-                begin_again()
-        except OSError as error:
+            if any(words in whole for words in ("has already been removed", "invalidated", "can no longer")) or "TIMELINE_HISTORY" in whole and "No such file" in whole:
+                start_over()
+            elif "START_REPLICATION" in whole and "is active" not in whole and "does not exist" not in whole:   # the leader was reached and has nothing after the piece we hold. With an empty reason, the old lease ended exactly there
+                begin_again()   # a place that doesn't exist comes back by itself, since Patroni makes it. Then the leader says whether it still has our next piece
+        except (OSError, psycopg.Error) as error:
             print("waits:", str(error)[:160], flush=True)
         time.sleep(2)
 
 
 def arrives():
-    """Whether somebody takes the leader's changes for the vault. The leader knows, so it's asked."""
+    """Whether somebody takes the leader's changes for the vault. The leader knows, so it's asked twice: a receiver that is refused comes back every two seconds as somebody new, and is there for a moment each time."""
     try:
         with psycopg.connect(f"{LIVE} dbname=bookings", autocommit=True) as db:
-            return bool(db.execute("select bool_or(active) from pg_replication_slots where slot_name = 'copies'").fetchone()[0])
+            who = [db.execute("select max(active_pid), pg_sleep(%s) from pg_replication_slots where slot_name = 'copies' and active", (wait,)).fetchone()[0] for wait in (1, 0)]
+            return who[0] is not None and who[0] == who[1]
     except psycopg.Error:
         return False   # no leader, or none that lets this program in. Either way nothing arrives
 
@@ -87,8 +105,11 @@ def watch():
     since, told = None, 0
     while True:
         time.sleep(10)
-        since = None if arrives() else since or time.time()
-        if since and time.time() - since > 45 and time.time() - told > 300:
+        if arrives():
+            since, told = None, 0   # the next silence is a new one, and Omar hears of it
+            continue
+        since = since or time.time()
+        if time.time() - since > 45 and time.time() - told > 300:
             told = time.time()
             records.tell("the changes to the bookings don't reach the vault", alert=True, since=stamp(since))
 

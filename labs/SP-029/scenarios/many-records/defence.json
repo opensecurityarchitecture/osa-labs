@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-029",
     "many-records",
@@ -88,6 +88,11 @@
           "external_id": "call",
           "description": "Call the data service",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-029/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,

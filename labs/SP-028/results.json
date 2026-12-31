@@ -1,13 +1,13 @@
 {
   "pattern": "SP-028",
-  "when": "2026-12-30",
+  "when": "2026-12-31",
   "gitea": "28.5.0",
   "gitea runner": "6.2.1",
   "cosign": "3.1.7",
   "openbao": "2.7.4",
   "spire": "1.17.0",
-  "passed": 52,
-  "checks": 52,
+  "passed": 53,
+  "checks": 53,
   "complete": true,
   "steps": [
     {
@@ -296,6 +296,11 @@
       "checks": [
         {
           "test": "a firewall rule changed by hand raises an alert",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "a setting that production doesn't know, or can't read, is refused at once",
           "pass": true,
           "control": null
         },

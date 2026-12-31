@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-032",
     "scope-too-wide",
@@ -88,11 +88,16 @@
           "external_id": "register",
           "description": "Register the application",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-032/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--fe170a62-5e56-5a9e-81fb-713c45ac5e73",
-      "on_failure": "end--9f096c7d-86ed-5aaa-8a90-bed6d2d0b1da",
+      "on_failure": "end--9146ac35-f350-5a77-a043-e0e10b14a121",
       "commands": [
         {
           "type": "ssh",
@@ -263,6 +268,11 @@
       "type": "end",
       "name": "Call the owner of the sign-in service",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--9146ac35-f350-5a77-a043-e0e10b14a121": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The application doesn't have this scope, or it's a wide scope that somebody needs. Ask Ines, who owns it, before you take anything away"
     }
   },
   "agent_definitions": {

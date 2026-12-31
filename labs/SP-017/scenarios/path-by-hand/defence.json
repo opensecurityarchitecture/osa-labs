@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-017",
     "path-by-hand",
@@ -94,11 +94,16 @@
           "external_id": "check",
           "description": "Check every connection",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-017/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--30dca0d5-bcff-5fae-9c7f-4ec7b635ad9e",
-      "on_failure": "end--3df26c21-2c7a-59e1-8bbf-a8821731e107",
+      "on_failure": "end--f06ebf77-8235-5f82-8f94-eabf07420585",
       "commands": [
         {
           "type": "ssh",
@@ -254,6 +259,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--f06ebf77-8235-5f82-8f94-eabf07420585": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The live rules are the approved ones. Somebody may have mended it, or the comparison is wrong. Ask Noor, who approves the rules"
     }
   },
   "agent_definitions": {

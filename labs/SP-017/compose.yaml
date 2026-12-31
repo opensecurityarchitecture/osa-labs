@@ -1,6 +1,7 @@
 # SP-017 Network Zones and Segmentation: a policy manager for the lab's firewall, and machines in seven zones whose traffic it decides.
 name: osa-sp-017
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-zones:lab
   restart: unless-stopped
   read_only: true
@@ -27,6 +28,7 @@ services:
     volumes: [*lab, *hosts, *identity, *evidence, "${LAB_HOME}/sp-017/state/policy:/state", "${LAB_HOME}/sp-017/keys/policy:/keys:ro", "${LAB_HOME}/sp-017/walls:/walls:ro"]
     networks: {admin: {ipv4_address: "${LAB_NET}.50.80"}}
   zone-firewall:                                        # on the firewall itself, so it's the one program that may change the firewall's rules
+    dns: []
     <<: *program
     command: [python, -Bu, /zone_firewall.py]
     labels: {osa.lab/service: zone-firewall}
@@ -48,6 +50,7 @@ services:
     volumes: [*lab, *hosts, *addresses, *identity, "${LAB_HOME}/sp-017/keys/ledger:/keys:ro", "${LAB_HOME}/sp-017/secret:/secret:ro"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.110", ipv6_address: "fd77:0:0:20::110"}}
   ledger-db:
+    dns: [127.0.0.1]
     image: "${LAB_POSTGRES}"
     restart: unless-stopped
     entrypoint: [sh, /lab/start.sh]
@@ -57,6 +60,7 @@ services:
     tmpfs: ["/run/tls:mode=0755"]
     networks: {data: {ipv4_address: "${LAB_NET}.30.30", ipv6_address: "fd77:0:0:30::30"}}
   ledger-db-guard:                                      # the database server's own firewall
+    dns: []
     <<: *program
     command: [python, -Bu, /guard.py]
     labels: {osa.lab/service: ledger-db-guard}

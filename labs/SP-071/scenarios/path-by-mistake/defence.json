@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-071",
     "path-by-mistake",
@@ -94,11 +94,16 @@
           "external_id": "paths",
           "description": "Map attack paths to the roles",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-071/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--f2c68856-896a-5a9e-a8a0-8267579dd491",
-      "on_failure": "end--c0e8ed1a-696a-58dd-a91f-cfe9c640af70",
+      "on_failure": "end--6f814c8b-7a2b-5eaa-8c6e-fdbddeeec1d2",
       "commands": [
         {
           "type": "ssh",
@@ -274,6 +279,11 @@
       "type": "end",
       "name": "Call the owner of the key service",
       "description": "A step failed. Omar can freeze every critical action, and people decide what comes next"
+    },
+    "end--6f814c8b-7a2b-5eaa-8c6e-fdbddeeec1d2": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The path isn't the one that this playbook undoes. Another change may have opened it. Ask Noor to read it with you"
     }
   },
   "agent_definitions": {

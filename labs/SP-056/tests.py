@@ -126,7 +126,7 @@ def times(**what):
 
 def store(code):
     """As the vault's own administrator, who holds the first account of the store."""
-    return python("osa-recovery", "import json, re\nfrom s3 import Archive\nkeeper = Archive('keeper', json.load(open('/accounts.json'))['keeper'])\n" + code, f"{L}/vault/accounts.json:/accounts.json:ro")
+    return python("osa-recovery", "import json, re, time\nfrom s3 import Archive\nkeeper = Archive('keeper', json.load(open('/accounts.json'))['keeper'])\n" + code, f"{L}/vault/accounts.json:/accounts.json:ro")
 
 
 def administrator(network, hosts, code):
@@ -217,14 +217,15 @@ def test_lock():
 code, text, _ = keeper.call('GET', '/copies', {'versions': '', 'max-keys': '1000'})
 key, version = next((k, v) for k, v in re.findall(r'<Key>([^<]+)</Key>.*?<VersionId>([^<]+)</VersionId>', text.decode(), re.S) if k.startswith('snapshots/'))
 gone = keeper.call('DELETE', '/copies/' + key, {'versionId': version})
-less = keeper.call('PUT', '/copies/' + key, {'retention': '', 'versionId': version}, b'<Retention xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Mode>COMPLIANCE</Mode><RetainUntilDate>2026-01-01T00:00:00Z</RetainUntilDate></Retention>')
+soon = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + 2 * 86400))   # in two days: a date in the past is refused for being past, and would say nothing about the lock
+less = keeper.call('PUT', '/copies/' + key, {'retention': '', 'versionId': version}, f'<Retention xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Mode>COMPLIANCE</Mode><RetainUntilDate>{soon}</RetainUntilDate></Retention>'.encode())
 held = keeper.call('GET', '/copies/' + key, {'retention': '', 'versionId': version})
 still = keeper.call('GET', '/copies/' + key, {'versionId': version})
 print(json.dumps({'delete': [gone[0], gone[1].decode()[-200:]], 'shorten': [less[0], less[1].decode()[-200:]], 'lock': held[1].decode()[-300:], 'still there': still[0]}))
 """)
     got = json.loads(out.splitlines()[-1]) if "{" in out else {"no": out}
     record(step, "The vault's own administrator can't delete a copy before its time", got.get("delete", [0])[0] in (400, 403, 409) and got.get("still there") == 200, got)
-    record(step, "Nor shorten the lock", got.get("shorten", [0])[0] in (400, 403, 409), got)
+    record(step, "Nor shorten the lock", got.get("shorten", [0])[0] == 403, got)
     until_ = (re.search(r"<RetainUntilDate>([^<]+)<", got.get("lock", "")) or [None, ""])[1]
     record(step, "The lock is in compliance mode, for fourteen days", "COMPLIANCE" in got.get("lock", "") and until_[:10] >= time.strftime("%Y-%m-%d", time.gmtime(time.time() + 13 * 86400)), got.get("lock"))
     told = alerted("vault-change-tried", since)

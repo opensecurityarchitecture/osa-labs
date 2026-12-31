@@ -88,7 +88,7 @@ It plays a threat of the pattern: Someone runs an agent that nobody registered. 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 17 s, contained 18 s, normal work 22 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 17 s, contained 19 s, normal work 23 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/nobody-registered/event.json) and [`defence.json`](scenarios/nobody-registered/defence.json).
 
@@ -99,6 +99,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the weekly search | `omar` | It lists every key that a program uses. A week lasts a minute here | Find unregistered agents | Time to the alert |
+| Look for it in the register | `omar` | The search can be wrong. The register has no program of Ravi's | Find unregistered agents | Does this playbook fit? |
 | Withdraw the key | `omar` | Careless or worse, the first step is the same | Stop the agent | Time to containment |
 | Ravi switches the helper off | The lab itself | Omar has asked, and Ravi was glad to explain it | Stop the agent |  |
 | Register what is useful in it | `ines` | One tool, one person, a class of data and a date for the next look | Register the agent |  |
@@ -110,6 +111,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - The search found nothing. Look at the watch: docker logs osa-sp-047-watch-1
+- Ask for help: this playbook doesn't fit. Somebody did register a program for this person. Ask Ines, who keeps the register, whether the search or the register is wrong
 - Call the service owner. A step failed, so people decide what comes next
 - Nothing runs outside the registry. Ravi puts the helper through the pipeline, which tests and signs it. Give developers a short way to do that, or the next one hides as well
 
@@ -125,7 +127,7 @@ It plays a threat of the pattern: Hidden instructions redirect the agent. The ev
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 3 s, contained 5 s, normal work 10 s) | 1 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 2 s, contained 5 s, normal work 8 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/orders-in-a-ticket/event.json) and [`defence.json`](scenarios/orders-in-a-ticket/defence.json).
 
@@ -137,9 +139,9 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Look at what waits | `ines` | The gateway shows the exact values, apart from the agent's own reason | Approve high-impact actions | Time to the alert |
+| Find the text that gave the order | `omar` | The task read one ticket just before. That is where the line stands | Investigate unusual actions, Record every action | Does this playbook fit? |
 | Say no | `ines` | Nobody at the service desk writes to that address | Approve high-impact actions |  |
 | Stop the agent | `omar` | It obeys whoever writes to it. Until somebody has looked, it does nothing more | Stop the agent | Time to containment |
-| Find the text that gave the order | `omar` | The task read one ticket just before. That is where the line stands | Investigate unusual actions, Record every action |  |
 | Let the agent work again | `ines` | The limits held, and the other customers wait | Stop the agent |  |
 | Let it answer the next ticket | `dora` | The work goes on | Give the agent a task | Time to normal work |
 | Read the decision in the log | `omar` | Ines's name stands beside the values | Record every action | Proof |
@@ -148,6 +150,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - Nothing waits. Look at the last calls: agents calls
+- Ask for help: this playbook doesn't fit. The task read no ticket before this, so a person may have asked for it. Ask Dora what the task was, before you say no
 - Call the service owner. A step failed. Leave the agent stopped until people have decided
 - The stranger got the usual answer to a ticket and nothing more, and the customers get theirs. Show Dora what such a line looks like, and add this ticket to the tests of the next release
 
@@ -163,7 +166,7 @@ It plays a threat of the pattern: A tool's description steers the agent. The eve
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 1 of 1 proofs held (alert 4 s, contained 6 s, normal work 10 s) | 0 of 1 proofs held |
+| 2026-12-31 | 1 of 1 proofs held (alert 1 s, contained 3 s, normal work 6 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/tool-changed/event.json) and [`defence.json`](scenarios/tool-changed/defence.json).
 
@@ -174,8 +177,8 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It names the tool, with the old text and the new one | Approve each tool | Time to the alert |
+| Compare both texts | `noor` | The new one promises a time of arrival. It gives the agent no order | Approve each tool | Does this playbook fit? |
 | Ask where a parcel is | `dora` | The gateway refuses, and says why | Approve each tool, Check each tool call | Time to containment |
-| Compare both texts | `noor` | The new one promises a time of arrival. It gives the agent no order | Approve each tool |  |
 | Approve the new text | `noor` | The number at the end of the comparison says which text Noor has read. From now on that one counts | Approve each tool |  |
 | Ask again | `dora` | The van is in Zurich | Call the tool | Time to normal work |
 | Read who approved it | `noor` | A name and a time, and the state is as approved | Approve each tool | Proof |
@@ -183,6 +186,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the tools: agents tools
+- Ask for help: this playbook doesn't fit. The new text gives the agent an order, or it changes what the tool does. Leave it refused, and ask Grace to look at the firm that made it
 - Call the security architect. A step failed. The tool stays blocked until people have read its text
 - The tool works, with a text that somebody has read. Ask the parcel firm to announce a change a week before
 

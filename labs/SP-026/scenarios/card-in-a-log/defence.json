@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-026",
     "card-in-a-log",
@@ -94,11 +94,16 @@
           "external_id": "test",
           "description": "Scan, test and patch",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-026/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 600000,
       "on_success": "action--c02f8b4a-73fa-5ecc-95b2-b7c804cc3d15",
-      "on_failure": "end--e28dc08c-70f6-50ef-8819-8afd7908a252",
+      "on_failure": "end--c241f68c-65a9-5d50-98b3-5211b4d4cd2e",
       "commands": [
         {
           "type": "ssh",
@@ -223,6 +228,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--c241f68c-65a9-5d50-98b3-5211b4d4cd2e": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The scan doesn't find the copy where this playbook expects it. Ask the payment team before anybody deletes a file, since it could be the evidence"
     }
   },
   "agent_definitions": {

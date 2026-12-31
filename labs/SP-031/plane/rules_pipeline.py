@@ -54,6 +54,8 @@ def try_out(commit, publish):
             else:
                 known = load.draft(str(folder))
                 wrong = load.tried(str(folder), known["integrations"])
+                if wrong and all(str(wrong.get(path.parent.name, "")).startswith("stays silent") for path in folder.glob("*/rule.yml")):
+                    raise SystemExit("every rule stays silent, so the engine isn't listening yet")
                 if not wrong and publish:
                     load.live(known["rules"])
             if not wrong and publish:

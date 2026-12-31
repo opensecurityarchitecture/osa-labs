@@ -1,0 +1,176 @@
+{
+  "title": "Data Loss and Insider Risk",
+  "people": [
+    {
+      "who": "ana",
+      "desk": "data",
+      "may": "Open and take out designs and source code, and send them by an approved way",
+      "acts": {
+        "work": {
+          "run": "data open designs 1-3",
+          "sees": "designs/2"
+        }
+      }
+    },
+    {
+      "who": "ravi",
+      "desk": "data",
+      "may": "The same as Ana. Ravi leaves soon"
+    },
+    {
+      "who": "dora",
+      "desk": "data",
+      "may": "Open customers, up to a day's usual work",
+      "acts": {
+        "work": {
+          "run": "data open customers 5-6",
+          "sees": "customers/6"
+        }
+      }
+    },
+    {
+      "who": "paul",
+      "desk": "data",
+      "may": "Own the prices and the plans, agree who may use them, and decide about a large export",
+      "acts": {
+        "work": {
+          "run": "data open plans 2",
+          "sees": "plans/2"
+        }
+      }
+    },
+    {
+      "who": "ines",
+      "desk": "data",
+      "may": "Own the customers, the designs and the code, agree who may use them, decide about an export, and look for loose copies"
+    },
+    {
+      "who": "hana",
+      "desk": "data",
+      "may": "Keep the staff list, and work on a case with Grace and June"
+    },
+    {
+      "who": "june",
+      "desk": "data",
+      "may": "Decide on a case with the others, as the lawyer"
+    },
+    {
+      "who": "grace",
+      "desk": "data",
+      "may": "Lead a case. Grace can't act on it without a second person"
+    },
+    {
+      "who": "omar",
+      "desk": "data",
+      "may": "Read the alerts, and see how a set is used, without names. A search for one person needs a case"
+    },
+    {
+      "who": "mei",
+      "desk": "data",
+      "may": "Close the account of somebody who leaves, and change the secrets that person knew"
+    },
+    {
+      "who": "sam",
+      "desk": "data",
+      "may": "Look after the store of the records. Sam has every right there. The first text of each record stays all the same, and the lines about a case are sealed",
+      "acts": {
+        "work": {
+          "run": "data store list ana",
+          "sees": "ana/"
+        }
+      }
+    },
+    {
+      "who": "zoe",
+      "desk": "data",
+      "may": "Nothing yet. HR hasn't finished the checks, and Zoe hasn't signed the notice"
+    },
+    {
+      "who": "vera",
+      "desk": "data",
+      "may": "Open what a colleague of ours has shared with Vera by name, from outside"
+    },
+    {
+      "who": "tom",
+      "desk": "data",
+      "may": "Try a link that is meant for somebody else"
+    }
+  ],
+  "entryPoints": [
+    {
+      "name": "The desk",
+      "at": "data, on the desks of everybody in this lab",
+      "how": "./lab as ana data sets",
+      "about": "The command `data` signs in with that person's certificate. `data help` lists what each person can do"
+    },
+    {
+      "name": "Records",
+      "at": "{lab}/evidence/sp-062",
+      "how": "ls {lab}/evidence/sp-062",
+      "about": "Every use of the data, one file for each program. The same lines lie in a store where nobody can change them"
+    },
+    {
+      "name": "Alerts",
+      "at": "{lab}/evidence/sp-062/watch/alerts.jsonl",
+      "how": "tail -n 3 {lab}/evidence/sp-062/watch/alerts.jsonl",
+      "about": "What the watch has noticed. Omar and the case team read them with `data alerts`"
+    }
+  ],
+  "try": [
+    {
+      "title": "Read what is recorded about you",
+      "run": "./lab as ana data notice; ./lab as ana data open designs 4; ./lab as ana data mine",
+      "sees": "act open",
+      "expect": "The notice says it first, and the records show the same acts and nothing else"
+    },
+    {
+      "title": "Send work to a private address",
+      "run": "./lab as ana data export designs 1-3; ./lab as ana data send last ana@private.labs.test",
+      "sees": "The approved way",
+      "expect": "The file stops, and the answer says how to do it instead"
+    },
+    {
+      "title": "Paste it into a tool that isn't ours",
+      "run": "./lab as ana sh -c 'data paste chat@tool.labs.test \"$(data open designs 1-2)\"'",
+      "sees": "doesn't go to",
+      "expect": "The text has no label. The check knows the records by their fingerprints"
+    },
+    {
+      "title": "Share with a partner",
+      "run": "./lab as ana data export designs 1-2; ./lab as ana data share last vera 7 'Vera checks the sizes'; ./lab as vera data get 1",
+      "sees": "designs/1",
+      "expect": "Vera reads it by name, for seven days. The record has the reason, and says that the link is for reading alone"
+    },
+    {
+      "title": "Ask for a large export",
+      "run": "./lab as ana data export designs 1-40 'For the new catalogue'; ./lab as paul data waiting",
+      "sees": "For the new catalogue",
+      "expect": "It waits. Paul sees who asks, for what and why"
+    },
+    {
+      "title": "Delete a record as the administrator",
+      "run": "./lab as ana data open designs 5; ./lab as sam data store delete ana; ./lab as omar data alerts --wait 'tried to delete a record' 20 2026",
+      "sees": "the store keeps ana/",
+      "expect": "The store refuses, although Sam has every right there. Omar has an alert with Sam's name"
+    },
+    {
+      "title": "Search for one person",
+      "run": "./lab as omar data records --who ravi",
+      "sees": "needs a case",
+      "expect": "Nobody looks into one person's work alone, and the attempt is recorded"
+    },
+    {
+      "title": "Look back with two people",
+      "run": "./lab as grace data case new ravi 'Ravi leaves, and had the designs'; ./lab as grace data case last propose look-back 'Ravi had critical data' 'The list of sets alone says too little'; ./lab as june data case last agree",
+      "sees": "most records in a day",
+      "expect": "Sixty days on one page. It shows many records in the last two weeks, and it can't say why. Ask Paul and Ravi before you decide what it was"
+    }
+  ],
+  "notes": [
+    "All the people, records and customers are made up. The sixty days before the lab began come from a fixed seed.",
+    "A day of the pattern lasts ten minutes here and a week lasts one minute.",
+    "The rules look at the data more than at the people. They read no screen, no keys and no private message, and the lab has no part that could.",
+    "Before you watch real people, you need a lawyer's yes, a notice to staff and, in many countries, an agreement with their representatives.",
+    "`bash labs/SP-062/afresh.sh` puts the lab back to its first day. The locked records stay until `./lab down` deletes the lab."
+  ]
+}

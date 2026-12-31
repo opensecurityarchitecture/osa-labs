@@ -2,21 +2,21 @@
   "component-flaw": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 1,
-          "contained": 3,
-          "normal": 18
+          "contained": 4,
+          "normal": 21
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2

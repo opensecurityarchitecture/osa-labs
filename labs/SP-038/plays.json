@@ -2,21 +2,21 @@
   "flaw-under-attack": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 8,
-          "contained": 10,
+          "contained": 11,
           "normal": 41
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2
@@ -27,21 +27,21 @@
   "forgotten-system": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 11,
-          "contained": 12,
-          "normal": 13
+          "alert": 6,
+          "contained": 8,
+          "normal": 9
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2
@@ -52,21 +52,21 @@
   "update-breaks": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 4,
-          "contained": 8,
-          "normal": 36
+          "alert": 2,
+          "contained": 7,
+          "normal": 37
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2

@@ -32,12 +32,12 @@ out=$(dc up -d --quiet-pull 2>&1) || { echo "$out" | tail -3; exit 1; }
 for s in ai-gate:"the gate is ready" ai-register:"the register is ready" ai-service:"the AI service is ready" vendor:"the model is ready"; do
   for _ in $(seq 160); do dc logs --no-log-prefix "${s%%:*}" 2>&1 | grep "${s#*:}" >/dev/null && continue 2; sleep 0.5; done; echo "${s%%:*} isn't ready: docker logs osa-sp-049-${s%%:*}-1"; exit 1
 done
-for _ in $(seq 240); do [ -S "$L/socket/model.sock" ] && docker logs osa-sp-049-model-1 2>&1 | grep -q "the model is ready\|listening on unix" && break; sleep 0.5; done
+for _ in $(seq 240); do [ -S "$L/socket/model.sock" ] && docker logs osa-sp-049-model-1 2>&1 | grep "the model is ready\|listening on unix" >/dev/null && break; sleep 0.5; done
 # The rule that watches the AI goes the way of every rule: a proposal, a test by the pipeline and a second person
 soc() { bash "$ROOT/base/desk.sh" "$HERE" "$@" </dev/null; }
-if ! soc yara soc rule list | grep -q ai-tampering; then
+if ! soc yara soc rule list | grep ai-tampering >/dev/null; then
   n=$(soc yara soc rule propose ai-tampering | sed -n 's/.*"pull request": \([0-9]*\).*/\1/p')
-  for _ in $(seq 60); do soc omar soc rule review "$n" | grep -q '"success' && break; sleep 2; done
+  for _ in $(seq 60); do soc omar soc rule review "$n" | grep '"success' >/dev/null && break; sleep 2; done
   soc omar soc rule approve "$n" >/dev/null; soc yara soc rule merge "$n" >/dev/null
 fi
 for _ in $(seq 150); do grep -q '"ai-tampering"' "$LAB_HOME/evidence/sp-031/register.json" && break; sleep 2; done

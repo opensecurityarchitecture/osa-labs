@@ -95,7 +95,7 @@ It plays a threat of the pattern: The AI is unavailable during an attack. The ev
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 49 s, contained 52 s, normal work 57 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 18 s, contained 31 s, normal work 142 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/ai-away/event.json) and [`defence.json`](scenarios/ai-away/defence.json).
 
@@ -107,7 +107,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It comes from a rule of the monitoring platform, as always | Raise the alert | Time to the alert |
-| Find it at the top of the queue | `omar` | An alert that the AI hasn't read stands before all those that it has | Return a checked answer |  |
+| Find it at the top of the queue | `omar` | Ten seconds are long for the AI. An alert that it has read shows a number, and this one shows none | Return a checked answer | Does this playbook fit? |
 | Switch the AI off | `paul` | Paul leads this shift. From now on the rules give the order, and nobody waits for an answer | Switch off a misled AI |  |
 | Decide without the AI | `omar` | Omar reads the record, calls Mei, and writes down what Mei said | Decide with the evidence shown | Time to containment |
 | Start the AI's program again | The lab itself | The platform team's work, which the lab does for them |  |  |
@@ -119,12 +119,13 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the rules of the monitoring platform. The AI has no part in this alert
+- Ask for help: this playbook doesn't fit. The AI has read this alert, so it isn't away. If its answers seem wrong, that's another matter: ask Grace, who signs what it may do alone
 - Call the duty lead. A step failed, so people decide what comes next
 - The alert was handled in time, without the AI. Practise this once a quarter, so that people keep the skill
 
 ## Test coverage
 
-The last run was on 2026-12-30: 60 of 60 checks passed.
+The last run was on 2026-12-31: 62 of 62 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

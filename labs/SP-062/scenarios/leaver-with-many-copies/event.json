@@ -1,0 +1,126 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--88515172-fe4f-54b0-9c34-72dfe9cee238",
+  "name": "Leaver with many copies: the event",
+  "description": "Ravi has two weeks left. Today Ravi opens ninety designs, and eight in a day are usual for the role.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-062",
+    "leaver-with-many-copies",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-062",
+      "description": "Data Loss and Insider Risk",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-004",
+      "description": "Someone takes data to their next job",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-015",
+      "description": "An innocent person is accused",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--88515172-fe4f-54b0-9c34-72dfe9cee238",
+  "workflow": {
+    "start--88515172-fe4f-54b0-9c34-72dfe9cee238": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--7403dffb-0aad-544a-877c-e73a27a8ca50"
+    },
+    "action--7403dffb-0aad-544a-877c-e73a27a8ca50": {
+      "type": "action",
+      "name": "Open ninety designs",
+      "description": "Each one is allowed, so nothing refuses it",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "open",
+          "description": "Access data by job role",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 60000,
+      "on_success": "end--db75c5e2-6246-5f01-91e2-b9dfec2682d1",
+      "on_failure": "end--9dee1f6f-5f00-5606-ba74-f43e3dc8e821",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data open designs 101-190 | grep -c '^designs/' | grep -x 90"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--52059c7c-5ca8-5905-b5e8-781c3c071ca7"
+      ]
+    },
+    "end--db75c5e2-6246-5f01-91e2-b9dfec2682d1": {
+      "type": "end",
+      "name": "Ravi has read ninety designs",
+      "description": "A handover looks like this, and so does a theft. The rest is for the people who respond"
+    },
+    "end--9dee1f6f-5f00-5606-ba74-f43e3dc8e821": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--52059c7c-5ca8-5905-b5e8-781c3c071ca7": {
+      "type": "ssh",
+      "name": "ravi",
+      "description": "Ravi's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--52059c7c-5ca8-5905-b5e8-781c3c071ca7"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--52059c7c-5ca8-5905-b5e8-781c3c071ca7": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ravi let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ravi"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

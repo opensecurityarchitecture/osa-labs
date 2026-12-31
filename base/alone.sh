@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.." || exit 1
 LOG=${LAB_HOME:-$HOME/.osa-labs}/alone; mkdir -p "$LOG"; BAD=0
 inuse() { awk '/^MemTotal/ {t=$2} /^MemAvailable/ {a=$2} END {print int((t-a)/1024)}' /proc/meminfo; }
 # Ubuntu's own daily update takes about 0.7 GB for ten minutes, so a lab that is measured during one looks too big
-updating() { systemctl is-active apt-daily.service apt-daily-upgrade.service 2>/dev/null | grep -q '^activ'; }
+updating() { systemctl is-active apt-daily.service apt-daily-upgrade.service 2>/dev/null | grep '^activ' >/dev/null; }
 step() { local name=$1; shift; "$@" </dev/null >"$LOG/$LAB-$name.log" 2>&1 || { BAD=1; echo "$LAB: $name failed, see $LOG/$LAB-$name.log"; broken >> "$LOG/$LAB-$name.log"; }; }
 # What a program that won't stay up says itself. `lab down` takes that away
 broken() { for c in $(docker ps -aq --filter status=restarting --filter status=exited); do docker inspect -f '== {{.Name}} {{.State.Status}}, exit {{.State.ExitCode}}, started {{.RestartCount}} times more' "$c"; docker logs --tail 8 "$c" 2>&1; done; }

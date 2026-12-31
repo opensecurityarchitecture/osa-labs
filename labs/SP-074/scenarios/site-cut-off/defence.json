@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T16:46:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-074",
     "site-cut-off",
@@ -77,12 +77,37 @@
         }
       ],
       "timeout": 110000,
-      "on_success": "action--6307f1d3-1e74-5809-b979-ac39fd7ef1b9",
+      "on_success": "action--a311ef62-14d5-5c7c-97a9-58caa2918253",
       "on_failure": "end--41868d49-d4e6-5511-9971-baa741971dff",
       "commands": [
         {
           "type": "ssh",
           "command": "failover alerts --wait \"customers can't use the service\" 90 __round_begins__:value"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--5e989a15-e042-5369-8734-58edee2702f3"
+      ]
+    },
+    "action--a311ef62-14d5-5c7c-97a9-58caa2918253": {
+      "type": "action",
+      "name": "Look at the other site",
+      "description": "Its database answers and has the bookings. So the fault is at one site, and a move helps",
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--6307f1d3-1e74-5809-b979-ac39fd7ef1b9",
+      "on_failure": "end--3f8ad517-8ae3-560f-96b8-5af1d962dd85",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "failover status | tee /dev/stderr | sed -n '/\"databases\"/,/}/p' | grep -F '\"south\": \"replica'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -528,6 +553,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--3f8ad517-8ae3-560f-96b8-5af1d962dd85": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The other site isn't well either, so a move would help nobody. The fault may lie between our customers and both sites. Ask the service owner to open an incident"
     }
   },
   "agent_definitions": {

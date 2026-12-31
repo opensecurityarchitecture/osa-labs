@@ -2,21 +2,21 @@
   "path-by-hand": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 8,
-          "contained": 10,
-          "normal": 11
+          "alert": 5,
+          "contained": 7,
+          "normal": 8
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2

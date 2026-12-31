@@ -44,7 +44,7 @@ def queue():
     print(f"The order: {got['order']}")
     for a in got["alerts"]:
         said = (a["decision"] or {}).get("text") if isinstance(a["decision"], dict) else None
-        print(f"{a['alert']:>5}  {'-' if a['score'] is None else a['score']:>3}  {a['level']:<9} {a['machine'] or '':<10} {a['title'][:46]:<46} {'closed by the AI' if a['closed'] else a['verdict'] or ''} {said or ''}")
+        print(f"{a['alert']:>5}  {'-' if a['score'] is None else a['score']:>3}  {a['level']:<9} {a['machine'] or '':<10} {a['title'][:46]:<46} {'closed by the AI' if a['closed'] else a['verdict'] or ('not read by the AI' if a['score'] is None else '')} {said or ''}")
 
 
 def watch(seconds=None):
@@ -97,7 +97,7 @@ def show(x):
     elif x["kind"] == "checked":
         say(f"\nThe checks: {x['alert']} has a score of {x['score']}, and is {'closed' if x['closed'] else 'open'}. The model's verdict: {x['verdict'] or 'none'}.")
         for r in x["removed"]:
-            say(f"  taken out: {r}")
+            say(f"  {r}" if r.startswith("the ") else f"  taken out: {r}")
         p = x["proposal"]
         say("  no proposal" if not p else f"  proposal to {p['action']} {p['machine']}: " + ("done" if p.get("done") else p.get("refused") or f"waits for {p.get('waits for')}"))
 

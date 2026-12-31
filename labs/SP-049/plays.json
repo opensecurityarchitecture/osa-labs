@@ -2,21 +2,21 @@
   "ai-away": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 49,
-          "contained": 52,
-          "normal": 57
+          "alert": 18,
+          "contained": 31,
+          "normal": 142
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2

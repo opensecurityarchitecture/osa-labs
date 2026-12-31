@@ -1,0 +1,57 @@
+# SP-062 Data Loss and Insider Risk: the critical data, the approved ways out, the records that nobody can change, and the case team's file.
+name: osa-sp-062
+x-program: &program
+  dns: [127.0.0.1]
+  image: osa-datacare:lab
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  user: "${LAB_UID}:${LAB_GID}"
+  mem_limit: 128m
+  tmpfs: ["/tmp:mode=1777"]
+x-lab: &lab {type: bind, source: "${LAB_HOME}/sp-062/lab", target: /lab, read_only: true}
+x-hosts: &hosts {type: bind, source: "${LAB_HOME}/network/hosts", target: /etc/hosts, read_only: true}
+services:
+  data:
+    <<: *program
+    command: [python, -Bu, /data.py]
+    volumes: [*lab, *hosts, "./sets.json:/first/sets.json:ro", "./staff.json:/first/staff.json:ro", "./notice.json:/first/notice.json:ro", "${LAB_HOME}/evidence/sp-062/data:/evidence", "${LAB_HOME}/sp-062/keys/critical-data:/keys:ro", "${LAB_HOME}/sp-062/state/data:/state"]
+    networks: {data: {ipv4_address: "${LAB_NET}.30.90"}}
+  routes:
+    <<: *program
+    command: [python, -Bu, /routes.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-062/routes:/evidence", "${LAB_HOME}/sp-062/keys/routes:/keys:ro", "${LAB_HOME}/sp-062/state/routes:/state"]
+    networks: {dmz: {ipv4_address: "${LAB_NET}.10.110"}}
+  watch:                                                # it reads what the others have written, and changes none of it
+    <<: *program
+    command: [python, -Bu, /watch.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-062/history:/history:ro", "${LAB_HOME}/evidence/sp-062/data/data.jsonl:/seen/data.jsonl:ro", "${LAB_HOME}/evidence/sp-062/routes/routes.jsonl:/seen/routes.jsonl:ro", "${LAB_HOME}/evidence/sp-062/cases/cases.jsonl:/seen/cases.jsonl:ro", "${LAB_HOME}/sp-062/store/log:/seen/store:ro", "${LAB_HOME}/evidence/sp-062/watch:/evidence", "${LAB_HOME}/sp-062/keys/data-watch:/keys:ro"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.113"}}
+  cases:
+    <<: *program
+    command: [python, -Bu, /cases.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-062/cases:/evidence", "${LAB_HOME}/sp-062/keys/data-cases:/keys:ro", "${LAB_HOME}/sp-062/state/cases:/state"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.114"}}
+  outside:                                              # the mailboxes of others, which we can only write to
+    <<: *program
+    command: [python, -Bu, /outside.py]
+    volumes: [*lab, *hosts, "${LAB_HOME}/sp-062/keys/mailboxes:/keys:ro", "${LAB_HOME}/sp-062/state/outside:/state"]
+    networks: {outside: {ipv4_address: 203.0.113.105}}
+  records:                                              # nobody can delete a record before its time, the keeper included
+    dns: [127.0.0.1]
+    image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
+    restart: unless-stopped
+    user: "${LAB_UID}:${LAB_GID}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ["${LAB_HOME}/sp-062/store/keeper.env"]
+    command: [--port, ":8443", --cert, /keys/me.pem, --key, /keys/me-key.pem, --region, lab, --access-log, /log/access.log, --iam-dir, /data/iam, posix, --versioning-dir, /data/versions, /data/buckets]
+    volumes: [*hosts, "${LAB_HOME}/sp-062/keys/activity-records:/keys:ro", "${LAB_HOME}/sp-062/store/data:/data", "${LAB_HOME}/sp-062/store/log:/log"]
+    networks: {security: {ipv4_address: "${LAB_NET}.60.112"}}
+networks:
+  data: {name: osa-data, external: true}
+  dmz: {name: osa-dmz, external: true}
+  outside: {name: osa-outside, external: true}
+  security: {name: osa-security, external: true}

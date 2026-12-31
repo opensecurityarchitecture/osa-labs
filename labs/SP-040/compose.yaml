@@ -1,6 +1,7 @@
 # SP-040 Post-Quantum Cryptography: two services in migration, an old system behind an encryption gateway, and a desk that runs the change.
 name: osa-sp-040
 x-server: &server
+  dns: [127.0.0.1]
   image: "${LAB_NGINX}"
   restart: unless-stopped
   read_only: true
@@ -33,6 +34,7 @@ services:
     volumes: ["./plane/serve.sh:/serve.sh:ro", "./plane/controller.conf:/conf/controller.conf:ro", "${LAB_HOME}/sp-040/old-system:/served/controller:ro", "${LAB_HOME}/evidence/sp-040/logs:/logs"]
     networks: {old: {ipv4_address: "${LAB_NET}.110.10"}}
   watch:
+    dns: [127.0.0.1]
     image: "${LAB_PYTHON}"
     restart: unless-stopped
     read_only: true

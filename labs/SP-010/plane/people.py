@@ -237,6 +237,7 @@ def bring_up_to_date(who):
         note(LOG, event="account open again", who=who, kind=record["kind"])
     if first or who in book["owed"] or (apart := set(roles(who)) ^ set(due(who))) - by_hand(apart):
         give(who, due(who), "the job: " + record["job"])
+    record["begun"] = True
     return None
 
 
@@ -395,7 +396,7 @@ def register(call, who):
         if not record:
             raise No(404, f"there is no record of {one}")
         waits = book["leaving"].get(one, {}).get("waits for", []) if not record.get("closed") else []
-        return {"who": one, "job": record["job"], "manager": record["manager"], "end": record.get("end"), "closed": record.get("closed"), "waits for": waits}
+        return {"who": one, "job": record["job"], "manager": record["manager"], "end": record.get("end"), "ended": record.get("ended"), "closed": record.get("closed"), "waits for": waits}
     said = [{"who": u["username"], "on": u["enabled"], **{k: u.get("attributes", {}).get(k, ["nothing"])[0] for k in ("kind", "source", "owner", "basis")}} for u in me.admin("/users?max=500&briefRepresentation=false")]
     kind = COMPANY["kinds"]["workload"]
     for file in sorted(Path("/registers").glob("*.json")):
@@ -429,7 +430,7 @@ def daily():
                     book["grants"] = [g for g in book["grants"] if g["until"] > time.time()]
                     give(who, due(who), "the time that was approved is over")
                 for who, record in list(book["records"].items()):
-                    if (record.get("end", "9") <= stamp()[:10] and not record.get("closed")) or (record["start"] == stamp()[:10] and not record.get("closed") and not account(who)):
+                    if (record.get("end", "9") <= stamp()[:10] and not record.get("closed")) or (record["start"] <= stamp()[:10] and not record.get("closed") and not record.get("begun")):   # also when this program was off on the first day
                         in_turn(who)
                 for who in list(book["owed"]):
                     in_turn(who)

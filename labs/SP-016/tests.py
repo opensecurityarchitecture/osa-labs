@@ -172,7 +172,7 @@ def admit():
     job = threading.Thread(target=lambda: flood.update(json.loads(outside("python", "-c", many))))
     job.start()
     while job.is_alive():
-        other.append(outside("curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--cacert", "/lab/ca.pem", "https://front.osa.test:8443/"))
+        other += outside("sh", "-c", "for n in 1 2 3; do curl -s -o /dev/null -w '%{http_code} ' --cacert /lab/ca.pem https://front.osa.test:8443/; done").split()   # three at a time, since on a busy machine there is room for one start only
     record(step, "a flood from one address meets the limit", flood.get("429", 0) > 100, flood, flood.get("200", 0) > 20)
     record(step, "others are served meanwhile", len(other) > 1 and set(other) == {"200"}, other)
     old = outside("curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "--tlsv1.1", "--tls-max", "1.1", "--ciphers", "ALL:@SECLEVEL=0", "--cacert", "/lab/ca.pem", "https://front.osa.test:8443/")
@@ -306,6 +306,19 @@ def logs():
         run("docker", "start", "osa-sp-016-front-shipper-1")
     late = wait(lambda: records("front", word))
     record(step, "the records of that time arrive once the logs flow again", late, late[:1])
+    pid, marks = run("docker", "inspect", "-f", "{{.State.Pid}}", "osa-firewall"), [f"cut-{word}-{n}" for n in range(5)]
+    nft = lambda *words: run("sudo", "nsenter", "-t", pid, "-n", "nft", *words)
+    nft("insert", "rule", "inet", "lab", "forward", "ip", "saddr", WHERE["front.osa.test"][0], "tcp", "dport", "24224", "counter", "drop", "comment", "the-logs-are-cut")
+    try:
+        for mark in marks:
+            outside("curl", "-s", "-o", "/dev/null", "--cacert", "/lab/ca.pem", "-A", mark, "https://front.osa.test:8443/")
+        time.sleep(4)
+        run("docker", "restart", "-t", "2", "osa-sp-016-dmz-logs-1")   # the connection dies with it, as it does by itself after a quarter of an hour
+        early = sum(bool(records("front", mark)) for mark in marks)
+    finally:
+        nft("delete", "rule", "inet", "lab", "forward", "handle", re.search(r'the-logs-are-cut" # handle (\d+)', nft("-a", "list", "chain", "inet", "lab", "forward"))[1])
+    came = wait(lambda: all(records("front", mark) for mark in marks), 60)
+    record(step, "five requests while the way to the records was cut and the receiver started again are all there afterwards", came and not early, f"{sum(bool(records('front', mark)) for mark in marks)} of 5, {early} before the way was open again")
     tried = {s: run("docker", "exec", f"osa-sp-016-{s}-1", "ls", "/records") for s in ("front", "mail-in")}
     record(step, "a server of the DMZ can't read or delete what it sent", all("No such file" in v for v in tried.values()) and "dropped" in beside("front", "python", "/try.py", "flow-records", "8443"), tried)
 

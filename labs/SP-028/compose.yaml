@@ -1,6 +1,7 @@
 # SP-028 Secure DevOps Pipeline: a gate, a token service, a small production and an archive around SP-058's code server and build machines.
 name: osa-sp-028
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-pipeline:lab
   restart: unless-stopped
   read_only: true
@@ -57,6 +58,7 @@ services:
       - ${LAB_HOME}/evidence/sp-028/archive:/archive
     networks: [security]
   builder:                                           # a second build machine, so that a comparison with production never waits for a build
+    dns: [127.0.0.1]
     image: osa-builder:lab
     restart: always
     read_only: true

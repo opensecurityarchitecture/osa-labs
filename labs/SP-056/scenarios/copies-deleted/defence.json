@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-056",
     "copies-deleted",
@@ -88,11 +88,16 @@
           "external_id": "lock",
           "description": "Lock the copy for a set time",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-056/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--d25b3a62-512e-5511-869a-de09d10114a1",
-      "on_failure": "end--ebaa24ff-3224-55ad-bdcc-b04aaf91cfff",
+      "on_failure": "end--a6aedff5-1fcb-54a0-ba30-6173c9001baa",
       "commands": [
         {
           "type": "ssh",
@@ -404,6 +409,11 @@
       "type": "end",
       "name": "Call the incident's commander",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--a6aedff5-1fcb-54a0-ba30-6173c9001baa": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The vault has no copies either. Ask the incident's commander for people who can save what production still has, before anything else"
     }
   },
   "agent_definitions": {

@@ -10,4 +10,4 @@ fi
 [ ! -f "$D/installed" ] || [ -f "$D/installed.before" ] || cp "$D/installed" "$D/installed.before"; rm -f "$D/installed"
 if ! grep -F '"name": "after"' "$P" >/dev/null; then echo before > "$D/policy.before"; desk mei crypto apply after >/dev/null; fi   # a fresh lab stands before the move
 desk ana crypto sign 9.0 | grep -F 'ML-DSA' >/dev/null || { echo "the policy doesn't ask for a post-quantum signature" >&2; exit 1; }
-desk ana crypto install 9.0 >/dev/null; grep -qx '9.0' "$D/installed"
+got=$(desk ana crypto install 9.0) && grep -qx '9.0' "$D/installed" || { echo "release 9.0 isn't installed: ${got:0:200}" >&2; exit 1; }

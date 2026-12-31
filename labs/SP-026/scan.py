@@ -10,9 +10,9 @@ common = types.ModuleType("common")   # the lab's own way to know a card number,
 text = (Path(__file__).parent / "plane/common.py").read_text()
 exec(compile("import re\n" + text[text.index("# The first digits of the card schemes"):], "common.py", "exec"), common.__dict__)
 
-# In the SIEM's index and in a cluster's program files, digits meet by chance. There only the published test cards count, the one kind that the labs pay with.
+# In the SIEM's index and in a cluster's program files, digits meet by chance, and the cluster's database numbers its slow requests with 19 digits. There only the published test cards count, the one kind that the labs pay with.
 # The records in the index come from the logs, which are read in full.
-BY_CHANCE = ("/indices/", "/io.containerd.snapshotter", "/io.containerd.content")
+BY_CHANCE = ("/indices/", "/io.containerd.snapshotter", "/io.containerd.content", "/log/pods/kube-system_etcd-")
 TEST_CARDS = ("4111111111111111", "5555555555554444", "4242424242424242", "5105105105105100", "4012888888881881", "378282246310005", "371449635398431", "6011111111111117")
 
 found = {}

@@ -1,6 +1,7 @@
 # SP-030 API Security: a gateway in the DMZ, the orders API and its database behind it, one way out for calls to suppliers, and the program that keeps the approved contract.
 name: osa-sp-030
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-api:lab
   restart: unless-stopped
   init: true
@@ -21,6 +22,7 @@ services:
     volumes: [*lab, *hosts, "./gateway:/gateway:ro", "${LAB_HOME}/sp-030/keys/api:/keys:ro", "${LAB_HOME}/sp-030/kept:/kept:ro", "${LAB_HOME}/evidence/sp-030/calls:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.80"}}
   keeper:                                               # on the gateway's own machine, with its identity
+    dns: []
     <<: *program
     command: [python, -Bu, /keeper.py]
     labels: {osa.lab/service: api}
@@ -40,6 +42,7 @@ services:
     volumes: [*lab, *hosts, *identity, "./apis:/apis:ro", "${LAB_HOME}/sp-030/keys/service:/keys:ro", "${LAB_HOME}/sp-030/state/service:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.150"}}
   api-db:
+    dns: [127.0.0.1]
     image: "${LAB_POSTGRES}"
     restart: unless-stopped
     entrypoint: [sh, /lab/start.sh]
@@ -55,6 +58,7 @@ services:
     volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-030/state/config:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
     networks: {admin: {ipv4_address: "${LAB_NET}.50.91"}}
   api-watch:                                            # reads the records, and needs no network for that
+    dns: []
     <<: *program
     command: [python, -Bu, /watch.py]
     network_mode: none

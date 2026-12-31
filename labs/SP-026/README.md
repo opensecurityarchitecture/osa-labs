@@ -93,7 +93,7 @@ It plays a threat of the pattern: Card data is stored in unknown places. The eve
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 1 of 1 proofs held (alert 1 s, contained 45 s, normal work 46 s) | 0 of 1 proofs held |
+| 2026-12-31 | 1 of 1 proofs held (alert 1 s, contained 25 s, normal work 26 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/card-in-a-log/event.json) and [`defence.json`](scenarios/card-in-a-log/defence.json).
 
@@ -104,7 +104,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It names the program, and leaves the number out | Send logs to a separate store | Time to the alert |
-| Look for every copy | The lab itself | The scan reads the databases, logs, backups and program output of all labs. It prints the place and the last four digits | Map where card data goes, Scan, test and patch |  |
+| Look for every copy | The lab itself | The scan reads the databases, logs, backups and program output of all labs. It prints the place and the last four digits | Map where card data goes, Scan, test and patch | Does this playbook fit? |
 | Mask the record and remove the copy | The lab itself | The payment team's work, which the lab does for them. The debug setting is off again | Keep less card data | Time to containment |
 | Find the masked record in the log | `omar` | The program's records arrive again, with the last four digits | Send logs to a separate store | Time to normal work |
 | Look for every copy again | The lab itself | No card number is left anywhere | Map where card data goes, Keep less card data | Proof |
@@ -112,6 +112,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the check for card numbers at the card log
+- Ask for help: this playbook doesn't fit. The scan doesn't find the copy where this playbook expects it. Ask the payment team before anybody deletes a file, since it could be the evidence
 - Call the service owner. A step failed, so people decide what comes next
 - No card number is left outside the vault. Check whether the security code was stored too, and whether anybody read the file. If so, call the bank
 

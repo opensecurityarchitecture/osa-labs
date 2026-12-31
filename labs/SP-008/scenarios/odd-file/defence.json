@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-008",
     "odd-file",
@@ -87,15 +87,20 @@
           "external_id": "log",
           "description": "Send logs and alerts",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-008/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--fd39b963-a8d2-58a7-90cb-60826e019a1d",
-      "on_failure": "end--3d1d6c62-3c20-582a-834b-f041713e93de",
+      "on_failure": "end--c8874ae6-f3a7-59de-8411-591d499827f2",
       "commands": [
         {
           "type": "ssh",
-          "command": "! awk -F'\"' -v s=__round_begins__:value '$4 >= s && /access denied|sign-in failed|not the edge/ { print; f = 1 } END { exit !f }' /events/events.jsonl"
+          "command": "! awk -F'\"' -v s=__round_begins__:value '$4 >= s && /access denied|sign-in failed|not the edge/ { print; f = 1 } END { exit !f }' /events/events.jsonl && echo 'no other refusal since then'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -272,6 +277,11 @@
       "type": "end",
       "name": "Call the owner of the shop",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--c8874ae6-f3a7-59de-8411-591d499827f2": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The same customer tried more than a file, so this may be an attack. Keep the records, and ask security operations to look at it with you"
     }
   },
   "agent_definitions": {

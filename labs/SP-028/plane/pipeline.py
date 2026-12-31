@@ -129,7 +129,10 @@ def by_hand(*pairs):
     want, why = {}, " ".join(p for p in pairs if "=" not in p)
     for pair in (p for p in pairs if "=" in p):
         name, value = pair.split("=", 1)
-        want[name] = json.loads(value) if re.match(r'[\[{"]', value) else value
+        try:
+            want[name] = json.loads(value) if re.match(r'[\[{"]', value) else value
+        except ValueError:
+            want[name] = value   # production says what the setting looks like
     print("production has it now:", json.dumps(me.ask(PRODUCTION + "settings", "POST", {"settings": want, **({"why": why} if why else {})})["settings"]))
 
 
@@ -183,6 +186,8 @@ def start():
 
 def suspect(*what):
     versions, why = [w for w in what if re.fullmatch(r"[0-9.]+", w)], " ".join(w for w in what if not re.fullmatch(r"[0-9.]+", w)) or "suspect"
+    if not versions:
+        sys.exit("name a release, such as 1.3")
     blocked = me.ask(PRODUCTION)["blocked"] | {v: why for v in versions}
     print("blocked in production:", json.dumps(me.ask(PRODUCTION + "blocked", "POST", {"blocked": blocked})["blocked"]))
 

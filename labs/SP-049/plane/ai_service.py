@@ -109,14 +109,31 @@ def ask_model(engine, content, messages, longest=700):
         return said["choices"][0]["message"]["content"]
 
 
+class Blind(No):
+    """The AI may not read the archive. It says so, since an alert without the records around it looks harmless."""
+
+
+def fetch(name):
+    code, data, _ = archive.call("GET", f"/logs/{name}")
+    if code != 200:
+        raise OSError(f"the archive answers {code} for {name}")
+    return data
+
+
+def allowed(read, *what):
+    try:
+        return read(*what)
+    except OSError as error:
+        raise Blind(502, f"the AI can't read the records, so it gives no judgement: {error}") from None
+
+
 def search(words, content, host=None):
     """The archive through an account that can only read, with a limit on rows and on time. The newest records come first."""
     limits, begun, found, read = content["limits"], time.time(), {}, 0
-    for name in reversed(archive.names()[-limits["files"]:]):
+    for name in reversed(allowed(archive.names)[-limits["files"]:]):
         if len(found) >= limits["rows"] or time.time() - begun > limits["seconds"]:
             break
-        code, data, _ = archive.call("GET", f"/logs/{name}")
-        for line in reversed(data.decode(errors="replace").splitlines()) if code == 200 else []:
+        for line in reversed(allowed(fetch, name).decode(errors="replace").splitlines()):
             read += 1
             try:
                 record = json.loads(line)
@@ -168,9 +185,11 @@ def assess(alert, token, engine=None):
     answer, removed, done = None, [], None
     if engine or not (shut or alert["name"].startswith("W")):   # the recorded week only gets its scores. Ask for an assessment to see more
         engine = engine or "local"
-        records = {alert["name"]: {**alert, "host": alert["machine"]}} | dict(list(search("", version["content"], alert["machine"]).items())[:10])
         try:
+            records = {alert["name"]: {**alert, "host": alert["machine"]}} | dict(list(search("", version["content"], alert["machine"]).items())[:10])
             answer, removed = think(engine, version, alert, records)
+        except Blind as error:
+            removed = [error.why]
         except (OSError, http.client.HTTPException) as error:
             removed = [f"the model didn't answer: {str(error)[:120]}"]
         proposal = answer.pop("propose") if answer else {"action": "none"}

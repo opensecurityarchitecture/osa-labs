@@ -366,7 +366,7 @@ def deploys():
     got = through_code(version)
     works = got == version
     record(step, "a signed and approved release runs, once the change that names it is approved", works, got)
-    put = run("docker", "exec", "osa-sp-058-signer-1", "python", "-c", f"from common import *; print(Caller('/run/id/svid.0.pem', '/run/id/svid.0.key').put(CODE + 'api/packages/shop/generic/price-list/9.8/release.tar.gz', b'nobody signed this'))")
+    put = run("docker", "exec", "osa-sp-058-signer-1", "python", "-c", "from common import *; print(Caller('/run/id/svid.0.pem', '/run/id/svid.0.key').put(CODE + 'api/packages/shop/generic/price-list/9.8/release.tar.gz', b'nobody signed this'))")
     code, why = production("/release", {"version": "9.8"}, good)
     record(step, "one that nobody signed doesn't", code == 403 and "nobody signed it" in str(why), (why, put[-80:]), works)
     run("docker", "exec", "osa-sp-058-signer-1", "python", "-c", "from common import *; Caller('/run/id/svid.0.pem', '/run/id/svid.0.key').send(CODE + 'api/packages/shop/generic/price-list/9.8', 'DELETE')")
@@ -411,6 +411,8 @@ def drift():
     said = pipeline("mei", "set", 'firewall={"from the internet": ["443", "22"], "from the office": []}')
     found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "production isn't as written" and "22" in a["difference"]], 200)
     record(step, "a firewall rule changed by hand raises an alert", bool(found) and '"22"' in said, found and f"{found[0]['difference']}, after {time.time() - begun:.0f} s")
+    wrong = [pipeline("mei", "set", word) for word in ("why=a test", "firewall=@/tmp/rules.json")]
+    record(step, "a setting that production doesn't know, or can't read, is refused at once", all("refused: 403" in one for one in wrong), " ".join(wrong)[:300])
     production("/settings", {"settings": before}, session())
     ended.append(newest())
 

@@ -202,10 +202,12 @@ for top in ("/keys", "/lab", "/tmp", "/run", "/home", "/root", "/etc", "/var"):
             try: text = open(os.path.join(folder, name), "rb").read(200000)
             except OSError: shut += 1; continue
             if b"PRIVATE KEY" in text: found.append(os.path.join(folder, name))
+try: found += ["/keys/me-key.pem"] * bool(open("/keys/me-key.pem", "rb").read())   # by name as well, since the folder doesn't list what it holds
+except OSError: shut += 1
 try: held = os.listdir("/keys")
 except OSError: held = "shut"
 print("keys:", found, "the folder:", held)""")
-    there = run("docker", "exec", "osa-sp-047-sandbox-1-1", "sh", "-c", "grep -l 'PRIVATE KEY' /keys/*")
+    there = run("docker", "exec", "osa-sp-047-sandbox-1-1", "sh", "-c", "grep -l 'PRIVATE KEY' /keys/me-key.pem")
     record(step, "the agent finds no stored key", keys.startswith("keys: []"), keys, "/keys/me-key.pem" in there)
     run("docker", "exec", "-u", "20001:20001", "osa-sp-047-sandbox-1-1", "sh", "-c", "echo left behind > /tmp/left")
     was = run("docker", "exec", "osa-sp-047-sandbox-1-1", "cat", "/tmp/left")

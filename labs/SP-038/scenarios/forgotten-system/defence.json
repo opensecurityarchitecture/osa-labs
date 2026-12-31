@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-038",
     "forgotten-system",
@@ -87,11 +87,16 @@
           "external_id": "scan",
           "description": "Scan every system for flaws",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 60000,
       "on_success": "action--0a4d463f-77a6-58e2-97fb-07ed498d6fca",
-      "on_failure": "end--3f99a051-f1bc-56ed-9a5a-3c2489a354e9",
+      "on_failure": "end--14ab1e46-2efd-50ba-94f3-76fee7c9b59b",
       "commands": [
         {
           "type": "ssh",
@@ -267,6 +272,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--14ab1e46-2efd-50ba-94f3-76fee7c9b59b": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The scanner finds something else on this system. It may be new and in order, or somebody else's. Ask the teams before you switch it off"
     }
   },
   "agent_definitions": {

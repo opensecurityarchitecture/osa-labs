@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-049",
     "ai-away",
@@ -81,22 +81,27 @@
     "action--70280baa-132e-5603-b2fc-e173368307d3": {
       "type": "action",
       "name": "Find it at the top of the queue",
-      "description": "An alert that the AI hasn't read stands before all those that it has",
+      "description": "Ten seconds are long for the AI. An alert that it has read shows a number, and this one shows none",
       "external_references": [
         {
           "name": "OSA SP-049",
           "external_id": "answer",
           "description": "Return a checked answer",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-049/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--9baabfbb-0f2b-52ce-bc51-278322781900",
-      "on_failure": "end--b237cc70-d9bb-5e0c-9cc9-5b6c850fe6c4",
+      "on_failure": "end--8ab541ef-c563-57c8-b750-76f3980c5881",
       "commands": [
         {
           "type": "ssh",
-          "command": "ai queue | sed -n 2,4p | grep -F 'Password file read'"
+          "command": "sleep 10; ai queue | sed -n 2,4p | grep -E '^ *A[0-9]+ +- .*Password file read'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -312,6 +317,11 @@
       "type": "end",
       "name": "Call the duty lead",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--8ab541ef-c563-57c8-b750-76f3980c5881": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The AI has read this alert, so it isn't away. If its answers seem wrong, that's another matter: ask Grace, who signs what it may do alone"
     }
   },
   "agent_definitions": {

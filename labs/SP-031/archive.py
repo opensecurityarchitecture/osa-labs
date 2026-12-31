@@ -28,7 +28,9 @@ for bucket, may in MAY.items():
         sys.exit(f"{bucket}: {code} {text[:200]}")
     if lock and (got := keeper.call("PUT", f"/{bucket}", {"object-lock": ""}, LOCK))[0] != 200:
         sys.exit(f"no lock: {got[0]} {got[1][:200]}")
-    policy = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": [who]}, "Action": what, "Resource": [f"arn:aws:s3:::{bucket}", f"arn:aws:s3:::{bucket}/*"] if "s3:ListBucket" in what else [f"arn:aws:s3:::{bucket}/*"]} for who, what in may.items()]}
+    code, text, _ = keeper.call("GET", f"/{bucket}", {"policy": ""})
+    others = [s for s in json.loads(text)["Statement"] if not set(s["Principal"]["AWS"]) & set(may)] if code == 200 else []   # what another lab's setup allowed stays, or that lab's program goes blind
+    policy = {"Version": "2012-10-17", "Statement": others + [{"Effect": "Allow", "Principal": {"AWS": [who]}, "Action": what, "Resource": [f"arn:aws:s3:::{bucket}", f"arn:aws:s3:::{bucket}/*"] if "s3:ListBucket" in what else [f"arn:aws:s3:::{bucket}/*"]} for who, what in may.items()]}
     if (got := keeper.call("PUT", f"/{bucket}", {"policy": ""}, json.dumps(policy).encode()))[0] not in (200, 204):
         sys.exit(f"no policy: {got[0]} {got[1][:300]}")
 print("the archive keeps every record for twelve months")

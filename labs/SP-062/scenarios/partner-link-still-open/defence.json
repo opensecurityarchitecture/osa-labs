@@ -1,0 +1,418 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--6bb22e56-fc09-5476-a7f0-0781893b34e2",
+  "name": "Partner link still open: the response",
+  "description": "The weekly comparison finds the link, and Omar ends it. Vera still needs the figures, so Paul makes a new link that has a reason and ends after seven days.",
+  "playbook_types": [
+    "detection",
+    "remediation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T20:30:00.000Z",
+  "labels": [
+    "SP-062",
+    "partner-link-still-open",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-062",
+      "description": "Data Loss and Insider Risk",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-009",
+      "description": "A shared link is open to anyone",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--6bb22e56-fc09-5476-a7f0-0781893b34e2",
+  "workflow": {
+    "start--6bb22e56-fc09-5476-a7f0-0781893b34e2": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--6a78d59c-b220-544d-8a05-dd451f21fb41"
+    },
+    "action--6a78d59c-b220-544d-8a05-dd451f21fb41": {
+      "type": "action",
+      "name": "Wait for the weekly comparison",
+      "description": "It names the link, who made it and who can open it. A week lasts a minute here",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 100000,
+      "on_success": "action--3ed2e477-fb0b-5279-a727-c03f7ad68633",
+      "on_failure": "end--14192bed-9756-52c1-b057-c1d9f4bb1fb7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data alerts --wait 'a link has no end' 90 __round_begins__:value | grep -F '\"who\": \"paul\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b"
+      ]
+    },
+    "action--3ed2e477-fb0b-5279-a727-c03f7ad68633": {
+      "type": "action",
+      "name": "See where the link comes from",
+      "description": "It's from the spring, before the rule, for Vera by name and without an end",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--4848e7dd-2e2c-5f2b-9c26-1bb4babb5eb0",
+      "on_failure": "end--c21a62c4-225e-5fc3-9e3d-6b9500bbfda7",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data links | grep -E '^n 1 ' | grep -F 'to vera' | grep -E 'since 2026-0[1-6]' | grep -vF ' ends '"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b"
+      ]
+    },
+    "action--4848e7dd-2e2c-5f2b-9c26-1bb4babb5eb0": {
+      "type": "action",
+      "name": "End the link",
+      "description": "A new one takes a minute, so nobody has to wait for a meeting",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--fcd4035c-ac06-5ef0-9bfe-310c6fea0832",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data end 1 | grep -F '\"ended\": 1'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b"
+      ]
+    },
+    "action--fcd4035c-ac06-5ef0-9bfe-310c6fea0832": {
+      "type": "action",
+      "name": "Try the old link as Vera",
+      "description": "The answer says that it has ended",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA SP-062",
+          "external_id": "deliver",
+          "description": "Deliver to a named person",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2c046aae-256b-51ba-a993-84df5ca282b6",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data get 1 2>&1 | grep -F 'this link has ended'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--773e8681-ee09-5e05-b362-67a73c40d183"
+      ]
+    },
+    "action--2c046aae-256b-51ba-a993-84df5ca282b6": {
+      "type": "action",
+      "name": "Take today's prices out",
+      "description": "The list from April is out of date anyway",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "ask",
+          "description": "Get approval for large exports",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ae8a49c2-d206-5680-8c2d-3b55cee5068b",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data export prices 1-5 | grep -F '\"file\": 1'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4f50479e-f837-5efe-a3e1-a49ebc268547"
+      ]
+    },
+    "action--ae8a49c2-d206-5680-8c2d-3b55cee5068b": {
+      "type": "action",
+      "name": "Make a new link",
+      "description": "For Vera by name, with a reason, for seven days, and for reading",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2311761b-2b6f-57bd-896f-3d4e3df85e8c",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data share 1 vera 7 'Vera checks the prices of the spring' | grep -F '\"link\": 2'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--4f50479e-f837-5efe-a3e1-a49ebc268547"
+      ]
+    },
+    "action--2311761b-2b6f-57bd-896f-3d4e3df85e8c": {
+      "type": "action",
+      "name": "Open the new link as Vera",
+      "description": "Vera's work goes on",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "deliver",
+          "description": "Deliver to a named person",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--ac958fa9-f801-5837-b4da-7edb46148075",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data get 2 | grep -F 'prices/3'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--773e8681-ee09-5e05-b362-67a73c40d183"
+      ]
+    },
+    "action--ac958fa9-f801-5837-b4da-7edb46148075": {
+      "type": "action",
+      "name": "List the links",
+      "description": "Not one is without an end",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--69884c5c-4f23-5a2a-be71-70520d65c56c",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data links | tee /dev/stderr | awk '/^n / { n++; if (!/ ends 20/) bad = 1 } END { exit !(n >= 2 && !bad) }'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b"
+      ]
+    },
+    "action--69884c5c-4f23-5a2a-be71-70520d65c56c": {
+      "type": "action",
+      "name": "Try the old link once more",
+      "description": "It stays shut",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--777e879f-6e94-5285-8b9a-a9d7d9519bb4",
+      "on_failure": "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data get 1 2>&1 | grep -F 'this link has ended'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--773e8681-ee09-5e05-b362-67a73c40d183"
+      ]
+    },
+    "end--777e879f-6e94-5285-8b9a-a9d7d9519bb4": {
+      "type": "end",
+      "name": "Each link has an end, and Vera can work",
+      "description": "Look for other links from before the rule, and tell the people who made them"
+    },
+    "end--14192bed-9756-52c1-b057-c1d9f4bb1fb7": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "List the links yourself: data links"
+    },
+    "end--709eabe7-cd0c-59c1-8ae1-d17394067ca8": {
+      "type": "end",
+      "name": "Call the owner of the prices",
+      "description": "A step failed, so people decide what comes next"
+    },
+    "end--c21a62c4-225e-5fc3-9e3d-6b9500bbfda7": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The link is a new one, or it's for somebody else. Today's rules should have refused it, so ask Grace to look at the rules as well"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b"
+    },
+    "ssh--773e8681-ee09-5e05-b362-67a73c40d183": {
+      "type": "ssh",
+      "name": "vera",
+      "description": "Vera's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--773e8681-ee09-5e05-b362-67a73c40d183"
+    },
+    "ssh--4f50479e-f837-5efe-a3e1-a49ebc268547": {
+      "type": "ssh",
+      "name": "paul",
+      "description": "Paul's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--4f50479e-f837-5efe-a3e1-a49ebc268547"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--b2d2ff68-0b38-5abf-ab0a-8c15a5c8ae9b": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--773e8681-ee09-5e05-b362-67a73c40d183": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite vera let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "vera"
+    },
+    "user-auth--4f50479e-f837-5efe-a3e1-a49ebc268547": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite paul let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "paul"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

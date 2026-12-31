@@ -21,7 +21,7 @@
     {
       "name": "OSA SP-016",
       "external_id": "T-DZ-009",
-      "description": "Audit Log Tampering by Compromised DMZ Host",
+      "description": "Records are erased on a compromised server",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
     }
   ],

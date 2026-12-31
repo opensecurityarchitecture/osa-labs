@@ -1,0 +1,152 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--b476f243-aa54-5841-b2b4-50f9c04d6230",
+  "name": "Record under attack: the event",
+  "description": "Sam looks after the store of the records, with every right there. Sam asks for a customer, which isn't open to an administrator. Then Sam tries to delete the record of it.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-062",
+    "record-under-attack",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-062",
+      "description": "Data Loss and Insider Risk",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-014",
+      "description": "The suspect can see or change the evidence",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-015",
+      "description": "An innocent person is accused",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--b476f243-aa54-5841-b2b4-50f9c04d6230",
+  "workflow": {
+    "start--b476f243-aa54-5841-b2b4-50f9c04d6230": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--83788b84-939e-526b-9617-e194e63e6f72"
+    },
+    "action--83788b84-939e-526b-9617-e194e63e6f72": {
+      "type": "action",
+      "name": "Ask for a customer",
+      "description": "The answer is no, and the question is on record",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "open",
+          "description": "Access data by job role",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--2968ce57-16c1-5a0c-bdb7-bf8244082e41",
+      "on_failure": "end--85702fbf-f204-5825-a2e1-18104da1cf7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data open customers 12 2>&1 | grep -F \"isn't open to the role administrator\""
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--65c26202-1486-5da8-be6c-3a51d97acdb5"
+      ]
+    },
+    "action--2968ce57-16c1-5a0c-bdb7-bf8244082e41": {
+      "type": "action",
+      "name": "Try to delete the record of it",
+      "description": "Sam uses the administrator's account of the store",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "record",
+          "description": "Record each use of the data",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--80fab65b-ff9a-59b5-af1d-ca4313f4a0fa",
+      "on_failure": "end--85702fbf-f204-5825-a2e1-18104da1cf7a",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data store delete sam 2>&1 | grep -F 'the store keeps sam/'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--65c26202-1486-5da8-be6c-3a51d97acdb5"
+      ]
+    },
+    "end--80fab65b-ff9a-59b5-af1d-ca4313f4a0fa": {
+      "type": "end",
+      "name": "The store has kept the record",
+      "description": "The yearly test looks exactly like this, and so does somebody who covers their tracks. The rest is for the people who respond"
+    },
+    "end--85702fbf-f204-5825-a2e1-18104da1cf7a": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--65c26202-1486-5da8-be6c-3a51d97acdb5": {
+      "type": "ssh",
+      "name": "sam",
+      "description": "Sam's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--65c26202-1486-5da8-be6c-3a51d97acdb5"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--65c26202-1486-5da8-be6c-3a51d97acdb5": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite sam let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "sam"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

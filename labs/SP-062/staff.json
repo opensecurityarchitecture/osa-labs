@@ -1,0 +1,14 @@
+{
+ "ana": {"role": "engineering", "checks": "2024-02-12", "signed": "2024-02-14", "began": "2024-02-19"},
+ "ravi": {"role": "engineering", "checks": "2025-05-20", "signed": "2025-05-23", "began": "2025-06-02"},
+ "dora": {"role": "service desk", "checks": "2023-08-28", "signed": "2023-08-30", "began": "2023-09-04"},
+ "paul": {"role": "manager", "checks": "2021-01-08", "signed": "2021-01-11", "began": "2021-01-18"},
+ "ines": {"role": "manager", "checks": "2022-03-24", "signed": "2022-03-28", "began": "2022-04-04"},
+ "mei": {"role": "administrator", "checks": "2024-10-24", "signed": "2024-10-28", "began": "2024-11-04"},
+ "sam": {"role": "administrator", "checks": "2025-09-08", "signed": "2025-09-10", "began": "2025-09-15"},
+ "omar": {"role": "security operations", "checks": "2023-01-16", "signed": "2023-01-18", "began": "2023-01-23"},
+ "zoe": {"role": "service desk", "checks": null, "signed": null, "began": "2027-01-04"},
+ "grace": {"role": "case team", "checks": "2022-08-15", "signed": "2022-08-17", "began": "2022-08-22"},
+ "hana": {"role": "case team", "checks": "2021-05-17", "signed": "2021-05-19", "began": "2021-05-25"},
+ "june": {"role": "case team", "checks": "2023-02-20", "signed": "2023-02-22", "began": "2023-02-27"}
+}

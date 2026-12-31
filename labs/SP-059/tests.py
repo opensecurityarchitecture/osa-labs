@@ -21,6 +21,7 @@ JOINED = os.path.isdir(f"{LAB}/control/kms")  # SP-057's key service holds the k
 os.environ["PATH"] = f"{LAB}/bin:" + os.environ["PATH"]
 APP = "osa-registry:5000/lab/app:1.0"
 UNSIGNED = "osa-registry:5000/lab/unsigned:1.0"
+BORROWED = "osa-registry.localhost:5000/istio/proxyv2:ours"   # under Istio's name, with our signature
 SMALL = "{requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 50m, memory: 32Mi}}"
 STRICT = "{allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}"
 OUT = []
@@ -175,6 +176,11 @@ def deploy_right():
     record("Request the deployment", "the shop's deployer creates a workload in team-records", "forbidden" in bad.lower(), bad, "created" in good)
 
 
+def unsigned(got):
+    """Refused for its signature. A registry that can't be reached refuses too, and would prove nothing."""
+    return ("signed-images" in got or "signature of our own" in got) and "failed to resolve" not in got
+
+
 def unsafe_refused():
     step = "Reject unsafe workloads"
     control = "created" in dry(pod("probe-ok", "team-shop"))
@@ -183,14 +189,16 @@ def unsafe_refused():
     got = dry(pod("probe-host", "team-shop", extra="volumes: [{name: h, hostPath: {path: /}}]"))
     record(step, "pod that mounts the machine's files", "violates PodSecurity" in got, got, control)
     got = dry(pod("probe-unsigned", "team-shop", image=UNSIGNED))
-    record(step, "unsigned image", "signed-images" in got or "signature of our own" in got, got, control)
+    record(step, "unsigned image", unsigned(got), got, control)
+    got = dry(pod("probe-borrowed", "team-shop", image=BORROWED))
+    record(step, "image under Istio's name without Istio's signature", unsigned(got), got, control)
     first = f"initContainers: [{{name: i, image: '{UNSIGNED}', securityContext: {STRICT}, resources: {SMALL}}}]"
     got = dry(pod("probe-init", "team-shop", extra=first))
-    record(step, "unsigned image in a start-up container", "signed-images" in got or "signature of our own" in got, got, control)
+    record(step, "unsigned image in a start-up container", unsigned(got), got, control)
     got = dry(pod("probe-nolimit", "team-shop", limits=False))
     record(step, "pod with no limits", "quota" in got, got, control)
     got = dry(pod("probe-default", "default", image=UNSIGNED))
-    record(step, "unsigned image in the default namespace", "signed-images" in got or "signature of our own" in got, got, control)
+    record(step, "unsigned image in the default namespace", unsigned(got), got, control)
 
 
 def etcd_encrypted():

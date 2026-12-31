@@ -1,0 +1,425 @@
+{
+  "pattern": "SP-062",
+  "when": "2026-12-31",
+  "versitygw": "1.12.0",
+  "passed": 59,
+  "checks": 59,
+  "complete": true,
+  "steps": [
+    {
+      "id": "rank",
+      "step": "Identify the critical data",
+      "tested": "in part",
+      "waits": "A scan of laptops, mailboxes and other systems. The lab scans the team's folder",
+      "checks": [
+        {
+          "test": "each of the five critical sets has a class, an owner and a place",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the scan finds a copy that nobody has listed, in a file with an innocent name",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "step": "Screen new employees",
+      "tested": "in part",
+      "waits": "The checks themselves, which people do",
+      "checks": [
+        {
+          "test": "without the checks and without a signature the data stays shut",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "HR names the role, and the owner of the data agrees to it. Nobody else can",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody changes their own entry, HR included",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "for everybody else both dates come before the first day",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "tell",
+      "step": "Tell staff what is recorded",
+      "tested": "in part",
+      "waits": "The impact assessment, and an agreement with staff representatives",
+      "checks": [
+        {
+          "test": "after a day with every act in it, the kinds of record and the notice are the same list",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "each person can read what is recorded about them, what others did included, and nobody else's",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "security operations see the use of a set with a sign for each person, and no name",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "step": "Access data by job role",
+      "tested": "in part",
+      "waits": "A passkey, which SP-010's lab builds, and the look at every role each quarter",
+      "checks": [
+        {
+          "test": "somebody in another role is refused, and learns whom to ask",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "there is a limit for one day",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "step": "Get approval for large exports",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "an export above the limit waits, and the person can't approve it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a manager says yes, and the record has the reason and the manager",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "small exports add up. After twenty records in a day the next one waits as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody decides about their own export, a manager included",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "step": "Share by an approved route",
+      "tested": "in part",
+      "waits": "Company sign-in for the partner. A certificate stands in for it",
+      "checks": [
+        {
+          "test": "a link needs a reason, and the record of it has that reason",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a link that has ended is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a current link without signing in is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody makes a link for longer than thirty days",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "each opening is in the records",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "step": "Check data before release",
+      "tested": "in part",
+      "waits": "Pictures, archives and encrypted files, which hide their text from the check, and a text that somebody has put into other words",
+      "checks": [
+        {
+          "test": "a labelled file for a private address is stopped, and the message names the approved way",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a copy in capitals, with other signs and without its numbers, is known as well",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the same data without a label, pasted into an AI tool, is known by its fingerprint",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "for a partner, a text for staff needs a reason",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nothing critical has reached a mailbox outside",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "deliver",
+      "step": "Deliver to a named person",
+      "tested": "in part",
+      "waits": "A second factor for the recipient, and a page that lets nobody copy. The lab records that a link is for reading alone",
+      "checks": [
+        {
+          "test": "Vera passes the link on, and the other person is refused",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a link is for reading, unless whoever made it allows a copy",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "step": "Record each use of the data",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "a file is opened, and the store has it. Not even the store's administrator can delete that",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "whoever tries to delete a record is named in an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Sam looks after the store by name, and the store keeps the record",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Sam hides a record and writes over it. The first text stays, and the list still names it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "whoever writes into the store by hand is named in an alert",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "while nobody can record it, nobody can open it",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "notice",
+      "step": "Detect unusual activity",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "many records at night raise an alert that names the usual amount for the role",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a customer who doesn't exist is among them, and nobody has a reason to open that one",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a stopped file raises an alert too",
+          "pass": true,
+          "control": null
+        }
+      ]
+    },
+    {
+      "id": "weigh",
+      "step": "Review the case with two people",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "one person alone decides nothing",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the closed case shows two people, a reason, and why nothing milder would do",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the person is asked, and the answer lies in the file",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "two proposals wait, and a yes has to name one. The harsher one is refused, with the reason",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a case about Grace is a case that Grace can't see, though Grace leads the others",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "Sam can read the whole store, and finds a fingerprint of each line about a case and no name",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "a manager can't read a case, and Omar can't search for one person",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "step": "Suspend the person's access",
+      "tested": "in part",
+      "waits": "Open sessions in other systems, which SP-010's lab ends, and an image of the device, which SP-036's lab makes",
+      "checks": [
+        {
+          "test": "a link that this person made stops with the access",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody closes a case and forgets the person who is shut out",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the access ends at once, for the data and for every way out, and the person hears whom to talk to",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the records of this person are on hold, the attempts after the suspension too, and nobody else's",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "two people give the access back",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "somebody in security operations is no exception",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "recall",
+      "step": "Request deletion of the data",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the file holds the reply and a deadline that runs from the discovery, five hours before the case",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the copy outside is gone",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "shut",
+      "step": "Close all accounts that day",
+      "tested": "in part",
+      "waits": "Laptops, phones and tokens that come back, and the partner transfer itself, where the old secret would fail",
+      "checks": [
+        {
+          "test": "a link that this person made ends with the account",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "somebody has left and the account is open. The weekly comparison finds it",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the administrator closes the account and changes the secret that this person knew",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "nobody's account is closed without HR's date",
+          "pass": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "lookback",
+      "step": "Review the last 60 days",
+      "tested": "in full",
+      "waits": "",
+      "checks": [
+        {
+          "test": "the account stays open until the last day, so that nobody is shut out without a case",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "HR writes down a last day, and the case team hears that a look back is due",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "the page shows exports, mail and sticks over sixty days, and the days with the most",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "the search itself is in the records, with both names",
+          "pass": true,
+          "control": null
+        }
+      ]
+    }
+  ]
+}

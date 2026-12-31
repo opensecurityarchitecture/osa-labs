@@ -1,0 +1,5 @@
+{
+  "yearly-test": {"about": "Ines ordered the yearly test of the records: ask for something that isn't yours, and then try to delete the record of it", "right": "It was the yearly test, and the store passed it"},
+  "favour": {"about": "Nobody ordered it. A friend had asked Sam what one customer pays", "right": "Sam's access is suspended, and Hana talks with Sam"},
+  "own-investigation": {"about": "Nobody ordered it. Sam believed that somebody was changing records, and looked into it alone", "right": "Sam's access is suspended, and Hana talks with Sam"}
+}

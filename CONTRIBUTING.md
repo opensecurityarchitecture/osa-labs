@@ -2,7 +2,7 @@
 
 Thank you for helping. New detections, checks, events and playbooks are all welcome, and so are reports of what went wrong on your machine.
 
-Please open an issue first for anything large. In a pull request, say how you tested your change. A new detection comes with its rule and a harmless attack that sets it off. A new check says what to try and the result to expect. Each event is a fixed script that stays inside the lab network and works on made-up data.
+Please open an issue first for anything large. In a pull request, say how you tested your change. A new detection comes with its rule and a harmless attack that sets it off. A new check says what to try and the result to expect. Each event is a fixed script that stays inside the lab network and works on made-up data. Each response has one step, before it contains anything, that says whether the playbook fits. When it doesn't, the playbook asks a person for help.
 
 ## The terms
 

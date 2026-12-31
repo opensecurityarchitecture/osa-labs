@@ -7,11 +7,18 @@ set -euo pipefail
 export AT=outside; [ "${1:-}" != --at ] || { AT=${2:?Say which zone}; shift 2; }
 [ "$AT" = outside ] || docker network inspect "osa-$AT" >/dev/null 2>&1 || { echo "No zone called $AT is up. These are: $(docker network ls --filter label=osa.lab/zone --format '{{.Name}}' | sed 's/^osa-//' | sort | paste -sd' ')" >&2; exit 1; }
 [ "$AT" != outside ] || docker network inspect osa-outside >/dev/null 2>&1 || { echo "None of the labs that are up can be reached from outside yet. Try: ./lab up SP-059" >&2; exit 1; }
-made() { docker image inspect "$1" >/dev/null 2>&1 || echo "$2" >&2; docker build -q -t "$1" "${@:3}" >/dev/null 2>&1 || { echo "it couldn't be made. See why with: docker build ${*: -1}" >&2; exit 1; }; }   # quick when nothing changed
+made() { # tag, what to say, and what docker build takes. It fetches from the internet, so it only runs when something changed
+  local of; of=$(cat "${*: -1}/Dockerfile" <(echo "${@:3}") | sha256sum | cut -c1-16)
+  [ "$(docker image inspect -f '{{index .Config.Labels "osa.lab/of"}}' "$1" 2>/dev/null)" != "$of" ] || return 0
+  [ ! -t 2 ] || echo "$2" >&2   # for a person who waits. A test would read it as a part of the answer
+  trap 'python3 "$ROOT/base/box.py" close' EXIT; python3 "$ROOT/base/box.py" begin
+  docker build -q -t "$1" --label "osa.lab/of=$of" "${@:3}" >/dev/null 2>&1 || { echo "it couldn't be made. See why with: docker build ${*: -1}" >&2; exit 1; }
+  python3 "$ROOT/base/box.py" close; trap - EXIT
+}
 made osa-kali:lab "making the workstation, about 200 MB the first time" "$ROOT/base/kali"
 mkdir -p "$LAB_HOME/kali"
 read -ra BOX <<<"${DESK_OPTIONS:---hostname $AT}"
-BOX+=(--network "osa-$AT" -u "$LAB_UID:$LAB_GID" -e HOME=/home/kit --cap-drop ALL --security-opt no-new-privileges:true
+BOX+=(--dns 127.0.0.1 --network "osa-$AT" -u "$LAB_UID:$LAB_GID" -e HOME=/home/kit --cap-drop ALL --security-opt no-new-privileges:true
   -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$LAB_HOME/kali:/home/kit" -w /home/kit)
 if [ "${1:-}" = --desktop ]; then
   docker rm -f osa-kali-desktop >/dev/null 2>&1 || true

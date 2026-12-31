@@ -36,6 +36,12 @@ jobs:
         env:
           RUFF: ghcr.io/astral-sh/ruff:0.17.8@sha256:49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb
 
+      - name: No service opens the box
+        run: |
+          mkdir -p "$RUNNER_TEMP/open/labs/SP-000" && printf 'services:\n  a: {image: a, privileged: true}\n' > "$RUNNER_TEMP/open/labs/SP-000/compose.yaml"
+          ! python3 .github/box.py "$RUNNER_TEMP/open" > /dev/null || { echo "the check misses a planted fault"; exit 1; }
+          python3 .github/box.py
+
   secrets:
     name: Secrets, in every commit
     runs-on: ubuntu-latest

@@ -1,6 +1,7 @@
 # SP-056 Backup and Recovery Vault: production's backup, a vault that production can't reach, and a clean room that starts empty.
 name: osa-sp-056
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-recovery:lab
   restart: unless-stopped
   read_only: true
@@ -9,6 +10,7 @@ x-program: &program
   user: "${LAB_UID}:${LAB_GID}"
   tmpfs: ["/tmp:mode=1777"]
 x-server: &server
+  dns: [127.0.0.1]
   image: osa-clean-server:lab
   restart: unless-stopped
   init: true
@@ -48,6 +50,7 @@ services:
     volumes: [*lab, *hosts, *settings, *phones, "${LAB_HOME}/sp-056/keys/backup-vault:/keys:ro", "${LAB_HOME}/sp-056/data/vault:/state", "${LAB_HOME}/sp-056/data/store-log:/store-log:ro"]
     networks: {recovery: {ipv4_address: "${LAB_NET}.90.50"}}
   vault-store:
+    dns: [127.0.0.1]
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     restart: unless-stopped
     user: "${LAB_UID}:${LAB_GID}"
@@ -58,6 +61,7 @@ services:
     volumes: [*hosts, "${LAB_HOME}/sp-056/keys/vault-store:/keys:ro", "${LAB_HOME}/sp-056/data/store:/data", "${LAB_HOME}/sp-056/data/store-log:/log"]
     networks: {recovery: {ipv4_address: "${LAB_NET}.90.51"}}
   vault-keys:
+    dns: [127.0.0.1]
     image: openbao/openbao:2.7.4@sha256:6e7c059d654591ae0bc342e9d86d7f8e8c63ecc3353d1b7ea9087da302969908
     entrypoint: [bao, server, -config=/keys.hcl]
     restart: unless-stopped
@@ -75,6 +79,7 @@ services:
     volumes: [*lab, *room, *settings, *phones, "${LAB_HOME}/sp-056/keys/rebuild:/keys:ro", "${LAB_HOME}/sp-056/data/rebuild:/work", "${LAB_HOME}/sp-056/servers:/servers"]
     networks: {clean: {ipv4_address: "${LAB_NET}.170.40"}}
   gate:                                                 # inside the firewall's own network. It keeps the clean room closed
+    dns: []
     <<: *program
     command: [python, -Bu, /gate.py]
     user: root
@@ -83,6 +88,7 @@ services:
     network_mode: container:osa-firewall
     volumes: [*lab, *hosts, "${LAB_HOME}/sp-056/keys/clean-gate:/keys:ro", "${LAB_HOME}/sp-056/data/gate:/state"]
   clean-db:
+    dns: [127.0.0.1]
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     restart: unless-stopped
     init: true
@@ -93,6 +99,7 @@ services:
     tmpfs: ["/run/tls:mode=0755"]
     networks: {clean: {ipv4_address: "${LAB_NET}.170.10"}}
   clean-sign-in:
+    dns: [127.0.0.1]
     image: quay.io/keycloak/keycloak:26.8.4-0@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
     restart: unless-stopped
     init: true
@@ -117,6 +124,7 @@ services:
     volumes: [*room, "./server/sign-in.sh:/start.sh:ro", "${LAB_HOME}/sp-056/servers/sign-in:/server:ro"]
     networks: {clean: {ipv4_address: "${LAB_NET}.170.20"}}
   clean-login:
+    dns: [127.0.0.1]
     image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     restart: unless-stopped
     init: true

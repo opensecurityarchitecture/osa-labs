@@ -8,7 +8,7 @@ sql() { docker exec -i "osa-sp-074-db-$1-1" psql -h /tmp -U postgres -At -v ON_E
 case ${1:-} in
   front-desk)
     docker rm -f osa-front-desk >/dev/null 2>&1 || true
-    docker run -d --name osa-front-desk --label osa.lab/desk=front --network osa-north -u "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges:true -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/keys/site-code:/keys:ro" \
+    docker run -d --name osa-front-desk --dns 127.0.0.1 --label osa.lab/desk=front --network osa-north -u "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges:true -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/keys/site-code:/keys:ro" \
       -v "$(cd "$(dirname "$0")" && pwd)/front_desk.py:/front_desk.py:ro" -e "PROBE=$(cat "$L/codes/probe")" osa-booking:lab python -Bu /front_desk.py >/dev/null
     for _ in $(seq 20); do if grep -q '^booked' <<<"$(docker logs osa-front-desk 2>&1)"; then echo "the front desk has its first booking"; exit 0; fi; sleep 1; done
     docker logs osa-front-desk 2>&1 | tail -3; exit 1 ;;

@@ -107,7 +107,7 @@ It plays a threat of the pattern: A token is used beyond its purpose. The event 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 1 of 1 proofs held (alert 3 s, contained 10 s, normal work 11 s) | 0 of 1 proofs held |
+| 2026-12-31 | 1 of 1 proofs held (alert 4 s, contained 11 s, normal work 11 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/scope-too-wide/event.json) and [`defence.json`](scenarios/scope-too-wide/defence.json).
 
@@ -119,7 +119,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | Each new scope raises one, also when two people approved it | Report sign-ins and changes | Time to the alert |
-| Read what the application may ask for | `ines` | The daily rate needs none of the salaries. Ines owns the application and agrees | Register the application |  |
+| Read what the application may ask for | `ines` | The daily rate needs none of the salaries. Ines owns the application and agrees | Register the application | Does this playbook fit? |
 | Take the scope back | `ines` | A change like any other, with its reason | Register the application |  |
 | Approve the change | `noor` | The second person | Register the application |  |
 | Wait until it is live | `omar` | The sign-in service gets the new settings within seconds | Protect the identity provider | Time to containment |
@@ -129,6 +129,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the settings program: did the change go live?
+- Ask for help: this playbook doesn't fit. The application doesn't have this scope, or it's a wide scope that somebody needs. Ask Ines, who owns it, before you take anything away
 - Call the owner of the sign-in service. A step failed, so people decide what comes next
 - The application may do what it needs. Look whether it read a salary in the meantime, and give the daily rate a scope of its own
 

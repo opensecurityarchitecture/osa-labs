@@ -78,7 +78,7 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 
 The server with the DMZ's resolver goes down after a bad update. Office computers find no new outside name, and the resolver sends no records. The web proxy still remembers a few names, so nobody complains yet. Omar hears that a server of the DMZ fell silent, and looks whether it tried anything before. The way around the proxy stays closed. The resolver starts again, and Ana opens an approved site.
 
-It plays a threat of the pattern: Audit Log Tampering by Compromised DMZ Host. The event is a fault.
+It plays a threat of the pattern: Records are erased on a compromised server. The event is a fault.
 
 `./lab play resolver-stops` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play resolver-stops event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.
 
@@ -86,7 +86,7 @@ It plays a threat of the pattern: Audit Log Tampering by Compromised DMZ Host. T
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 22 s, contained 24 s, normal work 28 s) | 1 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 22 s, contained 24 s, normal work 29 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/resolver-stops/event.json) and [`defence.json`](scenarios/resolver-stops/defence.json).
 
@@ -97,7 +97,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | Each server of the DMZ reports every few seconds. Twenty seconds without a record raise the alert | Send logs out of the DMZ, Investigate unusual activity | Time to the alert |
-| Look whether the server tried something | `omar` | A server that somebody took over tries connections that no rule names. Here there are none, so this looks like a fault | Investigate unusual activity |  |
+| Look whether the server tried something | `omar` | A server that somebody took over tries connections that no rule names. Here there are none, so this looks like a fault | Investigate unusual activity | Does this playbook fit? |
 | Try to go around the proxy | `ana` | It stays closed while the usual way is broken. Nobody opens a shortcut to help | Block other outbound traffic | Time to containment |
 | Start the resolver again | The lab itself | The platform team's work, which the lab does for them |  |  |
 | Wait until the server reports again | `omar` | The watch says so by itself | Send logs out of the DMZ |  |
@@ -108,12 +108,13 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the watch: is it running, and does it know this server?
+- Ask for help: this playbook doesn't fit. The server tried connections that no rule names, so somebody may have taken it over. Leave it as it is, and ask for the response to a break-in
 - Call the owner of the DMZ. A step failed, so people decide what comes next
 - Office computers find outside names again. Ask why the update could stop the only resolver, and whether a second one is worth its cost
 
 ## Test coverage
 
-The last run was on 2026-12-30: 53 of 53 checks passed.
+The last run was on 2026-12-31: 54 of 54 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

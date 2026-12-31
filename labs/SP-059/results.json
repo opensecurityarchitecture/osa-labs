@@ -1,9 +1,9 @@
 {
   "pattern": "SP-059",
-  "when": "2026-12-30",
+  "when": "2026-12-31",
   "kubernetes": "v1.36.4",
-  "passed": 37,
-  "checks": 37,
+  "passed": 38,
+  "checks": 38,
   "complete": true,
   "steps": [
     {
@@ -96,6 +96,11 @@
         },
         {
           "test": "unsigned image",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "image under Istio's name without Istio's signature",
           "pass": true,
           "control": true
         },
