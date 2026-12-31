@@ -7,7 +7,7 @@ It builds [SP-010 Identity Management](https://www.opensecurityarchitecture.org/
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 650 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 650 MB. In our last run the VM used 1.7 GB at rest and at most 1.9 GB during the checks. Beside labs that are already up, this one adds 0.9 GB.
 
 ```
 ./lab install SP-010
@@ -80,9 +80,20 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as idris office trust firm https://firm.example; sleep 9; ./lab as omar office alerts \| grep -v GROUP \| tail -1; ./lab as idris office distrust firm > /dev/null` | An alert within seconds, with the name of whoever did it |
 | `./lab as zoe office enrol && ./lab as zoe office open leave > /dev/null && ./lab as hana office end zoe > /dev/null && ./lab as zoe office open leave` | The session has ended, the account is closed, and the sign-in service no longer knows Zoe's passkey |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -111,6 +122,20 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Administration | `people.osa.test` | 8443 | Identity administrators make their own keys, and read the register |
 | Users | `login.labs.test` | 8443 | A link in a message takes people to Kit's copy of the sign-in page |
 | Outside | `expenses.osa.test` | 8443 | Staff on the road and the accountants. The application checks every request itself |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `203.0.113.40` | `partner.osa.test` | The firm of accountants, a partner with a sign-in service of its own |
+| `203.0.113.50` | `login.labs.test` | Kit's copy of the sign-in page, on an address that looks like ours |
+| `10.77.10.40` | `login.osa.test` | Keycloak behind nginx: the pages where people sign in, and on port 8444 its administration |
+| `10.77.40.81` | `sign-in-server.osa.test` | Keycloak itself, which only the door in front of it calls |
+| `10.77.40.90` | `people.osa.test` | The people service: accounts, roles, approvals and reviews |
+| `10.77.20.70` | `hr.osa.test` | The HR system, the source of every employee account |
+| `10.77.20.80` | `leave.osa.test` | The leave system |
+| `10.77.20.90` | `expenses.osa.test` | The expense claims |
+| `10.77.60.50` | `identity-watch.osa.test` | The program that reads the sign-in records and raises alerts |
 
 ## Scenario: leaver
 
@@ -189,7 +214,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 67 of 67 checks passed.
+The last run was on 2026-12-31: 67 of 67 checks passed. Of the pattern's 16 steps, 9 are tested in full and 6 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

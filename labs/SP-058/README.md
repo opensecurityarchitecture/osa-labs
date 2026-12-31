@@ -7,7 +7,7 @@ It builds [SP-058 Software Supply Chain](https://www.opensecurityarchitecture.or
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 550 MB. In our last run the VM used 1.3 GB at rest and at most 1.7 GB during the checks. Beside labs that are already up, this one adds 0.2 GB.
 
 ```
 ./lab install SP-058
@@ -78,9 +78,22 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as ravi release approve last && ./lab as ana release run last` | The till checks the signature, the builder and the source, and then runs it |
 | `./lab as omar release contains greeting` | Every release that has it, from the signed parts lists |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Trivy](https://github.com/aquasecurity/trivy) | Scans images and packages for known vulnerabilities | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -93,6 +106,15 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `intake.osa.test` | `code.osa.test` | 8443 | The intake reads the rules, and stores what it approved |
 | Build machines | `code.osa.test` | 8444 | A build fetches its source and its components, and hands in what it made |
 | `till.osa.test` | `code.osa.test` | 8443 | The till fetches a release with its signature and its approval |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `203.0.113.30` | `public.osa.test` | A package registry on the internet, with good and bad packages (nginx) |
+| `10.77.10.20` | `intake.osa.test` | The way in for packages: checksum, scan and approval |
+| `10.77.40.40` | `code.osa.test` | Gitea: repositories, runners, and the package registry for releases |
+| `10.77.20.30` | `till.osa.test` | The till, which verifies a release before it runs it |
 
 ## Scenario: component-flaw
 
@@ -139,7 +161,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 33 of 33 checks passed.
+The last run was on 2026-12-30: 33 of 33 checks passed. Of the pattern's 13 steps, 8 are tested in full and 4 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

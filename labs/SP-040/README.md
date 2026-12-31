@@ -7,7 +7,7 @@ It builds [SP-040 Post-Quantum Cryptography and Quantum Readiness](https://www.o
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 110 MB, and 200 MB more for Kit's workstation.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 110 MB, and 200 MB more for Kit's workstation. In our last run the VM used 0.9 GB at rest and at most 1.0 GB during the checks. Beside labs that are already up, this one adds 0.0 GB.
 
 ```
 ./lab install SP-040
@@ -56,9 +56,18 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as omar crypto exposed P-256` | Each place that depends on it, in seconds |
 | `./lab as mei crypto apply before` | The lab as it was, to try again |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [OpenSSL](https://github.com/openssl/openssl) | Post-quantum key exchange and signatures | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -70,6 +79,15 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `gateway.osa.test` | `controller.osa.test` | 443 | The encryption gateway passes calls on. No other application may |
 | Security | Nothing |  | Security operations read the logs. They connect to nothing |
 | Old systems | Nothing |  | The old controller. It connects to nothing |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.10.30` | `www.osa.test` | The public site (nginx) |
+| `10.77.10.31` | `payments.osa.test` | An interface for partners, with post-quantum key exchange only (nginx) |
+| `10.77.20.40` | `gateway.osa.test` | TLS in front of the old controller (nginx) |
+| `10.77.110.10` | `controller.osa.test` | An old controller that speaks RSA only |
 
 ## Scenario: signature-missing
 
@@ -111,7 +129,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 34 of 34 checks passed.
+The last run was on 2026-12-30: 34 of 34 checks passed. Of the pattern's 16 steps, 8 are tested in full and 6 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

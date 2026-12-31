@@ -7,7 +7,7 @@ It builds [SP-049 AI in Security Operations](https://www.opensecurityarchitectur
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 14 GB of memory and 16 GB of free disk. The first run downloads about 4.8 GB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 14 GB of memory and 16 GB of free disk. The first run downloads about 4.8 GB. In our last run the VM used 8.2 GB at rest and at most 8.7 GB during the checks. Beside labs that are already up, this one adds 0.1 GB.
 
 ```
 ./lab install SP-049
@@ -69,9 +69,21 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as paul ai stop && ./lab as omar ai queue \| head -1` | The queue falls back to the order of the rules. Alerts, pages and isolations go on |
 | `./lab as grace ai start` | The AI reads what came in while it was off |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Gemma](https://huggingface.co/google) | Google's open language models. The lab runs the E4B size without a graphics card | Apache-2.0 |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Runs a language model from one file, on processors without a graphics card | MIT |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+| [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -82,6 +94,15 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `ai-service.osa.test` | 8443 | Analysts ask for an assessment, or put a question |
 | Security | `ai-register.osa.test` | 8443 | Detection engineers propose a change, and the security manager signs it |
 | Administration | `ai-register.osa.test` | 8443 | A platform engineer who tries to write to the register is refused there, so that there's a record |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.60.120` | `ai-gate.osa.test` | The door between the monitoring platform and the AI: it checks each proposal |
+| `10.77.180.10` | `ai-service.osa.test` | The AI service: it marks and masks what goes to a model, and checks what comes back |
+| `10.77.180.11` | `ai-register.osa.test` | The register of what the AI may run |
+| `203.0.113.95` | `model-vendor.labs.test` | A vendor's language model, played by a program of ours |
 
 ## Scenario: ai-away
 
@@ -125,7 +146,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 62 of 62 checks passed.
+The last run was on 2026-12-31: 62 of 62 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

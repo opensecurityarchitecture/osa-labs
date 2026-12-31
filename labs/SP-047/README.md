@@ -7,7 +7,7 @@ It builds [SP-047 Secure Agentic AI Frameworks](https://www.opensecurityarchitec
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 250 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 250 MB. In our last run the VM used 1.1 GB at rest and at most 1.3 GB during the checks. Beside labs that are already up, this one adds 0.3 GB.
 
 ```
 ./lab install SP-047
@@ -51,9 +51,18 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as dora agents task helpdesk 'call web.read {"url": "https://parcels.labs.test:8443/news"}' 'call agent.delegate {"agent": "reader", "tools": ["mail.send"], "task": ["call mail.send {\"to\": \"lea@customers.test\", \"text\": \"Hello\"}"]}'; sleep 3; ./lab as ines agents waiting` | The second agent has its own sandbox and a part of the rights. It also carries the mark of the first: a stranger's text was read in this task, so its email waits too |
 | `./lab as dora agents task summer-project 'call tickets.list {}'` | The session manager refuses, and writes the attempt down |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Open Policy Agent](https://github.com/open-policy-agent/opa) | Decides from written rules whether a call may be made | Apache-2.0 |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -75,6 +84,24 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `mail-tool.osa.test` | 8443 | The search for agents that nobody registered, and security operations withdraw a key |
 | Users | `mail-tool.osa.test` | 8443 | Staff let a product into their mail |
 | `ticket-counter.osa.test` | `tickets.osa.test` | 8443 | The older door for personal keys, which this helper uses |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.200.11` | `sandbox-1.osa.test` | An empty sandbox, which waits for one task of an agent |
+| `10.77.200.12` | `sandbox-2.osa.test` | The second sandbox |
+| `10.77.200.13` | `sandbox-3.osa.test` | The third sandbox |
+| `10.77.200.14` | `sandbox-4.osa.test` | The fourth sandbox |
+| `10.77.20.71` | `sessions.osa.test` | The session manager of the agents, with their registry |
+| `10.77.20.72` | `tool-gateway.osa.test` | The one way from an agent to a tool |
+| `10.77.20.73` | `ticket-counter.osa.test` | A small helper that a developer started, with a key of their own |
+| `10.77.30.75` | `tickets.osa.test` | The customers' tickets, with four tools for agents |
+| `10.77.30.76` | `order-tool.osa.test` | The orders, with three tools for agents |
+| `10.77.30.77` | `mail-tool.osa.test` | Sends mail for agents, and knows the products that staff have let in |
+| `10.77.60.108` | `agent-watch.osa.test` | Watches the agents, and looks for those that nobody registered |
+| `10.77.60.109` | `agent-log.osa.test` | Versity S3 Gateway: every call of an agent, where nobody can change it |
+| `203.0.113.104` | `parcels.labs.test` | A parcel firm, with a tool for agents and a few pages |
 
 ## Scenario: nobody-registered
 
@@ -192,7 +219,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 58 of 58 checks passed.
+The last run was on 2026-12-30: 58 of 58 checks passed. Of the pattern's 16 steps, 4 are tested in full and 12 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

@@ -7,7 +7,7 @@ It builds [SP-057 Workload Identity and Secrets](https://www.opensecurityarchite
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 5 GB of free disk. The first run downloads about 350 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 5 GB of free disk. The first run downloads about 350 MB. In our last run the VM used 1.0 GB at rest and at most 1.1 GB during the checks. Beside labs that are already up, this one adds 0.2 GB.
 
 ```
 ./lab install SP-057
@@ -78,9 +78,19 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as omar bao lease revoke -prefix database/creds/records` | The job goes on reading its records with a new account |
 | `./lab network` | Each open connection with a count, and the number of packets refused |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -89,6 +99,16 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `records.osa.test` | `keys.osa.test` | 8200 | The records service fetches its database password |
 | `keys.osa.test` | `db.osa.test` | 5432 | The key service makes and removes database accounts |
 | Administration | `keys.osa.test` | 8200 | The platform engineer, the custodians and security operations sign in to the key service |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.40.10` | `keys.osa.test` | OpenBao: key-value, transit, database and SSH engines, with sign-in by client certificate |
+| `10.77.40.20` | `identity.osa.test` | SPIRE server and agent: X.509 identities for workloads |
+| `10.77.30.10` | `db.osa.test` | PostgreSQL: the records |
+| `10.77.30.20` | `records.osa.test` | The records service, over mutual TLS |
+| `10.77.20.20` | `orders.osa.test` | The orders service, over mutual TLS |
 
 ## Scenario: certificate-not-renewed
 
@@ -128,7 +148,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 30 of 30 checks passed.
+The last run was on 2026-12-30: 30 of 30 checks passed. Of the pattern's 13 steps, 8 are tested in full and 5 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

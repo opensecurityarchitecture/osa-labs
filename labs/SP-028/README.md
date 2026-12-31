@@ -7,7 +7,7 @@ It builds [SP-028 Secure DevOps Pipeline](https://www.opensecurityarchitecture.o
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 550 MB. In our last run the VM used 1.4 GB at rest and at most 1.8 GB during the checks. Beside labs that are already up, this one adds 0.1 GB.
 
 ```
 ./lab install SP-028
@@ -65,9 +65,21 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as omar pipeline stop 'an exercise'` | No workflow starts, no job gets a statement, and production ends every session |
 | `./lab as omar pipeline start` | Statements signed with the old key are worth nothing |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -78,6 +90,13 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `tokens.osa.test` | 8443 | Security operations close the token service, and open it with a new key |
 | `production.osa.test` | `tokens.osa.test` | 8443 | Production asks for the key that statements are signed with |
 | `production.osa.test` | `code.osa.test` | 8443 | Production fetches a release with its signature and its approval |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.40.70` | `tokens.osa.test` | The token service: a build job's statement for a credential that lasts minutes |
+| `10.77.20.60` | `production.osa.test` | Production, which runs what the pipeline deployed |
 
 ## Scenario: emergency-by-hand
 
@@ -158,7 +177,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 53 of 53 checks passed.
+The last run was on 2026-12-31: 53 of 53 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

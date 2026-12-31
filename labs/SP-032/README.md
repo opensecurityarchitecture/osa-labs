@@ -7,7 +7,7 @@ It builds [SP-032 Modern Authentication](https://www.opensecurityarchitecture.or
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 9 GB of free disk. The first run downloads about 900 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 9 GB of free disk. The first run downloads about 900 MB. In our last run the VM used 2.2 GB at rest and at most 2.6 GB during the checks. Beside labs that are already up, this one adds 0.1 GB.
 
 ```
 ./lab install SP-032
@@ -80,9 +80,21 @@ With this lab up, [SP-010 Identity Management](../SP-010/) gives another answer 
 
 This lab also refuses the event of a scenario in [SP-010 Identity Management](../SP-010/): `partner-nobody-asked-for`. `./lab play` checks the refusal while both labs are up.
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 |
+| nftables | Firewall between the network zones | part of Linux |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -94,6 +106,16 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `sign-in-server.osa.test` | `legacy-gateway.osa.test` | 8443 | The same |
 | Administration | `code.osa.test` | 8443 | Identity administrators propose and approve settings, and the program that carries them out reads them |
 | Security | `signin-config.osa.test` | 8443 | Security operations end somebody's sessions and tokens |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.50.90` | `signin-config.osa.test` | The program that keeps the sign-in service as two people approved it |
+| `10.77.20.140` | `portal.osa.test` | The staff portal, which keeps its tokens on the server |
+| `10.77.20.141` | `records-api.osa.test` | The API behind the portal. A token there needs its key |
+| `10.77.20.142` | `legacy-gateway.osa.test` | The gateway where people sign in to the old payroll |
+| `10.77.110.30` | `payroll-old.osa.test` | The old payroll, which believes any name it is given |
 
 ## Scenario: scope-too-wide
 
@@ -135,7 +157,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 70 of 70 checks passed.
+The last run was on 2026-12-30: 70 of 70 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

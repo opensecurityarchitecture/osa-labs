@@ -7,7 +7,7 @@ It builds [SP-030 API Security](https://www.opensecurityarchitecture.org/pattern
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 9 GB of free disk. The first run downloads about 950 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 9 GB of free disk. The first run downloads about 950 MB. In our last run the VM used 2.4 GB at rest and at most 2.7 GB during the checks. Beside labs that are already up, this one adds 0.2 GB.
 
 ```
 ./lab install SP-030
@@ -70,9 +70,23 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as kit api try GET /v1/orders` | The old path leads nowhere |
 | `./lab as lea api orders 1 > /dev/null; ./lab as omar api revoke client shop-app; ./lab as lea api orders 1; ./lab as omar api allow client shop-app` | The app's token stops at the gateway at once, and nobody can sign in with the app until Omar opens it again |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 |
+| nftables | Firewall between the network zones | part of Linux |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Squid](https://github.com/squid-cache/squid) | Outbound proxy with a list of allowed sites | GPL-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -86,6 +100,17 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `api-config.osa.test` | `orders-api.osa.test` | 8443 | The same contract goes to the service |
 | Users | `api-config.osa.test` | 8443 | The people who build and own the API compare the register with the gateway |
 | Security | `api.osa.test` | 8444 | Security operations take back a client's tokens, or a person's |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `203.0.113.80` | `supplier.labs.test` | A supplier's API on the lab's internet, which can misbehave when a test asks for it |
+| `10.77.10.80` | `api.osa.test` | The API gateway: nginx, with the checks of each call in its JavaScript module |
+| `10.77.10.81` | `egress-proxy.osa.test` | Squid: the only way out for the orders API, to a short list of hosts |
+| `10.77.50.91` | `api-config.osa.test` | The program that keeps the gateway on the approved contract |
+| `10.77.30.50` | `api-db.osa.test` | PostgreSQL: the orders behind the API |
+| `10.77.20.150` | `orders-api.osa.test` | The orders API, which answers the gateway alone |
 
 ## Scenario: app-counts
 
@@ -127,7 +152,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 71 of 71 checks passed.
+The last run was on 2026-12-30: 71 of 71 checks passed. Of the pattern's 16 steps, 10 are tested in full and 6 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

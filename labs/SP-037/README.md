@@ -7,7 +7,7 @@ It builds [SP-037 Privileged User Management](https://www.opensecurityarchitectu
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 350 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 350 MB. In our last run the VM used 1.1 GB at rest and at most 1.2 GB during the checks. Beside labs that are already up, this one adds 0.1 GB.
 
 ```
 ./lab install SP-037
@@ -67,9 +67,19 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as ana access invite tom server-1 4712 && ./lab as tom access visit id` | Tom works on the shop's server for an hour, and is recorded like everybody else |
 | `./lab as nia access emergency directory hostname; sleep 3; tail -1 ${LAB_HOME:-~/.osa-labs}/evidence/sp-037/recordings/alerts.jsonl` | Access without the broker, and an alert within seconds |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [OpenSSH](https://github.com/openssh/openssh-portable) | Remote administration, with certificates | BSD, and freer |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -84,6 +94,18 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `emergency.osa.test` | `directory.osa.test` | 22 | Emergency access when the broker is down |
 | `emergency.osa.test` | `server-1.osa.test` | 22 | Emergency access when the broker is down |
 | `emergency.osa.test` | `laptop-1.osa.test` | 22 | Emergency access when the broker is down |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.40.50` | `directory.osa.test` | A tier 0 system, reached over SSH |
+| `10.77.40.60` | `access.osa.test` | The service that takes requests for access |
+| `10.77.50.40` | `broker.osa.test` | OpenSSH: the jump host that records each session |
+| `10.77.50.60` | `emergency.osa.test` | The workstation beside the safe, for emergency accounts |
+| `10.77.20.50` | `server-1.osa.test` | A tier 1 system, reached over SSH |
+| `10.77.70.50` | `laptop-1.osa.test` | A tier 2 system, reached over SSH |
+| `10.77.60.40` | `recordings.osa.test` | The store for session recordings |
 
 ## Scenario: admin-by-hand
 
@@ -129,7 +151,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 52 of 52 checks passed.
+The last run was on 2026-12-30: 52 of 52 checks passed. Of the pattern's 16 steps, 4 are tested in full and 12 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

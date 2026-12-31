@@ -7,7 +7,7 @@ It builds [SP-017 Network Zones and Segmentation](https://www.opensecurityarchit
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 550 MB. In our last run the VM used 1.5 GB at rest and at most 1.9 GB during the checks. Beside labs that are already up, this one adds 0.2 GB.
 
 ```
 ./lab install SP-017
@@ -70,9 +70,20 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as omar zones flows refused` | Who tried what, with the names of both machines |
 | `./lab as omar zones alerts` | A server that tried a door it has no rule for, an administration port tried from outside the gateway, and two servers that connect for the first time |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| nftables | Firewall between the network zones | part of Linux |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -82,6 +93,22 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `zone-firewall.osa.test` | 8445 | Security operations cuts a zone off, or loads the approved rules directly |
 | Security | `policy.osa.test` | 8443 | Security operations reads the plan and the rules |
 | Users | `policy.osa.test` | 8443 | An owner reads which rules end soon |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.40.110` | `updates.osa.test` | The update server, with signed packages |
+| `10.77.50.80` | `policy.osa.test` | The policy manager: checks and signs the rules of the zones |
+| `10.77.50.1` | `zone-firewall.osa.test` | The program on the firewall that loads the approved rules |
+| `10.77.30.30` | `ledger-db.osa.test` | PostgreSQL: the ledger, behind a firewall of its own |
+| `10.77.30.31` | `reports.osa.test` | The ledger database's neighbour, which makes the monthly reports |
+| `10.77.20.110` | `ledger.osa.test` | The ledger that people open from their desks |
+| `10.77.70.60` | `desktop-1.osa.test` | An office computer |
+| `10.77.70.61` | `desktop-2.osa.test` | Another office computer |
+| `10.77.110.60` | `test-2.osa.test` | A test machine, with no passwords on it |
+| `10.77.100.60` | `test-1.osa.test` | A test machine, with no passwords on it |
+| `10.77.60.60` | `flow-records.osa.test` | The records of the traffic between zones |
 
 ## Scenario: path-by-hand
 
@@ -131,7 +158,7 @@ The last run was on 2026-12-30: 6 of 6 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-30: 53 of 53 checks passed.
+The last run was on 2026-12-30: 53 of 53 checks passed. Of the pattern's 16 steps, 7 are tested in full and 7 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

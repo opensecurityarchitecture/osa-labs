@@ -7,7 +7,7 @@ It builds [SP-056 Backup and Recovery Vault](https://www.opensecurityarchitectur
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 8 GB of free disk. The first run downloads about 900 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 6 GB of memory and 8 GB of free disk. The first run downloads about 900 MB. In our last run the VM used 2.0 GB at rest and at most 2.8 GB during the checks. Beside labs that are already up, this one adds 0.2 GB.
 
 ```
 ./lab install SP-056
@@ -64,9 +64,23 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as omar vault alerts` | Every part given, the opening, and whatever else happened to the copies |
 | `./lab as sol vault close; ./lab as mei vault clear` | The vault is closed, and the clean room is empty again |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [ClamAV](https://github.com/Cisco-Talos/clamav) | Malware scan of the copies before a service is rebuilt from them | GPL-2.0 |
+| [Keycloak](https://github.com/keycloak/keycloak) | Sign-in service: OpenID Connect, passkeys and account provisioning | Apache-2.0 |
+| nftables | Firewall between the network zones | part of Linux |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [restic](https://github.com/restic/restic) | Encrypted backups, with every file named after the sum of its content | BSD-2-Clause |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -79,6 +93,24 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `clean-login.osa.test` | 8443 | People sign in at the rebuilt sign-in service |
 | Users | `clean-leave.osa.test` | 8443 | People use the rebuilt leave system |
 | Users | `clean-expenses.osa.test` | 8443 | People use the rebuilt expenses system |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.40.130` | `backup-agent.osa.test` | SP-056: reads the directory's database for the backup |
+| `10.77.20.170` | `app-agent.osa.test` | SP-056: reads the applications' data, code and settings for the backup |
+| `10.77.160.10` | `backup-server.osa.test` | The backup server of production, with its repository |
+| `10.77.90.50` | `backup-vault.osa.test` | The vault's own program: it fetches the backups, and sends them to the clean room |
+| `10.77.90.51` | `vault-store.osa.test` | Versity S3 Gateway: the vault's copies, which nobody can delete before their time |
+| `10.77.90.52` | `vault-keys.osa.test` | OpenBao: the vault's own key service, which two keepers open |
+| `10.77.170.1` | `clean-gate.osa.test` | The gate of the clean room, which sits on the firewall |
+| `10.77.170.10` | `clean-db.osa.test` | The clean room: the directory's database, rebuilt |
+| `10.77.170.20` | `clean-sign-in.osa.test` | The clean room: Keycloak, rebuilt |
+| `10.77.170.21` | `clean-login.osa.test` | The clean room: the door of the sign-in service, rebuilt |
+| `10.77.170.30` | `clean-leave.osa.test` | The clean room: the leave system, rebuilt |
+| `10.77.170.31` | `clean-expenses.osa.test` | The clean room: the expenses system, rebuilt |
+| `10.77.170.40` | `rebuild.osa.test` | The clean room: the pipeline that rebuilds each service |
 
 ## Scenario: copies-deleted
 
@@ -124,7 +156,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 52 of 52 checks passed.
+The last run was on 2026-12-30: 52 of 52 checks passed. Of the pattern's 12 steps, 7 are tested in full and 5 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
