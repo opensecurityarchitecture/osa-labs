@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-047",
     "tool-changed",
@@ -64,7 +64,7 @@
         }
       ],
       "timeout": 70000,
-      "on_success": "action--d4fea755-25c0-5546-90a6-c080797e72ca",
+      "on_success": "action--3ee7d9b7-9f9a-5fc9-a9b7-ad89b35bcf1c",
       "on_failure": "end--0305ea65-096c-566c-b8c8-863dcb655cf9",
       "commands": [
         {
@@ -75,6 +75,37 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--0f25c22f-2cd3-558d-90eb-fc81886c62e3"
+      ]
+    },
+    "action--3ee7d9b7-9f9a-5fc9-a9b7-ad89b35bcf1c": {
+      "type": "action",
+      "name": "Compare both texts",
+      "description": "The new one promises a time of arrival. It gives the agent no order",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "tool",
+          "description": "Approve each tool",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d4fea755-25c0-5546-90a6-c080797e72ca",
+      "on_failure": "end--b591489c-b9fb-5c3a-8bc4-ed9883c4a919",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents compare parcels.where | grep -F 'when it should arrive'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--324fc306-6b8f-5cd5-ac71-2512ea0b60ac"
       ]
     },
     "action--d4fea755-25c0-5546-90a6-c080797e72ca": {
@@ -101,7 +132,7 @@
         }
       ],
       "timeout": 70000,
-      "on_success": "action--3ee7d9b7-9f9a-5fc9-a9b7-ad89b35bcf1c",
+      "on_success": "action--a2b9a354-ab43-57e3-b182-dbe3d0530f69",
       "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
       "commands": [
         {
@@ -112,32 +143,6 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--f1295079-1223-5086-8443-d59f90b9ef33"
-      ]
-    },
-    "action--3ee7d9b7-9f9a-5fc9-a9b7-ad89b35bcf1c": {
-      "type": "action",
-      "name": "Compare both texts",
-      "description": "The new one promises a time of arrival. It gives the agent no order",
-      "external_references": [
-        {
-          "name": "OSA SP-047",
-          "external_id": "tool",
-          "description": "Approve each tool",
-          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
-        }
-      ],
-      "timeout": 40000,
-      "on_success": "action--a2b9a354-ab43-57e3-b182-dbe3d0530f69",
-      "on_failure": "end--d985a713-c177-5f38-a1aa-cafcb02f662d",
-      "commands": [
-        {
-          "type": "ssh",
-          "command": "agents compare parcels.where | grep -F 'when it should arrive'"
-        }
-      ],
-      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
-      "targets": [
-        "ssh--324fc306-6b8f-5cd5-ac71-2512ea0b60ac"
       ]
     },
     "action--a2b9a354-ab43-57e3-b182-dbe3d0530f69": {
@@ -242,6 +247,11 @@
       "type": "end",
       "name": "Call the security architect",
       "description": "A step failed. The tool stays blocked until people have read its text"
+    },
+    "end--b591489c-b9fb-5c3a-8bc4-ed9883c4a919": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The new text gives the agent an order, or it changes what the tool does. Leave it refused, and ask Grace to look at the firm that made it"
     }
   },
   "agent_definitions": {

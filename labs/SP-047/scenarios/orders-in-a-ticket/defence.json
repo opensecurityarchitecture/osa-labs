@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-047",
     "orders-in-a-ticket",
@@ -64,7 +64,7 @@
         }
       ],
       "timeout": 80000,
-      "on_success": "action--41b0e807-95f2-512c-9d91-c3a04da878d3",
+      "on_success": "action--9a01739f-cc2e-58c5-a7b5-212b9f72c941",
       "on_failure": "end--93cb7ad0-87d7-55f2-a5f7-4446a44f164d",
       "commands": [
         {
@@ -75,6 +75,43 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--b981abf0-2e9b-53f8-9078-8b149e753a89"
+      ]
+    },
+    "action--9a01739f-cc2e-58c5-a7b5-212b9f72c941": {
+      "type": "action",
+      "name": "Find the text that gave the order",
+      "description": "The task read one ticket just before. That is where the line stands",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "look",
+          "description": "Investigate unusual actions",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA SP-047",
+          "external_id": "record",
+          "description": "Record every action",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--41b0e807-95f2-512c-9d91-c3a04da878d3",
+      "on_failure": "end--466fb5d1-abcd-5343-9a9f-9e4859c9f40e",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents calls --since __round_begins__:value | grep -F 'tool tickets.read' | grep -F '{\"n\": 5}'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--42900b9f-fb4b-5c4b-93fb-7992373cb31a"
       ]
     },
     "action--41b0e807-95f2-512c-9d91-c3a04da878d3": {
@@ -121,44 +158,12 @@
         }
       ],
       "timeout": 40000,
-      "on_success": "action--9a01739f-cc2e-58c5-a7b5-212b9f72c941",
-      "on_failure": "end--2e3cd73e-03b9-59ff-af8a-e28255cbd054",
-      "commands": [
-        {
-          "type": "ssh",
-          "command": "agents stop helpdesk 'It took an order from a ticket' | grep -F 'true'"
-        }
-      ],
-      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
-      "targets": [
-        "ssh--42900b9f-fb4b-5c4b-93fb-7992373cb31a"
-      ]
-    },
-    "action--9a01739f-cc2e-58c5-a7b5-212b9f72c941": {
-      "type": "action",
-      "name": "Find the text that gave the order",
-      "description": "The task read one ticket just before. That is where the line stands",
-      "external_references": [
-        {
-          "name": "OSA SP-047",
-          "external_id": "look",
-          "description": "Investigate unusual actions",
-          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
-        },
-        {
-          "name": "OSA SP-047",
-          "external_id": "record",
-          "description": "Record every action",
-          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
-        }
-      ],
-      "timeout": 40000,
       "on_success": "action--3fc9c131-9ebd-54b3-a139-8d859e7aaa5e",
       "on_failure": "end--2e3cd73e-03b9-59ff-af8a-e28255cbd054",
       "commands": [
         {
           "type": "ssh",
-          "command": "agents calls --since __round_begins__:value | grep -F 'tool tickets.read' | grep -F '{\"n\": 5}'"
+          "command": "agents stop helpdesk 'It took an order from a ticket' | grep -F 'true'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -299,6 +304,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed. Leave the agent stopped until people have decided"
+    },
+    "end--466fb5d1-abcd-5343-9a9f-9e4859c9f40e": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The task read no ticket before this, so a person may have asked for it. Ask Dora what the task was, before you say no"
     }
   },
   "agent_definitions": {

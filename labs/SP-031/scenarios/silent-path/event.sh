@@ -12,7 +12,7 @@ case ${1:-} in
     echo "ten payments, and no record of them has left the server" ;;
   agent)
     [ "$(docker inspect -f '{{.State.Running}}' osa-sp-031-billing-log-1)" = true ] || { echo "the agent doesn't run"; exit 1; }
-    if docker exec osa-sp-031-billing-1 timeout 3 bash -c '</dev/tcp/collector.osa.test/24224' 2>/dev/null; then echo "the agent runs, and it reaches the archive"
+    if docker exec osa-sp-031-billing-1 timeout 3 bash -c '</dev/tcp/collector.osa.test/24224' 2>/dev/null; then echo "the agent runs, and it reaches the archive"; exit 1
     else echo "the agent runs, and it can't reach the archive: no answer from the network"; fi ;;
   count)
     for _ in $(seq 30); do

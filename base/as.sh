@@ -4,7 +4,7 @@
 set -euo pipefail
 LAB=$1 WHO=$2; shift 2
 read -ra AT <<<"${DESK_OPTIONS:-}"
-AT=(docker run --rm -i --init "${AT[@]}" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -w /tmp -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
+AT=(docker run --rm -i --init --dns 127.0.0.1 "${AT[@]}" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777 -e HOME=/tmp -w /tmp -v "$LAB_HOME/network/hosts:/etc/hosts:ro"); [ ! -t 0 ] || AT+=(-t)
 if [ "$WHO" = lea ]; then   # a customer has a browser and no account here
   [ $# -gt 0 ] || set -- curl -sS -m 8 --cacert /entrance.pem https://shop.osa.test:30443/
   exec "${AT[@]}" --network osa-outside -v "$LAB_HOME/keys/entrance.crt:/entrance.pem:ro" --entrypoint "" "$LAB_NGINX" "$@"

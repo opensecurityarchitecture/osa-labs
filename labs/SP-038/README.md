@@ -112,7 +112,7 @@ It plays a threat of the pattern: A known flaw is used on an internet-facing sys
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 8 s, contained 10 s, normal work 41 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 8 s, contained 11 s, normal work 41 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/flaw-under-attack/event.json) and [`defence.json`](scenarios/flaw-under-attack/defence.json).
 
@@ -123,7 +123,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It names the system, its owner and the time that is left | Alert the on-call team | Time to the alert |
-| See which systems have it | `omar` | One search for the version, over every system | Match flaws to systems |  |
+| See which systems have it | `omar` | One search for the version, over every system | Match flaws to systems | Does this playbook fit? |
 | Stop the attack at the web filter | `omar` | The rule was agreed in advance, so nobody has to be asked at night | Block the attack within minutes |  |
 | Try the attack from outside | `lea` | A harmless copy of it. The filter reads its rules every two seconds | Block the attack within minutes | Time to containment |
 | Open the greeting as a customer | `lea` | The rule stops the attack and nobody else | Block the attack within minutes |  |
@@ -138,6 +138,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the news on the platform: patches news
+- Ask for help: this playbook doesn't fit. None of our systems on the list has this version. Ask who keeps the list whether something is missing from it
 - Call the service owner. A step failed. The rule at the web filter stays until people decide what comes next
 - The flaw is gone from every system. Read the copies of the disks for calls that used the flaw before the rule stood
 
@@ -153,7 +154,7 @@ It plays a threat of the pattern: A system nobody listed stays unpatched. The ev
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 11 s, contained 12 s, normal work 13 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 6 s, contained 8 s, normal work 9 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/forgotten-system/event.json) and [`defence.json`](scenarios/forgotten-system/defence.json).
 
@@ -164,7 +165,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | The scanner also looks at addresses that no list has | Record every system and owner | Time to the alert |
-| See what the scanner found on it | `omar` | The flaw, and the password from the factory | Scan every system for flaws |  |
+| See what the scanner found on it | `omar` | The flaw, and the password from the factory | Scan every system for flaws | Does this playbook fit? |
 | Give it an owner | `mei` | Mei asked the teams. The server is for a project of Ines | Record every system and owner |  |
 | Switch it off | The lab itself | Ines agrees. The project can wait until the server stands on an approved build | Isolate unsupported systems | Time to containment |
 | Open the greeting as a customer | `lea` | Nothing else depended on that server | Scan every system for flaws | Time to normal work |
@@ -174,6 +175,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the scanner: docker logs osa-sp-038-scanner-1
+- Ask for help: this playbook doesn't fit. The scanner finds something else on this system. It may be new and in order, or somebody else's. Ask the teams before you switch it off
 - Call the service owner. A step failed, so people decide what comes next
 - The server has an owner, and it is off. Give teams a way to ask for a server that starts from an approved build, so that nobody needs to start one alone
 
@@ -189,7 +191,7 @@ It plays a threat of the pattern: An update causes an outage. The event is a fau
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 4 s, contained 8 s, normal work 36 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 2 s, contained 7 s, normal work 37 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/update-breaks/event.json) and [`defence.json`](scenarios/update-breaks/defence.json).
 
@@ -202,7 +204,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait until the rollout stops | `mei` | The test systems aren't well with it, so nothing else gets it | Fix in stages, within hours | Time to the alert |
-| Wait until the test systems are back | `mei` | The patch service gives them the version before by itself | Fix in stages, within hours | Time to containment |
+| Wait until the test systems are back | `mei` | The patch service gives them the version before by itself | Fix in stages, within hours | Time to containment, Does this playbook fit? |
 | Find the version that mends the flaw | `mei` | The flaw's record names it, and it isn't the newest | Collect news of new flaws |  |
 | Fetch that one | `mei` | Older by a day, and well | Fetch the signed update |  |
 | Ask for the rollout again | `mei` | The reason names the one that failed | Approve the rollout |  |
@@ -214,6 +216,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - The rollout never stopped. Look at the last one: patches rollouts
+- Ask for help: this playbook doesn't fit. The test systems didn't come back by themselves. Ask Mei to mend them first, before anybody fetches another version
 - Call the service owner. A step failed, so people decide what comes next
 - Every system runs the version that is well. Tell the maker what failed, and on which systems
 

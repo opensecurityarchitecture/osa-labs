@@ -2,7 +2,7 @@
   "resolver-stops": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
@@ -10,13 +10,13 @@
         "seconds": {
           "alert": 22,
           "contained": 24,
-          "normal": 28
+          "normal": 29
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         1,
         2

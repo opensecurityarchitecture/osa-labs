@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-040",
     "signature-missing",
@@ -71,7 +71,7 @@
         }
       ],
       "timeout": 60000,
-      "on_success": "action--0bd050c7-89f8-500e-b345-4db16fe212a7",
+      "on_success": "action--64350460-3744-5ded-b654-982a4e54a677",
       "on_failure": "end--e5a5ffc6-4edc-5433-8b9d-600a9eef6991",
       "commands": [
         {
@@ -82,6 +82,37 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--06c11866-6d21-5f02-9464-cde9052d57d9"
+      ]
+    },
+    "action--64350460-3744-5ded-b654-982a4e54a677": {
+      "type": "action",
+      "name": "Look at the release's signatures",
+      "description": "The older one is there. A missing signature can be a mistake or a forgery, so nobody installs it by another way",
+      "external_references": [
+        {
+          "name": "OSA SP-040",
+          "external_id": "sign-code",
+          "description": "Add a post-quantum signature",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--0bd050c7-89f8-500e-b345-4db16fe212a7",
+      "on_failure": "end--23ec9bee-b941-5e91-a2f4-cf695007dc0f",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "grep -F 'ECDSA-P384' /data/releases/9.1/signatures.json && ! grep -F 'ML-DSA' /data/releases/9.1/signatures.json"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
       ]
     },
     "action--0bd050c7-89f8-500e-b345-4db16fe212a7": {
@@ -102,38 +133,12 @@
         }
       ],
       "timeout": 40000,
-      "on_success": "action--64350460-3744-5ded-b654-982a4e54a677",
-      "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
-      "commands": [
-        {
-          "type": "ssh",
-          "command": "cat /data/installed | grep -F '9.0'"
-        }
-      ],
-      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
-      "targets": [
-        "ssh--e4ad958c-09f3-584b-87e7-bf346c19cec9"
-      ]
-    },
-    "action--64350460-3744-5ded-b654-982a4e54a677": {
-      "type": "action",
-      "name": "Look at the release's signatures",
-      "description": "The older one is there. A missing signature can be a mistake or a forgery, so nobody installs it by another way",
-      "external_references": [
-        {
-          "name": "OSA SP-040",
-          "external_id": "sign-code",
-          "description": "Add a post-quantum signature",
-          "url": "https://www.opensecurityarchitecture.org/patterns/sp-040/"
-        }
-      ],
-      "timeout": 40000,
       "on_success": "action--fba9e39e-41e6-524e-93ab-c45dc82b5769",
       "on_failure": "end--118dfb63-ef07-5161-a71f-a7a4336df01d",
       "commands": [
         {
           "type": "ssh",
-          "command": "! grep -F 'ML-DSA' /data/releases/9.1/signatures.json"
+          "command": "cat /data/installed | grep -F '9.0'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -274,6 +279,11 @@
       "type": "end",
       "name": "Call the owner of the release process",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--23ec9bee-b941-5e91-a2f4-cf695007dc0f": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The older signature is missing too, or the new one is there. That isn't an old build machine. Treat the release as a forgery until somebody has shown where it came from, and ask Noor"
     }
   },
   "agent_definitions": {

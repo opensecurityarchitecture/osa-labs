@@ -1,6 +1,7 @@
 # SP-032 Modern Authentication: a portal and its API, a gateway in front of an old payroll, and the program that keeps the sign-in service as it was approved. The sign-in service is services/sign-in.
 name: osa-sp-032
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-signin:lab
   restart: unless-stopped
   read_only: true

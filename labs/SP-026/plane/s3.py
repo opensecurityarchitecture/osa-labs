@@ -40,5 +40,12 @@ class Archive:
 
     def names(self, bucket="card-log", prefix=""):
         import re
-        code, text, _ = self.call("GET", f"/{bucket}", {"list-type": "2", "prefix": prefix, "max-keys": "1000"})
-        return re.findall(r"<Key>([^<]+)</Key>", text.decode()) if code == 200 else []
+        found = []
+        while True:   # a thousand names at a time
+            code, text, _ = self.call("GET", f"/{bucket}", {"list-type": "2", "prefix": prefix, "max-keys": "1000", **({"start-after": found[-1]} if found else {})})
+            if code != 200:   # an empty list would say that there is nothing, to a program that may not look
+                raise OSError(f"the store answers {code} to {self.who}, who asks for the list of {bucket}")
+            page = re.findall(r"<Key>([^<]+)</Key>", text.decode())
+            found += page
+            if len(page) < 1000:
+                return found

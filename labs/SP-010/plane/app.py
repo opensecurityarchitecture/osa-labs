@@ -31,10 +31,11 @@ entries = json.loads(ENTRIES.read_text()) if ENTRIES.exists() else []
 def to_sign_in(call, client=APP, to=None, **more):
     """Sends the browser to the sign-in service, with a question that only this browser can use the answer to."""
     state, nonce, verifier, mark = (secrets.token_urlsafe(32) for _ in range(4))
+    asked = urllib.parse.urlencode({k: v for k, v in call.query.items() if k != "with"})   # "with" is for the sign-in service, and the rest is the person's own question
     with lock:
         for old in [s for s, w in waiting.items() if w["until"] < time.time()]:
             del waiting[old]
-        waiting[state] = {"nonce": nonce, "verifier": verifier, "mark": mark, "client": client, "to": to or call.path, "until": time.time() + 300}
+        waiting[state] = {"nonce": nonce, "verifier": verifier, "mark": mark, "client": client, "to": to or call.path + (f"?{asked}" if asked else ""), "until": time.time() + 300}
     ask = {"client_id": client, "response_type": "code", "scope": "openid", "redirect_uri": f"{ME}/signed-in", "state": state, "nonce": nonce, "code_challenge_method": "S256",
            "code_challenge": plainly(hashlib.sha256(verifier.encode()).digest())} | ({"kc_idp_hint": call.query["with"]} if call.query.get("with") == "partner" else {}) | more
     return 302, None, {"Location": f"{OIDC}/auth?{urllib.parse.urlencode(ask)}", "Set-Cookie": f"__Host-asked={mark}; Path=/; Secure; HttpOnly; SameSite=Lax"}

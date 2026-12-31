@@ -1,0 +1,12 @@
+{
+  "builds": "Five sets of critical data, one check in front of every way out, records that nobody can change, and a case file for three people. A reader sees a slip, a shortcut and a theft that look the same in the records, and what a team can do that is fair in each of them.",
+  "software": [
+    "Versity S3 Gateway"
+  ],
+  "needs": {
+    "system": "Ubuntu 24.04 on x86-64",
+    "memory": "2 GB",
+    "disk": "3 GB",
+    "download": "200 MB"
+  }
+}

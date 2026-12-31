@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-036",
     "lawyer-not-told",
@@ -87,11 +87,16 @@
           "external_id": "report",
           "description": "Report within the legal deadline",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--c09c7627-ba3d-5792-b709-2ee58104ad4c",
-      "on_failure": "end--5226f5d9-13a6-56ac-9807-b161bce7c288",
+      "on_failure": "end--6afebd69-019b-55a2-a3bd-bb17756b42c6",
       "commands": [
         {
           "type": "ssh",
@@ -345,6 +350,11 @@
       "type": "end",
       "name": "Call June's second number",
       "description": "A step failed. A late report needs a reason, so write down why"
+    },
+    "end--6afebd69-019b-55a2-a3bd-bb17756b42c6": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "This case isn't about customers' data, so other laws and other times may count. Ask June which"
     }
   },
   "agent_definitions": {

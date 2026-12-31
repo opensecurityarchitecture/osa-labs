@@ -262,7 +262,9 @@ def memory(words):
             if not name.startswith("osa-"):
                 continue
             lab, service = re.match(r"osa-(sp-\d{3})-", name), next((s for s in of_service if name.startswith(f"osa-{s}-")), None)
-            what = lab[1].upper() if lab else of_service[service] if service else "soc" if name.startswith("osa-soc-") else "kali" if name.startswith("osa-kali") else "firewall" if name == "osa-firewall" else with_cluster
+            what = lab[1].upper() if lab else of_service[service] if service else "soc" if name.startswith("osa-soc-") else "kali" if name.startswith("osa-kali") else "firewall" if name in ("osa-firewall", "osa-outer") else with_cluster
+            if not what:
+                sys.exit(f"No part of the lab is known for the container {name}, so nothing was written")
             try:
                 stat = dict(x.split() for x in Path(f"/sys/fs/cgroup/system.slice/docker-{number}.scope/memory.stat").read_text().splitlines())
             except FileNotFoundError:   # it ended while we were looking
@@ -360,7 +362,7 @@ def page(folder):
     named = lambda labs: " and ".join(f"[{n} {json.loads((folder.parent / n / 'guide.json').read_text())['title']}](../{n}/)" for n in labs)
     parts = [
         f"<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->\n# {lab} {guide['title']}",
-        f"{about['builds']}\n\nIt builds [{lab} {guide['title']}](https://www.opensecurityarchitecture.org/patterns/{lab.lower()}/) with {', '.join(about['software'][:-1])} and {about['software'][-1]}.",
+        f"{about['builds']}\n\nIt builds [{lab} {guide['title']}](https://www.opensecurityarchitecture.org/patterns/{lab.lower()}/) with {', '.join(about['software'][:-1])}{' and ' if about['software'][1:] else ''}{about['software'][-1]}.",
         "## Start",
         f"Use a disposable VM with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first run downloads about {needs['download']}.",
         f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc and not brings_soc(lab) else "") + "\n./lab guide                # personas, entry points and exercises, with this VM's addresses\n./lab test\n./lab down\n```",
@@ -401,7 +403,7 @@ def page(folder):
         for side, book in sides.items():
             parts += [table([f"Step of the {'event' if side == 'event' else 'response'}", "Persona", "Purpose", "Pattern step", "Measured"],
                             [[s["name"], "The lab itself" if play.target(book, s) == play.OF_THE_LAB else f"`{play.target(book, s)}`", s["description"], ", ".join(r["description"] for r in s.get("external_references", []) if r["name"].startswith("OSA SP")),
-                              ", ".join({"begins": "The clock starts", "alert": "Time to the alert", "contained": "Time to containment", "normal": "Time to normal work", "proof": "Proof"}[m] for m in play.marks(s))] for _, s in play.order(book) if s["type"] == "action"])]
+                              ", ".join({"begins": "The clock starts", "alert": "Time to the alert", "fits": "Does this playbook fit?", "contained": "Time to containment", "normal": "Time to normal work", "proof": "Proof"}[m] for m in play.marks(s))] for _, s in play.order(book) if s["type"] == "action"])]
         parts += ["Possible outcomes of the response:", "\n".join(f"- {s['name']}. {s['description']}" for _, s in play.order(sides["defence"]) if s["type"] == "end")]
     for scene in sorted(folder.glob("scenarios/*/attack.json")):
         name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("attack", "defence")}

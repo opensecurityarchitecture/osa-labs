@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tries the sixteen steps of SP-026, each with the test the pattern gives for it. Run it with: lab test"""
 
+import base64
 import json
 import os
 import re
@@ -175,9 +176,9 @@ def tap():
     step = NAME["tap"]
     good = pci("paul", "tap", "480", OTHER)
     till = (E / "till/till.jsonl").read_text()
-    sys.path.insert(0, str(HERE))
-    seen = run("grep", "-cE", "4111|1111", str(E / "till/till.jsonl"))
-    record(step, "the till sees the amount and nothing of the card", good.get("approved") and '"sealed"' in till and seen == "0", good, '"pence": 480' in till)
+    saw = [json.loads(line)["saw"] for line in till.splitlines()]
+    bare = OTHER not in till and set().union(*saw) <= {"pence", "serial", "sale", "count", "sealed", "signature"} and not any(OTHER.encode() in base64.b64decode(s.get("sealed", "")) for s in saw)   # sales are numbered by the clock, so 1111 may stand in one
+    record(step, "the till sees the amount and nothing of the card", good.get("approved") and '"sealed"' in till and bare, good, '"pence": 480' in till)
     start = now()
     strange = pci("paul", "tap", "480", OTHER, "--serial", "T-9999")
     record(step, "a terminal that isn't on the register is refused, and that is an alert", "on the register, or somebody" in str(strange) and wait(lambda: alert("unknown card terminal", start, serial="T-9999")), strange, good.get("approved"))

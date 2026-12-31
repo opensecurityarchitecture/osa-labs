@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-031",
     "silent-path",
@@ -142,7 +142,7 @@
       "description": "The server team looks at the machine itself. The agent runs, and can't reach the archive",
       "timeout": 30000,
       "on_success": "action--de1ef448-65e2-5887-8830-615639799802",
-      "on_failure": "end--40b11fe3-5d4e-5424-b5bf-9ac1c1834e63",
+      "on_failure": "end--5137c382-433a-53e8-895d-6d30cf3c08ba",
       "commands": [
         {
           "type": "ssh",
@@ -152,6 +152,13 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--891c4ff1-8f7b-56da-964e-d90468061d12"
+      ],
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
       ]
     },
     "action--de1ef448-65e2-5887-8830-615639799802": {
@@ -312,6 +319,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--5137c382-433a-53e8-895d-6d30cf3c08ba": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The agent doesn't run, or it reaches the archive after all. Ask Ravi, who owns the server, and look at the playbook Silent server"
     }
   },
   "agent_definitions": {

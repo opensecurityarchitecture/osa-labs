@@ -135,8 +135,12 @@ def propose(title, why, change):
 
 def scope(app, what, name, why):
     def change(text):
+        if what not in ("add", "remove") or app not in text["applications"]:
+            sys.exit(f"sso propose takes one of {', '.join(sorted(text['applications']))}, then add or remove")
         scopes = text["applications"][app]["scopes"]
-        scopes.append(name) if what == "add" and name not in scopes else scopes.remove(name) if what == "remove" else None
+        if (name in scopes) == (what == "add"):
+            sys.exit(f"nothing to {what}. {app} has: {', '.join(scopes)}")
+        scopes.append(name) if what == "add" else scopes.remove(name)
     return propose(f"{app}: {what} {name}", why, change)
 
 

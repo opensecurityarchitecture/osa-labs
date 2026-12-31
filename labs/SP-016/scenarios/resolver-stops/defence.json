@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-016",
     "resolver-stops",
@@ -26,7 +26,7 @@
     {
       "name": "OSA SP-016",
       "external_id": "T-DZ-009",
-      "description": "Audit Log Tampering by Compromised DMZ Host",
+      "description": "Records are erased on a compromised server",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
     }
   ],
@@ -94,15 +94,20 @@
           "external_id": "watch",
           "description": "Investigate unusual activity",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-016/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--d7ff1170-5346-500e-817b-80d912f0a847",
-      "on_failure": "end--9e4ef96a-dc5f-5cc1-b1d0-9f5ec5da49b2",
+      "on_failure": "end--f3657475-4e0c-5c24-9b6b-5eaf12c004d7",
       "commands": [
         {
           "type": "ssh",
-          "command": "dmz alerts --since __round_begins__:value > /tmp/alerts && ! grep -F 'no rule names' /tmp/alerts"
+          "command": "dmz alerts --since __round_begins__:value > /tmp/alerts && ! grep -F 'no rule names' /tmp/alerts && echo 'every connection since then has a rule that names it'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -292,6 +297,11 @@
       "type": "end",
       "name": "Call the owner of the DMZ",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--f3657475-4e0c-5c24-9b6b-5eaf12c004d7": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The server tried connections that no rule names, so somebody may have taken it over. Leave it as it is, and ask for the response to a break-in"
     }
   },
   "agent_definitions": {

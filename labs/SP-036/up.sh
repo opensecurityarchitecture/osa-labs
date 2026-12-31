@@ -5,7 +5,7 @@ HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOM
 . "$ROOT/services/certs.sh"
 SERVERS=(dispatch quotes files); OURS=(response-signin incident-cases channel workspace evidence containment); THEIRS=(company-signin watcher "${SERVERS[@]}")
 mkdir -p "$L"/{lab,build,store,secrets,team} "$L"/store/{data/{buckets,versions,iam},log} "$L"/state/{response-signin,cases,channel,containment,company-signin,regulator,status} "$E"/company/{company-signin,watcher,regulator,dispatch,quotes,files}
-for s in "${SERVERS[@]}"; do mkdir -p "$L/disks/$s" "$L/run/$s" "$L/clean/$s"; cp -r "$HERE/server/clean/$s/." "$L/clean/$s/"; done
+for s in "${SERVERS[@]}"; do mkdir -p "$L/disks/$s" "$L/run/$s" "$L/clean/$s"; cp -R "$HERE/server/clean/$s/." "$L/clean/$s/"; done
 # The team has an authority of its own. The company's certificates open nothing in its rooms
 authority "$L/response-ca" "response CA"; cp "$L/response-ca.pem" "$L/lab/response.pem"; cp "$C/ca.pem" "$L/lab/company.pem"; cat "$C/ca.pem" "$L/response-ca.pem" > "$L/lab/trust.pem"
 for p in "${OURS[@]}"; do mkdir -p "$L/keys/$p"; cert "$L/keys/$p/me" "$p.osa.test" serverAuth,clientAuth "DNS:$p.osa.test" "$L/response-ca"; done
@@ -24,7 +24,7 @@ quiet() { local out; out=$("$@" 2>&1) || { tail -5 <<<"$out"; exit 1; }; }
 quiet dc up -d --quiet-pull evidence
 for who in collector analyst; do
   for _ in $(seq 20); do
-    dc exec -T evidence sh -c 'versitygw admin --access "$ROOT_ACCESS_KEY" --secret "$ROOT_SECRET_KEY" --region lab --allow-insecure --endpoint-url https://127.0.0.1:8443 create-user --access "$1" --secret "$2" --role user 2>&1' sh "$who" "$(cat "$L/store/$who.key")" | grep -qiE "created|exists" && break; sleep 0.5
+    dc exec -T evidence sh -c 'versitygw admin --access "$ROOT_ACCESS_KEY" --secret "$ROOT_SECRET_KEY" --region lab --allow-insecure --endpoint-url https://127.0.0.1:8443 create-user --access "$1" --secret "$2" --role user 2>&1' sh "$who" "$(cat "$L/store/$who.key")" | grep -iE "created|exists" >/dev/null && break; sleep 0.5
   done
 done
 docker run --rm --network osa-response -u "$LAB_UID:$LAB_GID" --cap-drop ALL -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/store/accounts.json:/accounts.json:ro" osa-incident:lab python -B /store.py

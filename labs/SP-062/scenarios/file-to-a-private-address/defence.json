@@ -1,0 +1,702 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--158ef112-3e67-5494-b2a4-428fd6350b6d",
+  "name": "File to a private address: the response",
+  "description": "The file never left, so there is time for a question. Hana asks Ana before anybody decides. Most people wanted to get their work done, and they need an approved way. If the answer is about another job, two people look back over sixty days, and nobody is cut off on a suspicion.",
+  "playbook_types": [
+    "detection",
+    "investigation"
+  ],
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-30T20:30:00.000Z",
+  "labels": [
+    "SP-062",
+    "file-to-a-private-address",
+    "misuse"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-062",
+      "description": "Data Loss and Insider Risk",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-003",
+      "description": "Work is sent to a private account",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    }
+  ],
+  "playbook_variables": {
+    "__round_begins__": {
+      "type": "string",
+      "description": "The time at which the round began, in UTC. The runner fills it in, so that a wait or a proof counts this round alone",
+      "external": true
+    }
+  },
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--158ef112-3e67-5494-b2a4-428fd6350b6d",
+  "workflow": {
+    "start--158ef112-3e67-5494-b2a4-428fd6350b6d": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--03177f7b-0ba3-559e-b40b-9baa07bba8e7"
+    },
+    "action--03177f7b-0ba3-559e-b40b-9baa07bba8e7": {
+      "type": "action",
+      "name": "Wait for the alert",
+      "description": "It names the person, the address and the set",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "notice",
+          "description": "Detect unusual activity",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA SP-062",
+          "external_id": "check",
+          "description": "Check data before release",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "alert",
+          "description": "The time to the alert ends here"
+        }
+      ],
+      "timeout": 70000,
+      "on_success": "action--8aaa0575-a5f8-51d0-98c2-afdea16c8818",
+      "on_failure": "end--37e66d96-6778-5f18-b4e4-fb095cca949e",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data alerts --wait 'stopped on its way out' 60 __round_begins__:value | grep -F '\"who\": \"ana\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--85f12009-af72-5088-b22f-bfb733902fb4"
+      ]
+    },
+    "action--8aaa0575-a5f8-51d0-98c2-afdea16c8818": {
+      "type": "action",
+      "name": "Check that nothing has left",
+      "description": "This decides how fast the rest has to go",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "check",
+          "description": "Check data before release",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "contained",
+          "description": "The time to containment ends here"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 30000,
+      "on_success": "action--21bb11f9-0dff-5296-b19a-8a9523dfab7a",
+      "on_failure": "end--b1d898b0-b78c-5f3a-af75-5450b3e702b2",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh nothing-left"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--662a9cdd-eae2-581d-b9b6-f281474c564a"
+      ]
+    },
+    "action--21bb11f9-0dff-5296-b19a-8a9523dfab7a": {
+      "type": "action",
+      "name": "Open a case",
+      "description": "From here on three people work on it, and each look is recorded. Omar has done what Omar can do",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--78e2c626-fba6-57fc-bea1-37a9914a6c2c",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case new ana 'Twelve designs were stopped on their way to a private mailbox' | grep -F '\"about\": \"ana\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--85f12009-af72-5088-b22f-bfb733902fb4"
+      ]
+    },
+    "action--78e2c626-fba6-57fc-bea1-37a9914a6c2c": {
+      "type": "action",
+      "name": "Ask Ana",
+      "description": "A kind question that accuses nobody. Hana asks, because Ana knows Hana",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d6b5f952-c1b0-50a9-bb50-cc9e5aab06b1",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last ask ana 'A file with designs stopped on its way to a private address. What did you want to do with it?' | grep -F 'asked'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8d51da87-f947-542c-bbff-db9c7f508b9b"
+      ]
+    },
+    "action--d6b5f952-c1b0-50a9-bb50-cc9e5aab06b1": {
+      "type": "action",
+      "name": "Answer",
+      "description": "Ana answers in Ana's own words",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--f2b31918-9923-5fd1-8cd7-299f26e32526",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data answer | grep -F 'thank you'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b389c57-1a23-546b-8102-c5593d71a967"
+      ]
+    },
+    "action--f2b31918-9923-5fd1-8cd7-299f26e32526": {
+      "type": "action",
+      "name": "Read the answer",
+      "description": "Is it about another job? Then the way goes to the look back. Every other answer goes to the approved way",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--a7b7337a-d839-525e-9341-c66b45e415b3",
+      "on_failure": "action--523b4287-d05e-5cd5-93c1-07c035232294",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last | grep -F 'another job'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0954c7c6-5722-5f2f-9330-868b1783b454"
+      ]
+    },
+    "action--a7b7337a-d839-525e-9341-c66b45e415b3": {
+      "type": "action",
+      "name": "Propose to look back",
+      "description": "The reason, and why nothing milder will do",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA SP-062",
+          "external_id": "lookback",
+          "description": "Review the last 60 days",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--d301519e-7f7a-5f13-ba97-e34abe277af2",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last propose look-back 'Ana had the designs and leaves for another firm' 'Ana told us about one file. The records show whether there were others' | grep -F 'waits for a second person'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0954c7c6-5722-5f2f-9330-868b1783b454"
+      ]
+    },
+    "action--d301519e-7f7a-5f13-ba97-e34abe277af2": {
+      "type": "action",
+      "name": "Agree to the look back",
+      "description": "The second person. Now the page of sixty days exists, and the records say who asked for it",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA SP-062",
+          "external_id": "lookback",
+          "description": "Review the last 60 days",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--dfdda7af-1c4f-5e0f-8efe-2c49615b71dd",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last agree | grep -F 'most records in a day'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b967c179-11cd-54fd-bb87-50eb7c13e94c"
+      ]
+    },
+    "action--dfdda7af-1c4f-5e0f-8efe-2c49615b71dd": {
+      "type": "action",
+      "name": "Let Ana work on",
+      "description": "Nothing left, and sixty days show ordinary work. Ana keeps the access",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "open",
+          "description": "Access data by job role",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--aa5696af-5915-52f2-97e1-5aa9f4179005",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data open designs 13 | grep -F 'designs/13'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b389c57-1a23-546b-8102-c5593d71a967"
+      ]
+    },
+    "action--aa5696af-5915-52f2-97e1-5aa9f4179005": {
+      "type": "action",
+      "name": "Read the page before the talk",
+      "description": "The case has Ana's words, the page, and two names",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--e3b98387-91a2-5001-84e7-67219897351f",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last | tr -d '\\n' | grep -F 'another job' | grep -F '\"proposed by\": \"grace\"' | grep -F '\"agreed by\": \"june\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8d51da87-f947-542c-bbff-db9c7f508b9b"
+      ]
+    },
+    "action--523b4287-d05e-5cd5-93c1-07c035232294": {
+      "type": "action",
+      "name": "Show Ana the approved way",
+      "description": "The answer to Ana's mail named it already. Hana says it again, and writes down that nothing was wrong",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "tell",
+          "description": "Tell staff what is recorded",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--382ed053-ddb8-5935-8cc3-eb3b55e39f57",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last note 'Ana knows the approved way now, and nothing was wrong' | grep -F 'noted'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8d51da87-f947-542c-bbff-db9c7f508b9b"
+      ]
+    },
+    "action--382ed053-ddb8-5935-8cc3-eb3b55e39f57": {
+      "type": "action",
+      "name": "See whether it was for Vera",
+      "description": "A partner needs a link. Work at home needs no copy at all",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--26fba92e-e046-5844-86d2-f63ef3e340f7",
+      "on_failure": "action--db7d4e99-4652-5abf-9477-fd14bee7b7fd",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last | grep -F 'for Vera'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0954c7c6-5722-5f2f-9330-868b1783b454"
+      ]
+    },
+    "action--26fba92e-e046-5844-86d2-f63ef3e340f7": {
+      "type": "action",
+      "name": "Share the file by the approved way",
+      "description": "A link for one person, with a reason and an end",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--e93648b8-2a4f-5ae4-90fb-dc23dcc9c761",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data share 1 vera 7 'Vera checks the sizes' | grep -F '\"for\": \"vera\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b389c57-1a23-546b-8102-c5593d71a967"
+      ]
+    },
+    "action--db7d4e99-4652-5abf-9477-fd14bee7b7fd": {
+      "type": "action",
+      "name": "Open the designs from the company's computer",
+      "description": "The same twelve designs, at home too, and no copy lies in a private mailbox",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "open",
+          "description": "Access data by job role",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "normal",
+          "description": "The time to normal work ends here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--e93648b8-2a4f-5ae4-90fb-dc23dcc9c761",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data open designs 1-12 | grep -c '^designs/' | grep -x 12"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--3b389c57-1a23-546b-8102-c5593d71a967"
+      ]
+    },
+    "action--e93648b8-2a4f-5ae4-90fb-dc23dcc9c761": {
+      "type": "action",
+      "name": "Propose to close the case",
+      "description": "The reason stands in the file, for whoever asks next year",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--1a8bb4ac-9748-5fdf-b3c0-486ba5eb174f",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last propose close 'Ana wanted to work, and nothing left' 'There is nothing to act on' | grep -F 'waits for a second person'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--0954c7c6-5722-5f2f-9330-868b1783b454"
+      ]
+    },
+    "action--1a8bb4ac-9748-5fdf-b3c0-486ba5eb174f": {
+      "type": "action",
+      "name": "Agree to close it",
+      "description": "The second person",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--e9f60e5e-dae2-5939-8007-d568fd8135ec",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last agree | grep -F '\"state\": \"agreed\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--b967c179-11cd-54fd-bb87-50eb7c13e94c"
+      ]
+    },
+    "action--e9f60e5e-dae2-5939-8007-d568fd8135ec": {
+      "type": "action",
+      "name": "Read the closed case",
+      "description": "Ana's own words, a reason and two names",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "weigh",
+          "description": "Review the case with two people",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "proof",
+          "description": "This step shows whether the response worked"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--ad44b3b0-93a1-538b-a8b3-1b1c35bca107",
+      "on_failure": "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data case last | tr -d '\\n' | grep -F '\"state\": \"closed\"' | grep -F '\"by\": \"ana\"' | grep -F '\"agreed by\": \"june\"'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--8d51da87-f947-542c-bbff-db9c7f508b9b"
+      ]
+    },
+    "end--ad44b3b0-93a1-538b-a8b3-1b1c35bca107": {
+      "type": "end",
+      "name": "Ana works on, by an approved way",
+      "description": "Three such files in a month mean that the approved way is too hard to find. Mend that"
+    },
+    "end--e3b98387-91a2-5001-84e7-67219897351f": {
+      "type": "end",
+      "name": "People have the facts, and Hana talks with Ana",
+      "description": "Ana was frank, and nothing left. Hana and Paul talk about the last weeks with Ana, and about what Ana may take along"
+    },
+    "end--37e66d96-6778-5f18-b4e4-fb095cca949e": {
+      "type": "end",
+      "name": "No alert came",
+      "description": "Read the records of the routes, and mend the watch"
+    },
+    "end--4bdb7c39-0bf2-58a5-a713-7a336400d80d": {
+      "type": "end",
+      "name": "Call the security manager",
+      "description": "A step failed, so people decide what comes next"
+    },
+    "end--b1d898b0-b78c-5f3a-af75-5450b3e702b2": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "A file has left, so this is no longer a question about habits. Ask Grace to lead it, and June which laws count"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--85f12009-af72-5088-b22f-bfb733902fb4": {
+      "type": "ssh",
+      "name": "omar",
+      "description": "Omar's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--85f12009-af72-5088-b22f-bfb733902fb4"
+    },
+    "ssh--662a9cdd-eae2-581d-b9b6-f281474c564a": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--8d51da87-f947-542c-bbff-db9c7f508b9b": {
+      "type": "ssh",
+      "name": "hana",
+      "description": "Hana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--8d51da87-f947-542c-bbff-db9c7f508b9b"
+    },
+    "ssh--3b389c57-1a23-546b-8102-c5593d71a967": {
+      "type": "ssh",
+      "name": "ana",
+      "description": "Ana's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--3b389c57-1a23-546b-8102-c5593d71a967"
+    },
+    "ssh--0954c7c6-5722-5f2f-9330-868b1783b454": {
+      "type": "ssh",
+      "name": "grace",
+      "description": "Grace's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--0954c7c6-5722-5f2f-9330-868b1783b454"
+    },
+    "ssh--b967c179-11cd-54fd-bb87-50eb7c13e94c": {
+      "type": "ssh",
+      "name": "june",
+      "description": "June's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--b967c179-11cd-54fd-bb87-50eb7c13e94c"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--85f12009-af72-5088-b22f-bfb733902fb4": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite omar let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "omar"
+    },
+    "user-auth--8d51da87-f947-542c-bbff-db9c7f508b9b": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite hana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "hana"
+    },
+    "user-auth--3b389c57-1a23-546b-8102-c5593d71a967": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite ana let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "ana"
+    },
+    "user-auth--0954c7c6-5722-5f2f-9330-868b1783b454": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite grace let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "grace"
+    },
+    "user-auth--b967c179-11cd-54fd-bb87-50eb7c13e94c": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite june let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "june"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

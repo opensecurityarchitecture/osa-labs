@@ -1,6 +1,7 @@
 # SP-058 Software Supply Chain: one way in for software from outside, builds on clean machines, a signer apart from them, and a till that checks.
 name: osa-sp-058
 x-safe: &safe
+  dns: [127.0.0.1]
   restart: unless-stopped
   read_only: true
   cap_drop: [ALL]
@@ -31,6 +32,7 @@ services:
       - ${LAB_HOME}/evidence/sp-058:/evidence
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.20"}}
   code:
+    dns: [127.0.0.1]
     image: gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
     restart: unless-stopped
     cap_drop: [ALL]
@@ -59,6 +61,7 @@ services:
     volumes: ["code:/var/lib/gitea", "settings:/etc/gitea", "${LAB_HOME}/network/hosts:/etc/hosts:ro", "${LAB_HOME}/sp-058/join/code:/join:ro"]
     networks: {shared: {ipv4_address: "${LAB_NET}.40.40"}}
   door:
+    dns: []
     <<: *safe
     image: "${LAB_NGINX}"
     entrypoint: [nginx, -c, /lab/door.conf, -g, "daemon off;"]
@@ -67,6 +70,7 @@ services:
     volumes: ["./plane/door.conf:/lab/door.conf:ro", "${LAB_HOME}/sp-058/door:/keys:ro", "${LAB_HOME}/evidence/sp-058/door:/door"]
     tmpfs: ["/tmp:mode=1777"]
   builder:
+    dns: [127.0.0.1]
     image: osa-builder:lab
     restart: always                                  # it stops after each job, and Docker starts it again with empty folders
     read_only: true

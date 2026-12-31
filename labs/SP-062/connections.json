@@ -1,0 +1,99 @@
+[
+ {
+  "from": "users",
+  "to": "critical-data.osa.test",
+  "port": 8443,
+  "why": "Staff open the data that their role needs"
+ },
+ {
+  "from": "admin",
+  "to": "critical-data.osa.test",
+  "port": 8443,
+  "why": "The administrator closes the accounts of a leaver"
+ },
+ {
+  "from": "users",
+  "to": "routes.osa.test",
+  "port": 8443,
+  "why": "The approved ways out"
+ },
+ {
+  "from": "security",
+  "to": "routes.osa.test",
+  "port": 8443,
+  "why": "The watch looks for links without an end, and security operations end one"
+ },
+ {
+  "from": "outside",
+  "to": "routes.osa.test",
+  "port": 8443,
+  "why": "A partner opens a link with their own certificate"
+ },
+ {
+  "from": "dmz",
+  "host": "routes.osa.test",
+  "to": "critical-data.osa.test",
+  "port": 8443,
+  "why": "The check compares a file with what we hold"
+ },
+ {
+  "from": "dmz",
+  "host": "routes.osa.test",
+  "to": "activity-records.osa.test",
+  "port": 8443,
+  "why": "Every file that leaves is recorded first"
+ },
+ {
+  "from": "dmz",
+  "host": "routes.osa.test",
+  "to": "mailboxes.labs.test",
+  "port": 8443,
+  "why": "Mail to a partner"
+ },
+ {
+  "from": "data",
+  "host": "critical-data.osa.test",
+  "to": "activity-records.osa.test",
+  "port": 8443,
+  "why": "Every use is recorded first"
+ },
+ {
+  "from": "security",
+  "host": "data-cases.osa.test",
+  "to": "critical-data.osa.test",
+  "port": 8443,
+  "why": "A case that two people have agreed on suspends an access"
+ },
+ {
+  "from": "security",
+  "host": "data-watch.osa.test",
+  "to": "critical-data.osa.test",
+  "port": 8443,
+  "why": "The watch reads the staff list for people who have left"
+ },
+ {
+  "from": "security",
+  "host": "data-cases.osa.test",
+  "to": "mailboxes.labs.test",
+  "port": 8443,
+  "why": "The letter that asks somebody outside to delete our data"
+ },
+ {
+  "from": "users",
+  "to": "data-cases.osa.test",
+  "port": 8443,
+  "why": "The case team works on a case, and staff answer a question"
+ },
+ {
+  "from": "users",
+  "to": "data-watch.osa.test",
+  "port": 8443,
+  "why": "Staff read what is recorded about them"
+ },
+ {
+  "from": "admin",
+  "to": "activity-records.osa.test",
+  "port": 8443,
+  "why": "Sam looks after the store of the records"
+ }
+]

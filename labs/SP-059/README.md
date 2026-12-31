@@ -110,7 +110,7 @@ Possible outcomes of the attack:
 | Step of the defence | Persona and location | Purpose | Pattern step |
 | --- | --- | --- | --- |
 | Wait for the alert | `omar`, the virtual SOC | Our workloads never ask for a secret of another team, so one request is enough | Events and the audit log reach the SOC, and an alert comes |
-| Find the workload behind the account | `omar` | The alert names the account orders. This lists the pods that run with it | Find the workload first |
+| Find the workload behind the account | `omar` | The alert names the account orders. This lists the pods that run with it | Find the workload first, This step says whether the playbook fits. If it doesn't, ask for help |
 | Keep what the pod shows now | `omar` | Its description and its log go into the evidence of this run, before anything changes | Copy the evidence |
 | Isolate the pod | `omar` | Without its label no rule lets the pod call anybody, and the cluster starts a clean one in its place | Labels removed, connections cut |
 | Cut the connections that are open | `mei` | A network rule judges new connections only. The proxies keep a connection to the records service open and send each new request through it, so the pod can go on reading until the machine's network agent drops that connection | Labels removed, connections cut |
@@ -122,6 +122,7 @@ Possible outcomes of the attack:
 Possible outcomes of the defence:
 
 - No alert came. Look in the audit log for the account orders, and mend the rule
+- Ask for help: this playbook doesn't fit. No pod of ours runs with this account, so somebody uses its key from elsewhere. Isolating a pod wouldn't stop them. Ask the platform team to end the key itself
 - Call the service owner. A step failed, so people decide what comes next
 - The breach is closed and the shop is open. Tell the service owner, and look for how Kit got in
 
@@ -139,7 +140,7 @@ The last run was on 2026-12-30: 9 of 9 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-30: 37 of 37 checks passed.
+The last run was on 2026-12-31: 38 of 38 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

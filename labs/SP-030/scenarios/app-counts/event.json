@@ -21,7 +21,7 @@
     {
       "name": "OSA SP-030",
       "external_id": "T-API-002",
-      "description": "A caller opens another customer's record (OWASP API1)",
+      "description": "Broken object level authorization (BOLA/IDOR)",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
     }
   ],

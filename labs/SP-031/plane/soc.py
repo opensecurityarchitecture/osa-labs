@@ -52,7 +52,11 @@ def hunt(words):
         bucket, without = (value, without) if option == "--in" else (bucket, value) if option == "--not" else sys.exit(__doc__)
     archive, found, read = Archive("hunter", Path("/hunter.key").read_text().strip()), 0, 0
     damaged = []
-    for name in archive.names(bucket):
+    try:
+        names = archive.names(bucket)
+    except OSError as error:
+        sys.exit(str(error))
+    for name in names:
         for line in archive.call("GET", f"/{bucket}/{name}")[1].decode().splitlines():
             try:
                 record, read = json.loads(line), read + 1

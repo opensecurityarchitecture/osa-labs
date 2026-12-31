@@ -1,13 +1,13 @@
 {
   "pattern": "SP-016",
-  "when": "2026-12-30",
+  "when": "2026-12-31",
   "core rule set": "4.32.0",
   "nginx": "1.30.9",
   "postfix": "3.11.8",
   "squid": "7.8-VCS",
   "unbound": "1.26.3",
-  "passed": 53,
-  "checks": 53,
+  "passed": 54,
+  "checks": 54,
   "complete": true,
   "steps": [
     {
@@ -324,6 +324,11 @@
         },
         {
           "test": "the records of that time arrive once the logs flow again",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "five requests while the way to the records was cut and the receiver started again are all there afterwards",
           "pass": true,
           "control": null
         },

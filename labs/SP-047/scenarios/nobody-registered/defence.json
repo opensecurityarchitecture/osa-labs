@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-047",
     "nobody-registered",
@@ -65,12 +65,43 @@
         }
       ],
       "timeout": 110000,
-      "on_success": "action--e68699f6-f459-5fba-b7ad-301832e5516a",
+      "on_success": "action--bd840c44-8f56-5e6a-a94b-a7995f0ef32b",
       "on_failure": "end--6cc3c877-a081-5586-be5c-870b11ee9488",
       "commands": [
         {
           "type": "ssh",
           "command": "agents alerts --wait 'nobody registered' 100 __round_begins__:value | grep -F 'ravi'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--a1646ac9-7703-583a-8ee8-276f2086eb42"
+      ]
+    },
+    "action--bd840c44-8f56-5e6a-a94b-a7995f0ef32b": {
+      "type": "action",
+      "name": "Look for it in the register",
+      "description": "The search can be wrong. The register has no program of Ravi's",
+      "external_references": [
+        {
+          "name": "OSA SP-047",
+          "external_id": "find",
+          "description": "Find unregistered agents",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-047/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--e68699f6-f459-5fba-b7ad-301832e5516a",
+      "on_failure": "end--2137c136-5eff-5f12-9fc3-5df8195c4e1b",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "agents list > /tmp/list && ! grep -F 'ravi' /tmp/list && echo 'no program of Ravi is in the register'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -294,6 +325,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--2137c136-5eff-5f12-9fc3-5df8195c4e1b": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "Somebody did register a program for this person. Ask Ines, who keeps the register, whether the search or the register is wrong"
     }
   },
   "agent_definitions": {

@@ -2,21 +2,21 @@
   "site-cut-off": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           4,
           4
         ],
         "seconds": {
-          "alert": 13,
-          "contained": 33,
-          "normal": 89
+          "alert": 11,
+          "contained": 24,
+          "normal": 57
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         4

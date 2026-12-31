@@ -1,6 +1,7 @@
 # SP-071 Critical Role Separation: requests in Gitea, a workflow that applies what a second person approved, and an oversight zone.
 name: osa-sp-071
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-critical:lab
   restart: unless-stopped
   read_only: true
@@ -10,6 +11,7 @@ x-program: &program
   tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
 services:
   gitea:
+    dns: [127.0.0.1]
     image: gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
     restart: unless-stopped
     cap_drop: [ALL]

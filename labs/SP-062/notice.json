@@ -1,0 +1,18 @@
+{
+ "text": "What we record about your work with important data, and why. We record the acts listed here, with your name, the time and the amount. Nobody reads your screen, your keys or your private messages. Security operations see an alert with a name, and the use of each set without names. Whoever sees an alert can open a case, and two people decide in it. You are asked before they decide. When data is still leaving or a record is in danger, they stop that first and ask you straight afterwards. If a case is about you, Hana from HR tells you. We keep the records for a year, and longer when a case needs them.",
+ "acts": {
+  "open": "you open records",
+  "export": "you take records out into a file, or ask to",
+  "decide": "you approve or refuse somebody's export",
+  "send": "you send a file by mail",
+  "stopped": "a file is stopped on its way",
+  "share": "you make a link for a partner, or end one",
+  "fetch": "somebody opens a link",
+  "refused": "a request is refused",
+  "folder": "you put a text into the team's folder",
+  "search": "somebody searches these records",
+  "case": "a case is opened, or somebody decides in one",
+  "usb": "a stick is plugged into a computer of the company",
+  "staff": "HR, the owner of a set or an administrator changes an entry in the staff list"
+ }
+}

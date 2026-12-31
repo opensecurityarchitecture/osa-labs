@@ -104,13 +104,14 @@ def firewall(*words):
 def keeper(code):
     """The archive's own administrator, with every right that there is."""
     return docker("run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.environ['LAB_UID']}:{os.environ['LAB_GID']}", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro",
-                  "-v", f"{L}/archive/accounts.json:/keys.json:ro", "osa-monitor:lab", "python", "-B", "-", stdin="import sys, json, re\nsys.path.insert(0, '/')\nfrom s3 import Archive\nKEYS = json.load(open('/keys.json'))\nkeeper = Archive('keeper', KEYS['keeper'])\n" + code)
+                  "-v", f"{L}/archive/accounts.json:/keys.json:ro", "osa-monitor:lab", "python", "-B", "-", stdin="import sys, json, re, time\nsys.path.insert(0, '/')\nfrom s3 import Archive\nKEYS = json.load(open('/keys.json'))\nkeeper = Archive('keeper', KEYS['keeper'])\n" + code)
 
 
 TAMPER = """
 name = sorted(keeper.names())[-1]
 version = re.findall(r"<Key>" + re.escape(name) + r"</Key>.*?<VersionId>([^<]+)</VersionId>", keeper.call("GET", "/logs", {"versions": "", "prefix": name})[1].decode(), re.S)[0]
-short = b'<Retention xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Mode>COMPLIANCE</Mode><RetainUntilDate>2027-01-02T00:00:00Z</RetainUntilDate></Retention>'
+soon = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 2 * 86400))   # in two days: a date in the past is refused for being past, and would say nothing about the lock
+short = f'<Retention xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Mode>COMPLIANCE</Mode><RetainUntilDate>{soon}</RetainUntilDate></Retention>'.encode()
 print(json.dumps({"delete": keeper.call("DELETE", f"/logs/{name}", {"versionId": version})[0], "shorten": keeper.call("PUT", f"/logs/{name}", {"retention": "", "versionId": version}, short)[0],
                   "still there": keeper.call("GET", f"/logs/{name}", {"versionId": version})[0]}))
 """
@@ -149,6 +150,7 @@ def sign_list(text):
 def begin():
     if "laptop-2" in soc("omar", "isolated"):
         soc("omar", "release", "laptop-2", "a", "new", "run", "of", "the", "tests")
+    wait(lambda: all(time.time() - age(s["last"]) + time.timezone < 30 for s in json.loads((E / "sources.json").read_text()).values()), 60)   # a laptop that was cut off until now has to find the way again
     planned = [c["until"] for c in soc("omar", "changes") if c["machine"] == "billing"]
     wait(lambda: now() > max(planned, default=""), 1800)   # an exercise may have left a planned change open, and the first attack would count as part of it
     BEGUN["all"] = now()
@@ -241,6 +243,7 @@ def send_and_silent():
     for n in range(10):
         docker("exec", "osa-sp-031-billing-1", "logger", "-t", "payments", f"{RUN} payment {n}")
         time.sleep(4.5)
+    docker("restart", "-t", "2", "osa-sp-031-collector-1")   # the connection dies with it, as it does by itself after a quarter of an hour. What the machine had sent into it was never confirmed
     early = sum(RUN in r["message"] for r in lines("events.jsonl") if r["program"] == "payments")
     handle = re.search(r'the-link-is-down" # handle (\d+)', firewall("-a", "list", "chain", "inet", "lab", "forward"))
     firewall("delete", "rule", "inet", "lab", "forward", "handle", handle[1])
@@ -248,7 +251,7 @@ def send_and_silent():
     back = now()
     got = wait(lambda: (x := [r for r in lines("events.jsonl") if r["program"] == "payments" and RUN in r["message"]]) and len({r["message"] for r in x}) == 10 and x, 60) or []
     waited = max((age(r["arrived"]) - age(r["time"]) for r in got), default=0)
-    record(step, "ten records while the link was down all arrive afterwards, each with its original time", len(got) >= 10 and all(r["time"] < back for r in got) and waited > 30, f"{len(got)} records, the oldest {waited:.0f} s late", early == 0)
+    record(step, "ten records while the link was down and the collector started again all arrive afterwards, each with its original time", len(got) >= 10 and all(r["time"] < back for r in got) and waited > 30, f"{len(got)} records, the oldest {waited:.0f} s late", early == 0)
     plain = docker("run", "--rm", "--network", "osa-users", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "osa-monitor:lab", "sh", "-c", "nc -z -w 3 collector.osa.test 24224 && echo open || echo closed")
     record(step, "another machine in the laptop's zone has no way to the collector", plain == "closed", plain, bool(got))
     bare = inside("arrivals", "import socket, ssl\nc = ssl.create_default_context(cafile='/lab/ca.pem')\ntry:\n    s = c.wrap_socket(socket.create_connection(('collector.osa.test', 24224), 5), server_hostname='collector.osa.test')\n    s.settimeout(5); s.sendall(b'x' * 64); print('let in' if s.recv(10) else 'ended')\nexcept OSError as e:\n    print('refused', e)\n")
@@ -328,8 +331,13 @@ def isolate():
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True)
     time.sleep(3)
     before = at("mei", "ssh", "-o", "ConnectTimeout=5", "laptop-2.osa.test", "echo reached")
-    ran = at("ana", "ssh", "laptop-2.osa.test", "doas cat /etc/shadow > /tmp/loot && echo taken; rm /tmp/loot").startswith("taken")   # Atomic Red Team, T1003.008 test 1, with its clean-up
-    done = wait(lambda: (a := alert("Password file read with administrator rights", start, "laptop-2")) and a["actions"] and a) or {}
+    usual = (L / "list/allowed.json").read_text()
+    sign_list(usual.replace('"isolations an hour": 5', '"isolations an hour": 50'))   # an earlier run, or another lab's AI, may have used up the hour's five
+    try:
+        ran = at("ana", "ssh", "laptop-2.osa.test", "doas cat /etc/shadow > /tmp/loot && echo taken; rm /tmp/loot").startswith("taken")   # Atomic Red Team, T1003.008 test 1, with its clean-up
+        done = wait(lambda: (a := alert("Password file read with administrator rights", start, "laptop-2")) and a["actions"] and a) or {}
+    finally:
+        sign_list(usual)
     orders = [o for o in lines("orders.jsonl") if o["machine"] == "laptop-2" and o["who"] == "automation" and o["done"] and o["time"] >= start]
     names = [o["order"] for o in orders]
     record(step, "a harmless attack test: the state is saved first, and then the laptop is cut off", names == ["state", "isolate"], orders, ran)

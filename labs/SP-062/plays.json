@@ -1,0 +1,186 @@
+{
+  "file-to-a-private-address": {
+    "with": [
+      {
+        "story": "to-finish-at-home",
+        "when": "2026-12-31",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 2,
+          "contained": 2,
+          "normal": 9
+        },
+        "as it should": true
+      },
+      {
+        "story": "wrong-name",
+        "when": "2026-12-31",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 2,
+          "contained": 2,
+          "normal": 9
+        },
+        "as it should": true
+      },
+      {
+        "story": "next-job",
+        "when": "2026-12-31",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 1,
+          "contained": 1,
+          "normal": 8
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-31",
+      "proofs": [
+        0,
+        1
+      ],
+      "as it should": true
+    }
+  },
+  "leaver-with-many-copies": {
+    "with": [
+      {
+        "story": "handover",
+        "when": "2026-12-31",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 2,
+          "normal": 13
+        },
+        "as it should": true
+      },
+      {
+        "story": "next-job",
+        "when": "2026-12-31",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 2,
+          "contained": 16,
+          "normal": 17
+        },
+        "as it should": true
+      },
+      {
+        "story": "owner",
+        "when": "2026-12-31",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 2,
+          "normal": 14
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-31",
+      "proofs": [
+        0,
+        1
+      ],
+      "as it should": true
+    }
+  },
+  "partner-link-still-open": {
+    "with": [
+      {
+        "when": "2026-12-31",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 60,
+          "contained": 63,
+          "normal": 66
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-31",
+      "proofs": [
+        0,
+        2
+      ],
+      "as it should": true
+    }
+  },
+  "record-under-attack": {
+    "with": [
+      {
+        "story": "yearly-test",
+        "when": "2026-12-31",
+        "proofs": [
+          1,
+          1
+        ],
+        "seconds": {
+          "alert": 2,
+          "normal": 10
+        },
+        "as it should": true
+      },
+      {
+        "story": "favour",
+        "when": "2026-12-31",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 2,
+          "contained": 10,
+          "normal": 11
+        },
+        "as it should": true
+      },
+      {
+        "story": "own-investigation",
+        "when": "2026-12-31",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 3,
+          "contained": 11,
+          "normal": 12
+        },
+        "as it should": true
+      }
+    ],
+    "without": {
+      "when": "2026-12-31",
+      "proofs": [
+        0,
+        1
+      ],
+      "as it should": true
+    }
+  }
+}

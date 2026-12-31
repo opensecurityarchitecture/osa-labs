@@ -106,7 +106,7 @@ It plays a threat of the pattern: An uploaded file runs as a program. The event 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 3 of 3 proofs held (alert 2 s, contained 3 s, normal work 4 s) | 2 of 3 proofs held |
+| 2026-12-31 | 3 of 3 proofs held (alert 2 s, contained 2 s, normal work 3 s) | 2 of 3 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/odd-file/event.json) and [`defence.json`](scenarios/odd-file/defence.json).
 
@@ -117,7 +117,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | One refused file is enough. It names the customer | Send logs and alerts | Time to the alert |
-| Look for more by the same customer | `omar` | An attacker goes on: other people's orders, other file names. Here there is nothing else | Send logs and alerts |  |
+| Look for more by the same customer | `omar` | An attacker goes on: other people's orders, other file names. Here there is nothing else | Send logs and alerts | Does this playbook fit? |
 | Look whether the store kept it | The lab itself | Every file in the store is a picture | Store uploads separately | Time to containment |
 | Send the right picture | `lea` | The way stays open, because nobody blocked a customer for one mistake | Store uploads separately | Time to normal work |
 | Look for the right picture in the store | The lab itself | It has arrived, so nobody closed the way | Store uploads separately | Proof |
@@ -127,6 +127,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the shop's events for the refusal
+- Ask for help: this playbook doesn't fit. The same customer tried more than a file, so this may be an attack. Keep the records, and ask security operations to look at it with you
 - Call the owner of the shop. A step failed, so people decide what comes next
 - A customer made a mistake, and the shop held. Write the decision beside the alert. If many customers do this, say on the page which files the shop takes
 

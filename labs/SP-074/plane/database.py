@@ -8,7 +8,7 @@ import psycopg
 from common import DATABASES, No, SITE, used
 
 LEASE = "('x' || substr(pg_walfile_name(pg_current_wal_lsn()), 1, 8))::bit(32)::int"   # PostgreSQL raises this number with each new leader
-TLS = "sslmode=verify-full sslrootcert=/lab/trust.pem sslcert=/keys/me.pem sslkey=/keys/me-key.pem user=app dbname=bookings connect_timeout=2 options='-c statement_timeout=4000'"
+TLS = "sslmode=verify-full sslrootcert=/lab/trust.pem sslcert=/keys/me.pem sslkey=/keys/me-key.pem user=app dbname=bookings connect_timeout=2 keepalives_idle=3 keepalives_interval=1 keepalives_count=3 tcp_user_timeout=6000 options='-c statement_timeout=4000'"
 READ_ONLY = "the bookings can be read and not changed until a database takes writes again"
 
 

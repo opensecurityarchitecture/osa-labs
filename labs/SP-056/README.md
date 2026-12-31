@@ -92,7 +92,7 @@ It plays a threat of the pattern: Attacker destroys the backups, then encrypts p
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 9 s, contained 17 s, normal work 54 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 21 s, contained 30 s, normal work 58 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/copies-deleted/event.json) and [`defence.json`](scenarios/copies-deleted/defence.json).
 
@@ -103,7 +103,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It comes to a phone that needs no company sign-in | Report changes to the copies | Time to the alert |
-| See which copies the vault has | `nia` | It keeps what it has, whatever happens at the source | Lock the copy for a set time |  |
+| See which copies the vault has | `nia` | It keeps what it has, whatever happens at the source | Lock the copy for a set time | Does this playbook fit? |
 | Give one part of the key | `nia` | One part opens nothing | Open the vault with two people |  |
 | Give the second part | `sol` | Now the vault is open | Open the vault with two people |  |
 | Send the newest copy to the clean room | `nia` | Nothing in the clean room can reach production | Restore a clean copy |  |
@@ -118,6 +118,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the vault's rounds, and at the way to Omar's phone
+- Ask for help: this playbook doesn't fit. The vault has no copies either. Ask the incident's commander for people who can save what production still has, before anything else
 - Call the incident's commander. A step failed, so people decide what comes next
 - The company could have been rebuilt from the vault. Find out whose account deleted the copies, and what else it can reach
 

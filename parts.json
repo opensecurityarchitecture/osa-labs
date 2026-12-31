@@ -460,6 +460,7 @@
         "SP-047",
         "SP-049",
         "SP-056",
+        "SP-062",
         "SP-074"
       ],
       "does": "S3 storage with object lock, for records that nobody may change"

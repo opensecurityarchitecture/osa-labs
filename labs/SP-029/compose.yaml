@@ -1,6 +1,7 @@
 # SP-029 Zero Trust Architecture: one gateway for every application, a decision point that answers it, device management, and applications that nobody reaches directly.
 name: osa-sp-029
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-zero:lab
   restart: unless-stopped
   init: true
@@ -40,6 +41,7 @@ services:
     volumes: [*lab, *hosts, *identity]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.160"}}
   plans-connector:
+    dns: []
     <<: *program
     command: [python, -Bu, /connector.py]
     environment: {ME: plans}
@@ -53,6 +55,7 @@ services:
     environment: {APPS: "news trial repairs"}
     networks: {apps: {ipv4_address: "${LAB_NET}.20.161"}}
   office-connector:
+    dns: []
     <<: *program
     command: [python, -Bu, /connector.py]
     environment: {ME: office-apps}

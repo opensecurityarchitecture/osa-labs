@@ -1,0 +1,157 @@
+{
+  "type": "playbook",
+  "spec_version": "cacao-2.0",
+  "id": "playbook--015778f1-3a40-54a7-9f02-90d0bb4228b7",
+  "name": "Partner link still open: the event",
+  "description": "In April Paul shared the price list with Vera, a partner's accountant. Links had no end in those days. Months later, this one still opens.",
+  "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+  "created": "2026-12-29T22:00:00.000Z",
+  "modified": "2026-12-29T22:00:00.000Z",
+  "labels": [
+    "SP-062",
+    "partner-link-still-open",
+    "mistake"
+  ],
+  "external_references": [
+    {
+      "name": "OSA SP-062",
+      "description": "Data Loss and Insider Risk",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    },
+    {
+      "name": "OSA SP-062",
+      "external_id": "T-DLI-009",
+      "description": "A shared link is open to anyone",
+      "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+    }
+  ],
+  "markings": [
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41"
+  ],
+  "workflow_start": "start--015778f1-3a40-54a7-9f02-90d0bb4228b7",
+  "workflow": {
+    "start--015778f1-3a40-54a7-9f02-90d0bb4228b7": {
+      "type": "start",
+      "name": "Start",
+      "on_completion": "action--960f9e9a-1157-5614-8889-4f22e48fee51"
+    },
+    "action--960f9e9a-1157-5614-8889-4f22e48fee51": {
+      "type": "action",
+      "name": "Bring back a link from the spring",
+      "description": "Today's rules refuse a link without an end, so only an old one can be like this",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "share",
+          "description": "Share by an approved route",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--87af1bb3-bf65-52af-90d9-51c61c6e5623",
+      "on_failure": "end--80273624-8de4-5ecf-ad53-4c5780cd3590",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh old-link"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--89bed0a4-7393-56a3-a6e8-846fe2e47473"
+      ]
+    },
+    "action--87af1bb3-bf65-52af-90d9-51c61c6e5623": {
+      "type": "action",
+      "name": "Open it as Vera",
+      "description": "Vera means no harm. Whoever takes over Vera's desk could do the same",
+      "external_references": [
+        {
+          "name": "OSA SP-062",
+          "external_id": "deliver",
+          "description": "Deliver to a named person",
+          "url": "https://www.opensecurityarchitecture.org/patterns/sp-062/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "begins",
+          "description": "The clock of the round starts here"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "end--28e6b730-2324-582e-96b8-b56867b0575a",
+      "on_failure": "end--80273624-8de4-5ecf-ad53-4c5780cd3590",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "data get 1 | grep -F 'the price list of the spring'"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--2636d116-7d0b-5acc-af5a-a2bd94cfd508"
+      ]
+    },
+    "end--28e6b730-2324-582e-96b8-b56867b0575a": {
+      "type": "end",
+      "name": "An old link opens the prices",
+      "description": "Nobody did anything wrong. The rest is for the people who respond"
+    },
+    "end--80273624-8de4-5ecf-ad53-4c5780cd3590": {
+      "type": "end",
+      "name": "The event didn't happen",
+      "description": "Look at what the step printed, and set the stage again"
+    }
+  },
+  "agent_definitions": {
+    "organization--4ec765be-66e1-43a9-b160-753910d2abf7": {
+      "type": "organization",
+      "name": "osa-labs",
+      "description": "The runner: ./lab play, a person at a desk, or any program that runs CACAO"
+    }
+  },
+  "target_definitions": {
+    "ssh--89bed0a4-7393-56a3-a6e8-846fe2e47473": {
+      "type": "ssh",
+      "name": "lab",
+      "description": "The lab itself, for what no person does at a desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22"
+    },
+    "ssh--2636d116-7d0b-5acc-af5a-a2bd94cfd508": {
+      "type": "ssh",
+      "name": "vera",
+      "description": "Vera's desk",
+      "address": {
+        "ipv4": [
+          "127.0.0.1"
+        ]
+      },
+      "port": "22",
+      "authentication_info": "user-auth--2636d116-7d0b-5acc-af5a-a2bd94cfd508"
+    }
+  },
+  "authentication_info_definitions": {
+    "user-auth--2636d116-7d0b-5acc-af5a-a2bd94cfd508": {
+      "type": "user-auth",
+      "name": "A key that ./lab invite vera let in",
+      "username": "osa",
+      "kms": true,
+      "kms_key_identifier": "vera"
+    }
+  },
+  "data_marking_definitions": {
+    "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41": {
+      "type": "marking-statement",
+      "id": "marking-statement--7c5e0a53-6b0f-4b57-9a35-2f0d5a1c8e41",
+      "name": "CC BY-SA 4.0",
+      "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
+      "created": "2026-12-30T15:30:00.000Z",
+      "statement": "Copyright 2026 Open Security Architecture contributors. This playbook is licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/. Credit Open Security Architecture, https://www.opensecurityarchitecture.org, and share your changed versions under the same licence."
+    }
+  }
+}

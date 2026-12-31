@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-036",
     "restarted-too-soon",
@@ -114,11 +114,16 @@
           "external_id": "preserve",
           "description": "Preserve memory, then disks",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--6d67701e-5c05-59a8-90ce-9f7c476b744b",
-      "on_failure": "end--e999f032-7b23-5632-9e4d-93c09f24ac7a",
+      "on_failure": "end--6f8f5523-6947-5e1a-ba87-5be60733915a",
       "commands": [
         {
           "type": "ssh",
@@ -508,6 +513,11 @@
       "type": "end",
       "name": "Call Grace",
       "description": "A step failed, so people decide what comes next. The server stays cut off"
+    },
+    "end--6f8f5523-6947-5e1a-ba87-5be60733915a": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "Nobody has restarted the server, so its memory can still say what happened. Ask Felix to save it before you cut anything off"
     }
   },
   "agent_definitions": {

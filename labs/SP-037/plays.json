@@ -2,23 +2,23 @@
   "admin-by-hand": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 4,
-          "contained": 5,
-          "normal": 10
+          "alert": 18,
+          "contained": 20,
+          "normal": 27
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
-        0,
+        1,
         2
       ],
       "as it should": true

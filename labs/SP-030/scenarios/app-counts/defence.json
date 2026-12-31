@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-030",
     "app-counts",
@@ -26,7 +26,7 @@
     {
       "name": "OSA SP-030",
       "external_id": "T-API-002",
-      "description": "A caller opens another customer's record (OWASP API1)",
+      "description": "Broken object level authorization (BOLA/IDOR)",
       "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
     }
   ],
@@ -88,11 +88,16 @@
           "external_id": "report",
           "description": "Report unusual calls",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-030/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--2ba7511d-7b1c-55ae-b6d5-28e03d4431d3",
-      "on_failure": "end--3ccb747a-227a-5fc4-871c-b0e5486bf39b",
+      "on_failure": "end--d92b658f-c214-530b-b433-f4d97d0ea25b",
       "commands": [
         {
           "type": "ssh",
@@ -294,6 +299,11 @@
       "type": "end",
       "name": "Call the owner of the API",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--d92b658f-c214-530b-b433-f4d97d0ea25b": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "More than one person asks, or another client does. Stopping one person wouldn't end it. Ask the owner of the API what was released today"
     }
   },
   "agent_definitions": {

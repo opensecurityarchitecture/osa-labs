@@ -2,20 +2,20 @@
   "emergency-by-hand": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 93,
-          "normal": 155
+          "alert": 38,
+          "normal": 98
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         1,
         2
@@ -26,21 +26,21 @@
   "setting-by-hand": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 35,
-          "contained": 43,
-          "normal": 96
+          "alert": 69,
+          "contained": 78,
+          "normal": 131
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2

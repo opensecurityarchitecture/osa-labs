@@ -1,6 +1,7 @@
 # SP-047 Secure Agentic AI Frameworks: four empty sandboxes, the one gateway that leads out of them, the tools behind it, and the programs that keep watch.
 name: osa-sp-047
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-agents:lab
   restart: unless-stopped
   init: true
@@ -19,7 +20,7 @@ x-sandbox: &sandbox                                     # no disk that stays, on
   <<: *program
   command: [python, -Bu, /sandbox.py]
   user: root
-  cap_add: [SETUID, SETGID, KILL, DAC_READ_SEARCH]      # for the part that waits for the task. The agent itself starts under another number, without any of them
+  cap_add: [SETUID, SETGID, KILL]                       # for the part that waits for the task. The agent itself starts under another number, without any of them
   mem_limit: 64m
   pids_limit: 40
   volumes: [*lab, *hosts, "${LAB_HOME}/sp-047/keys/sandbox:/keys:ro"]
@@ -30,6 +31,7 @@ services:
     volumes: [*lab, *hosts, *policy, "${LAB_HOME}/sp-047/lab/registry.json:/registry.json:ro", "${LAB_HOME}/sp-047/releases:/releases:ro", "${LAB_HOME}/evidence/sp-047/sessions:/evidence", "${LAB_HOME}/sp-047/keys/sessions:/keys:ro", "${LAB_HOME}/sp-047/state/sessions:/state"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.71"}}
   policy:                                               # it answers the gateway alone, over the address that a machine has for itself
+    dns: [127.0.0.1]
     image: openpolicyagent/opa:1.23.3-static@sha256:897ef5d4b6620fdefbf24cc2bcb82d1fddc66d0f89235f4ca723710b722323a2
     restart: unless-stopped
     read_only: true
@@ -41,6 +43,7 @@ services:
     volumes: [*hosts, *policy]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.72"}}
   gateway:
+    dns: []
     <<: *program
     command: [python, -Bu, /gateway.py]
     network_mode: service:policy
@@ -88,6 +91,7 @@ services:
     volumes: [*lab, *hosts, "${LAB_HOME}/evidence/sp-047/gateway:/evidence", "${LAB_HOME}/sp-047/keys/agent-watch:/keys:ro"]
     networks: {security: {ipv4_address: "${LAB_NET}.60.108"}}
   log:                                                  # nobody can delete a line for seven days, the keeper included
+    dns: [127.0.0.1]
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     restart: unless-stopped
     user: "${LAB_UID}:${LAB_GID}"

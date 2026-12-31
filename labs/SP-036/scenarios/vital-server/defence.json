@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-036",
     "vital-server",
@@ -139,11 +139,16 @@
           "external_id": "isolate",
           "description": "Isolate systems and accounts",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-036/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--76624d8e-786f-5130-8892-12d204ef6555",
-      "on_failure": "end--20536fb2-ac77-5ce3-85c4-d0cdafd42dd8",
+      "on_failure": "end--5c9485e4-fc51-54ee-9c8b-33c6cd2905c5",
       "commands": [
         {
           "type": "ssh",
@@ -372,6 +377,11 @@
       "type": "end",
       "name": "Call Grace, and Noor if Grace doesn't answer",
       "description": "A step failed. Until people have decided, the vital server stays on"
+    },
+    "end--5c9485e4-fc51-54ee-9c8b-33c6cd2905c5": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The data goes somewhere that isn't ours. This is no late copy. Call Grace now, and ask who may cut off a vital server"
     }
   },
   "agent_definitions": {

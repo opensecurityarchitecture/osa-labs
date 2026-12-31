@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-038",
     "flaw-under-attack",
@@ -88,11 +88,16 @@
           "external_id": "match",
           "description": "Match flaws to systems",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-038/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--bb96e750-feee-588c-87df-42587a6616db",
-      "on_failure": "end--5ea358c8-3e1b-55e3-8e2a-6b5ccc99e7c8",
+      "on_failure": "end--1be717be-3383-59d2-aad8-3d3d398b0f03",
       "commands": [
         {
           "type": "ssh",
@@ -398,6 +403,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed. The rule at the web filter stays until people decide what comes next"
+    },
+    "end--1be717be-3383-59d2-aad8-3d3d398b0f03": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "None of our systems on the list has this version. Ask who keeps the list whether something is missing from it"
     }
   },
   "agent_definitions": {

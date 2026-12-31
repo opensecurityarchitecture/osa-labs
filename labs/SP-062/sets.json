@@ -1,0 +1,9 @@
+{
+ "customers":   {"class": "critical", "owner": "ines", "where": "critical-data.osa.test", "records": 900, "roles": ["service desk", "manager"], "what": "Every customer, with address and orders", "decoys": [313, 626, 871]},
+ "prices":      {"class": "critical", "owner": "paul", "where": "critical-data.osa.test", "records": 200, "roles": ["manager"], "what": "What we pay, and what each customer pays"},
+ "designs":     {"class": "critical", "owner": "ines", "where": "critical-data.osa.test", "records": 400, "roles": ["engineering", "manager"], "what": "Drawings and sizes of each product"},
+ "source-code": {"class": "critical", "owner": "ines", "where": "critical-data.osa.test", "records": 300, "roles": ["engineering"], "what": "The programs that run the shop"},
+ "plans":       {"class": "critical", "owner": "paul", "where": "critical-data.osa.test", "records": 60, "roles": ["manager"], "what": "New products and new places"},
+ "news":        {"class": "internal", "owner": "ines", "where": "critical-data.osa.test", "records": 50, "roles": ["engineering", "service desk", "manager", "administrator", "security operations", "case team"], "what": "What staff read about the company"},
+ "brochure":    {"class": "public", "owner": "ines", "where": "critical-data.osa.test", "records": 20, "roles": ["engineering", "service desk", "manager", "administrator", "security operations", "case team"], "what": "What anybody may read"}
+}

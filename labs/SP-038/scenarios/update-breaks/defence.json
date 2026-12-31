@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-038",
     "update-breaks",
@@ -85,11 +85,16 @@
           "name": "OSA labs",
           "external_id": "contained",
           "description": "The time to containment ends here"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 60000,
       "on_success": "action--a562b0d2-9e7f-58af-bb3c-68f5b71ef51e",
-      "on_failure": "end--df8e1f9e-3c71-5e91-aebd-aedcfefcd233",
+      "on_failure": "end--2b0488e3-1c66-53c6-863a-5fce44f77c1c",
       "commands": [
         {
           "type": "ssh",
@@ -312,6 +317,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--2b0488e3-1c66-53c6-863a-5fce44f77c1c": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The test systems didn't come back by themselves. Ask Mei to mend them first, before anybody fetches another version"
     }
   },
   "agent_definitions": {

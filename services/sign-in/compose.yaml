@@ -2,11 +2,13 @@
 # administration apart.
 name: osa-sign-in
 x-part: &part
+  dns: [127.0.0.1]
   restart: unless-stopped
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
 services:
   db:
+    dns: [127.0.0.1]
     image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]

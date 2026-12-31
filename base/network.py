@@ -12,7 +12,7 @@ The lab network: one zone for each kind of system, the same in every lab, and on
 A lab lists each connection it needs in connections.json, with the reason. Everything else between two zones is closed, over IPv4 and IPv6.
 A lab with a managed.json has machines whose traffic SP-017's policy manager decides. Until it has loaded an approved rule, all of it is dropped.
 A lab with "two firewalls" in its managed.json puts a second one between the outside and the first, with rules of its own. The small zone `edge` joins them.
-A zone has no way out to the internet, and no way to this machine. LAB_NET changes 10.77 when it clashes with a network of yours.
+A zone has no way out to the internet, and no way to this machine. box.py tests that. LAB_NET changes 10.77 when it clashes with a network of yours.
 """
 
 import json
@@ -96,13 +96,26 @@ def ends(connection):
     return connection["from"], NAMES[connection["to"]][0]
 
 
+def inmates(wall):
+    """Removes the programs that sit in the network of an older firewall than the one that runs now. They can't reach the new one, and their lab makes them again."""
+    ask = "{{.Id}} {{.Name}} {{.State.Running}} {{.State.StartedAt}} {{.HostConfig.NetworkMode}}"
+    everybody = {ident: rest for ident, *rest in (x.split() for x in run("docker", "inspect", "-f", ask, *run("docker", "ps", "-aq").split()).splitlines())}
+    for ident, (name, _, began, mode) in everybody.items():
+        kind, _, host = mode.partition(":")
+        if kind == "container" and name.startswith("/osa-"):   # only the lab's own
+            there = everybody.get(host)
+            if not there or there[0] == f"/{wall}" and began < there[2]:
+                run("docker", "rm", "-f", ident)
+
+
 def firewall(wall, zones, text):
     """A container that holds the first address of each zone and passes on what its rules name. On the edge the outer firewall has the first address, and the inner one the third."""
     at = {zone: 3 if (wall, zone) == (FIREWALL, "edge") else 1 for zone in zones}
     if run("docker", "inspect", "-f", "{{.State.Running}}", wall, fine=True) != "true":
         run("docker", "rm", "-f", wall, fine=True)
         run("docker", "run", "-d", "--name", wall, "--network", f"osa-{zones[0]}", "--ip", f"{ZONES[zones[0]]}.{at[zones[0]] + 1}", "--sysctl", "net.ipv4.ip_forward=1", "--sysctl", "net.ipv6.conf.all.forwarding=1",
-            "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--init", IMAGE, "sleep", "infinity")
+            "--dns", "127.0.0.1", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--init", IMAGE, "sleep", "infinity")
+    inmates(wall)
     joined = json.loads(run("docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", wall))
     for zone in zones:
         if f"osa-{zone}" not in joined:

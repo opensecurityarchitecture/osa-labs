@@ -265,6 +265,14 @@ print(k.call('DELETE', '/bookings/' + name, {'versionId': version})[0], k.call('
     record(name, "The store's own administrator can't delete one either before its seven days are over", keeper.split()[-1:] == ["200"] and keeper.split()[0] in ("400", "403"), keeper)
 
 
+def copies_flow(db):
+    """The same receiver is there twice. One that is refused comes back every two seconds as somebody new."""
+    look = lambda: sql(db, "select active_pid from pg_replication_slots where slot_name = 'copies' and active")
+    one = look()
+    time.sleep(1)
+    return one.isdigit() and one == look()
+
+
 def test_silent_copies():
     lead, since = "north-a" if sql("north-a", "select pg_is_in_recovery()") == "f" else "north-b", now()
     sql(lead, "alter role keeper nologin")
@@ -273,7 +281,7 @@ def test_silent_copies():
         told = until(lambda: [r for r in lines("log/alerts.jsonl", since) if "reach the vault" in r["what"]], 90, 1)
     finally:
         sql(lead, "alter role keeper login")
-    again = until(lambda: sql(lead, "select active from pg_replication_slots where slot_name = 'copies'") == "t", 60)
+    again = until(lambda: copies_flow(lead), 60)
     record(NAME["earlier-copies"], "When the changes stop reaching the vault, Omar gets an alert within 90 seconds", told, told, control=again)
 
 
@@ -287,13 +295,31 @@ def test_quiet_takeover():
         run("docker", "kill", box(f"db-{lead}"))
         took = until(lambda: sql(other, "select pg_is_in_recovery()") == "f", 60)
         run("docker", "start", box(f"db-{lead}"))
-        taken = until(lambda: sql(other, "select active from pg_replication_slots where slot_name = 'copies'") == "t", 60)
+        taken = until(lambda: copies_flow(other), 60)
         met = until(lambda: [r for r in lines("log/third.jsonl", since) if "goes on from the new leader" in r["what"]], 5)
         full = met and until(lambda: [r for r in lines("log/third.jsonl", since) if "full copy" in r["what"]], 40)
         well("north")
         if met or not taken:
             break
     record(NAME["earlier-copies"], "They go on too when the takeover falls between two pieces of the log, and a new full copy follows", taken and full, (taken, full), control=took and met)
+
+
+def test_lost_piece():
+    """The leader no longer has the piece that the copies need next. It happens after a move to a database that was copied afresh from the other site."""
+    lead, since = "north-a" if sql("north-a", "select pg_is_in_recovery()") == "f" else "north-b", now()
+    run("docker", "stop", box("copies"))
+    needs = sql(lead, "select substr(pg_walfile_name(pg_current_wal_lsn()), 9)")
+    sql(lead, "select pg_logical_emit_message(true, 'copies', 'gone');\nselect pg_switch_wal();\n" * 12)   # more than the database keeps for a follower that is late
+
+    def drop():   # Patroni makes the place again within five seconds, further on. If it was faster than the checkpoint, the pieces are still there, and it takes one more try
+        sql(lead, "select pg_drop_replication_slot(slot_name) from pg_replication_slots where slot_name = 'copies';\ncheckpoint;")
+        return sql(lead, f"select min(substr(name, 9)) > '{needs}' from pg_ls_waldir() where name ~ '^[0-9A-F]{{24}}$'") == "t"
+    gone = until(drop, 30, 3)
+    run("docker", "start", box("copies"))
+    told = until(lambda: [r for r in lines("log/alerts.jsonl", since) if "is gone, so the copies begin again" in r["what"]], 40, 1)
+    flows = until(lambda: copies_flow(lead), 60)
+    full = until(lambda: [r for r in lines("log/third.jsonl", since) if "full copy" in r["what"]], 40)
+    record(NAME["earlier-copies"], "When a piece of the log is gone for good, Omar hears of it, and the copies begin again with a full one", told and flows and full, (told, flows, full), gone)
 
 
 def test_release():
@@ -442,7 +468,7 @@ timeout 2 psql -h /tmp -U postgres -qAt -c "insert into bookings (ref, lease, cu
     record(name, "The live database freezes for longer than its lease. The other zone takes over, and the old one confirms nothing after it wakes", took and booked and not after, (took, len(before), len(after)), control=len(before) > 5)
     sql(other, "delete from bookings where ref like 'frozen-%'")
     record(name, "It repairs itself and follows the new leader, since nothing confirmed was only there", well("north"), failover("mei", "status").get("databases"))
-    taken = until(lambda: sql(other, "select active from pg_replication_slots where slot_name = 'copies'") == "t", 60)
+    taken = until(lambda: copies_flow(other), 60)
     record(NAME["earlier-copies"], "After a takeover the changes go on reaching the vault, from the new leader", taken, lines("log/third.jsonl", now())[-3:])
 
 
@@ -589,7 +615,7 @@ def test_go_back():
 
 if __name__ == "__main__":
     home()
-    for test in (test_fail_behaviour, test_build, test_copy, test_release, test_daily_check, test_shed_load, test_report, test_order, test_attack_check, test_zone, test_frozen, test_earlier_copies, test_silent_copies, test_quiet_takeover, test_majority, test_lost_site, test_go_back):
+    for test in (test_fail_behaviour, test_build, test_copy, test_release, test_daily_check, test_shed_load, test_report, test_order, test_attack_check, test_zone, test_frozen, test_earlier_copies, test_silent_copies, test_quiet_takeover, test_lost_piece, test_majority, test_lost_site, test_go_back):
         if len(sys.argv) < 2 or test.__name__[5:] in sys.argv[1:]:
             guarded(test)
     versions = {"postgresql": sql("south", "show server_version").split()[0], "patroni": "5.0.0", "etcd": "3.7.5", "haproxy": "3.4.10", "openbao": "2.7.4", "versity s3 gateway": "1.12.0"}

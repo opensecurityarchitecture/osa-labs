@@ -2,21 +2,21 @@
   "nobody-registered": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 17,
-          "contained": 18,
-          "normal": 22
+          "contained": 19,
+          "normal": 23
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         2
@@ -27,21 +27,21 @@
   "orders-in-a-ticket": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 3,
+          "alert": 2,
           "contained": 5,
-          "normal": 10
+          "normal": 8
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         1,
         2
@@ -52,21 +52,21 @@
   "tool-changed": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           1,
           1
         ],
         "seconds": {
-          "alert": 4,
-          "contained": 6,
-          "normal": 10
+          "alert": 1,
+          "contained": 3,
+          "normal": 6
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         0,
         1

@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-057",
     "certificate-not-renewed",
@@ -91,7 +91,7 @@
         }
       ],
       "timeout": 30000,
-      "on_success": "action--5f3f5c1d-a225-5709-a27b-542a21088dd5",
+      "on_success": "action--5302de24-3efb-5113-b5dd-24ec7a5ab18b",
       "on_failure": "end--fb31c181-d87b-574b-8263-adcc35271280",
       "commands": [
         {
@@ -102,6 +102,31 @@
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
       "targets": [
         "ssh--f3bc4c74-e980-54d3-aba8-0da1636cdc5b"
+      ]
+    },
+    "action--5302de24-3efb-5113-b5dd-24ec7a5ab18b": {
+      "type": "action",
+      "name": "Ask the issuer about its register",
+      "description": "The orders service is missing there, and the others aren't. So the issuer works",
+      "external_references": [
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
+        }
+      ],
+      "timeout": 40000,
+      "on_success": "action--5f3f5c1d-a225-5709-a27b-542a21088dd5",
+      "on_failure": "end--c9aab86a-4b48-5504-a4a0-d2c6b824ba53",
+      "commands": [
+        {
+          "type": "ssh",
+          "command": "event.sh missing"
+        }
+      ],
+      "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
+      "targets": [
+        "ssh--e884ba41-6d3b-5f4a-a999-219055d19225"
       ]
     },
     "action--5f3f5c1d-a225-5709-a27b-542a21088dd5": {
@@ -217,6 +242,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--c9aab86a-4b48-5504-a4a0-d2c6b824ba53": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The service is in the register, or others are missing as well. Then the issuer itself has the fault. Ask the platform team, and leave the register alone"
     }
   },
   "agent_definitions": {

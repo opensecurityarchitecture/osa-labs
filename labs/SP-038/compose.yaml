@@ -1,6 +1,7 @@
 # SP-038 Vulnerability Management: seven systems with an agent, one without, an old one that nobody can mend, and the programs that find a flaw, stop it and send out the fix.
 name: osa-sp-038
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-patch:lab
   restart: unless-stopped
   init: true

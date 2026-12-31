@@ -328,7 +328,7 @@ def rebuild():
     old = run("sudo", "cat", str(join / "builder/registration"))
     run("docker", "rm", "-f", "osa-sp-058-builder-1")
     run("sudo", "rm", "-f", str(join / "builder/registration"), str(join / "code/registration"))
-    up = run(str(TOP / "lab"), "up", *(LAB / "current").read_text().split(), timeout=240)
+    up = run(str(TOP / "lab"), "up", *(LAB / "current").read_text().split(), timeout=900)   # every lab that is up starts again, so with many of them it takes minutes
     if "Next:" not in up:
         raise RuntimeError("the lab didn't come up again: " + up[-300:])
 

@@ -38,4 +38,5 @@ pipeline:
           return 1, time, record
         end
   outputs:
-    - {name: forward, match: "*", host: dmz-logs.osa.test, port: 24224, tls: on, tls.verify: on, tls.ca_file: /lab/ca.pem, tls.crt_file: /keys/shipper.pem, tls.key_file: /keys/shipper-key.pem, tls.vhost: dmz-logs.osa.test, net.keepalive_idle_timeout: 10, retry_limit: no_limits}
+    # The receiver confirms each parcel, and without its receipt within ten seconds the parcel goes out again. A record can so arrive twice, and none is lost with a connection that breaks
+    - {name: forward, match: "*", host: dmz-logs.osa.test, port: 24224, tls: on, tls.verify: on, tls.ca_file: /lab/ca.pem, tls.crt_file: /keys/shipper.pem, tls.key_file: /keys/shipper-key.pem, tls.vhost: dmz-logs.osa.test, net.keepalive_idle_timeout: 10, require_ack_response: true, net.io_timeout: 10, retry_limit: no_limits}

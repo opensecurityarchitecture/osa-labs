@@ -91,7 +91,7 @@ It plays a threat of the pattern: Production is changed outside the pipeline. Th
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 93 s, normal work 155 s) | 1 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 38 s, normal work 98 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/emergency-by-hand/event.json) and [`defence.json`](scenarios/emergency-by-hand/defence.json).
 
@@ -102,7 +102,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | The comparison runs every two minutes here. A real one runs at least daily | Detect drift from the code | Time to the alert |
-| Read who set it and why | `omar` | The alert has the name, the time and the reason. Running the approved code again would undo it | Investigate unusual activity |  |
+| Read who set it and why | `omar` | The alert has the name, the time and the reason. Running the approved code again would undo it | Investigate unusual activity | Does this playbook fit? |
 | Write the change into the code | `ana` | The code says what production has, and the reason stands in the change | Submit the change for review |  |
 | Approve the change | `ines` | Production's settings change, so this is for the service owner | Submit the change for review |  |
 | Let the change in | `ana` | The service owner approves and doesn't write code, so Ana does this part | Submit the change for review |  |
@@ -113,6 +113,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the last comparison: pipeline runs
+- Ask for help: this playbook doesn't fit. Nobody wrote down that this has to stay. It may be a setting by hand that nobody agreed. Ask Mei what it's for, and look at the playbook Setting by hand
 - Call the service owner. A step failed, so people decide what comes next
 - The code has what the emergency needed. Agree on how long the address stays turned away, and write the date beside it
 
@@ -128,7 +129,7 @@ It plays a threat of the pattern: Production is changed outside the pipeline. Th
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 35 s, contained 43 s, normal work 96 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 69 s, contained 78 s, normal work 131 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/setting-by-hand/event.json) and [`defence.json`](scenarios/setting-by-hand/defence.json).
 
@@ -139,6 +140,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | The comparison runs every two minutes here. A real one runs at least daily | Detect drift from the code | Time to the alert |
+| Look for a reason to keep it | `omar` | Whoever changes production in an emergency writes down why it has to stay. Here nobody did | Investigate unusual activity | Does this playbook fit? |
 | See what production has | `omar` | The alert and production agree on the open port | Investigate unusual activity |  |
 | Ask for a new run of the approved code | `ana` | A change to a note is enough. The settings in the code are right as they are | Submit the change for review |  |
 | Review the change | `ravi` | The gate and the check have to agree as well | Submit the change for review |  |
@@ -150,12 +152,13 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the runs of the comparison, and at the archive
+- Ask for help: this playbook doesn't fit. Somebody changed production on purpose, and the reason says that it has to stay. The approved code would undo it. Ask the service owner, and look at the playbook Emergency by hand
 - Call the service owner. A step failed, so people decide what comes next
 - Production is what the code says. Ask Mei what the port was for, and give that a way through the pipeline
 
 ## Test coverage
 
-The last run was on 2026-12-30: 52 of 52 checks passed.
+The last run was on 2026-12-31: 53 of 53 checks passed.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

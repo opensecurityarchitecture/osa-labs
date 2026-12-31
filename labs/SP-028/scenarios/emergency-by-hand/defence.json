@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-028",
     "emergency-by-hand",
@@ -88,11 +88,16 @@
           "external_id": "investigate",
           "description": "Investigate unusual activity",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--b2e40c6f-0857-5255-9ccd-6e67f03bd6e6",
-      "on_failure": "end--396ab0c8-a8e9-5f9e-a605-a3bc064f72f7",
+      "on_failure": "end--c118f910-3b30-5ca9-a12b-3e99aa9b9969",
       "commands": [
         {
           "type": "ssh",
@@ -289,6 +294,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--c118f910-3b30-5ca9-a12b-3e99aa9b9969": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "Nobody wrote down that this has to stay. It may be a setting by hand that nobody agreed. Ask Mei what it's for, and look at the playbook Setting by hand"
     }
   },
   "agent_definitions": {

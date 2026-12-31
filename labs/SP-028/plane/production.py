@@ -22,6 +22,7 @@ from common import Caller, Refused, fresh, person, plain
 STATE, LOG = Path("/state/production.json"), Path("/evidence/production.jsonl")
 MAY = json.loads(Path("/roles.json").read_text())  # which job may take which role, by the claims of its statement
 FIRST = {"settings": json.loads(Path("/first.json").read_text()), "release": None, "blocked": {}}   # production begins as the code says
+LIKE = {**FIRST["settings"], "turned away": ["203.0.113.66"]}   # every setting there is, with an example
 
 
 class No(Exception):
@@ -89,6 +90,11 @@ def who_calls(handler):
 
 def change(role, who, path, body):
     if path == "/settings" and role in ("deploy", "console") and (role == "deploy" or who == "mei"):
+        for name, value in body["settings"].items():   # say no at once. A comparison would find it minutes later
+            if name not in LIKE:
+                raise No(f"there is no setting {name}. There are: {', '.join(LIKE)}")
+            if type(value) is not type(LIKE[name]):
+                raise No(f"{name} looks like {json.dumps(LIKE[name])}")
         why = f": {str(body['why'])[:200]}" if body.get("why") else ""
         state["settings"] = body["settings"] if role == "deploy" else {**state["settings"], **body["settings"]}
         state["by_hand"] = {} if role == "deploy" else {**state.get("by_hand", {}), **{name: f"{who} at {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}{why}" for name in body["settings"]}}

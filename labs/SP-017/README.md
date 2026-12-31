@@ -95,7 +95,7 @@ It plays these threats of the pattern: An old rule leaves a path between zones. 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 8 s, contained 10 s, normal work 11 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 5 s, contained 7 s, normal work 8 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/path-by-hand/event.json) and [`defence.json`](scenarios/path-by-hand/defence.json).
 
@@ -106,7 +106,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It has the rule that is live and that nobody approved | Record and check the traffic | Time to the alert |
-| See which rule it is | `noor` | The rule goes into the case before it disappears | Check every connection |  |
+| See which rule it is | `noor` | The rule goes into the case before it disappears | Check every connection | Does this playbook fit? |
 | Load the approved rules again | `nils` | One command puts the whole set back, so nobody edits the firewall by hand | Enforce one zone at a time, Remove old rules | Time to containment |
 | Compare again | `noor` | The firewall has what was approved, and nothing else | Check every connection | Time to normal work |
 | Try the path again | The lab itself | The first test machine no longer reaches the second | Test that the boundaries hold | Proof |
@@ -115,6 +115,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the policy manager's comparison
+- Ask for help: this playbook doesn't fit. The live rules are the approved ones. Somebody may have mended it, or the comparison is wrong. Ask Noor, who approves the rules
 - Call the service owner. A step failed, so people decide what comes next
 - The network is what was approved. Ask who had a hand on the firewall, and what the test needed. A path with an end date would do
 

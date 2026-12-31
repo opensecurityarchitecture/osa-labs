@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-010",
     "partner-nobody-asked-for",
@@ -100,15 +100,20 @@
           "external_id": "watch",
           "description": "Report sign-ins and changes",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--b1623d47-c7fe-5858-a83e-961b67276d24",
-      "on_failure": "end--a1c8065c-dd4f-5bbb-baf1-ff6b050228fc",
+      "on_failure": "end--60610288-546e-5497-a367-988eb26cfd7d",
       "commands": [
         {
           "type": "ssh",
-          "command": "office admin '/users?idpAlias=fast-books' | grep -Fx '[]'"
+          "command": "office admin '/users?idpAlias=fast-books' | grep -Fx '[]' >/dev/null && echo 'nobody came in through it'"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -260,6 +265,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--60610288-546e-5497-a367-988eb26cfd7d": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "Somebody has signed in through it already. Removing it now would remove the list of who did. Ask Grace to lead this as an incident"
     }
   },
   "agent_definitions": {

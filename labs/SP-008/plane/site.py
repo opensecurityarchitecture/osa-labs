@@ -41,6 +41,10 @@ def rules():
 def block(path, why="blocked"):
     if not re.fullmatch(r"\^?/[A-Za-z0-9/_.*\[\]-]*\$?", path):
         sys.exit("give a path, such as ^/search")
+    try:
+        re.compile(path)   # a rule that the web server can't read would keep the later ones out too
+    except re.error as wrong:
+        sys.exit(f"{path} can't be read as a pattern: {wrong}")
     number = max([int(f.stem) for f in RULES.glob("*.conf")], default=0) + 1
     new = RULES / f"{number}.new"
     why = re.sub(r"[^\w .,:-]", "", why)

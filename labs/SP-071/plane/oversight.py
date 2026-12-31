@@ -124,7 +124,9 @@ def scan(before):
     found = {(system, holder): paths for system, got in (("keys", holders(files, "workloads")), ("keys, root area", holders(root_files(), ""))) for holder, paths in got.items()}
     for (system, holder), paths in found.items():
         if (system, holder) not in known and (system, holder) not in before:
-            alert("new path to a critical right", holder, " > ".join(paths[0]), system=system)
+            what = " > ".join(paths[0])
+            lately.pop(("new path to a critical right", holder, what), None)  # a path that went and came back calls again, however soon
+            alert("new path to a critical right", holder, what, system=system)
     written = {p: me.text(p) or "" for p in me.files() if "/" in p}  # a file can go between the list and the read
     apart = tuple(sorted(p for p in set(written) | set(files) if written.get(p, "").strip() != files.get(p, "").strip()))
     report = {"time": now(), "holders": [{"system": s, "holder": h, "registered": (s, h) in known, "paths": [" > ".join(p) for p in paths]} for (s, h), paths in sorted(found.items())], "not as written": apart}

@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-28T19:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-059",
     "stolen-key"
@@ -80,15 +80,20 @@
           "external_id": "isolate",
           "description": "Find the workload first",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-059/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "on_success": "action--6fc67bd5-7e51-465c-9b67-31d634e246e2",
-      "on_failure": "end--058fdade-2a14-4225-9627-6ce40f2ec4ca",
+      "on_failure": "end--e119065f-bfb5-5c23-a6b0-6bd757c49350",
       "timeout": 60000,
       "commands": [
         {
           "type": "ssh",
-          "command": "kubectl -n team-shop get pods -l app=orders -o custom-columns=POD:.metadata.name,ACCOUNT:.spec.serviceAccountName,NODE:.spec.nodeName,STARTED:.status.startTime"
+          "command": "kubectl -n team-shop get pods -l app=orders -o custom-columns=POD:.metadata.name,ACCOUNT:.spec.serviceAccountName,NODE:.spec.nodeName,STARTED:.status.startTime | tee /dev/stderr | grep -E '^orders-.* orders '"
         }
       ],
       "agent": "organization--4ec765be-66e1-43a9-b160-753910d2abf7",
@@ -296,6 +301,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--e119065f-bfb5-5c23-a6b0-6bd757c49350": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "No pod of ours runs with this account, so somebody uses its key from elsewhere. Isolating a pod wouldn't stop them. Ask the platform team to end the key itself"
     }
   },
   "authentication_info_definitions": {

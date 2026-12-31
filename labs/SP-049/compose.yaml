@@ -1,6 +1,7 @@
 # SP-049 AI in Security Operations: a model without a network, the program that checks what goes in and out, the register of approved versions, and the gate to the monitoring platform.
 name: osa-sp-049
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-assist:lab
   restart: unless-stopped
   read_only: true

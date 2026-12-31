@@ -2,21 +2,21 @@
   "leaver": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           3,
           3
         ],
         "seconds": {
-          "alert": 12,
-          "contained": 14,
-          "normal": 15
+          "alert": 19,
+          "contained": 20,
+          "normal": 25
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         2,
         3
@@ -27,21 +27,21 @@
   "partner-nobody-asked-for": {
     "with": [
       {
-        "when": "2026-12-30",
+        "when": "2026-12-31",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 5,
-          "contained": 6,
-          "normal": 9
+          "alert": 6,
+          "contained": 8,
+          "normal": 11
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-30",
+      "when": "2026-12-31",
       "proofs": [
         1,
         2

@@ -83,7 +83,7 @@ It plays these threats of the pattern: Signature forgery and non-repudiation los
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 2 s, contained 2 s, normal work 4 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 2 s, contained 3 s, normal work 4 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/signature-missing/event.json) and [`defence.json`](scenarios/signature-missing/defence.json).
 
@@ -95,8 +95,8 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | It comes from the installer, and has the release and the reason | Install only verified software | Time to the alert |
+| Look at the release's signatures | `ana` | The older one is there. A missing signature can be a mistake or a forgery, so nobody installs it by another way | Add a post-quantum signature | Does this playbook fit? |
 | See which release runs | `ana` | The refused one changed nothing | Install only verified software | Time to containment |
-| Look at the release's signatures | `ana` | The older one is there. A missing signature can be a mistake or a forgery, so nobody installs it by another way | Add a post-quantum signature |  |
 | Sign the release again | `ana` | On the machine that has both keys, from the program itself | Add a post-quantum signature |  |
 | Install release 9.1 again | `ana` | The installer checks both signatures | Install only verified software | Time to normal work |
 | See which release runs now | `ana` | The new one | Install only verified software | Proof |
@@ -105,6 +105,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the installer's output on Ana's desk
+- Ask for help: this playbook doesn't fit. The older signature is missing too, or the new one is there. That isn't an old build machine. Treat the release as a forgery until somebody has shown where it came from, and ask Noor
 - Call the owner of the release process. A step failed, so people decide what comes next
 - The release has both signatures. Find every build machine that still signs with one, and give it the new policy
 

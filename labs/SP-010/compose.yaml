@@ -1,6 +1,7 @@
 # SP-010 Identity Management: the HR system, the people service, two applications, a watch and a partner outside. The sign-in service is services/sign-in.
 name: osa-sp-010
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-people:lab
   restart: unless-stopped
   read_only: true

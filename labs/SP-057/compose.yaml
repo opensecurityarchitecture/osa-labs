@@ -1,6 +1,7 @@
 # SP-057 Workload Identity and Secrets: a job that calls a service, and a service that reads a database.
 name: osa-sp-057
 x-service: &service
+  dns: [127.0.0.1]
   image: osa-service:lab
   restart: unless-stopped
   read_only: true
@@ -29,6 +30,7 @@ services:
       - ${LAB_HOME}/evidence/sp-057:/evidence
     networks: {data: {ipv4_address: "${LAB_NET}.30.20"}}
   db:
+    dns: [127.0.0.1]
     image: "${LAB_POSTGRES}"
     restart: unless-stopped
     entrypoint: [sh, /lab/start.sh]

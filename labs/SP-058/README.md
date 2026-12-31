@@ -106,7 +106,7 @@ It plays a threat of the pattern: A new flaw can't be located. The event is a fa
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 1 s, contained 3 s, normal work 18 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 1 s, contained 4 s, normal work 21 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/component-flaw/event.json) and [`defence.json`](scenarios/component-flaw/defence.json).
 
@@ -117,7 +117,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Hold the advisories against every release | `omar` | Omar looks for himself here, so the time to the alert is the time of this command. The signed parts lists say which releases have the flaw, so nobody has to ask the developers | Match new flaws to releases | Time to the alert |
-| See what the till runs | `ana` | Old releases have it too. This is the one that customers meet | Match new flaws to releases |  |
+| See what the till runs | `ana` | Old releases have it too. This is the one that customers meet | Match new flaws to releases | Does this playbook fit? |
 | Block the component | `omar` | From here no build can take it, and the list of every install says who has it | Block the component | Time to containment |
 | Ask for an exception for the mended version | `noor` | It came out this morning, and the rules ask for seven days. The exception is for this one version, with its reason | Set rules for outside software |  |
 | Agree to the exception | `omar` | The architect can't put a rule into force alone | Set rules for outside software |  |
@@ -133,6 +133,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No release was found. Check that each release has a signed parts list, and that the feed is read
+- Ask for help: this playbook doesn't fit. The release that customers use doesn't have this component. There is no hurry, so ask the release's owner to plan it
 - Call the service owner. A step failed, so people decide what comes next
 - The till runs the mended version. Let the exception end once the version is seven days old, and look at the other programs on the list
 

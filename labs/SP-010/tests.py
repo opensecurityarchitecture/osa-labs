@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tries the sixteen steps of SP-010, each with the test the pattern gives for it. Run it with: lab test"""
 
+import calendar
 import concurrent.futures as cf
 import json
 import os
@@ -176,6 +177,17 @@ def create():
     hire(later, "Developer", time.strftime("%Y-%m-%d", time.gmtime(time.time() + 86400)))
     time.sleep(4)
     record(step, "somebody who starts tomorrow has no account today", not code_of(later) and setup(f"print(me.admin('/users?exact=true&username={later}'))") == "[]", code_of(later), bool(made))
+    # The same person, and the program that makes accounts was off on their first day, as after a weekend without power
+    people, file = "osa-sp-010-people-1", L / "state/people/people.json"
+    run("docker", "stop", "-t", "2", people)
+    try:
+        kept = json.loads(file.read_text())
+        there = later in kept["records"]
+        kept["records"][later]["start"] = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 86400))
+        file.write_text(json.dumps(kept))
+    finally:
+        run("docker", "start", people)
+    record(step, "the people service was off on somebody's first day: the account comes once it is back", bool(wait(lambda: code_of(later), 40)), code_of(later) and "a code came", there)
     got = inside("people", "from people import *\ntry:\n    scim('/Users', 'POST', {'schemas': ['urn:ietf:params:scim:schemas:core:2.0:User'], 'userName': 'nobodys', 'active': True, 'name': {'givenName': 'No', 'familyName': 'Body'}, 'emails': [{'value': 'nobodys@osa.test', 'primary': True}]})\n    print('made')\nexcept Refused as error:\n    print(error)\n")
     record("Set a source per identity type", "the directory refuses an account without a source and an owner", got.startswith("400"), got, bool(made))
 
@@ -363,6 +375,11 @@ def leave():
     out = re.search(r"out ([0-9.]+)", got)
     record(step, "every session of somebody who leaves ends", bool(out), f"{float(out[1]) - begun:.1f} s after Hana began" if out else got, bool(signed))
     state = setup(f"print(me.admin('/users?exact=true&username={TWO}')[0]['enabled'])")
+    fresh = said(program("noor", f"b = Browser(); b.cookies.clear()\nprint(b.visit('https://people.osa.test:8443/register?who={TWO}')[2])\n"))
+    record("Single sign-on", "a question that somebody asks before they are signed in is answered after it, and no other one", fresh.get("who") == TWO, str(fresh)[:200])
+    left, now = said(office("noor", "register", TWO)), time.time()
+    at = calendar.timegm(time.strptime(left["ended"], "%Y-%m-%dT%H:%M:%SZ")) if left.get("ended") else 0
+    record(step, "the record says at what time the contract ended, beside the day", now - 120 < at <= now + 1 and left["end"] == left["ended"][:10], left)
     record(step, "the account is closed in the directory and in the application, within seconds", state == "False" and not held(TWO, "leave"), (state, held(TWO, "leave")), held("ana", "leave"))
     got = office(TWO, "open", "leave")
     record(step, "and signing in again is refused", '"you"' not in got and "Traceback" not in got, got, bool(signed))

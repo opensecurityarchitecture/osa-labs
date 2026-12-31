@@ -120,7 +120,7 @@ It plays a threat of the pattern: A log source goes silent and nobody notices. T
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 121 s, contained 123 s, normal work 218 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 108 s, contained 109 s, normal work 217 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-path/event.json) and [`defence.json`](scenarios/silent-path/defence.json).
 
@@ -134,7 +134,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Wait for the alert | `omar` | The server is quiet for 40 seconds, which stand for an hour here | Report silent log sources | Time to the alert |
 | See whose server it is | `omar` | The alert names the owner, whom Omar calls | Report silent log sources, Add facts to each alert |  |
 | Look who is on the server | `omar` | The isolation controls sit on the firewall, so they still reach it. Nobody is signed in | Save the state, then isolate |  |
-| Ask whether the agent runs | The lab itself | The server team looks at the machine itself. The agent runs, and can't reach the archive |  |  |
+| Ask whether the agent runs | The lab itself | The server team looks at the machine itself. The agent runs, and can't reach the archive |  | Does this playbook fit? |
 | Give the server its way back | The lab itself | The network team's work, which the lab does for them |  | Time to containment |
 | Wait until the server is heard again | `omar` | Its open connection needs about as long to come back as it was away | Report silent log sources | Time to normal work |
 | Write down the decision | `omar` | With the true reason, for whoever reads the alert later | Decide on each alert |  |
@@ -145,6 +145,7 @@ Possible outcomes of the response:
 
 - No alert came. Look at the list of sources, and at the time after which one counts as silent
 - Call the service owner. A step failed, so people decide what comes next
+- Ask for help: this playbook doesn't fit. The agent doesn't run, or it reaches the archive after all. Ask Ravi, who owns the server, and look at the playbook Silent server
 - No record is missing. Find out who changed the network, and why nobody told security operations
 
 ## Scenario: silent-server
@@ -159,7 +160,7 @@ It plays a threat of the pattern: A log source goes silent and nobody notices. T
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 73 s, contained 75 s, normal work 78 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 56 s, contained 58 s, normal work 63 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-server/event.json) and [`defence.json`](scenarios/silent-server/defence.json).
 
@@ -171,6 +172,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | The server is quiet for 40 seconds, which stand for an hour here | Report silent log sources | Time to the alert |
 | See whose server it is | `omar` | The alert names the owner, whom Omar calls | Report silent log sources, Add facts to each alert |  |
+| Ask whether the agent has stopped | The lab itself | The server team looks at the machine itself. A silent server can also mean a path that is shut |  | Does this playbook fit? |
 | Look who is on the server | `omar` | The isolation controls reach it by another way than the records. Nobody is signed in | Save the state, then isolate | Time to containment |
 | Start the agent again | The lab itself | The server team's work, which the lab does for them | Switch on the agreed logs |  |
 | Wait until the server is heard again | `omar` | The list of sources says so by itself | Report silent log sources | Time to normal work |
@@ -182,6 +184,7 @@ Possible outcomes of the response:
 
 - No alert came. Look at the list of sources, and at the time after which one counts as silent
 - Call the service owner. A step failed, so people decide what comes next
+- Ask for help: this playbook doesn't fit. The agent runs, so starting it changes nothing. Something may stand between the server and the archive. Ask Noor about the network, and look at the playbook Silent path
 - No record is missing. Find out why the agent stopped
 
 ## Test coverage

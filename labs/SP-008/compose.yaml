@@ -1,6 +1,7 @@
 # SP-008 Public Web Server: an edge in the DMZ, a shop behind it that runs signed releases alone, and a database, a picture store and an event store of its own.
 name: osa-sp-008
 x-safe: &safe
+  dns: [127.0.0.1]
   restart: unless-stopped
   init: true
   read_only: true
@@ -40,6 +41,7 @@ services:
     volumes: [*ca, *hosts, *identity, "${LAB_HOME}/sp-008/release:/release", "${LAB_HOME}/sp-008/keys/deployer:/keys:ro", "${LAB_HOME}/sp-058/release.pub:/lab/release.pub:ro", "${LAB_HOME}/evidence/sp-008:/evidence"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.121"}}
   store-db:
+    dns: [127.0.0.1]
     image: "${LAB_POSTGRES}"
     restart: unless-stopped
     entrypoint: [sh, /lab/start.sh]

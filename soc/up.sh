@@ -28,11 +28,10 @@ fi
 docker compose version >/dev/null 2>&1 || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends docker-compose-v2 >/dev/null
 dc() { docker compose -f "$ROOT/soc/compose.yaml" "$@"; }
 in_manager() { dc exec -T manager "$@"; }
-docker network inspect osa >/dev/null 2>&1 || docker network create osa >/dev/null
 s=$SECONDS; touch "$P/collector.env"; mkdir -p "$LAB_HOME/evidence/events" "$LAB_HOME/evidence/audit"
 dc up -d --wait --wait-timeout 600 --quiet-pull indexer manager dashboard 2>&1 | tail -4
 # The lab looks for attacks. It leaves out Wazuh's feed of known flaws, which is large.
-if in_manager grep -A1 '<vulnerability-detection>' /etc/wazuh-manager/wazuh-manager.conf | grep -q yes; then
+if in_manager grep -A1 '<vulnerability-detection>' /etc/wazuh-manager/wazuh-manager.conf | grep yes >/dev/null; then
   in_manager sed -i '/<vulnerability-detection>/,/<\/vulnerability-detection>/ s/<enabled>yes/<enabled>no/' /etc/wazuh-manager/wazuh-manager.conf; dc restart manager >/dev/null 2>&1; dc up -d --wait manager >/dev/null 2>&1
 fi
 if ! grep -q TOKEN "$P/collector.env"; then

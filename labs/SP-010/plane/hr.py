@@ -9,7 +9,7 @@ import app
 from common import No, keep, keep_fresh, program_call, serve, stamp
 
 RECORDS = Path("/state/hr.json")
-records = json.loads(RECORDS.read_text()) if RECORDS.exists() else {r["who"]: {**r, "start": stamp()[:10], "seen": "a passport", "told": False} for r in json.loads(Path("/seed.json").read_text())}
+records = json.loads(RECORDS.read_text()) if RECORDS.exists() else {r["who"]: {"start": stamp()[:10], **r, "seen": "a passport", "told": False} for r in json.loads(Path("/seed.json").read_text())}
 
 
 def tell(who):
@@ -47,6 +47,11 @@ def hire(call, by):
     return change(b["who"], by, name=b.get("name") or b["who"].title() + " Lab", kind=b.get("kind", "staff"), job=b["job"], manager=b["manager"], start=b.get("start") or stamp()[:10], seen=b["seen"])
 
 
+def ends(day):
+    """A contract that ends today ends now, and the record says at what time. One that ends later runs until that day begins."""
+    return {"end": day, "ended": stamp() if day <= stamp()[:10] else None}
+
+
 def known(call):
     if call.body["who"] not in records:
         raise No(404, f"there is no record of {call.body['who']}")
@@ -54,10 +59,10 @@ def known(call):
 
 
 app.WORK |= {
-    "GET /": lambda call, by: {"records": [{k: r.get(k) for k in ("who", "job", "manager", "start", "end")} for r in records.values()]},
+    "GET /": lambda call, by: {"records": [{k: r.get(k) for k in ("who", "job", "manager", "start", "end", "ended")} for r in records.values()]},
     "POST /hire": hire,
     "POST /move": lambda call, by: change(known(call), by, job=call.body["job"], manager=call.body.get("manager") or records[call.body["who"]]["manager"]),
-    "POST /end": lambda call, by: change(known(call), by, end=call.body.get("end") or stamp()[:10]),
+    "POST /end": lambda call, by: change(known(call), by, **ends(call.body.get("end") or stamp()[:10])),
 }
 
 if __name__ == "__main__":

@@ -87,7 +87,7 @@ It plays these threats of the pattern: A routine change opens a new path. Approv
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 5 s, contained 12 s, normal work 14 s) | 1 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 8 s, contained 13 s, normal work 15 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/path-by-mistake/event.json) and [`defence.json`](scenarios/path-by-mistake/defence.json).
 
@@ -99,7 +99,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `omar` | The oversight zone reads the rules every few seconds here. It names the holder and each step of the path | Detect a new path or holder | Time to the alert |
-| Read the path | `omar` | Pia's account is in one group, that group lies in another, and the second one may write rules | Map attack paths to the roles |  |
+| Read the path | `omar` | Pia's account is in one group, that group lies in another, and the second one may write rules | Map attack paths to the roles | Does this playbook fit? |
 | Undo the request | `mei-critical` | An exact undo needs no approval, so a mistake is quickly put right | Undo a wrong change |  |
 | Wait until the path is gone | `omar` | The next reading doesn't have it | Map attack paths to the roles | Time to containment |
 | Look for Pia's account | `mei` | It's gone from the key service | Undo a wrong change | Proof |
@@ -109,6 +109,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the oversight zone: has it read the rules in the last minute?
+- Ask for help: this playbook doesn't fit. The path isn't the one that this playbook undoes. Another change may have opened it. Ask Noor to read it with you
 - Call the owner of the key service. A step failed. Omar can freeze every critical action, and people decide what comes next
 - Nobody has a right by mistake. Take the group for reports out of the other one, and then give Pia the account
 

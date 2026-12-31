@@ -11,7 +11,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-058",
     "component-flaw",
@@ -81,11 +81,16 @@
           "external_id": "match",
           "description": "Match new flaws to releases",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-058/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--5b71369c-4e87-5150-bb33-b0a3dba97e92",
-      "on_failure": "end--3182beb4-4e01-5382-87f2-2bfce5fb2737",
+      "on_failure": "end--16fb19eb-fd50-54d5-95be-cb9d618256f7",
       "commands": [
         {
           "type": "ssh",
@@ -423,6 +428,11 @@
       "type": "end",
       "name": "Call the service owner",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--16fb19eb-fd50-54d5-95be-cb9d618256f7": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The release that customers use doesn't have this component. There is no hurry, so ask the release's owner to plan it"
     }
   },
   "agent_definitions": {

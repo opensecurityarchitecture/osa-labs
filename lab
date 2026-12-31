@@ -19,8 +19,11 @@ Build
   status                     what is running
   welcome [off]              OSA's notice and logo at this machine's own sign-in. install sets them, and off takes them away
   down                       delete the lab, the virtual SOC and their keys. The downloads stay
+  stop                       stop everything in the lab at once. Nothing is deleted, and up starts it again
+  lease [24]                 when the lab stops by itself: 12 hours after up, or the number of hours that you give it from now
 
 Use
+  company [omar]             what the company does, what has to keep running and how people decide. With a name, also what that person knows
   guide                      the lab's personas, entry points and exercises
   as ana                     sign in as a persona. Add a command to run only that: as ana get pods
   IN=SP-058 ./lab as ravi    with several labs up, the persona's desk in the lab you name, or in a lab that it requires
@@ -28,6 +31,7 @@ Use
   kali --at ZONE             the same workstation as an unknown machine in an internal zone: users, dmz, apps and so on
   kali --desktop             the same workstation with a desktop and a browser, seen through your own SSH connection
   invite ana "ssh-ed25519 …"  give another person one desk, with their own SSH key. Without a name it lists the invitations, and --end ends one
+  box                        try to get out of the lab: to the internet, to your network and to this machine
   reach [ZONE ...]           try every machine from every zone, and compare the answers with the register of open connections
   scan                       with SP-026 up: look for card numbers in the databases, logs and backups of every lab
   cut north                  cut a zone, or one machine by its name, off from all others. Its own machines still run. --mend joins it again
@@ -60,6 +64,7 @@ ready() { grep -qx "$1" "$LAB_HOME/finished" 2>/dev/null; }   # its start came t
 desks() { local all p; all=$(for p in $(labs); do ! ready "$p" || echo "$p"; done); for p in $all; do containers "$p" && echo "$p"; done | tac; for p in $all; do containers "$p" || echo "$p"; done; }   # a lab comes before the one it stands on
 within() { local p; echo "$1"; [ ! -f "$ROOT/labs/$1/uses.txt" ] || for p in $(cut -d" " -f1 "$ROOT/labs/$1/uses.txt"); do within "$p"; done; }   # a lab and those it stands on
 below() { local q; for q in $(cut -d" " -f1 "$ROOT/labs/$1/uses.txt" 2>/dev/null); do below "$q"; done; [[ " ${ALL[*]} " == *" $1 "* ]] || ALL+=("$1"); }   # adds a lab to ALL, after every lab that it stands on
+lacks() { local t; [ -f "$ROOT/labs/$1/tools.txt" ] || { [ -x "$LAB_HOME/bin/kind" ] && [ -d "$LAB_HOME/dl/istio-proxy" ] || echo "tools and images that aren't here yet"; return; }; command -v docker >/dev/null || echo docker; while read -r t; do [ -x "$LAB_HOME/bin/$t" ] || echo "$t"; done < "$ROOT/labs/$1/tools.txt"; }   # what a lab needs that isn't installed
 containers() { [ ! -f "$ROOT/labs/$1/nodes.json" ]; }   # a lab of containers. The others build a cluster, and nodes.json gives its machines their places
 cluster() { for p in $(labs); do containers "$p" || { echo "$p"; return; }; done; echo "This needs a lab with a cluster, such as SP-059." >&2; exit 1; }
 declare -A ON=(   # a command that is on some desks only, and the kinds of desk that have it
@@ -87,6 +92,7 @@ declare -A ON=(   # a command that is on some desks only, and the kinds of desk 
   [incident]="incident"
   [patches]="patches"
   [agents]="agents"
+  [data]="data"
   [ledger]="zones"
   [visit]="shop cards"
 )
@@ -95,9 +101,17 @@ watched() { for p in $(labs); do [ -d "$ROOT/labs/$p/detections" ] && { echo "$p
 rules() { P=$(watched) || exit 1; grep -q 'soc/up\.sh' "$ROOT/labs/$P/up.sh" || echo "$ROOT/labs/$P/detections"; }   # nothing for a lab whose own pipeline loads the rules
 each() { local bad=0 all; all=$(labs) || exit 1; for p in $all; do "$@" "$p" || bad=1; done; return $bad; }
 run_tests() { local bad=0 q; python3 "$ROOT/labs/$1/tests.py" || bad=1; for q in $(labs); do [ ! -f "$ROOT/labs/$1/with/$q/tests.py" ] || python3 "$ROOT/labs/$1/with/$q/tests.py" || bad=1; done; return $bad; }
+fetching() { # images come from the internet, so Docker may look up names until this program ends. The lab itself stays closed
+  python3 "$ROOT/base/box.py" begin "$@" || exit 1; trap 'python3 "$ROOT/base/box.py" close || echo "The box isn'"'"'t closed. ./lab box says where" >&2' EXIT; }
+case ${1:-} in as|kali|guest|play|detect|test|breach|reach|soc|cut|scan|bench)
+  [ ! -f "$LAB_HOME/stopped" ] || { echo "The lab is stopped: $(cat "$LAB_HOME/stopped"). Start it again with: ./lab up $(paste -sd" " "$LAB_HOME/current" 2>/dev/null)" >&2; exit 1; } ;;
+esac
 case ${1:-} in
   install) shift; [ $# -gt 0 ] || { echo "Say which lab: $(cd "$ROOT/labs" && echo *)"; exit 1; }
-      for p in "$@"; do bash "$ROOT/base/install.sh" "$p"; r=$?; [ $r != 3 ] || exit 0; [ $r = 0 ] || exit 1; done   # 3: Docker is new here, and wants a new sign-in first
+      for p in "$@"; do [ -d "$ROOT/labs/$p" ] || { echo "There is no lab for $p yet. Labs: $(cd "$ROOT/labs" && echo *)"; exit 1; }; done
+      ALL=(); for p in "$@"; do below "$p"; done   # with the labs that it stands on
+      [ ! -f "$LAB_HOME/current" ] || fetching
+      for p in "${ALL[@]}"; do bash "$ROOT/base/install.sh" "$p"; r=$?; [ $r != 3 ] || exit 0; [ $r = 0 ] || exit 1; done   # 3: Docker is new here, and wants a new sign-in first
       bash "$ROOT/base/welcome.sh" || true ;;
   welcome) shift; bash "$ROOT/base/welcome.sh" "$@" ;;
   up) shift; SOC=; LABS=(); NETWORKED=(); while [ $# -gt 0 ]; do if [ "$1 ${2:-}" = "--with soc" ]; then SOC=1; shift 2; else LABS+=("$1"); shift; fi; done
@@ -107,9 +121,8 @@ case ${1:-} in
       ALL=(); for p in "${LABS[@]}"; do below "$p"; done; LABS=("${ALL[@]}")
       for p in "${LABS[@]}"; do
         [ -d "$ROOT/labs/$p" ] || { echo "There is no lab for $p yet. Labs: $(cd "$ROOT/labs" && echo *)"; exit 1; }
-        NETWORKED+=("$p"); if containers "$p"; then T=trivy; else T=kind; fi
-        [ -x "$LAB_HOME/bin/$T" ] || { echo "Run this first: ./lab install $p"; exit 1; }
-        if [ $T = kind ] && kind get clusters 2>/dev/null | grep -x osa >/dev/null; then   # a cluster joins its neighbours while it's built, and only then
+        NETWORKED+=("$p"); T=$(lacks "$p" | paste -sd" "); [ -z "$T" ] || { echo "$p needs $T. Run this first: ./lab install $p"; exit 1; }
+        if ! containers "$p" && kind get clusters 2>/dev/null | grep -x osa >/dev/null; then   # a cluster joins its neighbours while it's built, and only then
           [ "$(cat "$LAB_HOME/control/ready" 2>/dev/null)" = "$p" ] || { echo "A cluster is here that isn't $p, or that didn't finish. ./lab down deletes it."; exit 1; }
           for q in "${LABS[@]}"; do [ ! -d "$ROOT/labs/$p/with/$q" ] || [[ " ${WERE[*]} " == *" $q "* ]] || { echo "$p joins $q while its cluster is built. Run ./lab down, then ./lab up ${LABS[*]}"; exit 1; }; done
         fi
@@ -118,7 +131,9 @@ case ${1:-} in
       ORDER=(); for p in "${LABS[@]}"; do ! containers "$p" || ORDER+=("$p"); done; for p in "${LABS[@]}"; do containers "$p" || ORDER+=("$p"); done; LABS=("${ORDER[@]}")
       for p in "${LABS[@]}"; do for q in "${LABS[@]}"; do [ ! -f "$ROOT/labs/$p/with/$q/connections.json" ] || NETWORKED+=("$p/with/$q"); done; done
       printf '%s\n' "${LABS[@]}" > "$LAB_HOME/current"
-      python3 "$ROOT/base/network.py" up "${NETWORKED[@]}" || exit 1
+      KIND=(); for p in "${LABS[@]}"; do containers "$p" || KIND=(kind); done; fetching "${KIND[@]}"   # before the first network, so that no lab stands without its box
+      python3 "$ROOT/base/box.py" again || exit 1   # what ./lab stop had stopped, and a new time limit
+      python3 "$ROOT/base/network.py" up "${NETWORKED[@]}" || exit 1; python3 "$ROOT/base/box.py" begin || exit 1
       for p in "${LABS[@]}"; do
         if containers "$p"; then bash "$ROOT/labs/$p/up.sh" || exit 1; ready "$p" || echo "$p" >> "$LAB_HOME/finished"; continue; fi
         [ ! -f "$LAB_HOME/control/ready" ] || { echo "$p's cluster is up already. ./lab rebuild builds it again"; continue; }
@@ -126,6 +141,7 @@ case ${1:-} in
       done
       [ -z "$SOC" ] || { R=$(rules) && bash "$ROOT/soc/up.sh" ${R:+"$R"}; } || exit 1
       python3 "$ROOT/base/banner.py"; echo "Next: ./lab guide" ;;
+  company) exec python3 "$ROOT/base/company.py" "${@:2}" ;;
   guide) if [ "${2:-}" = "--check" ]; then each python3 "$ROOT/base/guide.py" check; else each python3 "$ROOT/base/guide.py" show; fi ;;
   as) labs >/dev/null || exit 1; all=$(desks)
       for p in $all; do
@@ -160,6 +176,9 @@ case ${1:-} in
   alerts) watched >/dev/null || exit 1; exec python3 "$ROOT/soc/alerts.py" "${@:2}" ;;
   play) exec python3 "$ROOT/base/play.py" "${@:2}" ;;
   network) exec python3 "$ROOT/base/network.py" show ;;
+  box) labs >/dev/null || exit 1; exec python3 "$ROOT/base/box.py" ;;
+  stop) exec sh "$ROOT/base/stop.sh" ;;
+  lease) labs >/dev/null || exit 1; exec python3 "$ROOT/base/box.py" lease "${@:2}" ;;
   cut) labs >/dev/null || exit 1; [ -n "${2:-}" ] || { echo "Say which zone or machine: ./lab cut north" >&2; exit 1; }
       if [ "${3:-}" = "--mend" ]; then exec python3 "$ROOT/base/network.py" mend "$2"; else exec python3 "$ROOT/base/network.py" cut "$2"; fi ;;
   reach) labs >/dev/null || exit 1; exec python3 "$ROOT/base/reach.py" "${@:2}" ;;
@@ -167,14 +186,14 @@ case ${1:-} in
   kali) shift; exec bash "$ROOT/base/kali.sh" "$@" ;;
   readme) exec python3 "$ROOT/base/guide.py" readme "${@:2}" ;;
   test) if [ -n "${2:-}" ]; then run_tests "$2"; else mapfile -t UP < <(labs); each run_tests && python3 "$ROOT/base/guide.py" together "${UP[@]}"; fi ;;
-  soc) R=$(rules) || exit 1; exec bash "$ROOT/soc/up.sh" ${R:+"$R"} ;;
+  soc) R=$(rules) || exit 1; fetching; bash "$ROOT/soc/up.sh" ${R:+"$R"} ;;
   detect) P=$(watched) || exit 1; exec python3 "$ROOT/soc/check.py" "$ROOT/labs/$P/detections" "${@:2}" ;;
   bench) cluster >/dev/null || exit 1; exec bash "$ROOT/base/bench.sh" ;;
   rebuild) if [ -n "${2:-}" ]; then [ -f "$ROOT/labs/$2/rebuild.sh" ] || { echo "$2 has nothing to rebuild by itself. ./lab down and ./lab up build it again" >&2; exit 1; }; exec bash "$ROOT/labs/$2/rebuild.sh" "${@:3}"; fi
       mapfile -t LABS < <(labs); [ ${#LABS[@]} -gt 0 ] || exit 1
       for p in "${LABS[@]}"; do containers "$p" || exec bash "$ROOT/base/rebuild.sh"; done
       KEEP_SOC=1 "$ROOT/lab" down >/dev/null; exec "$ROOT/lab" up "${LABS[@]}" ;;
-  status) echo "up: $(labs | paste -sd' ')"; docker ps --format '{{.Names}}  {{.Status}}' | grep '^osa' | sort
+  status) echo "up: $(labs | paste -sd' ')"; [ ! -f "$LAB_HOME/stopped" ] || echo "stopped: $(cat "$LAB_HOME/stopped")"; python3 "$ROOT/base/box.py" lease; docker ps --format '{{.Names}}  {{.Status}}' | grep '^osa' | sort
       ! cluster >/dev/null 2>&1 || kubectl get pods -A --no-headers | awk '{s[$4]++} END {for (k in s) print s[k],"pods",k}' ;;
   down) for p in $(cat "$LAB_HOME/current" 2>/dev/null); do ! containers "$p" || docker compose -f "$ROOT/labs/$p/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; done
       # A lab that another checkout or branch started isn't in that list, so what is left goes by its project name
@@ -193,7 +212,7 @@ case ${1:-} in
       fi
       [ -n "${KEEP_SOC:-}" ] || [ ! -d "$LAB_HOME/soc" ] || { SOC=$LAB_HOME/soc docker compose -f "$ROOT/soc/compose.yaml" down -v --remove-orphans >/dev/null 2>&1; sudo rm -rf "$LAB_HOME/soc"; }
       [ -n "${KEEP_SOC:-}" ] || ! grep -q " osa-lab:" ~/.ssh/authorized_keys 2>/dev/null || python3 "$ROOT/base/invite.py" --end all
-      rm -f "$LAB_HOME/current" "$LAB_HOME/finished"; echo "down" ;;
+      python3 "$ROOT/base/box.py" tidy; rm -f "$LAB_HOME"/{current,finished,stopped,stopped.ids}; echo "down" ;;
   ""|help|-h|--help) usage ;;
   *) echo "There is no command \"$1\"." >&2; usage >&2; exit 1 ;;
 esac

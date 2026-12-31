@@ -96,7 +96,7 @@ It plays a threat of the pattern: A legal reporting deadline is missed. The even
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 62 s, contained 65 s, normal work 71 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 62 s, contained 67 s, normal work 73 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/lawyer-not-told/event.json) and [`defence.json`](scenarios/lawyer-not-told/defence.json).
 
@@ -109,7 +109,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Step of the response | Persona | Purpose | Pattern step | Measured |
 | --- | --- | --- | --- | --- |
 | Wait for the alert | `june` | Six hours after somebody took the case. Here they last a minute | Report within the legal deadline | Time to the alert |
-| Read the case | `june` | What happened, and since when does the company know? | Report within the legal deadline |  |
+| Read the case | `june` | What happened, and since when does the company know? | Report within the legal deadline | Does this playbook fit? |
 | Judge how bad it is | `omar` | Personal data is in the wrong hands, and nothing else is hit | Declare the incident |  |
 | Name the duties | `june` | Customers live in the EU and in the UK. Both laws give 72 hours | Report within the legal deadline | Time to containment |
 | Draft the first report | `june` | From the facts in the case. What isn't known yet is left open | Report within the legal deadline |  |
@@ -122,6 +122,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 Possible outcomes of the response:
 
 - No alert came. Look at the cases: docker logs osa-sp-036-cases-1
+- Ask for help: this playbook doesn't fit. This case isn't about customers' data, so other laws and other times may count. Ask June which
 - Call June's second number. A step failed. A late report needs a reason, so write down why
 - Two authorities and the customers know, with days to spare. Put June's number on the page that Omar opens first
 
@@ -137,7 +138,7 @@ It plays a threat of the pattern: The response destroys the evidence. The event 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 4 s, contained 8 s, normal work 21 s) | 0 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 0 s, contained 5 s, normal work 18 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/restarted-too-soon/event.json) and [`defence.json`](scenarios/restarted-too-soon/defence.json).
 
@@ -150,7 +151,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | --- | --- | --- | --- | --- |
 | Find the alert | `omar` | It may have come before the restart, so Omar looks at the newest case | Open a case from an alert | Time to the alert |
 | Take the case | `omar` | From here on the company is aware | Open a case from an alert |  |
-| Ask the server since when it runs | `omar` | Only for a few seconds, so somebody has restarted it, and the older memory is gone | Preserve memory, then disks |  |
+| Ask the server since when it runs | `omar` | Only for a few seconds, so somebody has restarted it, and the older memory is gone | Preserve memory, then disks | Does this playbook fit? |
 | Cut the server off | `omar` | The network goes, and the power stays on. This server isn't vital, so Omar may do it alone | Order the isolation, Isolate systems and accounts | Time to containment |
 | Tell everybody to leave it alone | `omar` | Nobody restarts it a second time | Practise the response plan |  |
 | Keep the memory, then the disk | `omar` | The memory is young. The disk still has a good deal to tell | Preserve memory, then disks |  |
@@ -169,6 +170,7 @@ Possible outcomes of the response:
 
 - No alert came. Look at the watcher: docker logs osa-sp-036-watcher-1
 - Call Grace. A step failed, so people decide what comes next. The server stays cut off
+- Ask for help: this playbook doesn't fit. Nobody has restarted the server, so its memory can still say what happened. Ask Felix to save it before you cut anything off
 - The server is clean, and the case says what nobody can find out any more. Tell every administrator: cut it off, leave it on, and call Omar
 
 ## Scenario: vital-server
@@ -183,7 +185,7 @@ It plays a threat of the pattern: Isolation stops a vital service. The event is 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-30 | 2 of 2 proofs held (alert 7 s, normal work 14 s) | 1 of 2 proofs held |
+| 2026-12-31 | 2 of 2 proofs held (alert 7 s, normal work 16 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/vital-server/event.json) and [`defence.json`](scenarios/vital-server/defence.json).
 
@@ -196,7 +198,7 @@ Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/securi
 | Wait for the alert | `omar` | It opens a case by itself, with the server and the time | Open a case from an alert | Time to the alert |
 | Take the case | `omar` | From here on the company is aware | Open a case from an alert |  |
 | Read what the plan says about this server | `omar` | It's vital, so Grace or Noor decides | Write the response plan |  |
-| Look where the data goes | `omar` | To our own server for files, and nowhere else | Isolate systems and accounts |  |
+| Look where the data goes | `omar` | To our own server for files, and nowhere else | Isolate systems and accounts | Does this playbook fit? |
 | Say what it is | `ines` | The owner knows the work of the server. If it stopped, forty vans would wait | Order the isolation |  |
 | Decide | `grace` | Both harms are weighed, and the reason is written down | Order the isolation, Declare the incident |  |
 | Send out the next deliveries | `ana` | Nobody outside the team noticed anything | Isolate systems and accounts | Time to normal work |
@@ -209,6 +211,7 @@ Possible outcomes of the response:
 
 - No alert came. Look at the watcher: docker logs osa-sp-036-watcher-1
 - Call Grace, and Noor if Grace doesn't answer. A step failed. Until people have decided, the vital server stays on
+- Ask for help: this playbook doesn't fit. The data goes somewhere that isn't ours. This is no late copy. Call Grace now, and ask who may cut off a vital server
 - The deliveries went out, and the case says why nobody stopped them. Close the case once Ines's action has passed its test
 
 ## Test coverage

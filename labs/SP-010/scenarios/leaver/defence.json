@@ -10,7 +10,7 @@
   ],
   "created_by": "identity--96e3899f-0979-4528-b38b-bc9472e9fa16",
   "created": "2026-12-29T22:00:00.000Z",
-  "modified": "2026-12-30T15:30:00.000Z",
+  "modified": "2026-12-30T19:19:00.000Z",
   "labels": [
     "SP-010",
     "leaver",
@@ -93,11 +93,16 @@
           "external_id": "leave",
           "description": "Close the account everywhere",
           "url": "https://www.opensecurityarchitecture.org/patterns/sp-010/"
+        },
+        {
+          "name": "OSA labs",
+          "external_id": "fits",
+          "description": "This step says whether the playbook fits. If it doesn't, ask for help"
         }
       ],
       "timeout": 40000,
       "on_success": "action--690bfe3a-5c27-55a0-889d-c13386af01a6",
-      "on_failure": "end--05d2091e-4d0e-5471-8946-9d15b307ea1a",
+      "on_failure": "end--f9a42007-ad50-5608-9300-48c768aa7659",
       "commands": [
         {
           "type": "ssh",
@@ -302,6 +307,11 @@
       "type": "end",
       "name": "Call the owner of the expenses system",
       "description": "A step failed, so people decide what comes next"
+    },
+    "end--f9a42007-ad50-5608-9300-48c768aa7659": {
+      "type": "end",
+      "name": "Ask for help: this playbook doesn't fit",
+      "description": "The register waits for another application, or for none at all. Ask Idris, who runs the sign-in service, before you mend anything"
     }
   },
   "agent_definitions": {

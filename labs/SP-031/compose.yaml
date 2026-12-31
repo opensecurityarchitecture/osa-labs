@@ -1,6 +1,7 @@
 # SP-031 Security Monitoring and Response: two machines that are watched, the collector, the archive, and the platform's own programs. The detection engine is soc/.
 name: osa-sp-031
 x-program: &program
+  dns: [127.0.0.1]
   image: osa-monitor:lab
   restart: unless-stopped
   read_only: true
@@ -10,6 +11,7 @@ x-program: &program
   tmpfs: ["/tmp:mode=1777", "/run/id:uid=${LAB_UID},mode=0700"]
 x-notice: &notice ../../base/notice.txt:/etc/notice:ro
 x-machine: &machine                                     # a machine with users, a system log and SSH, so its root is root
+  dns: [127.0.0.1]
   image: osa-monitor:lab
   restart: unless-stopped
   user: root
@@ -17,6 +19,7 @@ x-machine: &machine                                     # a machine with users, 
   command: [/machine.sh]
   tmpfs: ["/run/id:mode=0700"]
 x-fluent: &fluent                                       # Fluent Bit beside each machine, with a buffer on disk
+  dns: [127.0.0.1]
   image: fluent/fluent-bit:5.2.2@sha256:eea52a2acac36efb36a1c19b14adce3b739ac2fe75aaa1a2cb6947a314db4caa
   restart: unless-stopped
   read_only: true
@@ -47,12 +50,14 @@ services:
     volumes: [*lab, *hosts, *notice, *identity, "${LAB_HOME}/sp-031/logs/billing:/var/log/machine", "${LAB_HOME}/sp-031/state/billing:/state", "${LAB_HOME}/sp-031/access/billing:/access:ro"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.100"}}
   laptop-2-log:
+    dns: []
     <<: *fluent
     network_mode: service:laptop-2
     depends_on: [laptop-2]
     environment: {NAME: laptop-2, LOG: /var/log/machine/messages, PARSER: system-log}
     volumes: [*lab, *hosts, *conf, "${LAB_HOME}/sp-031/logs/laptop-2:/var/log/machine:ro", "${LAB_HOME}/sp-031/buffer/laptop-2:/buffer", "${LAB_HOME}/sp-031/keys/laptop-2-log.pem:/me.pem:ro", "${LAB_HOME}/sp-031/keys/laptop-2-log-key.pem:/me-key.pem:ro"]
   billing-log:
+    dns: []
     <<: *fluent
     network_mode: service:billing
     depends_on: [billing]
@@ -73,6 +78,7 @@ services:
     volumes: [*lab, *hosts, *identity, *inventory, *evidence]
     networks: {security: {ipv4_address: "${LAB_NET}.60.11"}}
   archive:                                              # S3 on a plain folder. Object Lock in compliance mode: not even the keeper can shorten it
+    dns: [127.0.0.1]
     image: versity/versitygw:v1.12.0@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158
     restart: unless-stopped
     user: "${LAB_UID}:${LAB_GID}"
@@ -83,12 +89,14 @@ services:
     volumes: [*hosts, "${LAB_HOME}/sp-031/archive/keys:/keys:ro", "${LAB_HOME}/sp-031/archive/data:/data", "${LAB_HOME}/sp-031/logs/archive:/log"]
     networks: {recovery: {ipv4_address: "${LAB_NET}.90.10"}}
   archive-log:
+    dns: []
     <<: *fluent
     network_mode: service:archive
     depends_on: [archive]
     environment: {NAME: archive, LOG: /log/messages, PARSER: line}
     volumes: [*lab, *hosts, *conf, "${LAB_HOME}/sp-031/logs/archive:/log:ro", "${LAB_HOME}/sp-031/buffer/archive:/buffer", "${LAB_HOME}/sp-031/keys/archive-log.pem:/me.pem:ro", "${LAB_HOME}/sp-031/keys/archive-log-key.pem:/me-key.pem:ro"]
   isolation:                                            # inside the firewall's own network, and the only program that may change its rules
+    dns: []
     <<: *program
     command: [python, -Bu, /isolation.py]
     user: root
