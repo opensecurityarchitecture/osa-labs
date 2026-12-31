@@ -7,7 +7,7 @@ It builds [SP-062 Data Loss and Insider Risk](https://www.opensecurityarchitectu
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 200 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 200 MB. In our last run the VM used 0.9 GB at rest and at most 1.0 GB during the checks. Beside labs that are already up, this one adds 0.1 GB.
 
 ```
 ./lab install SP-062
@@ -61,9 +61,17 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as omar data records --who ravi` | Nobody looks into one person's work alone, and the attempt is recorded |
 | `./lab as grace data case new ravi 'Ravi leaves, and had the designs'; ./lab as grace data case last propose look-back 'Ravi had critical data' 'The list of sets alone says too little'; ./lab as june data case last agree` | Sixty days on one page. It shows many records in the last two weeks, and it can't say why. Ask Paul and Ravi before you decide what it was |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -82,6 +90,17 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `data-cases.osa.test` | 8443 | The case team works on a case, and staff answer a question |
 | Users | `data-watch.osa.test` | 8443 | Staff read what is recorded about them |
 | Administration | `activity-records.osa.test` | 8443 | Sam looks after the store of the records |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.30.90` | `critical-data.osa.test` | The company's critical data, and who may open it |
+| `10.77.10.110` | `routes.osa.test` | The approved ways out: mail, and links for a partner |
+| `10.77.60.112` | `activity-records.osa.test` | Versity S3 Gateway: each use of the critical data, where nobody can change it |
+| `10.77.60.113` | `data-watch.osa.test` | Compares each person's use of the data with what the role usually does |
+| `10.77.60.114` | `data-cases.osa.test` | The case file of Grace, Hana and June |
+| `203.0.113.105` | `mailboxes.labs.test` | The mailboxes of others: a partner's, and private ones |
 
 ## Scenario: file-to-a-private-address
 
@@ -310,7 +329,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 59 of 59 checks passed.
+The last run was on 2026-12-31: 59 of 59 checks passed. Of the pattern's 15 steps, 6 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

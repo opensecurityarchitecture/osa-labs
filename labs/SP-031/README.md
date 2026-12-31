@@ -7,7 +7,7 @@ It builds [SP-031 Security Monitoring and Response](https://www.opensecurityarch
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 12 GB of memory and 12 GB of free disk. The first run downloads about 2.2 GB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 12 GB of memory and 12 GB of free disk. The first run downloads about 2.2 GB. In our last run the VM used 5.5 GB at rest and at most 5.9 GB during the checks. Beside labs that are already up, this one adds 0.3 GB.
 
 ```
 ./lab install SP-031
@@ -70,9 +70,23 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as grace soc allowed` | A short list. Change a word in it, and nothing is automatic any more |
 | `./lab as omar soc hunt 'Accepted publickey' --not ' from [0-9]+.[0-9]+.50.'` | Who signed in from anywhere but the administrators' zone. Ana does, on her own laptop |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Fluent Bit](https://github.com/fluent/fluent-bit) | Ships logs | Apache-2.0 |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| nftables | Firewall between the network zones | part of Linux |
+| [OpenSSH](https://github.com/openssh/openssh-portable) | Remote administration, with certificates | BSD, and freer |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+| [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -92,6 +106,22 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Administration | `cases.osa.test` | 8443 | Platform engineers register a planned change |
 | Administration | `billing.osa.test` | 22 | Platform engineers sign in to the server |
 | Administration | `laptop-2.osa.test` | 22 | and to the laptop |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.40.100` | `cases.osa.test` | The case system, where an incident begins |
+| `10.77.50.70` | `platform-watch.osa.test` | The program that watches the monitoring itself |
+| `10.77.20.100` | `billing.osa.test` | A server that the company can't do without, reached over SSH |
+| `10.77.70.51` | `laptop-2.osa.test` | Ana's laptop. Administrators reach it over SSH |
+| `10.77.60.1` | `isolation.osa.test` | The isolation controls, on the firewall itself |
+| `10.77.60.10` | `collector.osa.test` | Fluent Bit: every record comes in here |
+| `10.77.60.11` | `arrivals.osa.test` | The program that counts what each source sends |
+| `10.77.60.12` | `console.osa.test` | The alert queue |
+| `10.77.60.13` | `automation.osa.test` | The program that adds facts to an alert and orders an isolation |
+| `10.77.60.14` | `rules-pipeline.osa.test` | The program that tests each rule and puts it live |
+| `10.77.90.10` | `archive.osa.test` | Versity S3 Gateway: the copy of the logs that nobody can delete |
 
 ## Attacks and detections
 
@@ -189,7 +219,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 55 of 55 checks passed.
+The last run was on 2026-12-30: 55 of 55 checks passed. Of the pattern's 16 steps, 5 are tested in full and 11 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

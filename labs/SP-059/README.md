@@ -7,7 +7,7 @@ It builds [SP-059 Container Platform](https://www.opensecurityarchitecture.org/p
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 8 GB of memory and 30 GB of free disk. The first run downloads about 1.8 GB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 8 GB of memory and 30 GB of free disk. The first run downloads about 1.8 GB. In our last run the VM used 3.7 GB at rest and at most 4.0 GB during the checks. Beside labs that are already up, this one adds 2.7 GB.
 
 ```
 ./lab install SP-059
@@ -57,9 +57,27 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as kit -n team-records get secrets` | A refusal. The virtual SOC finds the attempt |
 | `./lab kali nmap -Pn -n -p 22,443,2379,6443,10250,30443 shop.osa.test` | One open port, the shop's entrance. The first run makes the workstation, which takes a few minutes |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Calico](https://github.com/projectcalico/calico) | Network policies in the cluster | Apache-2.0 |
+| conntrack | Cuts the open connections of an isolated workload | part of Linux |
+| [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 |
+| [Distribution registry](https://github.com/distribution/distribution) | Container image registry | Apache-2.0 |
+| [Falco](https://github.com/falcosecurity/falco) | Reports suspicious behaviour inside containers | Apache-2.0 |
+| [Flux](https://github.com/fluxcd/flux2) | Applies the cluster's approved configuration from Git | Apache-2.0 |
+| [Istio](https://github.com/istio/istio) | Service mesh and cluster entrance, with mutual TLS and access rules | Apache-2.0 |
+| [Kubernetes in kind](https://github.com/kubernetes-sigs/kind) | Container platform | Apache-2.0 |
+| [Kyverno](https://github.com/kyverno/kyverno) | Admission rules in the cluster, such as signed images only | Apache-2.0 |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [Wazuh](https://github.com/wazuh/wazuh) | SIEM: collects the records and searches them with detection rules | AGPL-3.0 for the engine, GPL-2.0 for the rest |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -67,6 +85,13 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Administration | `cluster.osa.test` | 6443 | The platform team runs the cluster through the same API |
 | Security | `cluster.osa.test` | 6443 | Security operations look at the workloads, and isolate one |
 | Outside | `shop.osa.test` | 30443 | Customers, and whoever attacks from the internet, reach the shop's entrance |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.10.10` | `shop.osa.test` | Istio's entrance to the cluster |
+| `10.77.20.10` | `cluster.osa.test` | The control plane of SP-059's cluster, with its API |
 
 ## Attacks and detections
 
@@ -84,6 +109,10 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 Kit broke into the shop's orders service and took the key of its account. Kit tries that key on the cluster, and then reads the records from inside the service. Omar sees that a workload asked for a secret, isolates it and keeps the evidence. Mei cuts its open connections and replaces its key. The shop stays open.
 
 `./lab play stolen-key` plays both sides at once. Start the lab with `./lab up SP-059 --with soc` first, without SP-031, which loads its own detection rules. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.
+
+| Last played | With the response | Without it |
+| --- | --- | --- |
+| 2026-12-31 | 1 of 1 proofs held | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/stolen-key/attack.json) and [`defence.json`](scenarios/stolen-key/defence.json). [`attack-flow.json`](scenarios/stolen-key/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/).
 
@@ -140,7 +169,7 @@ The last run was on 2026-12-30: 9 of 9 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-31: 38 of 38 checks passed.
+The last run was on 2026-12-31: 38 of 38 checks passed. Of the pattern's 15 steps, 11 are tested in full and 4 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

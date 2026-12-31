@@ -7,7 +7,7 @@ It builds [SP-074 High Availability and Disaster Recovery](https://www.opensecur
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 600 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 6 GB of free disk. The first run downloads about 600 MB. In our last run the VM used 1.5 GB at rest and at most 1.7 GB during the checks. Beside labs that are already up, this one adds 0.9 GB.
 
 ```
 ./lab install SP-074
@@ -54,9 +54,23 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab cut north; sleep 20; ./lab as omar failover alerts; ./lab as mei-critical failover order south --lost "North doesn't answer"; ./lab as ines-critical failover approve; ./lab as mei failover watch; ./lab as lea stay book 1` | The outside checks raise an alert, and nothing moves until two people order it. Then South takes bookings within seconds |
 | `./lab cut north --mend; sleep 15; ./lab as mei failover save; ./lab as ines failover merge; ./lab as mei failover repair; ./lab as mei-critical failover order north --planned "North is repaired"; ./lab as ines-critical failover approve; ./lab as mei failover watch` | The bookings that only North has are saved and added before its databases are made again. Then the traffic returns in stages |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [etcd](https://github.com/etcd-io/etcd) | Holds the lease that says who may write. Two of its three members have to agree | Apache-2.0 |
+| [HAProxy](https://github.com/haproxy/haproxy) | Load balancer: directs customers to a site, checks each server and refuses load in a set order | GPL-2.0-or-later |
+| nftables | Firewall between the network zones | part of Linux |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [Patroni](https://github.com/patroni/patroni) | Follows the database that takes writes, and lets one copy at a time take over | MIT |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -111,6 +125,35 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Security | `site-code.osa.test` | 8443 | Releases, the daily check and the list of dependencies |
 | Security | `copies.osa.test` | 8443 | The earlier copies, and a restore |
 
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.60.110` | `site-log.osa.test` | The log outside both sites, and the alerts |
+| `10.77.90.40` | `copies.osa.test` | The program that keeps earlier copies of the bookings |
+| `10.77.90.41` | `copy-vault.osa.test` | Versity S3 Gateway: the earlier copies, which nobody can delete before their time |
+| `10.77.130.10` | `booking-north-a.osa.test` | The booking service at North, copy a |
+| `10.77.130.11` | `booking-north-b.osa.test` | The booking service at North, copy b |
+| `10.77.130.20` | `bookings-db-north-a.osa.test` | The bookings, first zone at North (PostgreSQL and Patroni) |
+| `10.77.130.21` | `bookings-db-north-b.osa.test` | The bookings, second zone at North |
+| `10.77.130.30` | `lease-north.osa.test` | Etcd: one of three that hold the lease |
+| `10.77.130.40` | `keys-north.osa.test` | North's own copy of the key service (OpenBao) |
+| `10.77.130.50` | `site-help-north.osa.test` | The second check at sign-in, and the count of wrong passwords |
+| `10.77.140.10` | `booking-south-a.osa.test` | The booking service at South, copy a |
+| `10.77.140.11` | `booking-south-b.osa.test` | The booking service at South, copy b |
+| `10.77.140.20` | `bookings-db-south.osa.test` | The standby copy of the bookings |
+| `10.77.140.30` | `lease-south.osa.test` | Etcd: one of three that hold the lease |
+| `10.77.140.40` | `keys-south.osa.test` | South's own copy of the key service (OpenBao) |
+| `10.77.140.50` | `site-help-south.osa.test` | The second check at sign-in, and the count of wrong passwords |
+| `10.77.150.10` | `bookings.osa.test` | The director: the address that customers use (HAProxy) |
+| `10.77.150.20` | `failover.osa.test` | Failover control |
+| `10.77.150.30` | `lease-third.osa.test` | Etcd: one of three that hold the lease |
+| `10.77.150.40` | `site-code.osa.test` | The program that keeps both sites as the code has them |
+| `203.0.113.90` | `payment-firm.osa.test` | The payment firm |
+| `203.0.113.71` | `check-1.osa.test` | An outside check, on a network of its own |
+| `203.0.113.72` | `check-2.osa.test` | An outside check, on a second network |
+| `203.0.113.73` | `check-3.osa.test` | An outside check, on a third network |
+
 ## Scenario: site-cut-off
 
 North loses its connection to everything else. Its machines still run, and its front desk goes on confirming bookings for a few seconds. Omar gets the alert, and two people order the move to South. When North is back, Mei saves the bookings that only North has, Ines decides that they count, and the service returns.
@@ -161,7 +204,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 68 of 68 checks passed.
+The last run was on 2026-12-31: 68 of 68 checks passed. Of the pattern's 16 steps, 7 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

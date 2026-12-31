@@ -7,7 +7,7 @@ It builds [SP-026 PCI Full Environment](https://www.opensecurityarchitecture.org
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 8 GB of free disk. The first run downloads about 600 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 8 GB of free disk. The first run downloads about 600 MB. In our last run the VM used 1.6 GB at rest and at most 2.1 GB during the checks. Beside labs that are already up, this one adds 0.2 GB.
 
 ```
 ./lab install SP-026
@@ -61,9 +61,21 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as ines pci refund PAY-1; ./lab as omar pci log find 'card number read'` | The payment service reads the number once more for the bank, and the vault writes down who asked and why |
 | `./lab as ines pci breach 'an exercise: card numbers may be out'` | The bank's answer, a case number and how long it took |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| nftables | Firewall between the network zones | part of Linux |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -80,6 +92,20 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `counter.osa.test` | `card-log.osa.test` | 8443 | The till sends its records |
 | Security | `card-archive.osa.test` | 8443 | The card log writes to its store, and an analyst searches it |
 | `page-watch.osa.test` | `checkout.osa.test` | 8443 | The page watch reads the payment page as a customer gets it |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `203.0.113.60` | `bank.osa.test` | The bank that approves a card payment, with a certificate authority of its own |
+| `10.77.10.60` | `checkout.osa.test` | The payment page, apart from the shop |
+| `10.77.70.80` | `counter.osa.test` | The till at the counter, with a card terminal beside it |
+| `10.77.80.10` | `card-payments.osa.test` | The payment service |
+| `10.77.80.20` | `vault.osa.test` | The token vault, the one place with card numbers |
+| `10.77.80.21` | `vault-db.osa.test` | The vault's database, which holds them encrypted (PostgreSQL) |
+| `10.77.60.80` | `card-log.osa.test` | The card log: every record of the payment programs comes in here |
+| `10.77.60.81` | `page-watch.osa.test` | The program that compares the payment page with its inventory of scripts |
+| `10.77.90.30` | `card-archive.osa.test` | Versity S3 Gateway: the card log's store, where a record stays for twelve months |
 
 ## Scenario: card-in-a-log
 
@@ -118,7 +144,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 35 of 35 checks passed.
+The last run was on 2026-12-30: 35 of 35 checks passed. Of the pattern's 16 steps, 5 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ What is in a lab, from its guide.json and the cast in people.json.
     guide.py logins    give each person a way to sign in to the cluster: a certificate, or a stolen key for the tester
     guide.py desk      which kind of desk a person has in this lab. Fails when the lab hasn't got that person
     guide.py check     run every example and compare the answer
-    guide.py readme    write every lab's README and the list of labs in the main one (needs no lab)
+    guide.py readme    write every lab's README, and the tables in the main one and in base/README.md (needs no lab)
     guide.py readme --check    fail if one of them is out of step
     guide.py together SP-..    write down in together.json that these labs passed all their checks side by side
 
@@ -15,6 +15,7 @@ guide.json (personas, entry points, exercises, notes), detections/ and results.j
 """
 
 import base64
+import functools
 import json
 import os
 import re
@@ -190,6 +191,7 @@ def listed(names):
     return " and ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
 
 
+@functools.cache
 def owners():
     """Which lab runs what. A shared service belongs to the lab that starts it."""
     own = {}
@@ -241,7 +243,7 @@ def in_use():
 
 
 def memory(words):
-    """Writes what it measures into memory.json, and the README adds it up. base/alone.sh calls it with a lab, once that lab has run alone, or with "empty".
+    """Writes what it measures into memory.json, and base/README.md adds it up. base/alone.sh calls it with a lab, once that lab has run alone, or with "empty".
 
     Without a word it reads what each lab that is up holds. Docker's own figure counts file cache too, which Linux takes back when it needs the room,
     so this reads the rest from the control groups. What is left over goes to the containers in equal parts: Docker keeps a process for each.
@@ -296,29 +298,32 @@ def memory_table():
     if lost := [f.name for f in LABS if f.name not in parts or f.name not in alone]:
         sys.exit(f"memory.json has no figure for {', '.join(lost)}. On a VM, run base/alone.sh {' '.join(lost)}. Then start every lab and run python3 base/guide.py memory")
     rows = [["Ubuntu and Docker", gb(got["empty"] + parts.get("firewall", 0)), "", ""]]
-    rows += [[f"[{f.name}](labs/{f.name}/)", gb(parts[f.name]), gb(alone[f.name]["at rest"]) + beside(f.name), gb(alone[f.name]["at most"])] for f in LABS]
-    rows += [["[The virtual SOC](soc/)", gb(parts["soc"]), "", ""]] if "soc" in parts else []
+    rows += [[f"[{f.name}](../labs/{f.name}/)", gb(parts[f.name]), gb(alone[f.name]["at rest"]) + beside(f.name), gb(alone[f.name]["at most"])] for f in LABS]
+    rows += [["[The virtual SOC](../soc/)", gb(parts["soc"]), "", ""]] if "soc" in parts else []
     rows += [["Everything at once", gb(got["in use"]), "", ""]]
     return table(["", "Adds", "Alone on a VM", "Peak, during its checks"], rows) + f"\n\nThe first two columns were measured with the labs idle. Measured on {got['when']}, on a VM with 16 GB of memory."
 
 
+def memory_of(lab):
+    got = json.loads((ROOT / "memory.json").read_text())
+    if lab not in got["parts"] or lab not in got["alone"]:
+        return ""   # memory_table says how to measure it
+    rest, most, adds = (f"{mb / 1024:.1f} GB" for mb in (got["alone"][lab]["at rest"], got["alone"][lab]["at most"], got["parts"][lab]))
+    return f"In our last run the VM used {rest} at rest and at most {most} during the checks. Beside labs that are already up, this one adds {adds}."
+
+
 def together():
-    """How the labs combine: the matrix, and each interface between two of them. It stops when what a lab says and what its code does differ."""
+    """How the labs combine. It stops when what a lab says and what its code does differ."""
     own, wrong = owners(), []
     wrong += [f"{name} is claimed by {' and '.join(labs)}" for name, labs in own.items() if len(labs) > 1]
-    rows, how, ran = [], [], json.loads((ROOT / "together.json").read_text()) if (ROOT / "together.json").exists() else []
+    rows, ran = [], json.loads((ROOT / "together.json").read_text()) if (ROOT / "together.json").exists() else []
     beside = {(a, b) for r in ran for a in r["labs"] for b in r["labs"]}
     for f in LABS:
         says, does = needs_labs(f), calls(f, own)
         pairs = {p.parent.name: json.loads(p.read_text()) for p in f.glob("with/*/results.json")}
         wrong += [f"{f.name} calls {', '.join(does[x])} of {x}, and uses.txt doesn't name {x}" for x in does if x not in says]
         wrong += [f"{f.name} names {x} in uses.txt, and its code calls nothing there" for x in says if x not in does]
-        for x, why in says.items():
-            how.append([f"[{f.name}](labs/{f.name}/)", x, "requires", ", ".join(does.get(x, ())), why])
-        for x, both in pairs.items():
-            wires = [f"`{c['to']}:{c['port']}`" for c in json.loads((f / "with" / x / "connections.json").read_text()) if "to" in c]
-            how.append([f"[{f.name}](labs/{f.name}/)", x, f"extends, {both['passed']} of {len(both['checks'])} checks pass", ", ".join(dict.fromkeys(wires)), json.loads((f / "with" / x / "about.json").read_text())["builds"]])
-        row = [f"[{f.name}](labs/{f.name}/)"]
+        row = [f"[{f.name}](../labs/{f.name}/)"]
         for g in LABS:
             pair = pairs.get(g.name) or (json.loads(p.read_text()) if (p := g / "with" / f.name / "results.json").exists() else None)
             row.append("" if f == g else "●" if g.name in says else "○" if f.name in needs_labs(g) else f"+{len(pair['checks'])}" if pair
@@ -326,26 +331,39 @@ def together():
         rows.append(row)
     if wrong:
         sys.exit("the labs and their code differ:\n  " + "\n  ".join(wrong))
-    return table(["", *(f.name for f in LABS)], rows, ":-:") + "\n\n" + "### Interfaces between labs\n\n" + table(["Lab", "With", "How", "Interface", "Purpose"], how)
+    return table(["", *(f.name for f in LABS)], rows, ":-:")
 
 
+@functools.cache
 def products():
-    """The products that run in the labs, and where. It stops when a lab names one that parts.json doesn't have there."""
-    all_of = [p for p in json.loads((ROOT / "parts.json").read_text())["products"].values() if p.get("does") and p.get("tried_in")]
+    """The products that run in the labs. It stops when a lab names one that parts.json doesn't have there."""
+    all_of = sorted((p for p in json.loads((ROOT / "parts.json").read_text())["products"].values() if p.get("does") and p.get("tried_in")), key=lambda p: p["name"].casefold())
     if lost := [f"{f.name}: {name}" for f in LABS for name in json.loads((f / "about.json").read_text())["software"] if not any(name.casefold() in p["name"].casefold() and f.name in p["tried_in"] for p in all_of)]:
         sys.exit("parts.json doesn't say what these do, or that they run in that lab: " + ", ".join(lost))
-    return table(["Product", "What it does in the labs", "Licence", "Labs"], [[f"[{p['name']}]({p['source']})" if "source" in p else p["name"], p["does"], p["licence"], ", ".join(f"[{lab}](labs/{lab}/)" for lab in p["tried_in"])]
-                                                                              for p in sorted(all_of, key=lambda p: p["name"].casefold())])
+    return all_of
 
 
-def network_names():
-    own = owners()
+@functools.cache
+def names_of():
+    """For each lab its names on the network, with the address and what answers there."""
+    own, found = dict(owners()), {}
     for f in LABS:   # an address that a desk borrows for a moment
         for c in json.loads((f / "connections.json").read_text()) if (f / "connections.json").exists() else ():
             for end in ("host", "to"):
                 own.setdefault(c.get(end), [f.name])
     about = {line.split()[2]: line.split(None, 3)[3] for line in (ROOT / "base/names.txt").read_text().splitlines() if line and not line.startswith("#")}
-    return table(["Address", "Name", "Lab", "Service"], [[f"`{address}`", f"`{name}`", ", ".join(own.get(name, [])), sentence(about[name])] for name, (_, address) in NAMES.items()])
+    if lost := [name for name in NAMES if name not in own]:
+        sys.exit(f"base/names.txt has names that no lab uses: {', '.join(lost)}")
+    for name, (_, address) in NAMES.items():
+        found.setdefault(own[name][0], []).append([f"`{address}`", f"`{name}`", sentence(about[name])])
+    return found
+
+
+def last_rounds(lab, name):
+    """The results of a scenario, one row for each back story."""
+    played = [r for r in plays.rows() if r[:2] == (lab, name) and r[5]]
+    told = any(r[2] for r in played)
+    return table(["Last played", *(["Back story"] if told else []), "With the response", "Without it"], [[r[5], *([f"`{r[2]}`" if r[2] else ""] if told else []), r[3], r[4]] for r in played]) if played else "Nobody has published a round of it yet."
 
 
 def page(folder):
@@ -364,7 +382,7 @@ def page(folder):
         f"<!-- Written by ./lab readme from about.json, guide.json, results.json and detections/. Edit those. -->\n# {lab} {guide['title']}",
         f"{about['builds']}\n\nIt builds [{lab} {guide['title']}](https://www.opensecurityarchitecture.org/patterns/{lab.lower()}/) with {', '.join(about['software'][:-1])}{' and ' if about['software'][1:] else ''}{about['software'][-1]}.",
         "## Start",
-        f"Use a disposable VM with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first run downloads about {needs['download']}.",
+        f"Use a disposable VM with {needs['system']}, {needs['memory']} of memory and {needs['disk']} of free disk. The first run downloads about {needs['download']}. {memory_of(lab)}",
         f"```\n./lab install {lab}\n./lab up {lab}" + (f"            # or: ./lab up {lab} --with soc" if soc and not brings_soc(lab) else "") + "\n./lab guide                # personas, entry points and exercises, with this VM's addresses\n./lab test\n./lab down\n```",
         *(["## Requires", f"`./lab up {lab}` starts {listed(sorted(stands_on(folder)))} first. `./lab test` runs the checks of {'both labs' if len(stands_on(folder)) == 1 else 'all these labs'}, and `./lab test {lab}` runs this lab's checks only.",
            table(["Lab", "Interface", "Purpose"], [[named([x]), ", ".join(calls(folder, owners()).get(x, ())), why] for x, why in under.items()])] if under else []),
@@ -380,11 +398,16 @@ def page(folder):
         table(["Command", "Expected result"], [["`{}`".format(t["run"].replace("{lab}", generic["lab"])), t["expect"]] for t in guide["try"]]),
         *(f"With this lab up, {named([p])} gives another answer to: {'; '.join(titles)}." for p, titles in guide.get("changes", {}).items()),
         *(f"This lab also refuses the event of a scenario in {named([p])}: `{'`, `'.join(scenes)}`. `./lab play` checks the refusal while both labs are up." for p, scenes in guide.get("prevents", {}).items()),
+        "## Products",
+        "The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.",
+        table(["Product", "What it does in the labs", "Licence"], [[f"[{p['name']}]({p['source']})" if "source" in p else p["name"], p["does"], p["licence"]] for p in products() if lab in p["tried_in"]]),
     ]
     if (folder / "connections.json").exists():
         parts += ["## Network connections",
-                  "The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.",
+                  "The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.",
                   table(["Source", "Destination", "Port", "Purpose"], [[f"`{c['host']}`" if "host" in c else ZONES[c["from"]], f"`{c['to']}`" if "to" in c else "Nothing", str(c.get("port", "")), c["why"]] for c in read("connections.json")])]
+    if lab in names_of():
+        parts += ["## Addresses", table(["Address", "Name", "Service"], names_of()[lab])]
     if soc:
         parts += ["## Attacks and detections",
                   (f"[The virtual SOC](../../soc/) comes with this lab." if brings_soc(lab) else f"`./lab up {lab} --with soc` adds [the virtual SOC](../../soc/).") + " `./lab detect` runs each attack and measures the time to detection.",
@@ -396,7 +419,7 @@ def page(folder):
                   f"{'It plays a threat' if len(threats) == 1 else 'It plays these threats'} of the pattern: {'. '.join(threats)}. The event is a {sides['event']['labels'][2]}.",
                   f"`./lab play {name}` plays the event and the response, and prints the time to the alert, to containment and to normal work. The desks act at once, so these are the lab's own times. `./lab play {name} event` leaves the response to you, and adds yours. Add `--by-hand` to read the steps with their commands.",
                   f"`./lab play {name} --without-response` plays the event alone. The proof has to fail then, or it would show nothing.",
-                  table(["Last played", *(["Back story"] if any(r[2] for r in played) else []), "With the response", "Without it"], [[r[5], *([f"`{r[2]}`" if r[2] else ""] if any(x[2] for x in played) else []), r[3], r[4]] for r in played]) if (played := [r for r in plays.rows() if r[:2] == (lab, name) and r[5]]) else "Nobody has published a round of it yet.",
+                  last_rounds(lab, name),
                   *([f"The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play {name} --story {list(told)[-1]}` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.",
                      table(["Back story", "What happened", "The right end of the response"], [[f"`{one}`", says["about"], says["right"]] for one, says in told.items()])] if (told := play.stories(scene.parent)) else []),
                   f"Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/{name}/event.json) and [`defence.json`](scenarios/{name}/defence.json)."]
@@ -409,6 +432,7 @@ def page(folder):
         name, sides = scene.parent.name, {side: json.loads((scene.parent / f"{side}.json").read_text()) for side in ("attack", "defence")}
         parts += [f"## Scenario: {name}", f"{sides['attack']['description']} {sides['defence']['description']}",
                   f"`./lab play {name}` plays both sides at once. Start the lab with `./lab up {lab} --with soc` first, without SP-031, which loads its own detection rules. Name one side, `attack` or `defence`, to play the other yourself. Add `--by-hand` to read the steps with their commands.",
+                  last_rounds(lab, name),
                   f"Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/{name}/attack.json) and [`defence.json`](scenarios/{name}/defence.json). [`attack-flow.json`](scenarios/{name}/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/)."]
         for side, book in sides.items():
             steps = [(s, f"`{play.target(book, s)}`" + (f", {at}" if (at := play.where(book, s)) != play.target(book, s) else "")) for _, s in play.order(book) if s["type"] == "action"]
@@ -423,7 +447,7 @@ def page(folder):
                   f"The last run was on {both['when']}: {both['passed']} of {len(both['checks'])} checks passed.",
                   table(["Control", "Checks"], [[s, ". ".join(sentence(c["test"]) for c in both["checks"] if c["step"] == s)] for s in steps])]
     parts += ["## Test coverage",
-              f"The last run was on {last['when']}: {last['passed']} of {last['checks']} checks passed.",
+              f"The last run was on {last['when']}: {last['passed']} of {last['checks']} checks passed. Of the pattern's {len(last['steps'])} steps, {sum(s['tested'] == 'in full' for s in last['steps'])} are tested in full and {sum(s['tested'] == 'in part' for s in last['steps'])} in part. \"In full\" means that every part of the step's test ran against real software. `results.json` lists every check.",
               table(["Pattern step", "Coverage", "Outstanding"], [[s["step"], s["tested"], s["waits"]] for s in last["steps"]])]
     if guide.get("notes"):
         parts += ["## Notes", "\n".join(f"- {n}" for n in guide["notes"])]
@@ -437,18 +461,15 @@ def readme(check_only):
     rows = []
     for f in folders:
         title, last = json.loads((f / "guide.json").read_text())["title"], json.loads((f / "results.json").read_text())
-        full = sum(s["tested"] == "in full" for s in last["steps"])
-        part, needs = sum(s["tested"] == "in part" for s in last["steps"]), json.loads((f / "about.json").read_text())["needs"]
-        rows.append([f"[{f.name}](labs/{f.name}/)", f"[{title}](https://www.opensecurityarchitecture.org/patterns/{f.name.lower()}/)", f"{full} in full, {part} in part, of {len(last['steps'])}", f"{last['passed']} of {last['checks']}", last["when"],
-                     needs["memory"], needs["disk"], needs["download"]])
-    main = (ROOT / "README.md").read_text()
-    listed = main
-    for place, text in (("labs", table(["Lab", "Pattern", "Steps tested", "Checks passed", "Last run", "VM memory", "Disk", "Download"], rows)), ("products", products()), ("together", together()), ("memory", memory_table()), ("plays", table(["Lab", "Scenario", "Back story", "With the response", "Without it", "Last played"], [[f"[{r[0]}](labs/{r[0]}/)", f"`{r[1]}`", f"`{r[2]}`" if r[2] else "", r[3], r[4], r[5]] for r in plays.rows()])), ("names", network_names())):
-        listed, n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], listed, flags=re.S)
+        about, scenes = json.loads((f / "about.json").read_text()), len([*f.glob("scenarios/*/defence.json")])
+        rows.append([f"[{f.name} {title}](labs/{f.name}/)", ", ".join(about["software"]), f"{last['passed']} of {last['checks']}", str(scenes or ""), about["needs"]["memory"]])
+    main, how, pages = ROOT / "README.md", ROOT / "base/README.md", {}
+    for path, place, text in ((main, "labs", table(["Lab", "Products", "Checks passed", "Scenarios", "VM memory"], rows)), (how, "together", together()), (how, "memory", memory_table())):
+        pages[path], n = re.subn(rf"(<!-- {place} -->\n).*?(<!-- end -->)", lambda m: m[1] + "\n" + text + "\n\n" + m[2], pages.get(path) or path.read_text(), flags=re.S)
         if n != 1:
-            sys.exit(f"README.md has no place for: {place}")
+            sys.exit(f"{path.relative_to(ROOT)} has no place for: {place}")
     flows = [(p.with_name("attack-flow.json"), flow.flow(json.loads(p.read_text()))) for f in folders for p in sorted(f.glob("scenarios/*/attack.json"))]
-    for path, text in [(ROOT / "README.md", listed)] + [(f / "README.md", page(f)) for f in folders] + flows:
+    for path, text in [*pages.items()] + [(f / "README.md", page(f)) for f in folders] + flows:
         if not path.exists() or path.read_text() != text:
             stale.append(str(path.relative_to(ROOT)))
             if not check_only:

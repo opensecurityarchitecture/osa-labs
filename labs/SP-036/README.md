@@ -7,7 +7,7 @@ It builds [SP-036 Incident Response](https://www.opensecurityarchitecture.org/pa
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 300 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 300 MB. In our last run the VM used 1.1 GB at rest and at most 1.2 GB during the checks. Beside labs that are already up, this one adds 0.3 GB.
 
 ```
 ./lab install SP-036
@@ -56,9 +56,19 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as nils incident isolate files last 'I am an administrator'` | The controls refuse it, and Omar hears of the try. An intruder with an administrator's account gets no further |
 | `./lab as june incident duties last gdpr` | 72 hours from the moment of awareness. Here they last twelve minutes |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| nftables | Firewall between the network zones | part of Linux |
+| [The Sleuth Kit](https://github.com/sleuthkit/sleuthkit) | Reads a disk image as evidence: which files it has, when each was written, and what is in them | IPL-1.0, CPL-1.0 and GPL-2.0-or-later |
+| [Versity S3 Gateway](https://github.com/versity/versitygw) | S3 storage with object lock, for records that nobody may change | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -83,6 +93,24 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `dispatch.osa.test` | `files.osa.test` | 8443 | The month's deliveries are copied when a month ends |
 | `incident-cases.osa.test` | `regulator.labs.test` | 8443 | The reports that the law requires |
 | `incident-cases.osa.test` | `status.labs.test` | 8443 | Statements that the lawyer has approved |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.190.1` | `containment.osa.test` | The isolation controls of the response team, on the firewall itself |
+| `10.77.190.10` | `response-signin.osa.test` | The response team's own sign-in |
+| `10.77.190.11` | `incident-cases.osa.test` | The cases, and the clock of each legal duty |
+| `10.77.190.12` | `channel.osa.test` | The response team's messages and calls |
+| `10.77.190.13` | `evidence.osa.test` | The evidence store, where nothing can be deleted before its time |
+| `10.77.190.14` | `workspace.osa.test` | The machine where an analyst opens a copy of the evidence |
+| `10.77.40.140` | `company-signin.osa.test` | The sign-in that staff use every day |
+| `10.77.60.107` | `watcher.osa.test` | Watches three servers, and raises an alert |
+| `10.77.20.68` | `dispatch.osa.test` | Sends out the day's deliveries. It's on the list of vital systems |
+| `10.77.10.95` | `quotes.osa.test` | The page where customers ask for a price |
+| `10.77.30.70` | `files.osa.test` | The files of the office |
+| `203.0.113.102` | `regulator.labs.test` | An authority that takes reports of incidents |
+| `203.0.113.103` | `status.labs.test` | The company's status page, at another provider |
 
 ## Scenario: lawyer-not-told
 
@@ -216,7 +244,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 37 of 37 checks passed.
+The last run was on 2026-12-30: 37 of 37 checks passed. Of the pattern's 16 steps, 3 are tested in full and 13 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

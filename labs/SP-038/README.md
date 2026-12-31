@@ -7,7 +7,7 @@ It builds [SP-038 Vulnerability Management and Patching](https://www.opensecurit
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 400 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 2 GB of memory and 3 GB of free disk. The first run downloads about 400 MB. In our last run the VM used 1.4 GB at rest and at most 1.5 GB during the checks. Beside labs that are already up, this one adds 0.4 GB.
 
 ```
 ./lab install SP-038
@@ -62,9 +62,18 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as ana patches knock press 8443; ./lab as ana patches knock press 22` | One port is open, for printing labels. No update will come for this machine, so nothing else reaches it |
 | `./lab as omar patches block LAB-2026-0101 'An exercise'; ./lab as mei patches except 3 400 LAB-2026-0101 'We are busy'` | An exception ends within 90 days, and it needs a rule that blocks the attack today |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Alpine's apk](https://gitlab.alpinelinux.org/alpine/apk-tools) | Makes, signs, checks and installs packages | GPL-2.0-only |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -99,6 +108,26 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | `scanner.osa.test` | `ring-1.osa.test` | 8443 | The scanner looks at this address, whether a list has a system there or not |
 | `scanner.osa.test` | `ring-2.osa.test` | 8443 | The scanner looks at this address, whether a list has a system there or not |
 | `scanner.osa.test` | `new-1.osa.test` | 8443 | The scanner looks at this address, whether a list has a system there or not |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `203.0.113.100` | `maker.labs.test` | A software maker's site, with signed updates |
+| `203.0.113.101` | `feeds.labs.test` | The news of flaws: the records, the flaws under attack, and the scores |
+| `10.77.10.90` | `web-1.osa.test` | The greeting on the web, first copy |
+| `10.77.10.91` | `web-2.osa.test` | The greeting on the web, second copy |
+| `10.77.10.92` | `greeting.osa.test` | The web filter in front of both copies |
+| `10.77.20.64` | `app-1.osa.test` | Greets the staff at the till |
+| `10.77.20.65` | `app-2.osa.test` | Greets the staff in the stockroom |
+| `10.77.20.66` | `app-3.osa.test` | Greets the staff in the office |
+| `10.77.20.67` | `new-1.osa.test` | A server that somebody started and told nobody about |
+| `10.77.100.70` | `ring-1.osa.test` | A test system that gets every update first |
+| `10.77.100.71` | `ring-2.osa.test` | The other test system |
+| `10.77.110.70` | `press.osa.test` | The label press, whose maker is gone |
+| `10.77.50.95` | `patch.osa.test` | The patch service, which checks each update and sends it out in stages |
+| `10.77.60.105` | `findings.osa.test` | The systems, their flaws, the fix times and the exceptions |
+| `10.77.60.106` | `scanner.osa.test` | The scanner |
 
 ## Scenario: flaw-under-attack
 
@@ -222,7 +251,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 39 of 39 checks passed.
+The last run was on 2026-12-30: 39 of 39 checks passed. Of the pattern's 16 steps, 7 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

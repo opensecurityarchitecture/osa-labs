@@ -7,7 +7,7 @@ It builds [SP-016 DMZ Module](https://www.opensecurityarchitecture.org/patterns/
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 650 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 650 MB. In our last run the VM used 1.6 GB at rest and at most 2.2 GB during the checks. Beside labs that are already up, this one adds 0.3 GB.
 
 ```
 ./lab install SP-016
@@ -64,15 +64,47 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab reach` | An unknown machine stands in each zone, the one between the firewalls included, and tries every port |
 | `./lab rebuild SP-016` | The application refuses the old certificate from that moment |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Fluent Bit](https://github.com/fluent/fluent-bit) | Ships logs | Apache-2.0 |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| [ModSecurity with the OWASP Core Rule Set](https://github.com/coreruleset/modsecurity-crs-docker) | Web application firewall | Apache-2.0 |
+| nftables | Firewall between the network zones | part of Linux |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [Postfix](https://github.com/vdukhovni/postfix) | Mail relay | IPL-1.0 or EPL-2.0 |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Squid](https://github.com/squid-cache/squid) | Outbound proxy with a list of allowed sites | GPL-2.0 |
+| [Unbound](https://github.com/NLnetLabs/unbound) | DNS resolver | BSD-3-Clause |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
 | `policy.osa.test` | `outer-firewall.osa.test` | 8445 | The policy manager sends the approved rules to the second firewall as well |
 | Security | `outer-firewall.osa.test` | 8445 | Security operations cuts a server off on both firewalls |
 | `outer-firewall.osa.test` | `flow-records.osa.test` | 8443 | The outer firewall sends its records |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `203.0.113.70` | `internet.osa.test` | What stands in for the internet: three sites, a mail server and a name server |
+| `10.77.10.70` | `front.osa.test` | The reverse proxy, with OWASP's Core Rule Set (nginx and ModSecurity) |
+| `10.77.10.71` | `mail-in.osa.test` | Takes mail from outside (Postfix) |
+| `10.77.10.72` | `web-proxy.osa.test` | The way out for web traffic (Squid) |
+| `10.77.10.73` | `resolver.osa.test` | Looks up names outside, and checks their signatures (Unbound) |
+| `10.77.10.74` | `mail-out.osa.test` | Sends mail outside (Postfix) |
+| `10.77.10.75` | `name-server.osa.test` | Answers the world about our public names (Unbound) |
+| `10.77.120.1` | `outer-firewall.osa.test` | The same program on the outer firewall, which stands between the outside and the DMZ |
+| `10.77.20.130` | `enquiries.osa.test` | The application behind the reverse proxy |
+| `10.77.20.131` | `mailbox.osa.test` | Everybody's mail (Postfix) |
+| `10.77.60.90` | `dmz-logs.osa.test` | Takes the records of the DMZ's servers (Fluent Bit) |
 
 ## Scenario: resolver-stops
 
@@ -114,7 +146,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 54 of 54 checks passed.
+The last run was on 2026-12-31: 54 of 54 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

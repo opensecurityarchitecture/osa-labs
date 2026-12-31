@@ -1,4 +1,4 @@
-# The lab's names and fixed addresses: zone, last number, name, and what answers there. Every lab uses the same ones, and the README lists them.
+# The lab's names and fixed addresses: zone, last number, name, and what answers there. Every lab uses the same ones, and each lab's README lists its own.
 outside  30  public.osa.test        A package registry on the internet, with good and bad packages (nginx)
 outside  40  partner.osa.test       The firm of accountants, a partner with a sign-in service of its own
 outside  80  supplier.labs.test     A supplier's API on the lab's internet, which can misbehave when a test asks for it

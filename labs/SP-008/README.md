@@ -7,7 +7,7 @@ It builds [SP-008 Public Web Server](https://www.opensecurityarchitecture.org/pa
 
 ## Start
 
-Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 550 MB.
+Use a disposable VM with Ubuntu 24.04 on x86-64, 4 GB of memory and 7 GB of free disk. The first run downloads about 550 MB. In our last run the VM used 1.4 GB at rest and at most 1.7 GB during the checks. Beside labs that are already up, this one adds 0.1 GB.
 
 ```
 ./lab install SP-008
@@ -75,9 +75,23 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as mei site rotate; sleep 7; ./lab as lea visit orders` | Lea's session is over. The shop fetched a new database account by itself |
 | `./lab as omar site events denied` | Kit's tries, with the name and the address. No event holds a password or a code |
 
+## Products
+
+The lab holds its whole configuration as code, so you can read a setting beside the running product. It runs one small copy of each. Take sizing and high availability from the product's own documentation.
+
+| Product | What it does in the labs | Licence |
+| --- | --- | --- |
+| [Cosign](https://github.com/sigstore/cosign) | Signs releases and checks the signatures | Apache-2.0 |
+| [Gitea](https://github.com/go-gitea/gitea) | Code server with reviews, protected branches, build jobs and packages | MIT |
+| [nginx](https://github.com/nginx/nginx) | Web server, reverse proxy and API gateway | BSD-2-Clause |
+| [OpenBao](https://github.com/openbao/openbao) | Key service: secrets, signing keys, database accounts and SSH certificates | MPL-2.0 |
+| [PostgreSQL](https://github.com/postgres/postgres) | Database | PostgreSQL |
+| [SPIRE](https://github.com/spiffe/spire) | Gives each program an identity, as a short-lived SPIFFE certificate | Apache-2.0 |
+| [Trivy](https://github.com/aquasecurity/trivy) | Scans images and packages for known vulnerabilities | Apache-2.0 |
+
 ## Network connections
 
-The lab uses the zones of [the lab network](../../README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
+The lab uses the zones of [the lab network](../../base/README.md#the-lab-network). The firewall allows the connections below and drops all others. `./lab network` prints the packet count of each.
 
 | Source | Destination | Port | Purpose |
 | --- | --- | --- | --- |
@@ -93,6 +107,18 @@ The lab uses the zones of [the lab network](../../README.md#the-lab-network). Th
 | Users | `deployer.osa.test` | 8443 | Developers ask for a release to go live |
 | Administration | `deployer.osa.test` | 8443 | The administrator puts a release live again after a rebuild |
 | `backup.osa.test` | `store-db.osa.test` | 5432 | The backup reads the database |
+
+## Addresses
+
+| Address | Name | Service |
+| --- | --- | --- |
+| `10.77.10.50` | `store.osa.test` | The edge of the shop's website: TLS and a limit for each client (nginx) |
+| `10.77.30.40` | `store-db.osa.test` | PostgreSQL: the website's customers and orders |
+| `10.77.30.41` | `pictures.osa.test` | The pictures that customers send, apart from the website |
+| `10.77.20.120` | `shopfront.osa.test` | The shop's website, which answers the edge alone |
+| `10.77.20.121` | `deployer.osa.test` | The program that checks a release and puts it live |
+| `10.77.60.70` | `site-events.osa.test` | What the website reports, and its alerts |
+| `10.77.90.20` | `backup.osa.test` | The copies of the website's database |
 
 ## Scenario: odd-file
 
@@ -133,7 +159,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 80 of 80 checks passed.
+The last run was on 2026-12-30: 80 of 80 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
