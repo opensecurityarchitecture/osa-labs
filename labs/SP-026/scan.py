@@ -3,12 +3,10 @@
 import json
 import re
 import sys
-import types
 from pathlib import Path
 
-common = types.ModuleType("common")   # the lab's own way to know a card number, the one that guards the card log
-text = (Path(__file__).parent / "plane/common.py").read_text()
-exec(compile("import re\n" + text[text.index("# The first digits of the card schemes"):], "common.py", "exec"), common.__dict__)
+sys.path.insert(0, str(Path(__file__).parent / "plane"))
+from cards import card_numbers  # noqa: E402  the lab's own way to know a card number, the one that guards the card log
 
 # In the SIEM's index and in a cluster's program files, digits meet by chance, and the cluster's database numbers its slow requests with 19 digits. There only the published test cards count, the one kind that the labs pay with.
 # The records in the index come from the logs, which are read in full.
@@ -18,7 +16,7 @@ TEST_CARDS = ("4111111111111111", "5555555555554444", "4242424242424242", "51051
 found = {}
 for line in sys.stdin.buffer:
     place, _, piece = line.decode("latin-1").rstrip("\n").partition(":")
-    for number in common.card_numbers(piece):
+    for number in card_numbers(piece):
         if number not in TEST_CARDS and any(part in place for part in BY_CHANCE):
             continue
         where = re.sub(re.escape(sys.argv[1]) + "/", "the output of ", place)

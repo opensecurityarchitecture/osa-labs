@@ -2,7 +2,7 @@
 # Builds SP-010 on top of SP-057, whose identity service gives each program its certificate. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-010; E=$LAB_HOME/evidence/sp-010; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,registers,devices,build} "$L"/phones "$L"/state/{hr,people,leave,expenses,partner} "$L"/keys/{hr,people,leave,expenses,watch,partner,copy} "$E"
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,registers,devices,build} "$L"/phones "$L"/state/{hr,people,leave,expenses,partner} "$L"/keys/{hr,people,leave,expenses,watch,partner,copy} "$E"
 bash "$ROOT/services/sign-in/up.sh"
 cp "$C/ca.pem" "$C/identity-root.pem" "$L/lab/"; cat "$C/ca.pem" "$C/identity-root.pem" > "$L/lab/trust.pem"
 # A key for each application and program. The sign-in service gets the public half
@@ -12,8 +12,7 @@ cert "$L/keys/partner/server" partner.osa.test serverAuth DNS:partner.osa.test; 
 [ -f "$L/state/partner/claims.json" ] || echo '{}' > "$L/state/partner/claims.json"
 # Everybody's device and phone. The people service writes to the phones, and each desk reads its own
 for who in $(sed -n 's/^ *{"who": "\([a-z]*\)", "desk".*/\1/p' "$HERE/guide.json"); do mkdir -p "$L/devices/$who" "$L/phones/$who"; done
-cp "$HERE"/plane/* "$ROOT/services/sign-in/keycloak.py" "$L/build/"
-out=$(docker build -q -t osa-people:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image people "$ROOT/services/sign-in/keycloak.py"
 python3 "$ROOT/services/identity/register.py" SP-010
 cp "$LAB_HOME/sp-010/register.json" "$L/registers/sp-010.json"; cp "$LAB_HOME/sp-057/register.json" "$L/registers/sp-057.json"
 setup() {   # with the setup's own account, whose key the custodians would hold

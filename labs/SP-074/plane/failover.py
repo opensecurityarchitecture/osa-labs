@@ -13,7 +13,8 @@ from pathlib import Path
 import psycopg
 
 import database
-from common import COPIES, DATABASES, SITES, No, Records, call, cluster, keep, leader, load, member, note, order_text, serve, signed, stamp
+from common import No, keep, load, note, signed, stamp
+from sites import COPIES, DATABASES, SITES, Records, call, cluster, leader, member, order_text, serve
 
 STATE, MOVES, MOVERS = Path("/state/state.json"), Path("/state/moves.jsonl"), Path("/movers")
 PATRONI = {"Authorization": "Basic " + base64.b64encode(b"failover:" + Path("/keys/patroni.key").read_bytes().strip()).decode()}   # a change at a database takes this too
@@ -136,7 +137,7 @@ def approve(ask):
         if ask.person == order["by"]:
             records.tell("refused an order", who=ask.person, why="one person twice")
             raise No(403, "a second person has to approve it")
-        if not signed(order_text(order) + "|approved", ask.body["signature"], key):
+        if not signed(order_text(order) + b"|approved", ask.body["signature"], key):
             records.tell("refused an order", who=ask.person, why="signature")
             raise No(403, "the signature doesn't fit this order")
         order.update(approved=ask.person, runs=True)
@@ -361,6 +362,6 @@ if __name__ == "__main__":
         state["order"] = None
         save_state()
     threading.Thread(target=watch, daemon=True).start()
-    threading.Thread(target=serve, args=(report, 8444), daemon=True).start()
+    threading.Thread(target=serve, args=(report,), kwargs={"port": 8444}, daemon=True).start()
     print("failover control is ready", flush=True)
     serve(answer)

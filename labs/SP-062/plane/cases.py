@@ -7,13 +7,14 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, Records, keep, program_call, serve, stamp
-from s3 import Store
+from common import No, keep, program_call, serve, stamp
+from records import Records
+from bucket import Archive
 
 DATA, WATCH, OUTSIDE = "https://critical-data.osa.test:8443/", "https://data-watch.osa.test:8443/", "https://mailboxes.labs.test:8443/"
 TEAM, STATE, turn = ("grace", "hana", "june"), Path("/state/cases.json"), threading.RLock()
 state = json.loads(STATE.read_text()) if STATE.exists() else {"cases": [], "questions": []}
-records, holder = Records("cases", sealed=True), Store("holder", Path("/keys/holder.key").read_text().strip())
+records, holder = Records("cases", sealed=True), Archive("holder", Path("/keys/holder.key").read_text().strip())
 ACTIONS = {"look-back": "read the sixty days before", "suspend": "suspend the access, and keep the records", "restore": "give the access back", "recall": "ask in writing for the data to be deleted", "close": "close the case"}
 
 

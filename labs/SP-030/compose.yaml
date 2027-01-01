@@ -31,6 +31,7 @@ services:
     volumes: [*lab, *hosts, *identity, "${LAB_HOME}/sp-030/kept:/kept", "${LAB_HOME}/sp-030/state/keeper:/state", "${LAB_HOME}/evidence/sp-030:/evidence"]
   egress-proxy:
     <<: *program
+    image: osa-squid:lab
     entrypoint: [sh, -c, "sed s/SERVICE/${LAB_NET}.20.150/ /egress/squid.conf > /tmp/squid.conf && exec squid -N -f /tmp/squid.conf"]
     volumes: ["${LAB_HOME}/sp-030/egress-hosts:/etc/hosts:ro", "./egress:/egress:ro", "${LAB_HOME}/evidence/sp-030/egress:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.81"}}

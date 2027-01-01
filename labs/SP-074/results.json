@@ -1,14 +1,14 @@
 {
   "pattern": "SP-074",
-  "when": "2026-12-31",
+  "when": "2027-01-01",
   "postgresql": "18.7",
   "patroni": "5.0.0",
   "etcd": "3.7.5",
   "haproxy": "3.4.10",
   "openbao": "2.7.4",
   "versity s3 gateway": "1.12.0",
-  "passed": 68,
-  "checks": 68,
+  "passed": 71,
+  "checks": 71,
   "complete": true,
   "steps": [
     {
@@ -81,6 +81,11 @@
       "tested": "in full",
       "waits": "",
       "checks": [
+        {
+          "test": "Whoever asks for bookings without a session is told to sign in first",
+          "pass": true,
+          "control": null
+        },
         {
           "test": "With North cut off, Lea signs in at South and opens a booking that North encrypted",
           "pass": true,
@@ -384,7 +389,7 @@
       "waits": "A cloud console. The lab blocks the administrators' zone from the old site",
       "checks": [
         {
-          "test": "Customers use the standby 33 seconds after the fault, with nobody able to reach the old site. We allow 300",
+          "test": "Customers use the standby 31 seconds after the fault, with nobody able to reach the old site. We allow 300",
           "pass": true,
           "control": true
         }
@@ -396,6 +401,16 @@
       "tested": "in part",
       "waits": "The analyst's judgement",
       "checks": [
+        {
+          "test": "A name of 260,000 letters is refused",
+          "pass": true,
+          "control": null
+        },
+        {
+          "test": "Records with very long texts hold up nothing that comes after them",
+          "pass": true,
+          "control": null
+        },
         {
           "test": "Ten wrong passwords at the standby raise the same alert as at the live site",
           "pass": true,
@@ -450,7 +465,7 @@
           "control": null
         },
         {
-          "test": "Customers were without the page for 0.6 seconds during the return",
+          "test": "Customers were without the page for 1.8 seconds during the return",
           "pass": true,
           "control": null
         },

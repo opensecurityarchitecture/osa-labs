@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tries the sixteen steps of SP-031, each with the test the pattern gives for it. Run it with: lab test"""
 
+import functools
 import json
 import os
 import re
@@ -12,7 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
+
+wait = functools.partial(wait, seconds=150)   # a rule runs once a minute
 
 STEPS = [
     ("choose", "Choose what to record and detect", "The cost of each source"),
@@ -35,14 +38,6 @@ STEPS = [
 L, E = LAB / "sp-031", LAB / "evidence/sp-031"
 RUN = f"{int(time.time()) % 100000:05d}".translate(str.maketrans("0123456789", "abcdefghij"))
 NEW = "tmp" + RUN
-
-
-def run(*args, stdin=None, timeout=90, env=None):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, **more):
@@ -69,15 +64,6 @@ def lines(file):
     return [json.loads(x) for x in (E / file).read_text().splitlines() if x] if (E / file).exists() else []
 
 
-def wait(ready, seconds=150):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(1)
-    return ready()
-
-
 def alerts():
     """From the queue's own store, so that a wait doesn't start a desk each second."""
     file = L / "state/console/alerts.json"
@@ -85,11 +71,8 @@ def alerts():
 
 
 def alert(title, after, machine=None, having=""):
-    return next((a for a in alerts() if a["title"] == title and a["queued"] >= after and machine in (None, a["machine"]) and having in a["message"]), None)
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    """Once the queue is done with it: the analyst is called and the case is open, or a planned change explains it."""
+    return next((a for a in alerts() if (a["case"] or a["planned"]) and a["title"] == title and a["queued"] >= after and machine in (None, a["machine"]) and having in a["message"]), None)
 
 
 def age(text):
@@ -104,7 +87,7 @@ def firewall(*words):
 def keeper(code):
     """The archive's own administrator, with every right that there is."""
     return docker("run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.environ['LAB_UID']}:{os.environ['LAB_GID']}", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro",
-                  "-v", f"{L}/archive/accounts.json:/keys.json:ro", "osa-monitor:lab", "python", "-B", "-", stdin="import sys, json, re, time\nsys.path.insert(0, '/')\nfrom s3 import Archive\nKEYS = json.load(open('/keys.json'))\nkeeper = Archive('keeper', KEYS['keeper'])\n" + code)
+                  "-v", f"{L}/archive/accounts.json:/keys.json:ro", "osa-monitor:lab", "python", "-B", "-", stdin="import sys, json, re, time\nsys.path.insert(0, '/')\nfrom bucket import Archive\nKEYS = json.load(open('/keys.json'))\nkeeper = Archive('keeper', KEYS['keeper'])\n" + code)
 
 
 TAMPER = """
@@ -150,9 +133,9 @@ def sign_list(text):
 def begin():
     if "laptop-2" in soc("omar", "isolated"):
         soc("omar", "release", "laptop-2", "a", "new", "run", "of", "the", "tests")
-    wait(lambda: all(time.time() - age(s["last"]) + time.timezone < 30 for s in json.loads((E / "sources.json").read_text()).values()), 60)   # a laptop that was cut off until now has to find the way again
+    wait(lambda: all(time.time() - age(s["last"]) + time.timezone < 30 for s in json.loads((E / "sources.json").read_text()).values()), seconds=60)   # a laptop that was cut off until now has to find the way again
     planned = [c["until"] for c in soc("omar", "changes") if c["machine"] == "billing"]
-    wait(lambda: now() > max(planned, default=""), 1800)   # an exercise may have left a planned change open, and the first attack would count as part of it
+    wait(lambda: now() > max(planned, default=""), seconds=1800)   # an exercise may have left a planned change open, and the first attack would count as part of it
     BEGUN["all"] = now()
     GOT["company"], GOT["edit"], GOT["vital"] = soc("mei", "--company", "alerts"), soc("omar", "rule", "edit", "password-file"), soc("omar", "isolate", "billing")
     GOT["tamper"] = said(keeper(TAMPER))
@@ -206,7 +189,7 @@ def rule():
     record(step, "the attempt is an alert that names the analyst", got, got)
     bad, good = soc("yara", "rule", "propose", "never-fires"), soc("yara", "rule", "propose", "sign-in-from-elsewhere")
     numbers = [str(p.get("pull request")) if isinstance(p, dict) else "0" for p in (bad, good)]
-    seen = [wait(lambda n=n: (r := soc("omar", "rule", "review", n)) and isinstance(r, dict) and r["pipeline"] and r, 60) or {} for n in numbers]
+    seen = [wait(lambda n=n: (r := soc("omar", "rule", "review", n)) and isinstance(r, dict) and r["pipeline"] and r, seconds=60) or {} for n in numbers]
     soc("omar", "rule", "approve", numbers[0])
     merged = soc("omar", "rule", "merge", numbers[0])
     record(step, "a rule that stays silent on its recorded attack can't go live, approved or not", "failure" in str(seen[0].get("pipeline")) and "refused" in str(merged), f"{seen[0]} {merged}", "success" in str(seen[1].get("pipeline")))
@@ -215,7 +198,7 @@ def rule():
     record(step, "the author approves a rule of their own, and then merges it alone", "refused (422)" in str(own) and "refused" in str(alone), f"{own} {alone}")
     soc("omar", "rule", "approve", numbers[1])
     merged = soc("yara", "rule", "merge", numbers[1])
-    live = wait(lambda: json.loads((E / "register.json").read_text()).get("sign-in-from-elsewhere", {}).get("tested", "") > BEGUN["all"], 240)   # new detectors take about a minute to look, and longer on a busy machine
+    live = wait(lambda: json.loads((E / "register.json").read_text()).get("sign-in-from-elsewhere", {}).get("tested", "") > BEGUN["all"], seconds=240)   # new detectors take about a minute to look, and longer on a busy machine
     record(step, "with a passed test and a second person the rule goes live by itself", isinstance(merged, dict) and live, f"{seen[1]} {merged}")
     engine = docker("inspect", "-f", "{{(index .NetworkSettings.Networks \"osa\").IPAddress}}", "osa-soc-indexer-1")
     reach = f"nc -z -w 3 {engine} 9200 && echo open || echo closed"
@@ -228,7 +211,7 @@ def rule():
 
 def enable():
     step = STEPS[4][1]
-    got = wait(lambda: [r for r in lines("events.jsonl") if r["host"] == "billing" and NEW in r["message"]], 60)
+    got = wait(lambda: [r for r in lines("events.jsonl") if r["host"] == "billing" and NEW in r["message"]], seconds=60)
     made = next((r for r in got if r["program"] == "doas"), {})
     door = next((r for r in reversed(lines("events.jsonl")) if r["host"] == "billing" and "Accepted publickey for mei" in r["message"]), {})
     record(step, "a new account on a server: who made it, as whom, and when in UTC, within a minute", "mei ran command useradd" in made.get("message", "") and made["time"].endswith("Z") and age(made["arrived"]) - age(made["time"]) < 60, made, NEW in GOT["user"])
@@ -249,7 +232,7 @@ def send_and_silent():
     firewall("delete", "rule", "inet", "lab", "forward", "handle", handle[1])
     docker("start", "osa-sp-031-laptop-2-log-1")
     back = now()
-    got = wait(lambda: (x := [r for r in lines("events.jsonl") if r["program"] == "payments" and RUN in r["message"]]) and len({r["message"] for r in x}) == 10 and x, 60) or []
+    got = wait(lambda: (x := [r for r in lines("events.jsonl") if r["program"] == "payments" and RUN in r["message"]]) and len({r["message"] for r in x}) == 10 and x, seconds=60) or []
     waited = max((age(r["arrived"]) - age(r["time"]) for r in got), default=0)
     record(step, "ten records while the link was down and the collector started again all arrive afterwards, each with its original time", len(got) >= 10 and all(r["time"] < back for r in got) and waited > 30, f"{len(got)} records, the oldest {waited:.0f} s late", early == 0)
     plain = docker("run", "--rm", "--network", "osa-users", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "osa-monitor:lab", "sh", "-c", "nc -z -w 3 collector.osa.test 24224 && echo open || echo closed")
@@ -268,10 +251,10 @@ def archived():
     got = wait(lambda: alert("Log archive tampered with", BEGUN["all"], having="s3_"))
     record(step, "both attempts are an alert", got, got)
     keeper(f"print(keeper.call('PUT', '/logs/test/{RUN}.jsonl', body=b'{{}}')[0])")
-    wait(lambda: f"test/{RUN}.jsonl" in (E / "digests.json").read_text(), 60)
+    wait(lambda: f"test/{RUN}.jsonl" in (E / "digests.json").read_text(), seconds=60)
     file = L / f"archive/data/buckets/logs/test/{RUN}.jsonl"
     run("sudo", "sh", "-c", f"echo changed > {file}")
-    got = wait(lambda: [r for r in lines("events.jsonl") if r.get("event") == "archive-changed" and RUN in r["message"]], 70)
+    got = wait(lambda: [r for r in lines("events.jsonl") if r.get("event") == "archive-changed" and RUN in r["message"]], seconds=70)
     record(step, "a record that changed on the disk itself no longer fits its digest, and that is an alert too", got and wait(lambda: alert("Log archive tampered with", BEGUN["all"], having=RUN)), got, file.exists())
 
 
@@ -354,7 +337,7 @@ def isolate():
     record(step, "the isolation controls still reach it", "saved" in str(soc("omar", "state", "laptop-2")), "")
     alone = said(inside("automation", "try:\n    print(json.dumps(program_call('https://isolation.osa.test:8443/release', 'POST', {'machine': 'laptop-2'})))\nexcept No as no:\n    print(json.dumps({'why': no.why}))\n"))
     soc("omar", "release", "laptop-2", "looked", "at", "by", "omar")
-    freed = wait(lambda: at("mei", "ssh", "-o", "ConnectTimeout=5", "laptop-2.osa.test", "echo reached").startswith("reached"), 30)
+    freed = wait(lambda: at("mei", "ssh", "-o", "ConnectTimeout=5", "laptop-2.osa.test", "echo reached").startswith("reached"), seconds=30)
     record(step, "only a person lets it back in", "let a program do this" in str(alone) and freed, {"a program": alone, "after Omar's release": "reached" if freed else "no way in"})
     GOT["laptop"] = done
 
@@ -364,7 +347,7 @@ def decide():
     pages = [p for p in lines("pages.jsonl") if p["time"] >= BEGUN["all"] and p["text"].startswith((f"alert {got.get('id')}:", f"alert {got.get('id')} waits"))]
     first, second = ([p for p in pages if p["to"] == who] for who in ("omar", "yara"))
     record(step, "a high alert calls the analyst on duty at once", first and age(first[0]["time"]) - age(got["queued"]) < 10, first)
-    record(step, "nobody answered for a minute, so the second person is called", wait(lambda: [p for p in lines("pages.jsonl") if p["to"] == "yara" and f"alert {got.get('id')} waits" in p["text"]], 80), second)
+    record(step, "nobody answered for a minute, so the second person is called", wait(lambda: [p for p in lines("pages.jsonl") if p["to"] == "yara" and f"alert {got.get('id')} waits" in p["text"]], seconds=80), second)
     written = soc("omar", "decide", str(got.get("id")), "a", "test", "of", "the", "lab")
     kept = soc("omar", "alert", str(got.get("id")))
     record(step, "the decision has a name, a time and a reason", isinstance(kept, dict) and kept["decision"]["by"] == "omar" and kept["decision"]["text"] == "a test of the lab", written)
@@ -394,7 +377,7 @@ print(len(names))
     record(step, "a sign-in hidden in a copy of the archive comes out of one question", RUN in found, found[-300:], copied.endswith("5"))
     whole = at("omar", "soc", "hunt", "^billing .*Accepted publickey")   # the archive itself, with the file that archived() changed on the disk
     record(step, "a damaged file doesn't stop the search, and the answer names it", " records" in whole and f"damaged in test/{RUN}.jsonl" in whole, whole[-300:])
-    write = at("omar", "python", "-B", "-c", "import sys; sys.path.insert(0, '/'); from s3 import Archive; a = Archive('hunter', open('/hunter.key').read().strip()); print(a.call('GET', '/logs', {'list-type': '2'})[0], a.call('PUT', '/logs/x', body=b'x')[0])")
+    write = at("omar", "python", "-B", "-c", "import sys; sys.path.insert(0, '/'); from bucket import Archive; a = Archive('hunter', open('/hunter.key').read().strip()); print(a.call('GET', '/logs', {'list-type': '2'})[0], a.call('PUT', '/logs/x', body=b'x')[0])")
     record(step, "the key for a hunt reads and can't write", write == "200 403", write)
     record(step, "the search ended in a rule that is live now", "sign-in-from-elsewhere" in json.loads((E / "register.json").read_text()), "")
 
@@ -404,13 +387,26 @@ def failure():
     before = [p for p in lines("platform.jsonl") if p["ringing"] and p["time"] >= BEGUN["all"]]
     docker("stop", "osa-soc-manager-1")
     at("mei", "ssh", "billing.osa.test", f"doas useradd {NEW}x && doas usermod -aG wheel {NEW}x")
-    rang = wait(lambda: [p for p in lines("platform.jsonl") if p["ringing"] and p["time"] >= start], 240)
+    rang = wait(lambda: [p for p in lines("platform.jsonl") if p["ringing"] and p["time"] >= start], seconds=240)
     phone = (L / "phones/mei/messages").read_text() if (L / "phones/mei/messages").exists() else ""
     docker("start", "osa-soc-manager-1")
     record(step, "the detection engine stops, and Mei's phone rings by a route outside the platform", rang and rang[0]["text"] in phone, rang, not before)
-    late = wait(lambda: alert("Administrator rights given", start, "billing", f"{NEW}x"), 240)
+    late = wait(lambda: alert("Administrator rights given", start, "billing", f"{NEW}x"), seconds=240)
     record(step, "what happened in between is still found when the engine is back", late, late)
     at("mei", "ssh", "billing.osa.test", f"doas gpasswd -d {NEW}x wheel; doas userdel {NEW}x")
+
+
+def pile_up():
+    """The program that takes the records in is away while a server writes a lot. The collector sends what it kept in a few large parcels."""
+    many = 20_000
+    there = lambda: len({r["message"].split(" of the pile")[0] for r in lines("events.jsonl") if f"{RUN} record " in r["message"]})
+    docker("stop", "-t", "2", "osa-sp-031-arrivals-1")
+    docker("exec", "osa-sp-031-billing-1", "sh", "-c", f"seq 1 {many} | sed 's/^/{RUN} record /; s/$/ of the pile, with as many words as a line in a log usually has/' | logger -t pile")
+    time.sleep(15)
+    early = there()
+    docker("start", "osa-sp-031-arrivals-1")
+    wait(lambda: there() == many, seconds=60)
+    record(STEPS[5][1], f"{many:,} records that pile up while the receiver is away all arrive afterwards", there() == many, f"{there()} records", early == 0)
 
 
 def main():
@@ -419,7 +415,7 @@ def main():
     from check import listening
     listening()
     guarded(begin)
-    for test in (choose, limit, separate, enable, order, archived, rule, detect, enrich, send_and_silent, isolate, decide, handover, hunt, failure):
+    for test in (choose, limit, separate, enable, order, archived, rule, detect, enrich, send_and_silent, isolate, decide, handover, hunt, failure, pile_up):
         guarded(test)
     versions = {"wazuh": "5.0.0", "fluent bit": "5.2.2", "versity s3 gateway": "1.12.0", "gitea": "28.5.0", "spire": "1.17.0"}
     return finish(HERE, STEPS, versions, begun)

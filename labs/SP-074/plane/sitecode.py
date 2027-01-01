@@ -15,7 +15,8 @@ from pathlib import Path
 import psycopg
 
 import database
-from common import COPIES, DATABASES, ME, SITES, No, Records, call, cluster, keep, leader, load, serve
+from common import PAIR, No, keep, load
+from sites import COPIES, DATABASES, SITES, Records, call, cluster, leader, serve
 from helpers import code
 
 CODE, STATE, lock = Path("/code"), Path("/state"), threading.Lock()
@@ -102,7 +103,7 @@ def expires(end):
     """Days until this certificate ends."""
     host, _, port = end.partition(":")
     context = ssl.create_default_context(cafile="/lab/trust.pem")
-    context.load_cert_chain(*ME)
+    context.load_cert_chain(*PAIR)
     with socket.create_connection((host, int(port)), timeout=4) as wire, context.wrap_socket(wire, server_hostname=host) as shown:
         return round((ssl.cert_time_to_seconds(shown.getpeercert()["notAfter"]) - time.time()) / 86400, 1)
 

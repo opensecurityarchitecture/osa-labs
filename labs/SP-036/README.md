@@ -124,7 +124,7 @@ It plays a threat of the pattern: A legal reporting deadline is missed. The even
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 62 s, contained 67 s, normal work 73 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 62 s, contained 65 s, normal work 69 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/lawyer-not-told/event.json) and [`defence.json`](scenarios/lawyer-not-told/defence.json).
 
@@ -166,7 +166,7 @@ It plays a threat of the pattern: The response destroys the evidence. The event 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 0 s, contained 5 s, normal work 18 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 3 s, contained 5 s, normal work 16 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/restarted-too-soon/event.json) and [`defence.json`](scenarios/restarted-too-soon/defence.json).
 
@@ -213,7 +213,7 @@ It plays a threat of the pattern: Isolation stops a vital service. The event is 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 7 s, normal work 16 s) | 1 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 7 s, normal work 13 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/vital-server/event.json) and [`defence.json`](scenarios/vital-server/defence.json).
 
@@ -244,7 +244,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 37 of 37 checks passed. Of the pattern's 16 steps, 3 are tested in full and 13 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 37 of 37 checks passed. Of the pattern's 16 steps, 3 are tested in full and 13 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

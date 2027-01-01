@@ -8,7 +8,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, load, serve
+from common import No, load
+from sites import serve
 
 wrong, seen = {}, {}
 
@@ -39,6 +40,6 @@ def count(ask):
 
 
 if __name__ == "__main__":
-    threading.Thread(target=serve, args=(second, 8444), daemon=True).start()
+    threading.Thread(target=serve, args=(second,), kwargs={"port": 8444}, daemon=True).start()
     print("the second check and the count are ready", flush=True)
-    serve(count, 8445)
+    serve(count, port=8445)

@@ -122,7 +122,7 @@ It plays these threats of the pattern: An old rule leaves a path between zones. 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 5 s, contained 7 s, normal work 8 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 3 s, contained 4 s, normal work 5 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/path-by-hand/event.json) and [`defence.json`](scenarios/path-by-hand/defence.json).
 
@@ -158,7 +158,7 @@ The last run was on 2026-12-30: 6 of 6 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-30: 53 of 53 checks passed. Of the pattern's 16 steps, 7 are tested in full and 7 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 53 of 53 checks passed. Of the pattern's 16 steps, 7 are tested in full and 7 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

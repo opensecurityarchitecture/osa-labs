@@ -13,7 +13,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, Records, note, program_call, serve, stamp
+from common import No, note, program_call, serve, stamp
+from records import Records
 
 DATA, ROUTES, TEAM = "https://critical-data.osa.test:8443/", "https://routes.osa.test:8443/", ("grace", "hana", "june")
 DAY, WEEK, MANY, told, records = 600, 60, 3, set(), Records("watch")

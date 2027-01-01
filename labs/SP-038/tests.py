@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("list", "Record every system and owner", "Discovery through a cloud provider's interface and over every address, and a parts list for each system. The lab's scanner looks at a fixed set of addresses, and one of them is on no list"),
@@ -36,14 +36,6 @@ L, E = LAB / "sp-038", LAB / "evidence/sp-038"
 STATE, FLAW, NEW, BEGAN = L / "state/findings/findings.json", "LAB-2026-0101", "LAB-2026-0103", time.time()
 
 
-def run(*args, timeout=120):
-    try:
-        out = subprocess.run(args, input="", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def at(who, *words):
     return run("bash", str(TOP / "base/desk.sh"), str(HERE), who, "patches", *words)
 
@@ -54,19 +46,6 @@ def lines(path):
 
 def alerts(after, text, **having):
     return [r for r in lines(E / "alerts.jsonl") if r["time"] >= after and text in r.get("alert", "") and all(r.get(k) == v for k, v in having.items())]
-
-
-def wait(ready, seconds=40):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(1)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def state():

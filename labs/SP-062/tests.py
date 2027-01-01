@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run, wait  # noqa: E402
 
 STEPS = [
     ("rank", "Identify the critical data", "A scan of laptops, mailboxes and other systems. The lab scans the team's folder"),
@@ -36,14 +36,6 @@ NAME = {ident: name for ident, name, _ in STEPS}
 L, E = LAB / "sp-062", LAB / "evidence/sp-062"
 
 
-def run(*args, timeout=120, text=None):
-    try:
-        out = subprocess.run(args, input=text or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def at(who, *words):
     return run("bash", str(TOP / "base/desk.sh"), str(HERE), who, "data", *words)
 
@@ -55,15 +47,6 @@ def lines(name):
 
 def seen(who, act, **having):
     return [r for name in ("data/data.jsonl", "routes/routes.jsonl", "cases/cases.jsonl", "watch/watch.jsonl") for r in lines(name) if r["who"] == who and r["act"] == act and all(r.get(k) == v for k, v in having.items())]
-
-
-def wait(ready, seconds=30):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(1)
-    return ready()
 
 
 def alerts(words, **having):
@@ -154,7 +137,7 @@ def share():
     good = at("vera", "get", new)
     record(step, "a link needs a reason, and the record of it has that reason", "Say why" in silent and seen("ana", "share", link=int(new), why="Vera checks the sizes"), silent, "designs/51" in good)
     record(step, "a link that has ended is refused", "this link has ended" in ended, ended, "designs/51" in good)
-    code = run("docker", "run", "--rm", "-i", "--network", "osa-outside", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro", "osa-datacare:lab", "python", "-B", "-", text=f"""
+    code = run("docker", "run", "--rm", "-i", "--network", "osa-outside", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro", "osa-datacare:lab", "python", "-B", "-", stdin=f"""
 import sys; sys.path.insert(0, '/')
 from common import *
 try: print(program_call('https://routes.osa.test:8443/links/{new}', pair=None))
@@ -194,12 +177,12 @@ def deliver():
 
 def store(code):
     """A few lines of Python in the security zone, with every account of the store at hand."""
-    return run("docker", "run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro", "-v", f"{L / 'store/accounts.json'}:/accounts.json:ro", "osa-datacare:lab", "python", "-B", "-", text="""
+    return run("docker", "run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro", "-v", f"{L / 'store/accounts.json'}:/accounts.json:ro", "osa-datacare:lab", "python", "-B", "-", stdin="""
 import json, re, sys
 sys.path.insert(0, '/')
-from s3 import Store
+from bucket import Archive
 keys = json.load(open('/accounts.json'))
-keeper, writer, reader, holder, sam = (Store(w, keys[w]) for w in ('keeper', 'writer', 'reader', 'holder', 'sam'))
+keeper, writer, reader, holder, sam = (Archive(w, keys[w]) for w in ('keeper', 'writer', 'reader', 'holder', 'sam'))
 """ + code)
 
 

@@ -4,9 +4,9 @@ import json
 import sys
 import time
 
-from s3 import Store
+from bucket import Archive
 
-keeper = Store("keeper", json.load(open("/accounts.json"))["keeper"])
+keeper = Archive("keeper", json.load(open("/accounts.json"))["keeper"])
 for _ in range(60):
     try:
         if keeper.call("GET", "/")[0] == 200:

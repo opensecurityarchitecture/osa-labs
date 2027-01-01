@@ -5,14 +5,14 @@ It stands in production, so an attacker who has production has this server too, 
 
 import io
 import json
-import os
 import shutil
 import tarfile
 import threading
 import time
 from pathlib import Path
 
-from common import No, call, command, fetch, load, serve, stamp, sums
+from common import No, load, stamp
+from recovery import call, command, fetch, serve, sums
 
 REPO, WORK, LIST = Path("/data/repository"), Path("/data/work"), json.loads(Path("/settings/services.json").read_text())
 RESTIC = {"RESTIC_REPOSITORY": str(REPO), "RESTIC_PASSWORD_FILE": "/keys/repository.key", "RESTIC_CACHE_DIR": "/tmp/cache"}

@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("think", "Model the threats", ""),
@@ -38,14 +38,6 @@ L, E = LAB / "sp-008", LAB / "evidence/sp-008"
 SHOP = "https://store.osa.test:8443"
 WSTG = {}   # what the tools of the penetration test found, by the guide's own numbers
 HOSTILE = ["'", "\"", "';--", "' OR '1'='1", "1; DROP TABLE customer", "' UNION SELECT name, 1 FROM customer--", "%00", "${7*7}", "{{7*7}}", "../../etc/passwd", "\\"]
-
-
-def run(*args, stdin=None, timeout=120):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, **more):
@@ -77,19 +69,6 @@ def sql(text):
 def lines(name):
     path = E / "events" / name
     return [json.loads(x) for x in path.read_text().splitlines() if x] if path.exists() else []
-
-
-def wait(ready, seconds=30):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(0.5)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def join(who):

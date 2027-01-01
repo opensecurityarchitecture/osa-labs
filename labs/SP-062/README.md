@@ -114,9 +114,9 @@ It plays a threat of the pattern: Work is sent to a private account. The event i
 
 | Last played | Back story | With the response | Without it |
 | --- | --- | --- | --- |
-| 2026-12-31 | `to-finish-at-home` | 1 of 1 proofs held (alert 2 s, contained 2 s, normal work 9 s) | 0 of 1 proofs held |
-| 2026-12-31 | `wrong-name` | 1 of 1 proofs held (alert 2 s, contained 2 s, normal work 9 s) | 0 of 1 proofs held |
-| 2026-12-31 | `next-job` | 1 of 1 proofs held (alert 1 s, contained 1 s, normal work 8 s) | 0 of 1 proofs held |
+| 2027-01-01 | `to-finish-at-home` | 1 of 1 proofs held (alert 2 s, contained 2 s, normal work 8 s) | 0 of 1 proofs held |
+| 2027-01-01 | `wrong-name` | 1 of 1 proofs held (alert 2 s, contained 2 s, normal work 9 s) | 0 of 1 proofs held |
+| 2027-01-01 | `next-job` | 1 of 1 proofs held (alert 1 s, contained 1 s, normal work 8 s) | 0 of 1 proofs held |
 
 The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play file-to-a-private-address --story next-job` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.
 
@@ -173,9 +173,9 @@ It plays these threats of the pattern: Someone takes data to their next job. An 
 
 | Last played | Back story | With the response | Without it |
 | --- | --- | --- | --- |
-| 2026-12-31 | `handover` | 1 of 1 proofs held (alert 2 s, normal work 13 s) | 0 of 1 proofs held |
-| 2026-12-31 | `next-job` | 2 of 2 proofs held (alert 2 s, contained 16 s, normal work 17 s) | 0 of 1 proofs held |
-| 2026-12-31 | `owner` | 1 of 1 proofs held (alert 2 s, normal work 14 s) | 0 of 1 proofs held |
+| 2027-01-01 | `handover` | 1 of 1 proofs held (alert 2 s, normal work 13 s) | 0 of 1 proofs held |
+| 2027-01-01 | `owner` | 1 of 1 proofs held (alert 3 s, normal work 15 s) | 0 of 1 proofs held |
+| 2027-01-01 | `next-job` | 2 of 2 proofs held (alert 3 s, contained 17 s, normal work 18 s) | 0 of 1 proofs held |
 
 The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play leaver-with-many-copies --story next-job` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.
 
@@ -238,7 +238,7 @@ It plays a threat of the pattern: A shared link is open to anyone. The event is 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 60 s, contained 63 s, normal work 66 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 60 s, contained 62 s, normal work 65 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/partner-link-still-open/event.json) and [`defence.json`](scenarios/partner-link-still-open/defence.json).
 
@@ -278,9 +278,9 @@ It plays these threats of the pattern: The suspect can see or change the evidenc
 
 | Last played | Back story | With the response | Without it |
 | --- | --- | --- | --- |
-| 2026-12-31 | `yearly-test` | 1 of 1 proofs held (alert 2 s, normal work 10 s) | 0 of 1 proofs held |
-| 2026-12-31 | `favour` | 2 of 2 proofs held (alert 2 s, contained 10 s, normal work 11 s) | 0 of 1 proofs held |
-| 2026-12-31 | `own-investigation` | 2 of 2 proofs held (alert 3 s, contained 11 s, normal work 12 s) | 0 of 1 proofs held |
+| 2027-01-01 | `yearly-test` | 1 of 1 proofs held (alert 2 s, normal work 9 s) | 0 of 1 proofs held |
+| 2027-01-01 | `favour` | 2 of 2 proofs held (alert 2 s, contained 9 s, normal work 10 s) | 0 of 1 proofs held |
+| 2027-01-01 | `own-investigation` | 2 of 2 proofs held (alert 3 s, contained 10 s, normal work 11 s) | 0 of 1 proofs held |
 
 The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play record-under-attack --story own-investigation` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.
 
@@ -329,7 +329,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 59 of 59 checks passed. Of the pattern's 15 steps, 6 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 59 of 59 checks passed. Of the pattern's 15 steps, 6 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

@@ -10,7 +10,8 @@ import threading
 import urllib.request
 from pathlib import Path
 
-from common import keep_fresh, note, send_records, tell
+from common import keep_fresh, note
+from records import send_records, tell
 
 SITE, INVENTORY = "https://checkout.osa.test:8443", {s["sha384"]: name for name, s in json.loads(Path("/inventory.json").read_text()).items()}
 EVERY, STATE = 10, "/evidence/page-watch.jsonl"

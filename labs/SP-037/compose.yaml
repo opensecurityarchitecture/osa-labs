@@ -22,8 +22,7 @@ services:
     volumes:
       - identity:/run/spire:ro
       - ${LAB_HOME}/network/hosts:/etc/hosts:ro
-      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
-      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ${LAB_HOME}/sp-037/trust.pem:/lab/trust.pem:ro
       - ./plane/policy.json:/policy.json:ro
       - ${LAB_HOME}/sp-037/suppliers:/suppliers:ro
       - ${LAB_HOME}/sp-037/state:/state
@@ -36,8 +35,7 @@ services:
     volumes: &broker
       - identity:/run/spire:ro
       - ${LAB_HOME}/network/hosts:/etc/hosts:ro
-      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
-      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ${LAB_HOME}/sp-037/trust.pem:/lab/trust.pem:ro
       - ./plane/policy.json:/policy.json:ro
       - ${LAB_HOME}/sp-037/broker:/keys/broker:ro
       - ../../base/notice.txt:/etc/notice:ro
@@ -59,8 +57,7 @@ services:
     volumes:
       - identity:/run/spire:ro
       - ${LAB_HOME}/network/hosts:/etc/hosts:ro
-      - ${LAB_HOME}/keys-service/certs/ca.pem:/lab/ca.pem:ro
-      - ${LAB_HOME}/keys-service/certs/identity-root.pem:/lab/identity-root.pem:ro
+      - ${LAB_HOME}/sp-037/trust.pem:/lab/trust.pem:ro
       - ${LAB_HOME}/evidence/sp-037/recordings:/evidence
       - ${LAB_HOME}/evidence/sp-037/systems:/systems:ro
       - ${LAB_HOME}/evidence/keys:/keys-log:ro

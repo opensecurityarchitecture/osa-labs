@@ -112,7 +112,7 @@ Kit broke into the shop's orders service and took the key of its account. Kit tr
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 1 of 1 proofs held | 0 of 1 proofs held |
+| 2027-01-01 | 1 of 1 proofs held | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`attack.json`](scenarios/stolen-key/attack.json) and [`defence.json`](scenarios/stolen-key/defence.json). [`attack-flow.json`](scenarios/stolen-key/attack-flow.json) is the attack as a story, for the [Attack Flow Builder](https://center-for-threat-informed-defense.github.io/attack-flow/ui/).
 
@@ -169,7 +169,7 @@ The last run was on 2026-12-30: 9 of 9 checks passed.
 
 ## Test coverage
 
-The last run was on 2026-12-31: 38 of 38 checks passed. Of the pattern's 15 steps, 11 are tested in full and 4 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 38 of 38 checks passed. Of the pattern's 15 steps, 11 are tested in full and 4 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

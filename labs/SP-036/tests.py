@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("plan", "Write the response plan", "People who know the plan by heart"),
@@ -38,14 +38,6 @@ NAME = {ident: name for ident, name, _ in STEPS}
 L, E, SEEN = LAB / "sp-036", LAB / "evidence/sp-036", {}
 
 
-def run(*args, timeout=120, text=None):
-    try:
-        out = subprocess.run(args, input=text or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def at(who, *words):
     return run("bash", str(TOP / "base/desk.sh"), str(HERE), who, "incident", *words)
 
@@ -65,7 +57,7 @@ def docker(word, *names):
 def script(zone, code, *mounts):
     """A few lines at a machine of that zone, for what no desk offers."""
     return run("docker", "run", "--rm", "-i", "--network", f"osa-{zone}", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "--tmpfs", "/tmp:mode=1777", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro",
-               *(x for m in mounts for x in ("-v", m)), "-w", "/", "osa-incident:lab", "python", "-B", "-", text=code)
+               *(x for m in mounts for x in ("-v", m)), "-w", "/", "osa-incident:lab", "python", "-B", "-", stdin=code)
 
 
 def lines(name):
@@ -74,19 +66,6 @@ def lines(name):
 
 def alerts(after, words, **having):
     return [r for r in lines("alerts") if r["time"] >= after and words in r["alert"] and all(r.get(k) == v for k, v in having.items())]
-
-
-def wait(ready, seconds=40):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(1)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def case(n=1):
@@ -174,9 +153,9 @@ def preserve():
     record(step, "the memory is kept first, and then the disk, each with its hash, the collector and the time", [i["kind"] for i in got] == ["memory", "disk"] and all(len(i["sha256"]) == 64 and i["by"] == "omar" and i["collected"] for i in got), got)
     away = script("response", f"""
 import json, re
-from s3 import Store
+from bucket import Archive
 name, keys = {got[1]['name']!r}, json.load(open('/accounts.json'))
-keeper, collector = Store('keeper', keys['keeper']), Store('collector', keys['collector'])
+keeper, collector = Archive('keeper', keys['keeper']), Archive('collector', keys['collector'])
 version = re.search(r'<Key>' + re.escape(name) + r'</Key>.*?<VersionId>([^<]+)', keeper.call('GET', '/evidence', {{'versions': ''}})[1].decode(), re.S)
 print(json.dumps({{'the keeper deletes it': keeper.call('DELETE', '/evidence/' + name, {{'versionId': version[1]}} if version else {{}})[0], 'version': bool(version), 'the collector reads it': collector.call('GET', '/evidence/' + name)[0],
                   'the collector deletes it': collector.call('DELETE', '/evidence/' + name)[0], 'it is still there': keeper.call('GET', '/evidence/' + name)[0]}}))
@@ -205,13 +184,15 @@ print(json.dumps({{'the keeper deletes it': keeper.call('DELETE', '/evidence/' +
 def declare():
     stories = (["directory"], ["spreading", "vital"], ["vital"], ["personal"], [])
     judge = lambda who: [said(at(who, "assess", "1", *yes)).get("severity") for yes in stories]
+    SEEN["declared"] = now()
+    at("june", "duties", "1", "dora")   # the four hours run from the first assessment, which comes next, and report() looks at both alerts
     with ThreadPoolExecutor(2) as pool:
         omar, noor = pool.map(judge, ("omar", "noor"))
     record(NAME["declare"], "the plan's written criteria give each of five stories one severity, whoever applies them", omar == noor == [1, 1, 2, 3, 4], [omar, noor])
 
 
 def report():
-    step, began = NAME["report"], now()
+    step = NAME["report"]
     early = said(at("june", "duties", "2", "gdpr"))["duties"]["gdpr"]
     at("omar", "take", "2")
     time.sleep(4)   # so that the two moments of the law lie apart
@@ -226,10 +207,8 @@ def report():
     record(step, "the first report is out more than two hours before its deadline, and it says since when the company is aware", sent.get("duties", {}).get("dora", {}).get("hours to spare", 0) >= 2 and got.get("aware since") == whole["aware"], [sent.get("duties"), got], "due" in early and early["due"].startswith("runs once"))
     record(step, "each duty runs from the moment that its law names: four hours from the assessment, 72 from awareness", abs(runs["dora"][0] - 40) <= 1 and abs(runs["gdpr"][1] - 720) <= 1, [runs, duties], at_(whole["classified"]) - at_(whole["aware"]) >= 3)
     record(step, "nobody but the lawyer speaks for the company", "403" in other, other)
-    at("omar", "take", "1")
-    at("june", "duties", "1", "dora")
-    told = wait(lambda: alerts(began, "a report is late", case=1), 60)
-    half = alerts(began, "half of the time", case=1)
+    told = wait(lambda: alerts(SEEN["declared"], "a report is late", case=1), 60)
+    half = alerts(SEEN["declared"], "half of the time", case=1)
     record(step, "a report that nobody sends raises an alert, first at half of the time and then at its end", bool(told and half) and half[0]["time"] < told[0]["time"], [half, told])
     at("june", "send", "1", "dora")
 

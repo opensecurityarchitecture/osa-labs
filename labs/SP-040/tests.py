@@ -5,7 +5,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -13,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run  # noqa: E402
 
 STEPS = [
     ("find", "Find where cryptography is used", "Source code and SSH, which a scan of the network doesn't show"),
@@ -45,14 +44,6 @@ except OSError as error:
 got = subprocess.run(["openssl", "s_client", "-connect", host + ":443", "-servername", host, "-CAfile", "/served/trust.pem", "-ign_eof", *more], input=b"GET / HTTP/1.0\\r\\n\\r\\n", capture_output=True, timeout=12)
 print((got.stdout + got.stderr).decode(errors="replace"))
 """
-
-
-def run(*args, stdin=None, timeout=60):
-    try:
-        out = subprocess.run(args, input=stdin, capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def crypto(who, *cmd):

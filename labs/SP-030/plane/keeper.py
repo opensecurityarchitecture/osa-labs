@@ -85,4 +85,4 @@ if __name__ == "__main__":
     identity()
     threading.Thread(target=rounds, daemon=True).start()
     print("api is ready", flush=True)
-    serve(answer, callers="/lab/trust.pem", port=8444)
+    serve(answer, port=8444, known=None)

@@ -2,7 +2,7 @@
 # Builds SP-036: the response team's own rooms beside a small company. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-036; E=$LAB_HOME/evidence/sp-036; export KEYS
-. "$ROOT/services/certs.sh"
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"
 SERVERS=(dispatch quotes files); OURS=(response-signin incident-cases channel workspace evidence containment); THEIRS=(company-signin watcher "${SERVERS[@]}")
 mkdir -p "$L"/{lab,build,store,secrets,team} "$L"/store/{data/{buckets,versions,iam},log} "$L"/state/{response-signin,cases,channel,containment,company-signin,regulator,status} "$E"/company/{company-signin,watcher,regulator,dispatch,quotes,files}
 for s in "${SERVERS[@]}"; do mkdir -p "$L/disks/$s" "$L/run/$s" "$L/clean/$s"; cp -R "$HERE/server/clean/$s/." "$L/clean/$s/"; done
@@ -18,15 +18,11 @@ signer response-signin/sign sign; signer company-signin/sign company-sign; signe
 for who in ana ines mei nils dispatch; do [ -f "$L/secrets/$who" ] || openssl rand -base64 18 > "$L/secrets/$who"; done
 python3 -B "$HERE/helpers.py" "$L"
 touch "$E"/{alerts,sign-ins,orders}.jsonl "$E"/company/{company-signin/sign-ins,watcher/watcher,regulator/regulator}.jsonl
-cp "$HERE"/plane/* "$L/build/"; out=$(docker build -q --build-arg "BASE=$LAB_PYTHON" -t osa-incident:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image incident
 dc() { docker compose -f "$HERE/compose.yaml" "$@"; }
 quiet() { local out; out=$("$@" 2>&1) || { tail -5 <<<"$out"; exit 1; }; }
 quiet dc up -d --quiet-pull evidence
-for who in collector analyst; do
-  for _ in $(seq 20); do
-    dc exec -T evidence sh -c 'versitygw admin --access "$ROOT_ACCESS_KEY" --secret "$ROOT_SECRET_KEY" --region lab --allow-insecure --endpoint-url https://127.0.0.1:8443 create-user --access "$1" --secret "$2" --role user 2>&1' sh "$who" "$(cat "$L/store/$who.key")" | grep -iE "created|exists" >/dev/null && break; sleep 0.5
-  done
-done
+for who in collector analyst; do account osa-sp-036-evidence-1 "$who" "$(cat "$L/store/$who.key")"; done
 docker run --rm --network osa-response -u "$LAB_UID:$LAB_GID" --cap-drop ALL -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/store/accounts.json:/accounts.json:ro" osa-incident:lab python -B /store.py
 quiet dc up -d --quiet-pull
 for s in response-signin cases channel workspace containment company-signin dispatch quotes files watcher regulator status; do

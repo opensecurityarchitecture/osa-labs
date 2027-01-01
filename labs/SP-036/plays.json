@@ -2,21 +2,21 @@
   "lawyer-not-told": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 62,
-          "contained": 67,
-          "normal": 73
+          "contained": 65,
+          "normal": 69
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         2
@@ -27,21 +27,21 @@
   "restarted-too-soon": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 0,
+          "alert": 3,
           "contained": 5,
-          "normal": 18
+          "normal": 16
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         2
@@ -52,20 +52,20 @@
   "vital-server": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 7,
-          "normal": 16
+          "normal": 13
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         1,
         2

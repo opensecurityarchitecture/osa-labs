@@ -11,9 +11,9 @@ import threading
 from pathlib import Path
 
 from common import No, program_call, serve, stamp, still_connected
-from s3 import Store
+from bucket import Archive
 
-store, WORK = Store("analyst", Path("/keys/store.key").read_text().strip()), Path("/work")
+store, WORK = Archive("analyst", Path("/keys/store.key").read_text().strip()), Path("/work")
 
 
 def original(item):

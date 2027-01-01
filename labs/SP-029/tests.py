@@ -2,12 +2,12 @@
 """Tries the sixteen steps of SP-029, each with the test the pattern gives for it. Run it with: lab test"""
 
 import concurrent.futures as cf
+import functools
 import hashlib
 import importlib.util
 import json
 import os
 import re
-import subprocess
 import sys
 import threading
 import time
@@ -16,7 +16,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run  # noqa: E402
+
+run = functools.partial(run, timeout=150)
 
 spec = importlib.util.spec_from_file_location("first", TOP / "labs/SP-010/tests.py")   # the people, their passkeys and the setup's account are SP-010's
 first = importlib.util.module_from_spec(spec)
@@ -47,17 +49,9 @@ BRIEF = "import sys\nsys.path.insert(0, '/')\n"
 PLANS = "Move the warehouse"
 
 
-def run(*args, stdin=None, timeout=150, **env):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout, env={**os.environ, **env})
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def work(who, *cmd, **env):
     """The command on somebody's own desk, as a player would type it."""
-    return run("bash", str(TOP / "lab"), "as", who, "work", *cmd, **env)
+    return run("bash", str(TOP / "lab"), "as", who, "work", *cmd, env=env)
 
 
 def lines(file):
@@ -155,7 +149,7 @@ def policy():
     seen = alerts(start, "the access policy changed")
     record(step, "each change of the policy in force raises an alert with who asked and who approved", bool(seen) and seen[0]["asked by"] == "ines" and seen[0]["approved by"] == ["noor"], seen[:1])
     pushed = run("docker", "exec", "osa-sp-058-code-1", "true")   # the code server is up, so what follows is its answer
-    direct = run("bash", str(TOP / "lab"), "as", "ines", "python", "-B", "-c", "import sys; sys.path.insert(0, '/')\nfrom work import *\nsha, text = held('policy.json')\ntry:\n    mine(REPO + '/contents/policy.json', 'PUT', {'branch': 'main', 'message': 'x', 'sha': sha, 'content': base64.b64encode(text.encode()).decode()})\n    print('written')\nexcept Refused as no:\n    print('refused', no.code)", IN="SP-029")
+    direct = run("bash", str(TOP / "lab"), "as", "ines", "python", "-B", "-c", "import sys; sys.path.insert(0, '/')\nfrom work import *\nsha, text = held('policy.json')\ntry:\n    mine(REPO + '/contents/policy.json', 'PUT', {'branch': 'main', 'message': 'x', 'sha': sha, 'content': base64.b64encode(text.encode()).decode()})\n    print('written')\nexcept Refused as no:\n    print('refused', no.code)", env={"IN": "SP-029"})
     record(step, "nobody writes to the approved branch past the approval", direct.startswith("refused 4"), direct, pushed == "")
     ran = inside("decision-point", "from pathlib import Path\nprint(sorted(p.name for p in Path('/state/policy').iterdir()))\nimport json; print(json.load(open('/state/decide.json'))['live'][:10])")
     text = (L / "state/decision/policy/proposed/rules.py").read_bytes() == (HERE / "policy/rules.py").read_bytes()
@@ -277,7 +271,7 @@ tell("expired", lambda: genuine(token, APP.app, nonce))
     record(step, "an ID token from another issuer: refused", got.get("another issuer", [200])[0] == 401 and got.get("another key", [200])[0] == 401, (got.get("another issuer"), got.get("another key")), works)
     record(step, "an expired one: refused", got.get("expired", [200])[0] == 401 and "run out" in got["expired"][1], got.get("expired"), works)
     record(step, "one that was issued for another application, or for another sign-in: refused", got.get("another application", [200])[0] == 401 and got.get("another nonce", [200])[0] == 401, (got.get("another application"), got.get("another nonce")), works)
-    used = run("bash", str(TOP / "lab"), "as", "ana", "python", "-B", "-c", "import sys; sys.path.insert(0, '/')\nfrom work import *\nb = browser()\nprint(b.load(HOME + '/signed-in?state=x&code=y')[0])", IN="SP-029")
+    used = run("bash", str(TOP / "lab"), "as", "ana", "python", "-B", "-c", "import sys; sys.path.insert(0, '/')\nfrom work import *\nb = browser()\nprint(b.load(HOME + '/signed-in?state=x&code=y')[0])", env={"IN": "SP-029"})
     record(step, "an answer that belongs to no question of the gateway's: refused", used.startswith("403"), used, works)
 
 
@@ -323,7 +317,7 @@ def health_():
     record(step, "once the last report is an hour old, there is no new grant for the plans", old.startswith("403") and "report" in old and news_.startswith("200"), old, back)
     fresh = work("ana", "report")
     record(step, "a new report opens them again", PLANS in work("ana", "open", "plans"), fresh, back)
-    forged = run("bash", str(TOP / "lab"), "as", "dora", "python", "-B", "-c", "import sys; sys.path.insert(0, '/')\nfrom work import *\nsaid = {'device': 'ana.devices.osa.test', 'at': int(time.time()), 'patched': True, 'encrypted': True, 'watched': True}\nprint(*post('/device-report', {'device': 'ana.devices.osa.test', 'report': signed(said, PAIR[1], {'typ': 'report+jwt', 'kid': '1'})}))", IN="SP-029")
+    forged = run("bash", str(TOP / "lab"), "as", "dora", "python", "-B", "-c", "import sys; sys.path.insert(0, '/')\nfrom work import *\nsaid = {'device': 'ana.devices.osa.test', 'at': int(time.time()), 'patched': True, 'encrypted': True, 'watched': True}\nprint(*post('/device-report', {'device': 'ana.devices.osa.test', 'report': signed(said, PAIR[1], {'typ': 'report+jwt', 'kid': '1'})}))", env={"IN": "SP-029"})
     record(step, "Dora's laptop can't report for Ana's", forged.startswith(("400", "403")), forged, "risk" in fresh)
     never = work("ines", "open", "news"), health("ines")["report"] if "ines.devices.osa.test" in state("health/devices.json")["devices"] else None
     record(step, "a computer that never reported opens the news and nothing sensitive", never[0].startswith("200") and never[1] is None, never)
@@ -387,7 +381,7 @@ def answer(call):
             return {{}}
     OF[call.body['job']] = [call.body['status'], base64.b64decode(call.body['piece']).decode()]
     return {{'go on': False}}
-threading.Thread(target=serve, args=(answer,), kwargs={{'port': 8445}}, daemon=True).start()
+threading.Thread(target=serve, args=(answer,), kwargs={{'callers': '/lab/identity-root.pem', 'port': 8445, 'known': None}}, daemon=True).start()
 end = time.time() + 60
 while len(OF) < 3 and time.time() < end:
     time.sleep(0.3)
@@ -460,6 +454,9 @@ def record_():
     record(step, "a program that writes there can't read or delete what is there", refused == [403, 403], refused, sent == {"kept": True})
     leaks = [x for x in text if re.search(r"eyJ[\w-]+\.[\w-]+\.", x) or "__Host" in x]
     record(step, "no grant, token or session cookie is in the records", not leaks, len(leaks), len(text) > 20)
+    inside("access-gateway", f"import time\nfrom zero import Tell\ntell = Tell('/dev/null')\nfor n in range(6):\n    tell(event='a long text', app='x' * 300_000)\ntell(event='{name}, after long texts')\ntime.sleep(4)")
+    came = wait(lambda: [r for r in lines("records.jsonl")[mark:] if r.get("event") == f"{name}, after long texts"], 10)
+    record(step, "records with very long texts hold up nothing that comes after them", bool(came), lines("records.jsonl")[-1:])
 
 
 def end():

@@ -217,7 +217,7 @@ def calls(folder, own):
     file = folder / "plane/Dockerfile"
     for image in re.findall(r"^FROM (osa-[a-z]+):lab", file.read_text(), re.M) if file.exists() else ():   # the image of another lab that this one's starts from
         for other in LABS:
-            if other != folder and re.search(rf"-t {image}:lab", (other / "up.sh").read_text()):
+            if other != folder and re.search(rf"-t {image}:lab|\bimage {image.removeprefix('osa-')}\b", (other / "up.sh").read_text()):
                 found.setdefault(other.name, {}).setdefault(f"image `{image}:lab`")
     if (folder / "workloads.json").exists() and folder.name not in own["identity.osa.test"]:
         programs = json.loads((folder / "workloads.json").read_text())

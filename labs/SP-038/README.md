@@ -141,7 +141,7 @@ It plays a threat of the pattern: A known flaw is used on an internet-facing sys
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 8 s, contained 11 s, normal work 41 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 8 s, contained 12 s, normal work 44 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/flaw-under-attack/event.json) and [`defence.json`](scenarios/flaw-under-attack/defence.json).
 
@@ -183,7 +183,7 @@ It plays a threat of the pattern: A system nobody listed stays unpatched. The ev
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 6 s, contained 8 s, normal work 9 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 8 s, contained 9 s, normal work 10 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/forgotten-system/event.json) and [`defence.json`](scenarios/forgotten-system/defence.json).
 
@@ -220,7 +220,7 @@ It plays a threat of the pattern: An update causes an outage. The event is a fau
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 2 s, contained 7 s, normal work 37 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 3 s, contained 6 s, normal work 40 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/update-breaks/event.json) and [`defence.json`](scenarios/update-breaks/defence.json).
 
@@ -251,7 +251,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 39 of 39 checks passed. Of the pattern's 16 steps, 7 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 39 of 39 checks passed. Of the pattern's 16 steps, 7 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

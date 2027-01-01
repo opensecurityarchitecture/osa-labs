@@ -116,7 +116,7 @@ It plays a threat of the pattern: The AI is unavailable during an attack. The ev
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 18 s, contained 31 s, normal work 142 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 38 s, contained 51 s, normal work 84 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/ai-away/event.json) and [`defence.json`](scenarios/ai-away/defence.json).
 
@@ -146,7 +146,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 62 of 62 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 62 of 62 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

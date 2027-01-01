@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("protect", "Protect the access platform", "A hardware module for the master key, and a FIDO2 key for each administrator"),
@@ -36,16 +36,8 @@ STEPS = [
 ]
 OUT, SYSTEMS, PROJECT = LAB / "evidence/sp-037", ("directory", "server-1", "laptop-1"), "osa-sp-037"
 KEYS, L = LAB / "keys-service", LAB / "sp-037"
-MOUNTS = ["-v", f"{KEYS}/people/mei.pem:/me.pem:ro", "-v", f"{KEYS}/people/mei-key.pem:/me-key.pem:ro", "-v", f"{KEYS}/certs/ca.pem:/lab/ca.pem:ro", "-v", f"{KEYS}/certs/identity-root.pem:/lab/identity-root.pem:ro",
+MOUNTS = ["-v", f"{KEYS}/people/mei.pem:/keys/me.pem:ro", "-v", f"{KEYS}/people/mei-key.pem:/keys/me-key.pem:ro", "-v", f"{L}/trust.pem:/lab/trust.pem:ro",
           "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/passwd:/etc/passwd:ro", "-v", f"{L}/known/hosts:/lab/known_hosts:ro", "--tmpfs", "/tmp:mode=1777"]
-
-
-def run(*args, stdin=None, timeout=60):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def person(who, *cmd, area="workloads", timeout=60):
@@ -62,15 +54,6 @@ def inside(service, code):
     return run("docker", "exec", "-i", f"{PROJECT}-{service}-1", "python", "-B", "-", stdin=code)
 
 
-def wait(ready, seconds=30):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(0.5)
-    return ready()
-
-
 def lines(file):
     return [json.loads(line) for line in (OUT / file).read_text().splitlines()] if (OUT / file).exists() else []
 
@@ -78,10 +61,6 @@ def lines(file):
 def alerts(since, *words):
     """The calls to the duty analyst after a moment that hold all of these words."""
     return [a for file in ("access/alerts.jsonl", "recordings/alerts.jsonl") for a in lines(file) if a["time"] >= since and all(w in json.dumps(a) for w in words)]
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def ask(system, ticket, hours="1"):
@@ -128,9 +107,9 @@ def protect():
     record(step, "an administrator of the platform has no way into the area with the signing keys", "certificate" not in said.lower().split("error")[0] and "Code: 400" in said or "Code: 403" in said, said, works)
     raised = wait(lambda: alerts(since, "access platform's own area"), 15)
     record(step, "the attempt raises an alert", bool(raised), raised)
-    said = inside("access", "from access import *\nme = identity('/run/id')\ntoken = ask(me, KEYS + 'access/auth/cert/login', {'name': 'access'})['auth']['client_token']\n"
-                            "for path in ('ssh-tier-0/config/ca', 'ssh-tier-0/roles/session'):\n    try:\n        ask(me, KEYS + 'access/' + path, {}, {'X-Vault-Token': token})\n        print('changed')\n"
-                            "    except Refused as error:\n        print(error.code)\n")
+    said = inside("access", "from access import *\nfrom calls import *\ntoken = ask(KEYS + 'access/auth/cert/login', {'name': 'access'})['auth']['client_token']\n"
+                            "for path in ('ssh-tier-0/config/ca', 'ssh-tier-0/roles/session'):\n    try:\n        ask(KEYS + 'access/' + path, {}, {'X-Vault-Token': token})\n        print('changed')\n"
+                            "    except No as error:\n        print(error.code)\n")
     record(step, "the request service has certificates signed, and can't change a key or a rule", said.split() == ["403", "403"], said)
     said = access("mei", "owner", "server-1", "mei")
     number = re.search(r"request (\d+)", said)
@@ -144,10 +123,11 @@ def protect():
 def tiers():
     """A certificate for tier 0 is taken from the broker, and tried everywhere. It gets no further than its own tier."""
     step, since, number = "Separate administration by tier", now(), granted("directory", "4714")
-    said = inside("broker", f"""from common import *
+    said = inside("broker", f"""from calls import *
+from common import *
 with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
     me = identity(folder)
-    got = ask(me, ACCESS + "session", {{"request": {number}, "public_key": new_key(folder)}})
+    got = ask(ACCESS + "session", {{"request": {number}, "public_key": new_key(folder)}}, pair=me)
     Path(folder, "key-cert.pub").write_text(got["certificate"] + "\\n")
     for host in ("directory", "server-1", "laptop-1"):
         out = subprocess.run(["ssh", "-q", "-i", folder + "/key", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/keys/broker/known_hosts", "admin@" + host + ".osa.test", "hostname"], capture_output=True, text=True)
@@ -195,12 +175,13 @@ def grant():
     out = in_background("laptop-1", 60).communicate(timeout=90)[0]
     took = time.time() - begun
     record(step, "a session is closed when its time is over", "its time is over" in out and "over\n" not in out.replace("time is over", "") and took < 30, f"{took:.0f} s; {out}", "ready" in out)
-    said = inside("broker", f"""from common import *
+    said = inside("broker", f"""from calls import *
+from common import *
 with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
     try:
-        ask(identity(folder), ACCESS + "session", {{"request": {number}, "public_key": new_key(folder)}}); print("a certificate")
-    except Refused as error:
-        print(error.text)
+        ask(ACCESS + "session", {{"request": {number}, "public_key": new_key(folder)}}, pair=identity(folder)); print("a certificate")
+    except No as error:
+        print(error.why)
 """)
     record(step, "the right is gone too: the broker gets no certificate any more", "isn't open any more" in said, said)
 
@@ -216,8 +197,15 @@ def session():
     record(step, "the broker lets nobody in without a certificate", "Permission denied" in said, said, through == "server-1")
 
 
+def no_case_for_tom():
+    """A case stays open for an hour, and the guide opens one too."""
+    access("omar", "end", "tom")
+    access("noor", "unlock", "tom")
+
+
 def supplier():
     step = "Admit a supplier for one case"
+    no_case_for_tom()
     record(step, "a supplier's engineer gets no session without an open case", "no case is open" in (before := access("tom", "visit", "hostname")), before)
     record(step, "an engineer can't open a case alone, and nobody can open one at tier 0", "refused" in (one := access("mei", "invite", "tom", "server-1", "4712")) and "refused" in (two := access("ana", "invite", "tom", "directory", "4712")), f"{one}; {two}")
     said = access("ana", "invite", "tom", "server-1", "4712")
@@ -226,6 +214,7 @@ def supplier():
     record(step, "with a case it is that one system, with a recording under the engineer's name", here == "server-1" and "tom" in text_of(number), f"{said}; {here}")
     direct = person("tom", "python", "-c", "import socket\nfor host, port in (('broker', 22), ('server-1', 22), ('laptop-1', 22), ('access', 8443)):\n    try:\n        socket.create_connection((host + '.osa.test', port), 2).close(); print('open')\n    except OSError:\n        print('closed')\n").split()
     record(step, "nothing but the broker answers from outside", direct[1:] == ["closed"] * 3, direct, direct[:1] == ["open"])
+    no_case_for_tom()   # or the next reader of the guide finds the door open
 
 
 def password():
@@ -238,7 +227,8 @@ def password():
         found = run("docker", "exec", desk, "sh", "-c", "for f in $(find /tmp -name '*-cert.pub'); do ssh-keygen -L -f $f | grep -A1 -E 'Key ID|Principals'; done; env | grep -i -E 'pass|token|secret'")
         # The same key and certificate, tried on the system from the broker's own address
         key, cert = (run("docker", "exec", desk, "sh", "-c", f"cat /tmp/*/{f}") + "\n" for f in ("key", "key-cert.pub"))
-        said = inside("broker", f"""from common import *
+        said = inside("broker", f"""from calls import *
+from common import *
 with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
     file = Path(folder, "key"); file.touch(0o600); file.write_text({key!r}); Path(folder, "key-cert.pub").write_text({cert!r})
     print(subprocess.run(["ssh", "-q", "-i", folder + "/key", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/keys/broker/known_hosts", "admin@server-1.osa.test", "hostname"], capture_output=True, text=True).returncode)
@@ -278,12 +268,13 @@ def store():
         chain.update(json.dumps(json.loads(line)).encode())
         sums.append(chain.hexdigest())
     record(step, "each piece has a checksum that covers the ones before it", sums == file.with_suffix(".sums").read_text().split(), f"{len(sums)} pieces")
-    said = inside("broker", f"""from common import *
+    said = inside("broker", f"""from calls import *
+from common import *
 me = identity("/run/sessions")
 for path, what in (("append/{file.stem}", [9, "o", "changed"]), ("recordings", {{}})):
     try:
-        ask(me, RECORDINGS + path, what); print("done")
-    except Refused as error:
+        ask(RECORDINGS + path, what, pair=me); print("done")
+    except No as error:
         print(error.code)
 """)
     record(step, "the broker can't add to a finished recording, or read one", said.split() == ["409", "403"], said)
@@ -307,12 +298,13 @@ def investigate():
     step, since = "Investigate unusual sessions", now()
     access("noor", "unlock", "mei")  # what was asked before doesn't count any more
     said = inside("access", "print('ok')")
-    many = run("docker", "run", "--rm", "-i", "--network", "osa-admin", "-u", f"{os.getuid()}:{os.getgid()}", *MOUNTS, "osa-access:lab", "python", "-B", "-", stdin="""from common import *
+    many = run("docker", "run", "--rm", "-i", "--network", "osa-admin", "-u", f"{os.getuid()}:{os.getgid()}", *MOUNTS, "osa-access:lab", "python", "-B", "-", stdin="""from calls import *
+from common import *
 for n in range(1, 25):
     try:
-        ask(("/me.pem", "/me-key.pem"), ACCESS + "request", {"system": "server-1", "ticket": "4711"})
-    except Refused as error:
-        print(n, error.text); break
+        ask(ACCESS + "request", {"system": "server-1", "ticket": "4711"})
+    except No as error:
+        print(n, error.why); break
 """)
     record(step, "the twentieth request in ten minutes is blocked, and the account with it", many.startswith("20 ") and "locked" in access("mei", "ask", "server-1", "4711"), many, said == "ok")
     raised = wait(lambda: alerts(since, "bulk requests", "mei"), 10)

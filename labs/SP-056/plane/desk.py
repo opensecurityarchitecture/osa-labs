@@ -27,7 +27,8 @@ import sys
 import time
 from pathlib import Path
 
-from common import No, call
+from common import No
+from recovery import call
 
 WHO = os.environ["WHO"]
 BACKUP, VAULT, ROOM, KEYS = "https://backup-server.osa.test:8443", "https://backup-vault.osa.test:8443", "https://rebuild.osa.test:8443", "https://vault-keys.osa.test:8200/v1"

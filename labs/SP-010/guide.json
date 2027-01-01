@@ -15,7 +15,7 @@
   ],
   "entryPoints": [
     {"name": "The desk", "at": "office, on every desk", "how": "./lab as hana office help", "about": "The command `office` is a browser with that person's passkeys in it. It signs in, opens the applications and does something there"},
-    {"name": "Sign-in", "at": "https://login.osa.test:8443", "how": "./lab as ana office open leave", "about": "Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone"},
+    {"name": "Sign-in", "at": "https://login.osa.test:8443", "how": "./lab as ana office enrol && ./lab as ana office open leave", "about": "Keycloak, behind a door in the DMZ that lets only the sign-in pages through. Every application sends people here. Its administration is on port 8444, for the administrators' zone alone"},
     {"name": "Access register", "at": "{lab}/evidence/sp-010/people.jsonl", "how": "tail -n 3 {lab}/evidence/sp-010/people.jsonl", "about": "Each account created and closed, and each role granted and removed, with the reason"},
     {"name": "Sign-ins and changes", "at": "{lab}/evidence/sp-010/sign-ins.jsonl", "how": "tail -n 3 {lab}/evidence/sp-010/sign-ins.jsonl {lab}/evidence/sp-010/changes.jsonl", "about": "What the sign-in service recorded, with the person and the address"},
     {"name": "Alerts", "at": "{lab}/evidence/sp-010/alerts.jsonl", "how": "./lab as omar office alerts", "about": "A new partner, a new signing key, a change to how people sign in, and a watch that sees nothing"}

@@ -6,7 +6,6 @@ import concurrent.futures as cf
 import importlib.util
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("first", TOP / "labs/SP-010/tests.py")   # the people, their passkeys and the setup's account are SP-010's
 first = importlib.util.module_from_spec(spec)
@@ -44,17 +43,9 @@ ME = f"{os.environ['LAB_UID']}:{os.environ['LAB_GID']}"
 BRIEF = "import sys\nsys.path.insert(0, '/')\n"
 
 
-def run(*args, stdin=None, timeout=120, **env):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout, env={**os.environ, **env})
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def sso(who, *cmd, stdin=None, **env):
     """The command on somebody's own desk, as a player would type it."""
-    return run("bash", str(TOP / "lab"), "as", who, "sso", *cmd, stdin=stdin, **env)
+    return run("bash", str(TOP / "lab"), "as", who, "sso", *cmd, stdin=stdin, env=env)
 
 
 def lines(file):

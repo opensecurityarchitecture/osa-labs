@@ -3,7 +3,7 @@
 import base64
 import time
 
-from common import SITE, call
+from sites import SITE, call
 
 AT = f"https://keys-{SITE}.osa.test:8200/v1/"
 token, until = None, 0

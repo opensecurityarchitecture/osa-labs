@@ -6,7 +6,6 @@ import concurrent.futures as cf
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run, wait  # noqa: E402
 
 STEPS = [
     ("guard", "Protect the identity platform", "A hardware module for the signing keys, and a second person for each change"),
@@ -38,14 +37,6 @@ L, E, KEYS, SIGN_IN = LAB / "sp-010", LAB / "evidence/sp-010", LAB / "keys-servi
 ME = (os.environ["LAB_UID"], os.environ["LAB_GID"])
 RUN = f"{int(time.time()) % 100000:05d}".translate(str.maketrans("0123456789", "abcdefghij"))   # each run hires people of its own
 ONE, TWO = "una" + RUN, "duo" + RUN
-
-
-def run(*args, stdin=None, timeout=90):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def desk(who, *cmd, zone=None, stdin=None, have="", timeout=90, name=None):
@@ -75,15 +66,6 @@ def setup(code):
     """The setup's own account, whose key the custodians would hold."""
     return run("docker", "run", "--rm", "-i", "--network", "osa-admin", "-e", "SIGN_IN=https://login.osa.test:8444", "-u", ":".join(ME), "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "-v", f"{SIGN_IN}/setup:/setup:ro",
                "osa-people:lab", "python", "-B", "-", stdin="import sys, json\nsys.path.insert(0, '/')\nfrom keycloak import *\nme = Client('setup', key='/setup/key.pem', realm='master')\n" + code)
-
-
-def wait(ready, seconds=30):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(0.4)
-    return ready()
 
 
 def lines(file):

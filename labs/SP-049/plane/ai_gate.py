@@ -11,7 +11,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, note, program_call, serve, stamp, tell
+from common import No, keep, keep_fresh, note, program_call, serve, stamp
+from monitoring import tell
 from shared import record_id
 
 STATE, EVENTS, AGAIN, HOLDS = Path("/state/gate.json"), Path("/events.jsonl"), int(os.environ["ASK_NEXT_AFTER"]), int(os.environ["TOKEN_HOLDS"])

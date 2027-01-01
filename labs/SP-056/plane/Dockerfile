@@ -1,6 +1,6 @@
 # One image for the backup agents, the backup server, the vault, the rebuild pipeline, the gate and the desks.
-ARG BASE
-FROM ${BASE}
+ARG PYTHON
+FROM ${PYTHON}
 USER root
 RUN apk add --no-cache -q openssl restic clamav-scanner postgresql18-client nftables
 COPY *.py /

@@ -3,7 +3,15 @@ The request service. An administrator asks for one system, for set hours, with a
 It then has the key service sign a certificate for that task alone. It holds no key and no password itself, and it never opens a session: the broker does.
 """
 
-from common import *
+import json
+import os
+import re
+import threading
+import time
+from pathlib import Path
+
+from calls import KEYS, ask
+from common import No, keep_fresh, note, serve, stamp
 
 POLICY, STATE = json.loads(Path("/policy.json").read_text()), Path("/state/state.json")
 RECORD, ALERTS = "/evidence/requests.jsonl", "/evidence/alerts.jsonl"
@@ -23,13 +31,13 @@ def refuse(why, code=403, alert=None, **more):
     note(RECORD, refused=why, **more)
     if alert:
         note(ALERTS, alert=alert, why=why, **more)
-    raise Refused(code, why)
+    raise No(code, why)
 
 
 def signed(tier, public_key, principal, key_id, seconds, role="session"):
     """The key service signs. A certificate for tier 0 comes from another authority than one for tier 1, and each system trusts one of them."""
-    token = ask(me, KEYS + "access/auth/cert/login", {"name": "access"})["auth"]["client_token"]
-    return ask(me, f"{KEYS}access/ssh-{tier}/sign/{role}", {"public_key": public_key, "valid_principals": principal, "key_id": key_id, "ttl": f"{max(int(seconds), 1)}s", "cert_type": "user"},
+    token = ask(KEYS + "access/auth/cert/login", {"name": "access"})["auth"]["client_token"]
+    return ask(f"{KEYS}access/ssh-{tier}/sign/{role}", {"public_key": public_key, "valid_principals": principal, "key_id": key_id, "ttl": f"{max(int(seconds), 1)}s", "cert_type": "user"},
                {"X-Vault-Token": token})["data"]["signed_key"].strip()
 
 
@@ -229,16 +237,16 @@ BROKER = {"/session": session, "/still": still, "/supplier": supplier, "/scan": 
 SUPPLIERS = {p.stem: p.read_text() for p in Path("/suppliers").glob("*.pub")}
 
 
-def answer(kind, name, address, _, path, body):
+def answer(call):
     with LOCK:
-        if kind == "program" and name == "broker" and path in BROKER:
-            return BROKER[path](name, body)
-        if kind == "person" and path in PEOPLE:
-            return PEOPLE[path](name, address, body)
-    refuse("this isn't for you", who=name, path=path)
+        if call.program == "broker" and call.path in BROKER:
+            return BROKER[call.path](call.program, call.body)
+        if call.person and call.path in PEOPLE:
+            return PEOPLE[call.path](call.person, call.address, call.body)
+    refuse("this isn't for you", who=call.program or call.name, path=call.path)
 
 
 if __name__ == "__main__":
-    me = keep_fresh()
+    keep_fresh()
     print("the request service is ready", flush=True)
-    serve(me, answer)
+    serve(answer)

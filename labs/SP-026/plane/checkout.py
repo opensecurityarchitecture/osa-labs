@@ -9,7 +9,8 @@ import re
 import threading
 from pathlib import Path
 
-from common import No, keep_fresh, program_call, send_records, serve, tell
+from common import No, keep_fresh, program_call, serve
+from records import send_records, tell
 
 PAGE, INVENTORY = Path("/page"), json.loads(Path("/inventory.json").read_text())
 PAYMENTS = "https://card-payments.osa.test:8443"
@@ -33,13 +34,13 @@ def answer(call):
         costs = program_call(f"{PAYMENTS}/orders/{wanted[1]}")["pence"] if int(wanted[1]) else 0   # order 0 is an example, which the page watch reads
         return page("pay.html", order=wanted[1], pence=costs, amount=f"{costs / 100:.2f}")
     if (call.method, call.path) == ("POST", "/pay") and call.form:
-        if call.origin not in (None, "https://checkout.osa.test:8443"):
-            tell("payment from another site", origin=str(call.origin)[:60], address=call.address)
+        if (origin := call.headers.get("Origin")) not in (None, "https://checkout.osa.test:8443"):
+            tell("payment from another site", origin=str(origin)[:60], address=call.address)
             raise No(403, "a payment starts on this page")
         try:
             done = program_call(f"{PAYMENTS}/payments", "POST", {k: call.body.get(k, "") for k in ("order", "pence", "number", "expiry", "code")})
         except No as no:
-            return page("said.html", no.code, title="No payment was made", words=json.loads(no.why).get("why", "") if no.why.startswith("{") else "Try again in a minute")
+            return page("said.html", no.code, title="No payment was made", words=no.why or "Try again in a minute")
         return page("said.html", 200 if done["approved"] else 402, title="Paid" if done["approved"] else "The bank said no", words=f"{done['payment']}: {done['pence'] / 100:.2f} with the card that ends in {done['last4']}")
     raise No(404, "no such page")
 
@@ -47,4 +48,4 @@ def answer(call):
 keep_fresh()
 threading.Thread(target=send_records, daemon=True).start()
 print("the payment page is ready", flush=True)
-serve(answer, pair=("/keys/checkout.pem", "/keys/checkout-key.pem"), callers=None)
+serve(answer, pair=("/keys/checkout.pem", "/keys/checkout-key.pem"), known=False, forms=True)   # a page for customers asks for no certificate

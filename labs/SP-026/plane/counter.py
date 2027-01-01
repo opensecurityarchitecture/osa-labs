@@ -5,7 +5,8 @@ import json
 import threading
 import time
 
-from common import No, keep_fresh, note, program_call, send_records, serve
+from common import No, keep_fresh, note, program_call, serve
+from records import send_records
 
 sales, open_ = itertools.count(1), {}
 

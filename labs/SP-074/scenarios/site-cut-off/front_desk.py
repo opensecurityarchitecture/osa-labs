@@ -4,7 +4,8 @@ import sys
 import time
 
 sys.path.insert(0, "/")
-from common import No, call  # noqa: E402
+from common import No  # noqa: E402
+from sites import call  # noqa: E402
 from helpers import code  # noqa: E402
 
 DESK = "https://booking-north-a.osa.test:8443"

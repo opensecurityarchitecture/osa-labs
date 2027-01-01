@@ -2,7 +2,7 @@
 # Builds SP-074. Everything a site needs to start is made here, before anybody needs it: its certificates, its keys and its settings.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-074; E=$LAB_HOME/evidence/sp-074; export KEYS
-. "$ROOT/services/certs.sh"
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"
 mkdir -p "$L"/{lab,run,code,codes,sites/{north,south},first/{db,movers,keys},spool/{north-a,north-b,south-a,south-b,failover,site-code,copies},state/{failover,site-code},data/{keys-north,keys-south,copies,vault/{buckets,versions,iam}},vault,devices/{lea,kit},phones/{omar,mei,ines,noor,idris},movers,safe/{north,south},build,build-db} "$E"/{log,firm,keys-north,keys-south}
 for who in mei ines omar noor; do cert "$KEYS/people/$who" "$who" clientAuth "DNS:$who.people.osa.test"; done
 authority "$L/sites-ca" "sites CA"; authority "$L/lease-ca" "lease CA"; authority "$L/other-ca" "another CA"
@@ -51,9 +51,9 @@ if not (at / "vault/accounts.json").exists():
 PY
 dc() { docker compose -f "$HERE/compose.yaml" "$@"; }
 quiet() { local out; out=$("$@" 2>&1) || { grep -i "error\|failed" <<<"$out" || tail -5 <<<"$out"; exit 1; }; }
-cp "$HERE"/plane/* "$L/build/"; cp "$HERE"/database/* "$HERE"/plane/{common,s3,copies}.py "$LAB_HOME/bin/etcd" "$L/build-db/"
-quiet docker build -q --build-arg "PYTHON=$LAB_PYTHON" -t osa-booking:lab "$L/build" & a=$!
-quiet docker build -q --build-arg "POSTGRES=$LAB_POSTGRES" --build-arg "LAB_UID=$LAB_UID" --build-arg "LAB_GID=$LAB_GID" -t osa-bookings-db:lab "$L/build-db" & b=$!
+cp "$ROOT"/parts/{common,s3}.py "$HERE"/plane/{sites,bucket,copies}.py "$HERE"/database/* "$LAB_HOME/bin/etcd" "$L/build-db/"
+image booking & a=$!
+built --build-arg "POSTGRES=$LAB_POSTGRES" --build-arg "LAB_UID=$LAB_UID" --build-arg "LAB_GID=$LAB_GID" -t osa-bookings-db:lab "$L/build-db" & b=$!
 wait $a && wait $b || exit 1
 [ -f "$L/code/version" ] || cp "$HERE/code/version" "$L/code/"; cp "$HERE"/code/*.json "$L/code/"
 docker run --rm osa-booking:lab cat /patches > "$L/code/patches"
@@ -67,7 +67,7 @@ for s in north south; do
     --entrypoint sh "$(sed -n 's/^ *image: \(openbao.*\)/\1/p' "$HERE/compose.yaml")" /first.sh
 done
 rm -f "$L"/first/keys/*; touch "$L/keys-done"
-dc exec -T copy-vault sh -c 'versitygw admin --access "$ROOT_ACCESS_KEY" --secret "$ROOT_SECRET_KEY" --region lab --allow-insecure --endpoint-url https://127.0.0.1:8443 create-user --access writer --secret "$1" --role user' sh "$(sed 's/^WRITER_KEY=//' "$L/vault/writer.env")" >/dev/null 2>&1 || true
+account osa-sp-074-copy-vault-1 writer "$(sed 's/^WRITER_KEY=//' "$L/vault/writer.env")"
 docker run --rm --network osa-recovery -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/vault/accounts.json:/accounts.json:ro" -v "$HERE/vault.py:/vault.py:ro" osa-booking:lab python -B /vault.py
 quiet dc up -d db-north-a
 for _ in $(seq 120); do docker exec osa-sp-074-db-north-a-1 psql -h /tmp -U postgres -Atc "select count(*) from customers" bookings 2>/dev/null | grep -x 2 >/dev/null && break; sleep 0.5; done

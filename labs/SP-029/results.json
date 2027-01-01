@@ -1,11 +1,11 @@
 {
   "pattern": "SP-029",
-  "when": "2026-12-30",
+  "when": "2027-01-01",
   "keycloak": "26.8.4",
   "gitea": "28.5.0",
   "spire": "1.17.0",
-  "passed": 77,
-  "checks": 77,
+  "passed": 78,
+  "checks": 78,
   "complete": true,
   "steps": [
     {
@@ -353,7 +353,7 @@
           "control": null
         },
         {
-          "test": "each of the 297 lines carries the hash of the one before it",
+          "test": "each of the 161 lines carries the hash of the one before it",
           "pass": true,
           "control": null
         },
@@ -366,6 +366,11 @@
           "test": "no grant, token or session cookie is in the records",
           "pass": true,
           "control": true
+        },
+        {
+          "test": "records with very long texts hold up nothing that comes after them",
+          "pass": true,
+          "control": null
         }
       ]
     },
@@ -376,7 +381,7 @@
       "waits": "",
       "checks": [
         {
-          "test": "Ana's laptop is marked as infected during a long download, which stops within five minutes (1.4 s)",
+          "test": "Ana's laptop is marked as infected during a long download, which stops within five minutes (1.0 s)",
           "pass": true,
           "control": true
         },

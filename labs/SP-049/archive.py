@@ -4,7 +4,7 @@ import json
 import sys
 
 sys.path.insert(0, "/")
-from s3 import Archive  # noqa: E402
+from bucket import Archive  # noqa: E402
 
 keeper = Archive("keeper", json.load(open("/keys/accounts.json"))["keeper"])
 HERE = b'<CreateBucketConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><LocationConstraint>lab</LocationConstraint></CreateBucketConfiguration>'

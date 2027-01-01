@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base"), str(HERE / "plane")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("list", "List what each system needs", "60 days of records with a month-end. The lab has minutes"),
@@ -36,14 +36,6 @@ L, E = LAB / "sp-017", LAB / "evidence/sp-017"
 PLAN = json.loads((HERE / "network/plan.json").read_text())["machines"]
 SERVERS = [name for name, m in PLAN.items() if m.get("managed", True) and m["zone"] != "users"]
 WHERE = json.loads((LAB / "network/addresses.json").read_text())["machines"]
-
-
-def run(*args, stdin=None, timeout=90):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, **more):
@@ -81,19 +73,6 @@ def alerts(after, title, **having):
 
 def log(after, did):
     return [r for r in lines(E / "policy.jsonl") if r["time"] >= after and r["did"] == did]
-
-
-def wait(ready, seconds=40):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(0.5)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def firewall(*words, stdin=None):

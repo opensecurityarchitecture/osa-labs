@@ -2,7 +2,7 @@
   "leaver": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           3,
           3
@@ -16,7 +16,7 @@
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         2,
         3
@@ -27,21 +27,21 @@
   "partner-nobody-asked-for": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 6,
-          "contained": 8,
-          "normal": 11
+          "alert": 5,
+          "contained": 6,
+          "normal": 9
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         1,
         2

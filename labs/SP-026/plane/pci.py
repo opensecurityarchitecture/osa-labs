@@ -99,7 +99,7 @@ def tap(pence, number=TEST):
 
 
 def find(words):
-    from s3 import Archive
+    from bucket import Archive
     month, archive = option("--month", ""), Archive("reader", Path("/reader.key").read_text().strip())
     words = sys.argv[3:]
     names, after = [], ""

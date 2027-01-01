@@ -1,6 +1,6 @@
 # One image for the programs of SP-062 and the desks.
-ARG BASE
-FROM ${BASE}
+ARG PYTHON
+FROM ${PYTHON}
 USER root
 COPY *.py /
 RUN chmod 644 /*.py && chmod 755 /desk.py && ln -s /desk.py /usr/local/bin/data

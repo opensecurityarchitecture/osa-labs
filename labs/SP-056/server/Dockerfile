@@ -1,6 +1,6 @@
 # The image of a server in the clean room. It starts empty, and waits for its signed parts.
-ARG BASE
-FROM ${BASE}
+ARG PYTHON
+FROM ${PYTHON}
 USER root
 RUN apk add --no-cache -q openssl && ln -s /code/apps.json /apps.json
 COPY boot.py /boot.py

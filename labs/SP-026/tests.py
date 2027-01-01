@@ -2,11 +2,11 @@
 """Tries the sixteen steps of SP-026, each with the test the pattern gives for it. Run it with: lab test"""
 
 import base64
+import functools
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,7 +14,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
+
+run = functools.partial(run, timeout=180)   # a payment with every check behind it takes a while
 
 STEPS = [
     ("scope", "Map where card data goes", "The yearly review with its diagrams, and card numbers on paper"),
@@ -38,14 +40,6 @@ NAME = {ident: name for ident, name, _ in STEPS}
 L, E = LAB / "sp-026", LAB / "evidence/sp-026"
 CARD, OTHER, CODE = "5555555555554444", "4111111111111111", "9876"   # published test numbers, and a code that no time of day looks like
 BEGUN, GOT = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), {}
-
-
-def run(*args, stdin=None, timeout=180):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, lab=HERE, **more):
@@ -73,21 +67,10 @@ def sql(text):
     return run("docker", "exec", "-i", "osa-sp-026-vault-db-1", "psql", "-U", "postgres", "-At", "vault", stdin=text)
 
 
-def wait(what, seconds=30):
-    until = time.time() + seconds
-    while not (got := what()) and time.time() < until:
-        time.sleep(1)
-    return got
-
-
 def alert(what, since=BEGUN, **having):
     file = E / "log/alerts.jsonl"
     rows = [json.loads(x) for x in file.read_text().splitlines()] if file.exists() else []
     return next((r for r in rows if r["what"] == what and r["time"] >= since and all(v in str(r.get(k)) for k, v in having.items())), None)
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def buy():
@@ -259,7 +242,7 @@ def log():
                 "-v", f"{L}/archive/accounts.json:/keys.json:ro", "osa-cards:lab", "python", "-B", "-", stdin="""
 import json, re, sys
 sys.path.insert(0, "/")
-from s3 import Archive
+from bucket import Archive
 keeper = Archive("keeper", json.load(open("/keys.json"))["keeper"])
 name = keeper.names()[-1]
 version = re.findall(r"<Key>" + re.escape(name) + r"</Key>.*?<VersionId>([^<]+)</VersionId>", keeper.call("GET", "/card-log", {"versions": "", "prefix": name})[1].decode(), re.S)[0]

@@ -26,7 +26,8 @@ import subprocess
 import sys
 import time
 
-from common import No, call, order_text, sign, stamp
+from common import No, sign, stamp
+from sites import call, order_text
 
 FAILOVER, CODE, COPIES, LOG = (f"https://{n}.osa.test:8443" for n in ("failover", "site-code", "copies", "site-log"))
 KEY = "/keys/move-key.pem"
@@ -52,7 +53,7 @@ def approve():
     if not waits:
         raise No(409, "no order waits")
     print(f"order {waits['number']}: move to {waits['to']} ({waits['kind']}), asked by {waits['by']}: {waits['why']}")
-    return call(f"{FAILOVER}/approve", "POST", {"signature": signature(order_text(waits) + "|approved")}, timeout=10)
+    return call(f"{FAILOVER}/approve", "POST", {"signature": signature(order_text(waits) + b"|approved")}, timeout=10)
 
 
 def watch():
@@ -104,10 +105,7 @@ if __name__ == "__main__":
     try:
         show(COMMANDS[name][1](*words))
     except No as no:
-        try:
-            print("refused:", json.loads(no.why)["why"])
-        except (ValueError, KeyError):
-            print("refused:", no.code, no.why)
+        print("refused:", no.why)
         sys.exit(1)
     except (OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"no answer: {error}")

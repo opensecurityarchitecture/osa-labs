@@ -1,6 +1,6 @@
 # One image for the response team's rooms, the company's sign-in and servers, and the desks.
-ARG BASE
-FROM ${BASE}
+ARG PYTHON
+FROM ${PYTHON}
 USER root
 RUN apk add --no-cache -q openssl nftables e2fsprogs e2fsprogs-extra sleuthkit && apk info -v 2>/dev/null | sort > /packages.txt
 COPY *.py /

@@ -11,7 +11,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, make_pass, note, read_pass, serve, stamp, still_connected
+from common import No, keep, note, serve, stamp, still_connected
+from passes import make_pass, read_pass
 
 TEAM, KEY, PUB, STATE = os.environ["SCOPE"] == "response", "/keys/sign.pem", "/lab/sign.pub" if os.environ["SCOPE"] == "response" else "/lab/company-sign.pub", Path("/state/people.json")
 turn = threading.RLock()

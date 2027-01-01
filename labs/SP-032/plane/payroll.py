@@ -71,4 +71,4 @@ if __name__ == "__main__":
     threading.Thread(target=ThreadingHTTPServer(("127.0.0.1", 8080), Old).serve_forever, daemon=True).start()
     keep_fresh()
     print("payroll-old is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None)

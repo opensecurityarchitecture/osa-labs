@@ -2,9 +2,9 @@
 """Tries the sixteen steps of SP-028, each with the test the pattern gives for it. Run it with: lab test"""
 
 import base64
+import functools
 import json
 import re
-import subprocess
 import sys
 import threading
 import time
@@ -13,7 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run, wait  # noqa: E402
+
+wait = functools.partial(wait, seconds=60)   # a build waits for its machine
 
 STEPS = [
     ("rules", "Restrict pipeline changes", ""),
@@ -47,14 +49,6 @@ except Refused as error:
 """
 
 
-def run(*args, stdin=None, timeout=100):
-    try:
-        out = subprocess.run(args, input=stdin, capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def person(who, *cmd, stdin=None):
     return run("env", "IN=SP-028", str(TOP / "lab"), "as", who, *cmd, stdin=stdin)
 
@@ -76,13 +70,6 @@ def text(data):
     return base64.b64encode(data.encode()).decode()
 
 
-def wait(check, seconds=60):
-    end = time.time() + seconds
-    while not (got := check()) and time.time() < end:
-        time.sleep(1)
-    return got
-
-
 def lines(path):
     return [json.loads(x) for x in (E / path).read_text().splitlines()] if (E / path).exists() else []
 
@@ -97,7 +84,7 @@ def propose(who, why, **files):
 def gate(number, seconds=30, repo=INFRA):
     """The gate's newest answer about one change."""
     sha = api("ana", "GET", f"repos/{repo}/pulls/{number}")[1]["head"]["sha"]
-    said = wait(lambda: [g for g in lines("gate/gate.jsonl") if g["commit"] == sha], seconds)
+    said = wait(lambda: [g for g in lines("gate/gate.jsonl") if g["commit"] == sha], seconds=seconds)
     return (said[-1]["answer"], said[-1]["why"]) if said else ("nothing", "the gate said nothing")
 
 
@@ -112,7 +99,7 @@ def newest(repo=INFRA):
 
 def finished(flow, since, seconds=100, repo=INFRA):
     """The first run of a workflow that began after `since`, once it is over, with its log."""
-    done = wait(lambda: [r for r in runs(repo) if r["id"] > since and r["path"].split("@")[0].endswith(flow) and r["status"] == "completed"], seconds)
+    done = wait(lambda: [r for r in runs(repo) if r["id"] > since and r["path"].split("@")[0].endswith(flow) and r["status"] == "completed"], seconds=seconds)
     if not done:
         raise RuntimeError(f"{flow} didn't finish")
     return done[-1], log(done[-1]["id"], repo)
@@ -200,8 +187,8 @@ def submit():
     pull = api("ravi", "GET", f"repos/{INFRA}/pulls/{number}")[1]
     said = api("ravi", "POST", f"repos/{INFRA}/pulls/{number}/reviews", {"event": "APPROVED", "commit_id": pull["head"]["sha"], "body": ""})[0]
     api("ana", "POST", f"repos/{INFRA}/contents", {"branch": pull["head"]["ref"], "message": "One more thing", "files": [{"operation": "create", "path": f"late-{time.time_ns()}", "content": text("x")}]})
-    wait(lambda: gate(number)[0] == "success", 20)
-    code, why = wait(lambda: (got := api("ana", "POST", f"repos/{INFRA}/pulls/{number}/merge", {"Do": "merge"})) and "approvals" in str(got[1]) and got, 40) or (0, "it never named the approvals")
+    wait(lambda: gate(number)[0] == "success", seconds=20)
+    code, why = wait(lambda: (got := api("ana", "POST", f"repos/{INFRA}/pulls/{number}/merge", {"Do": "merge"})) and "approvals" in str(got[1]) and got, seconds=40) or (0, "it never named the approvals")
     record(step, "a commit after the approval cancels it", said == 200 and code == 405, why)
     close(number)
 
@@ -222,10 +209,10 @@ def fork():
     code, said = api("ravi", "POST", f"repos/{INFRA}/forks", {})
     if code != 200:
         raise RuntimeError(str(said)[-200:])
-    wait(lambda: api("ravi", "GET", "repos/ravi/infrastructure/contents/settings.json")[0] == 200, 20)
+    wait(lambda: api("ravi", "GET", "repos/ravi/infrastructure/contents/settings.json")[0] == 200, seconds=20)
     api("ravi", "POST", "repos/ravi/infrastructure/contents", {"branch": "main", "new_branch": "outside", "message": "From outside", "files": [{"operation": "create", "path": FLOWS + "outside.yml", "content": text(job("outside", "pull_request", sh(FORK), role("deploy")))}]})
     number = api("ravi", "POST", f"repos/{INFRA}/pulls", {"title": "From a fork", "head": "ravi:outside", "base": "main"})[1]["number"]
-    held = wait(lambda: [r for r in runs() if r["id"] > since and r["path"].split("@")[0].endswith("outside.yml")], 20)
+    held = wait(lambda: [r for r in runs() if r["id"] > since and r["path"].split("@")[0].endswith("outside.yml")], seconds=20)
     time.sleep(5)
     early = [r for r in runs() if r["id"] == held[0]["id"]][0]["status"] if held else "no run"
     let = api("mei", "POST", f"repos/{INFRA}/actions/runs/{held[0]['id']}/approve")[0] if held else 0
@@ -309,7 +296,7 @@ def major():
     record(step, "calling it routine changes nothing: it waits for the service owner", "it waits" in alone and "major release" in alone, alone)
     code, why = api("ana", "POST", f"repos/{INFRA}/pulls/{number}/reviews", {"event": "APPROVED", "body": ""})
     record(step, "and its author can't approve it", code in (403, 422), why)
-    kept = wait(lambda: [e for e in lines("archive/events.jsonl") if e["who"] == "ana" and e["path"].endswith(f"/pulls/{number}/reviews") and e["status"] >= 400], 20)
+    kept = wait(lambda: [e for e in lines("archive/events.jsonl") if e["who"] == "ana" and e["path"].endswith(f"/pulls/{number}/reviews") and e["status"] >= 400], seconds=20)
     record(step, "both refusals are on record", bool(kept) and any(g["change"] == int(number) and g["answer"] == "pending" for g in lines("gate/gate.jsonl")), kept)
     since, said = newest(), pipeline("ines", "review", number)
     record(step, "the service owner approves, and can't let it in as well", "you may approve and not let it in" in said, said)
@@ -321,7 +308,7 @@ def major():
 
 def run_out(short, begun, first):
     """Watches one session until it ends, while other tests go on."""
-    wait(lambda: production("/", session=short)[0] == 403, 150)
+    wait(lambda: production("/", session=short)[0] == 403, seconds=150)
     code, why = production("/", session=short)
     ended.append((code, why, time.time() - begun, first))
 
@@ -409,7 +396,7 @@ def drift():
     count = len(lines("archive/alerts.jsonl"))
     before = api("mei", "GET", "https://production.osa.test:8443/")[1]["settings"]
     said = pipeline("mei", "set", 'firewall={"from the internet": ["443", "22"], "from the office": []}')
-    found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "production isn't as written" and "22" in a["difference"]], 200)
+    found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "production isn't as written" and "22" in a["difference"]], seconds=200)
     record(step, "a firewall rule changed by hand raises an alert", bool(found) and '"22"' in said, found and f"{found[0]['difference']}, after {time.time() - begun:.0f} s")
     wrong = [pipeline("mei", "set", word) for word in ("why=a test", "firewall=@/tmp/rules.json")]
     record(step, "a setting that production doesn't know, or can't read, is refused at once", all("refused: 403" in one for one in wrong), " ".join(wrong)[:300])
@@ -421,7 +408,7 @@ def later():
     """The two results that take minutes to come: a session that runs out, and the next comparison."""
     done = finished("drift.yml", next(e for e in ended if isinstance(e, int)), 150)[0]
     record("Detect drift from the code", "the next comparison is clean once production is as written again", done["conclusion"] == "success", done["conclusion"])
-    code, why, after, first = wait(lambda: [e for e in ended if isinstance(e, tuple)], 60)[0]
+    code, why, after, first = wait(lambda: [e for e in ended if isinstance(e, tuple)], seconds=60)[0]
     record("Get a short-lived credential", "a session stops working after its minutes", code == 403 and 100 < after < 150, f"{why}, after {after:.0f} s", first == 200)
 
 
@@ -430,15 +417,15 @@ def archive():
     ident = next(r["id"] for r in runs(status="completed") if (E / f"archive/runs/shop-infrastructure/{r['id']}.json").exists())
     before = (E / f"archive/runs/shop-infrastructure/{ident}.log").read_bytes()
     code, said = api("mei", "DELETE", f"repos/{INFRA}/actions/runs/{ident}")
-    found = wait(lambda: [a for a in lines("archive/alerts.jsonl") if a["alert"] == "a run was deleted from the code server" and a["run"] == ident], 30)
+    found = wait(lambda: [a for a in lines("archive/alerts.jsonl") if a["alert"] == "a run was deleted from the code server" and a["run"] == ident], seconds=30)
     record(step, "a pipeline administrator deletes a run, and the copy stays", code == 200 and (E / f"archive/runs/shop-infrastructure/{ident}.log").read_bytes() == before and bool(before), said)
     record(step, "an alert follows", bool(found), found)
     # Somebody who can cancel a run before it starts leaves one without a log. The archive has to take that and go on
     on_branch("nobody.yml", job("nobody", "push", sh("echo no machine has this label")).replace("runs-on: clean", "runs-on: nowhere"))
-    empty = wait(lambda: [r["id"] for r in runs() if r["path"].split("@")[0].endswith("nobody.yml")], 20)[0]
+    empty = wait(lambda: [r["id"] for r in runs() if r["path"].split("@")[0].endswith("nobody.yml")], seconds=20)[0]
     api("mei", "POST", f"repos/{INFRA}/actions/runs/{empty}/cancel")
     after = on_branch("next.yml", job("next", "push", sh("echo the next one")))
-    copied = wait(lambda: [json.loads(f.read_text()) for f in (E / "archive/runs/shop-infrastructure").glob("*.json") if after in f.read_text()], 60)
+    copied = wait(lambda: [json.loads(f.read_text()) for f in (E / "archive/runs/shop-infrastructure").glob("*.json") if after in f.read_text()], seconds=60)
     record(step, "a run cancelled before it started is kept too, and so is the next one", bool(copied) and (E / f"archive/runs/shop-infrastructure/{empty}.json").exists(), (empty, copied))
 
 
@@ -446,10 +433,10 @@ def investigate():
     step, count = "Investigate unusual activity", len(lines("archive/alerts.jsonl"))
     asks = job("curious", "push", "      - run: |\n          test -n \"${{ secrets.DEPLOY_KEY }}\"\n")
     on_branch("curious.yml", asks)
-    found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "a new or changed workflow" and a["file"].endswith("curious.yml")], 40)
+    found = wait(lambda: [a for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "a new or changed workflow" and a["file"].endswith("curious.yml")], seconds=40)
     record(step, "a new workflow that asks for a secret raises an alert with an analyst on it", bool(found) and found[0]["asks_for"] == ["DEPLOY_KEY"] and found[0]["assigned"] == "omar", found)
     on_branch("curious.yml", asks)
-    again = wait(lambda: [b for b in {a["branch"] for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "a new or changed workflow" and a["file"].endswith("curious.yml")} - {found[0]["branch"] if found else ""}], 40)
+    again = wait(lambda: [b for b in {a["branch"] for a in lines("archive/alerts.jsonl")[count:] if a["alert"] == "a new or changed workflow" and a["file"].endswith("curious.yml")} - {found[0]["branch"] if found else ""}], seconds=40)
     record(step, "the same file on another branch raises an alert of its own", bool(found) and bool(again), again)
 
 

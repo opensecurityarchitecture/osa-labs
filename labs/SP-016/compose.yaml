@@ -12,11 +12,13 @@ x-safe: &safe
   tmpfs: ["/tmp:mode=1777"]
 x-mail: &mail                                             # Postfix starts as root, and gives each of its parts an account of its own
   <<: *safe
+  image: osa-postfix:lab
   user: "0:${LAB_GID}"
   read_only: false
   cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, NET_BIND_SERVICE, KILL]
 x-names: &names
   <<: *safe
+  image: osa-unbound:lab
   cap_add: [NET_BIND_SERVICE]
   sysctls: {net.ipv4.ip_unprivileged_port_start: "0"}
   tmpfs: ["/tmp:mode=1777", "/run/unbound:mode=1777"]
@@ -78,28 +80,29 @@ services:
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.70", ipv6_address: "fd77:0:0:10::70"}}
   mail-in:
     <<: *mail
-    command: [/start.sh, mail, mail-in]
+    command: [sh, /servers/start.sh, mail, mail-in]
     volumes: [*lab, *hosts, *servers, "${LAB_HOME}/sp-016/keys/mail-in:/keys:ro", "${LAB_HOME}/sp-016/log/mail-in:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.71", ipv6_address: "fd77:0:0:10::71"}}
   web-proxy:
     <<: *safe
-    command: [/start.sh, squid]
+    image: osa-squid:lab
+    command: [sh, /servers/start.sh, squid]
     tmpfs: ["/tmp:mode=1777", "/run/squid:mode=1777"]
     volumes: [*lab, *hosts, *servers, "${LAB_HOME}/sp-016/keys/web-proxy:/keys:ro", "${LAB_HOME}/sp-016/lists:/lists:ro", "${LAB_HOME}/sp-016/log/web-proxy:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.72", ipv6_address: "fd77:0:0:10::72"}}
   resolver:
     <<: *names
-    command: [/start.sh, names, resolver]
+    command: [sh, /servers/start.sh, names, resolver]
     volumes: [*hosts, *servers, "${LAB_HOME}/sp-016/keys/resolver:/keys:ro", "${LAB_HOME}/sp-016/log/resolver:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.73", ipv6_address: "fd77:0:0:10::73"}}
   mail-out:
     <<: *mail
-    command: [/start.sh, mail, mail-out]
+    command: [sh, /servers/start.sh, mail, mail-out]
     volumes: [*lab, *hosts, *servers, "${LAB_HOME}/sp-016/keys/mail-out:/keys:ro", "${LAB_HOME}/sp-016/accept:/accept:ro", "${LAB_HOME}/sp-016/log/mail-out:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.74", ipv6_address: "fd77:0:0:10::74"}}
   name-server:
     <<: *names
-    command: [/start.sh, names, name-server]
+    command: [sh, /servers/start.sh, names, name-server]
     volumes: [*hosts, *servers, "${LAB_HOME}/sp-016/zones/ours:/zones:ro", "${LAB_HOME}/sp-016/log/name-server:/log"]
     networks: {dmz: {ipv4_address: "${LAB_NET}.10.75", ipv6_address: "fd77:0:0:10::75"}}
   front-shipper: {<<: *shipper, dns: [], environment: {NAME: front}, network_mode: "service:front", volumes: [*lab, *conf, *me, "${LAB_HOME}/sp-016/log/front:/log:ro", "${LAB_HOME}/sp-016/buffer/front:/buffer"]}
@@ -115,7 +118,7 @@ services:
     networks: {apps: {ipv4_address: "${LAB_NET}.20.130", ipv6_address: "fd77:0:0:20::130"}}
   mailbox:
     <<: *mail
-    command: [/start.sh, mail, mailbox]
+    command: [sh, /servers/start.sh, mail, mailbox]
     volumes: [*lab, *hosts, *servers, "mail:/mail", "${LAB_HOME}/sp-016/keys/mailbox:/keys:ro", "${LAB_HOME}/sp-016/accept:/accept:ro", "${LAB_HOME}/sp-016/log/mailbox:/log"]
     networks: {apps: {ipv4_address: "${LAB_NET}.20.131", ipv6_address: "fd77:0:0:20::131"}}
   dmz-logs:

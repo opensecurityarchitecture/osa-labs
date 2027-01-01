@@ -3,21 +3,21 @@
     "with": [
       {
         "story": "unannounced",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 3,
-          "contained": 14,
-          "normal": 16
+          "contained": 10,
+          "normal": 12
         },
         "as it should": true
       },
       {
         "story": "agreed",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
@@ -29,7 +29,7 @@
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         1,
         2

@@ -13,8 +13,8 @@ case ${1:-} in
 import json, sys
 from pathlib import Path
 sys.path.insert(0, "/")
-from s3 import Store
-store = Store("reader", Path("/reader.key").read_text().strip())
+from bucket import Archive
+store = Archive("reader", Path("/reader.key").read_text().strip())
 kept = [json.loads(store.call("GET", f"/activity/{name}")[1]) for name in store.names(prefix="sam/")[-50:]]
 listed = [r for f in ("data/data.jsonl", "routes/routes.jsonl") for r in map(json.loads, Path("/seen", f).read_text().splitlines()) if r["who"] == "sam"]
 missing = [r for r in listed if not any(k["act"] == r["act"] and k.get("why") == r.get("why") and abs(int(k["time"][17:19]) - int(r["time"][17:19])) in (0, 1, 59) for k in kept)]

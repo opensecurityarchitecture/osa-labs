@@ -124,7 +124,7 @@ It plays a threat of the pattern: Attacker destroys the backups, then encrypts p
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 21 s, contained 30 s, normal work 58 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 10 s, contained 18 s, normal work 48 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/copies-deleted/event.json) and [`defence.json`](scenarios/copies-deleted/defence.json).
 
@@ -156,7 +156,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 52 of 52 checks passed. Of the pattern's 12 steps, 7 are tested in full and 5 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 52 of 52 checks passed. Of the pattern's 12 steps, 7 are tested in full and 5 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

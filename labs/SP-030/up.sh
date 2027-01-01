@@ -2,7 +2,7 @@
 # Builds SP-030 on top of SP-032, whose sign-in service gives out the tokens, and SP-058, whose code server holds the contract. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-030; E=$LAB_HOME/evidence/sp-030; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,kept,keys/{api,service,api-db,supplier,warehouse,help-desk},state/{keeper,service,config,watch}} "$E"/{calls,egress} "$LAB_HOME"/sp-010/{devices,phones}/{lea,milo}
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,build,kept,keys/{api,service,api-db,supplier,warehouse,help-desk},state/{keeper,service,config,watch}} "$E"/{calls,egress} "$LAB_HOME"/sp-010/{devices,phones}/{lea,milo}
 cp "$C/ca.pem" "$C/identity-root.pem" "$L/lab/"; cat "$C/ca.pem" "$C/identity-root.pem" > "$L/lab/trust.pem"; cp "$C/ca.pem" "$C/identity-root.pem" "$L/keys/api-db/"
 for who in ana ravi ines noor omar; do cert "$KEYS/people/$who" "$who" clientAuth "DNS:$who.people.osa.test"; done
 mkdir -p "$L/managed/dora"; cert "$L/managed/dora/device" dora clientAuth DNS:dora.devices.osa.test "$LAB_HOME/sign-in/devices"   # the computer at the help desk
@@ -14,7 +14,7 @@ for name in api/statement warehouse/key help-desk/key; do key "$L/keys/$name"; d
 [ -f "$L/keys/api/statement.p8.pem" ] || openssl pkcs8 -topk8 -nocrypt -in "$L/keys/api/statement.pem" -out "$L/keys/api/statement.p8.pem"
 [ -f "$L/keys/supplier/ours" ] || openssl rand -hex 24 > "$L/keys/supplier/ours"; cp "$L/keys/supplier/ours" "$L/keys/service/supplier"
 { cat "$LAB_HOME/network/hosts"; echo "169.254.169.254 inside.labs.test"; } > "$L/egress-hosts"   # a listed name that leads to an address of ours, for the test
-cp "$HERE"/plane/* "$L/build/"; out=$(docker build -q -t osa-api:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image api; product squid
 python3 "$ROOT/services/identity/register.py" SP-030
 docker run --rm --network container:osa-sp-058-code-1 -v "$HERE/apis:/apis:ro" -v "$HERE/repo.py:/repo.py:ro" -v "$ROOT/labs/SP-058:/sp-058:ro" -u "$LAB_UID:$LAB_GID" "$LAB_PYTHON" python -B /repo.py
 # Three applications that the sign-in service doesn't know yet. The service's owner proposes them, and the architect approves

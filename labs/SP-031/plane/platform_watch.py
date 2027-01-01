@@ -7,7 +7,8 @@ import os
 import threading
 import time
 
-from common import No, keep_fresh, note, program_call, stamp, tell
+from common import No, keep_fresh, note, program_call, stamp
+from monitoring import tell
 
 EVERY, LIMIT = int(os.environ["EVERY"]), int(os.environ["LIMIT"])
 

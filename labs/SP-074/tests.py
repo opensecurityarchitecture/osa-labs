@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Tries the sixteen steps of SP-074, each with the test the pattern gives for it. Run it with: lab test"""
 
+import functools
 import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import threading
 import time
@@ -14,7 +14,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run  # noqa: E402
+
+run = functools.partial(run, timeout=200)   # a move to the other site takes minutes
 
 STEPS = [
     ("dependencies", "Report the shared dependencies", "Power, a real name service and a clock at each site. In the lab both sites share one machine"),
@@ -38,14 +40,6 @@ NAME = {ident: name for ident, name, _ in STEPS}
 L, E = LAB / "sp-074", LAB / "evidence/sp-074"
 BEGUN, GOT = time.time(), {}
 RTO = 300   # seconds in which the other site has to serve customers
-
-
-def run(*args, stdin=None, timeout=200, env=None):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, **more):
@@ -82,7 +76,7 @@ def sql(node, text, db="bookings"):
 
 
 def inside(service, code):
-    return run("docker", "exec", "-i", box(service), "python", "-B", "-", stdin="import sys\nsys.path.insert(0, '/')\nfrom common import *\n" + code)
+    return run("docker", "exec", "-i", box(service), "python", "-B", "-", stdin="import sys\nsys.path.insert(0, '/')\nfrom common import *\nfrom sites import *\n" + code)
 
 
 def until(test, seconds=30, every=0.5):
@@ -99,10 +93,6 @@ def lines(file, since=None):
     path = E / file
     all_ = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
     return [r for r in all_ if since is None or r["time"] >= since]
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def alerted(words, since, seconds=20):
@@ -173,7 +163,7 @@ def test_fail_behaviour():
     try:
         booked = stay("book", "2", "while the log is away")
         time.sleep(2)
-        waiting = sum(len(json.loads((L / f"spool/{c}/waiting.json").read_text() or "[]")) for c in ("north-a", "north-b"))
+        waiting = sum(len(json.loads(f.read_text() or "[]")) for f in (L / "spool").glob("north-?/waiting.json"))   # a server that had nothing to tell has no file
         before = [r for r in lines("log/north.jsonl") if r.get("ref") == booked.get("ref")]
     finally:
         cut("site-log.osa.test", mend=True)
@@ -242,9 +232,9 @@ def test_earlier_copies():
     tries = run("docker", "exec", "-i", box("copies"), "python3", "-B", "-", stdin="""
 import os, sys
 sys.path.insert(0, '/')
-from s3 import Archive
+from bucket import Archive
 import urllib.parse
-w = Archive('writer', os.environ['WRITER_KEY'], '/lab/trust.pem')
+w = Archive('writer', os.environ['WRITER_KEY'])
 name = w.names(prefix='full/')[0]
 code, text, _ = w.call('GET', '/bookings', {'versions': '', 'prefix': name})
 import re
@@ -254,8 +244,8 @@ print(w.call('DELETE', '/bookings/' + name)[0], w.call('DELETE', '/bookings/' + 
     keeper = run("docker", "run", "--rm", "-i", "--network", "osa-recovery", "-u", f"{os.getuid()}:{os.getgid()}", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "-v", f"{L}/vault/accounts.json:/accounts.json:ro", "osa-booking:lab", "python", "-B", "-", stdin="""
 import json, re, sys
 sys.path.insert(0, '/')
-from s3 import Archive
-k = Archive('keeper', json.load(open('/accounts.json'))['keeper'], '/lab/trust.pem')
+from bucket import Archive
+k = Archive('keeper', json.load(open('/accounts.json'))['keeper'])
 name = k.names(prefix='full/')[0]
 code, text, _ = k.call('GET', '/bookings', {'versions': '', 'prefix': name})
 version = (re.findall(r'<VersionId>([^<]+)<', text.decode()) or ['none'])[0]
@@ -398,6 +388,7 @@ import sys
 sys.path.insert(0, '/')
 import time
 from common import *
+from sites import *
 order = {{'number': {first.get('number', 1)}, 'to': 'south', 'kind': 'planned', 'asked': round(time.time()), 'why': 'the same number again'}}
 try:
     print(call('https://failover.osa.test:8443/orders', 'POST', {{**order, 'signature': sign(order_text(order), '/keys/move-key.pem')}}))
@@ -412,6 +403,22 @@ except No as no:
 
 def test_attack_check():
     name, since = NAME["attack-check"], now()
+    said = inside("site-code", """
+at = 'https://booking-north-a.osa.test:8443'
+for path, body in [('/sign-in', {'name': 'x' * 260_000, 'password': 'wrong', 'code': '000000'})] * 4 + [('/bookings', None)]:
+    try:
+        call(at + path, 'POST' if body else 'GET', body)
+    except No as no:
+        print(no.code, no.why)
+records = Records('third-check', '/tmp')
+for n in range(6):
+    records.tell('a long text', text='x' * 300_000)
+records.tell('after the long texts')
+time.sleep(4)
+""")
+    record(name, "A name of 260,000 letters is refused", said.count("400 a name has at most 200 letters") == 4, said[:300])
+    record(NAME["site-keys"], "Whoever asks for bookings without a session is told to sign in first", "401 sign in first" in said, said[-300:])
+    record(name, "Records with very long texts hold up nothing that comes after them", until(lambda: [r for r in lines("log/third.jsonl", since) if r["what"] == "after the long texts"], 10), lines("log/third.jsonl", since)[-1:])
     for site in ("north", "south"):
         inside("site-code", f"""
 for n in range(10):
@@ -517,7 +524,7 @@ while time.time() < until:
 
     def go():
         said["probe"] = run("docker", "run", "--rm", "-i", "--network", "osa-north", "-u", f"{os.getuid()}:{os.getgid()}", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{L}/lab:/lab:ro", "-v", f"{L}/keys/site-code:/keys:ro", "-e", f"PROBE={(L / 'codes/probe').read_text()}", "osa-booking:lab",
-                            "python", "-B", "-c", "import sys\nsys.path.insert(0, '/')\nfrom common import *\n" + probe)
+                            "python", "-B", "-c", "import sys\nsys.path.insert(0, '/')\nfrom common import *\nfrom sites import *\n" + probe)
     thread = threading.Thread(target=go)
     thread.start()
     time.sleep(6)

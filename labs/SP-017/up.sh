@@ -2,7 +2,7 @@
 # Builds SP-017 on top of SP-057 and SP-058. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-017; E=$LAB_HOME/evidence/sp-017; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,secret,packages,records,first,keys/{policy,ledger,ledger-db,updates},state/{policy,zone-firewall,flow-records},walls} "$E"
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,build,secret,packages,records,first,keys/{policy,ledger,ledger-db,updates},state/{policy,zone-firewall,flow-records},walls} "$E"
 for who in noor nils omar ines ana; do cert "$KEYS/people/$who" "$who" clientAuth "DNS:$who.people.osa.test"; done
 for name in ledger updates; do cert "$L/keys/$name/$name" "$name.osa.test" serverAuth "DNS:$name.osa.test"; done
 cert "$L/keys/ledger-db/db" ledger-db.osa.test serverAuth DNS:ledger-db.osa.test; cp "$C/identity-root.pem" "$L/keys/ledger-db/callers.pem"
@@ -14,7 +14,7 @@ openssl ec -in "$L/keys/policy/policy.key" -pubout -out "$L/lab/policy.pub" 2>/d
 echo "a tool, version 2" > "$L/packages/tool"; echo "a tool, version 3, from somebody else" > "$L/packages/tool-unsigned"
 openssl dgst -sha384 -sign "$L/first/packages.key" "$L/packages/tool" | base64 -w0 > "$L/packages/tool.sig"
 [ -f "$L/secret/ana" ] || openssl rand -hex 12 > "$L/secret/ana"
-cp "$HERE"/plane/* "$L/build/"; out=$(docker build -q -t osa-zones:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image zones
 python3 "$ROOT/services/identity/register.py" SP-017
 docker run --rm --network container:osa-sp-058-code-1 -v "$HERE/network:/network:ro" -v "$HERE/plane:/plane:ro" -v "$HERE/repo.py:/repo.py:ro" -v "$ROOT/labs/SP-058:/sp-058:ro" "$LAB_PYTHON" python -B /repo.py
 out=$(docker compose -f "$HERE/compose.yaml" up -d --quiet-pull 2>&1) || { echo "$out" | tail -3; exit 1; }

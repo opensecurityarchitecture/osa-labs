@@ -9,7 +9,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, note, read_pass, serve, stamp, still_connected
+from common import No, keep, note, serve, stamp, still_connected
+from passes import read_pass
 
 NAME, HOST, turn = os.environ["NAME"], os.environ["HOST"], threading.RLock()
 DATA, STATE, TOOLS = Path("/data"), Path("/state/data.json"), Path("/tools/tools.json")

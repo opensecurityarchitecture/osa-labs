@@ -1,6 +1,6 @@
 {
   "pattern": "SP-056",
-  "when": "2026-12-30",
+  "when": "2027-01-01",
   "restic": "0.20.0",
   "clamav": "1.4.7",
   "openbao": "2.7.4",
@@ -195,7 +195,7 @@
           "control": null
         },
         {
-          "test": "The directory and the sign-in service run in the clean room after 23.9 seconds, from the copy alone",
+          "test": "The directory and the sign-in service run in the clean room after 20.8 seconds, from the copy alone",
           "pass": true,
           "control": null
         },

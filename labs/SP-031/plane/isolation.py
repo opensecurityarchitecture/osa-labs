@@ -12,7 +12,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, more, note, program_call, serve, signed, stamp, tell
+from common import No, keep, keep_fresh, note, program_call, serve, signed, stamp
+from monitoring import more, tell
 
 LIST, INVENTORY = Path("/list/allowed.json"), json.loads(Path("/inventory.json").read_text())
 CUT, ORDERS = Path("/state/cut-off.json"), "/evidence/orders.jsonl"

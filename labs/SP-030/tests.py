@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("modern", TOP / "labs/SP-032/tests.py")   # the people, their passkeys and the applications' sign-in come from the labs below
 modern = importlib.util.module_from_spec(spec)

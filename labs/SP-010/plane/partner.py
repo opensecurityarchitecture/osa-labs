@@ -40,4 +40,4 @@ def answer(call):
 
 if __name__ == "__main__":
     print("the partner is ready", flush=True)
-    serve(answer, ("/keys/server.pem", "/keys/server-key.pem"), "/lab/ca.pem")
+    serve(answer, pair=("/keys/server.pem", "/keys/server-key.pem"), callers="/lab/ca.pem", known=None, forms=True)

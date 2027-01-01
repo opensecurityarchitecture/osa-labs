@@ -2,21 +2,21 @@
   "silent-path": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 108,
-          "contained": 109,
-          "normal": 217
+          "alert": 104,
+          "contained": 105,
+          "normal": 108
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         2
@@ -27,21 +27,21 @@
   "silent-server": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
-          "alert": 56,
-          "contained": 58,
-          "normal": 63
+          "alert": 90,
+          "contained": 92,
+          "normal": 97
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         2

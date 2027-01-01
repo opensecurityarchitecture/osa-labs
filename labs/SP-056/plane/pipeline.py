@@ -20,7 +20,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, alert, call, command, keep, load, note, serve, stamp, sums
+from common import No, keep, load, note, stamp
+from recovery import alert, call, command, serve, sums
 
 ROOM, OPEN, SERVERS, STATE = Path("/work/repository"), Path("/work/open"), Path("/servers"), Path("/work/state.json")
 GATE, PLAN = "https://clean-gate.osa.test:8447", json.loads(Path("/settings/services.json").read_text())

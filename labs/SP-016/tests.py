@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("register", "Register each published service", "The data and the review date. The register has the owner, both ends, the port and the end date"),
@@ -39,14 +39,6 @@ L, E = LAB / "sp-016", LAB / "evidence/sp-016"
 SERVERS = ("front", "mail-in", "web-proxy", "resolver", "mail-out", "name-server")
 WHERE = json.loads((LAB / "network/addresses.json").read_text())["machines"]
 IMAGE, USER = "osa-dmz:lab", f"{os.environ['LAB_UID']}:{os.environ['LAB_GID']}"
-
-
-def run(*args, stdin=None, timeout=90):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, **more):
@@ -93,19 +85,6 @@ def alerts(after, what, **having):
 
 def records(server, text, after=0):
     return [r for r in lines(E / "records/records.jsonl")[after:] if r.get("host") == server and text in str(r.get("log", ""))]
-
-
-def wait(ready, seconds=40):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(0.5)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def firewall(which, *words, stdin=None):
@@ -190,7 +169,7 @@ def check():
     record(step, "so is a question that carries an SQL injection", isinstance(attack, dict) and attack["answer"] == 403 and not held(f"{word}-s"), attack, bool(held(word)))
     curl = lambda *a: outside("curl", "-s", "-o", "/dev/null", "-w", "%{http_code}", "--cacert", "/lab/ca.pem", *a)   # noqa: E731
     said = {"a method": curl("-X", "DELETE", "https://front.osa.test:8443/enquiries"), "a path": curl(f"https://front.osa.test:8443/admin-{word}"), "climbing": curl("--path-as-is", "https://front.osa.test:8443/../../etc/passwd"),
-            "size": curl("--data-binary", "@/usr/lib/squid/../../sbin/squid", "-m", "20", "https://front.osa.test:8443/enquiries")}
+            "size": curl("--data-binary", "@/usr/local/lib/libpython3.14.so.1.0", "-m", "20", "https://front.osa.test:8443/enquiries")}
     record(step, "a method, a path and a size that the application doesn't take stop at the proxy", all(code[:1] == "4" for code in said.values()) and not held(f"admin-{word}"), said)
     broken = outside("python", "-c", "import socket,ssl\nc=ssl.create_default_context(cafile='/lab/ca.pem').wrap_socket(socket.create_connection(('front.osa.test',8443),5),server_hostname='front.osa.test')\nc.sendall(b'GET / HTTP/1.1\\r\\nHost: front.osa.test\\r\\nbroken header\\x00\\r\\n\\r\\n')\nprint(c.recv(60))")
     record(step, "a malformed request gets an error from the proxy", " 400 " in broken, broken)
@@ -246,7 +225,7 @@ def allow():
     record(step, "and the refusal is on record", seen and "403" in str(seen), seen[:1])
     asked = beside("enquiries", "dig", "+time=2", "+tries=1", "@203.0.113.70", "supplier.test")
     dropped = wait(lambda: flows(began, **{"from": "enquiries", "port": 53, "answer": "refused"}))
-    record(step, "a question to a public DNS server is dropped, and on record", "ANSWER: 1" not in asked and dropped, f"{asked[-80:]} {dropped[:1]}", "NOERROR" in run("docker", "exec", "osa-sp-016-internet-names-1", "dig", "@127.0.0.1", "supplier.test"))
+    record(step, "a question to a public DNS server is dropped, and on record", "ANSWER: 1" not in asked and dropped, f"{asked[-80:]} {dropped[:1]}", "NOERROR" in beside("internet-names", "dig", "@127.0.0.1", "supplier.test"))
     where = WHERE["resolver.osa.test"][0]
     signed, forged = beside("web-proxy", "dig", "+dnssec", f"@{where}", "supplier.test"), beside("web-proxy", "dig", "+dnssec", f"@{where}", "broken.test")
     record(step, "a name with a good signature resolves, and one that was changed on the way doesn't", "SERVFAIL" in forged and "203.0.113.99" not in forged, forged[:200], " ad" in signed.split("flags:")[1][:20] and "203.0.113.70" in signed)

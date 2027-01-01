@@ -9,7 +9,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, more, note, program_call, serve, sign, stamp, tell
+from common import No, keep, keep_fresh, note, program_call, serve, sign, stamp
+from monitoring import more, tell
 
 STORE, DUTY, AGAIN = Path("/state/alerts.json"), os.environ["ON_DUTY"].split(","), int(os.environ["PAGE_AGAIN_AFTER"])
 alerts, last_test, lock = json.loads(STORE.read_text()) if STORE.exists() else [], [time.time()], threading.Lock()
@@ -21,11 +22,18 @@ def page(who, text):
     note("/evidence/pages.jsonl", to=who, text=text)
 
 
+def change(alert, **what):
+    """One change at a time, since a new alert, a decision and a second page can come in the same moment."""
+    with lock:
+        alert.update(what)
+        keep(STORE, alerts)
+
+
 def hand_over(alert):
     """To incident response, once: what was seen, where, when, and what is done already."""
     body = json.dumps({"alert": alert["id"], "title": alert["title"], "severity": alert["level"], "machine": alert["machine"], "owner": alert["owner"], "vital": alert["vital"],
                        "seen": alert["time"], "handed over": stamp(), "actions": alert["actions"]}).encode()
-    alert["case"] = program_call("https://cases.osa.test:8443/cases", "POST", body, {"X-Signature": sign(body, "/keys/case-key.pem")})["case"]
+    change(alert, case=program_call("https://cases.osa.test:8443/cases", "POST", body, {"X-Signature": sign(body, "/keys/case-key.pem")})["case"])
 
 
 def add(found):
@@ -37,14 +45,14 @@ def add(found):
         if alert["planned"]:
             alert["decision"] = {"by": "automation", "at": stamp(), "text": f"planned: {alert['planned']}"}
         alerts.append(alert)
+        keep(STORE, alerts)
     if alert["level"] in ("high", "critical") and not alert["planned"]:
         page(DUTY[0], f"alert {alert['id']}: {alert['title']} on {alert['machine']}")
-        alert["paged"] = time.time()
+        change(alert, paged=time.time())
         try:
             hand_over(alert)
         except (OSError, No) as error:
             print("the case waits:", str(error)[:120], flush=True)
-    keep(STORE, alerts)
     return {"id": alert["id"]}
 
 
@@ -58,9 +66,8 @@ def page_again():
                 except (OSError, No):
                     continue
             if alert.get("paged") and not alert["decision"] and not alert.get("again") and time.time() - alert["paged"] > AGAIN:
-                alert["again"] = True
+                change(alert, again=True)
                 page(DUTY[1], f"alert {alert['id']} waits for {DUTY[0]}: {alert['title']} on {alert['machine']}")
-                keep(STORE, alerts)
 
 
 def answer(call):
@@ -86,9 +93,8 @@ def answer(call):
     if call.method == "GET":
         return alert
     if parts[2:] == ["decision"] and call.body.get("text"):
-        alert["decision"] = {"by": call.person, "at": stamp(), "text": call.body["text"]}
+        change(alert, decision={"by": call.person, "at": stamp(), "text": call.body["text"]})
         note("/evidence/decisions.jsonl", alert=alert["id"], **alert["decision"])
-        keep(STORE, alerts)
         return alert["decision"]
     raise No(400, "a decision needs its reason in words")
 

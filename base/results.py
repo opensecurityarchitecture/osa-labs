@@ -3,11 +3,33 @@
 import json
 import os
 import re
+import subprocess
 import time
 from pathlib import Path
 
 LAB = Path(os.environ.get("LAB_HOME", Path.home() / ".osa-labs"))
 OUT, TOOK = [], {}
+
+
+def run(*args, stdin=None, timeout=120, env=None):
+    """What a command prints, on both channels. It gets nothing to read unless `stdin` has it."""
+    try:
+        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
+        return (out.stdout + out.stderr).strip()
+    except subprocess.TimeoutExpired:
+        return "timed out"
+
+
+def wait(ready, seconds=40):
+    """Looks twice a second, and gives back the first answer that isn't empty, or else the last one."""
+    until = time.time() + seconds
+    while not (got := ready()) and time.time() < until:
+        time.sleep(0.5)
+    return got
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def record(step, what, ok, got, control=None):

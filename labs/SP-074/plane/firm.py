@@ -3,7 +3,8 @@
 import threading
 from pathlib import Path
 
-from common import No, keep, load, note, serve
+from common import No, keep, load, note
+from sites import serve
 
 STATE, lock = Path("/state/firm.json"), threading.Lock()
 

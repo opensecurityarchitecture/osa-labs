@@ -134,8 +134,8 @@ It plays a threat of the pattern: A person with valid access copies data. The ev
 
 | Last played | Back story | With the response | Without it |
 | --- | --- | --- | --- |
-| 2026-12-31 | `unannounced` | 2 of 2 proofs held (alert 3 s, contained 14 s, normal work 16 s) | 1 of 2 proofs held |
-| 2026-12-31 | `agreed` | 1 of 1 proofs held (alert 2 s) | 1 of 2 proofs held |
+| 2027-01-01 | `unannounced` | 2 of 2 proofs held (alert 3 s, contained 10 s, normal work 12 s) | 1 of 2 proofs held |
+| 2027-01-01 | `agreed` | 1 of 1 proofs held (alert 2 s) | 1 of 2 proofs held |
 
 The same event can have different reasons behind it. The records hold the reason, and the right response depends on it. `./lab play many-records --story agreed` picks one, and the first in the table plays when you name none. Reading the table before you play the response yourself gives the answer away.
 
@@ -172,7 +172,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 77 of 77 checks passed. Of the pattern's 16 steps, 9 are tested in full and 7 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 78 of 78 checks passed. Of the pattern's 16 steps, 9 are tested in full and 7 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

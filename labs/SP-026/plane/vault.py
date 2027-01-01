@@ -12,7 +12,9 @@ import time
 from pathlib import Path
 
 import pg8000.native
-from common import Keys, No, keep_fresh, luhn, send_records, serve, tell
+from common import No, keep_fresh, serve
+from records import Keys, send_records, tell
+from cards import luhn
 
 CALLERS, keys, lock, link, asked = json.loads(Path("/callers.json").read_text()), Keys("cards"), threading.Lock(), {"until": 0, "db": None}, {}
 

@@ -150,7 +150,7 @@ It plays a threat of the pattern: A log source goes silent and nobody notices. T
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 108 s, contained 109 s, normal work 217 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 104 s, contained 105 s, normal work 108 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-path/event.json) and [`defence.json`](scenarios/silent-path/defence.json).
 
@@ -190,7 +190,7 @@ It plays a threat of the pattern: A log source goes silent and nobody notices. T
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 56 s, contained 58 s, normal work 63 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 90 s, contained 92 s, normal work 97 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/silent-server/event.json) and [`defence.json`](scenarios/silent-server/defence.json).
 
@@ -219,7 +219,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 55 of 55 checks passed. Of the pattern's 16 steps, 5 are tested in full and 11 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 56 of 56 checks passed. Of the pattern's 16 steps, 5 are tested in full and 11 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

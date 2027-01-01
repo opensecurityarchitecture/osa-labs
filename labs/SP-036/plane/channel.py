@@ -5,7 +5,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, read_pass, serve, stamp, still_connected
+from common import No, keep, serve, stamp, still_connected
+from passes import read_pass
 
 STATE, turn = Path("/state/channel.json"), threading.RLock()
 room = json.loads(STATE.read_text()) if STATE.exists() else {"messages": [], "calls": []}

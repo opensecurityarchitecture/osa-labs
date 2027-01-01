@@ -4,7 +4,6 @@
 import concurrent.futures as cf
 import json
 import re
-import subprocess
 import sys
 import tempfile
 import time
@@ -13,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run, wait  # noqa: E402
 
 STEPS = [
     ("list", "List the critical roles", ""),
@@ -36,14 +35,6 @@ STEPS = [
 OUT = LAB / "evidence/sp-071/oversight"
 CREW = [f"crew-{n:02}" for n in range(1, 21)]
 RULE = 'path "sys/policies/acl/*" { capabilities = ["update"] }'
-
-
-def run(*args, stdin=None, timeout=60):
-    try:
-        out = subprocess.run(args, input=stdin, capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def person(who, *cmd, area="workloads", stdin=None):
@@ -97,13 +88,6 @@ def lines(file):
 def alerts(since, *words):
     """The calls to the duty analyst after a moment that hold all of these words."""
     return [a for a in lines("alerts.jsonl")[since:] if all(w in json.dumps(a) for w in words)]
-
-
-def wait(check, seconds=20):
-    until = time.time() + seconds
-    while time.time() < until and not (got := check()):
-        time.sleep(0.5)
-    return got
 
 
 def holders():
