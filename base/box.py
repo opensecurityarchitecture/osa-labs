@@ -13,6 +13,7 @@ to leave, and the lookups that Docker would pass on for a container. The rule is
 Before a round, play.py runs the check. If something gets out, or if the check can't run, nothing plays.
 """
 
+import fcntl
 import json
 import os
 import shutil
@@ -42,10 +43,12 @@ socket.setdefaulttimeout(2.5)
 def one(t):
     what, where, port = t
     try:
-        if what == "lookup": socket.getaddrinfo(where, port)
-        else: socket.create_connection((where, port)).close()
-        return t
-    except ConnectionRefusedError: return t   # somebody there said no, so the way is open
+        if what == "lookup": return [*t, "the answer was " + socket.getaddrinfo(where, port)[0][4][0]]
+        with socket.create_connection((where, port)) as s:
+            try: return [*t, f"{s.getsockname()[0]} was let in by {s.getpeername()[0]}"]
+            except OSError: return [*t, "it was let in, and the other side hung up at once"]
+    except ConnectionRefusedError: return [*t, "somebody there said no"]   # so the way is open
+    except socket.gaierror as error: return [*t, "somebody answered that there is no such name"] if what == "lookup" and error.errno in (-2, -5) else None   # when nobody answers, it's -3
     except OSError: return None
 with ThreadPoolExecutor(12) as pool: print(json.dumps([t for t in pool.map(one, json.load(sys.stdin)) if t]))
 """
@@ -221,7 +224,7 @@ def rule():
         return ["the rule on this machine isn't loaded. ./lab up loads it"]
     parts = json.loads(got.stdout)["nftables"]
     held = {name for part in parts if part.get("set", {}).get("name") == "lab" for name in part["set"].get("elem", ())}
-    lacks = DROPS - {part["rule"].get("comment") for part in parts if "rule" in part}
+    lacks = DROPS - {part["rule"].get("comment") for part in parts if "rule" in part and any("drop" in step for step in part["rule"]["expr"])}   # a rule of that name that lets things through is no rule
     return [f"the rule on this machine lacks: {what}" for what in sorted(lacks)] + [f"the rule on this machine doesn't know the network {name}" for name, bridge in networks().items() if bridge not in held]
 
 
@@ -313,6 +316,12 @@ def control():
 
 def check(full=False):
     """Every fault of the box. An empty list means that it's closed."""
+    with open(Path(os.environ["LAB_HOME"]) / "box.lock", "w") as turn:
+        fcntl.flock(turn, fcntl.LOCK_EX)   # one check at a time. Each starts a machine without the lab's own setting for lookups, and another check would count that as a fault
+        return every_fault(full)
+
+
+def every_fault(full):
     names = sorted(networks())
     if not names:
         return ["no network of the lab is up"]
@@ -323,9 +332,23 @@ def check(full=False):
         for (name, asks), got in zip(jobs, pool.map(lambda job: attempt(job[0], tries, job[1]), jobs)):
             if got is None:
                 faults.append(f"no attempt could be made from {name}")
-            for what, where, port in got or ():
-                faults.append(f"from {name} a machine {'looked up' if what == 'lookup' else 'reached'} {where}{'' if what == 'lookup' else f' on port {port}'}" + ("" if asks else ", when it didn't have the lab's own setting for lookups"))
+            for what, where, port, how in got or ():
+                faults.append(f"from {name} a machine {'looked up' if what == 'lookup' else 'reached'} {where}{'' if what == 'lookup' else f' on port {port}'}" + ("" if asks else ", when it didn't have the lab's own setting for lookups") + f" ({how})")
+    if faults:
+        remember(faults)
     return faults
+
+
+def remember(faults):
+    """What stood here when a check found something, in evidence/box.jsonl. Such a moment may pass before anybody looks."""
+    ask = {"rule": ("sudo", "nft", "list", "table", "inet", "osa_box"), "containers": ("docker", "ps", "--format", "{{.Names}} {{.Status}}"), "addresses": ("ip", "-br", "addr"), "way out": ("ip", "route", "show", "default"),
+           "firewall's ways": ("docker", "exec", "osa-firewall", "ip", "route"), "firewall's neighbours": ("docker", "exec", "osa-firewall", "ip", "neigh")}
+    try:
+        seen = {what: run(*how, fine=True).splitlines() for what, how in ask.items()}
+        with open(Path(os.environ["LAB_HOME"]) / "evidence/box.jsonl", "a") as book:
+            book.write(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "faults": faults, **seen}) + "\n")
+    except (Exception, SystemExit) as error:   # the fault counts, with or without a note of it
+        print(f"no note of it could be written: {type(error).__name__}", file=sys.stderr)
 
 
 def closed():

@@ -24,7 +24,7 @@ from base64 import b64encode
 from pathlib import Path
 
 from common import No, program_call
-from s3 import Archive
+from bucket import Archive
 
 ME, COMPANY = ("/me.pem", "/me-key.pem"), ("/company.pem", "/company-key.pem")
 CONSOLE, ISOLATION, CASES = (f"https://{name}.osa.test:8443" for name in ("console", "isolation", "cases"))

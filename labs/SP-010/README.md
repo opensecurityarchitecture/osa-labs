@@ -149,7 +149,7 @@ It plays a threat of the pattern: A leaver's account still works. The event is a
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 3 of 3 proofs held (alert 19 s, contained 20 s, normal work 25 s) | 2 of 3 proofs held |
+| 2027-01-01 | 3 of 3 proofs held (alert 19 s, contained 20 s, normal work 25 s) | 2 of 3 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/leaver/event.json) and [`defence.json`](scenarios/leaver/defence.json).
 
@@ -188,7 +188,7 @@ It plays these threats of the pattern: An attacker adds a sign-in service of the
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 6 s, contained 8 s, normal work 11 s) | 1 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 5 s, contained 6 s, normal work 9 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/partner-nobody-asked-for/event.json) and [`defence.json`](scenarios/partner-nobody-asked-for/defence.json).
 
@@ -214,7 +214,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 67 of 67 checks passed. Of the pattern's 16 steps, 9 are tested in full and 6 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 67 of 67 checks passed. Of the pattern's 16 steps, 9 are tested in full and 6 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

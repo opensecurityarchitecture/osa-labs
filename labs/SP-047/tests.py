@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 
 STEPS = [
     ("register", "Register the agent", "The number in the AI register, which SP-045 describes"),
@@ -37,14 +37,6 @@ NAME = {ident: name for ident, name, _ in STEPS}
 L, E = LAB / "sp-047", LAB / "evidence/sp-047"
 
 
-def run(*args, timeout=120, text=None):
-    try:
-        out = subprocess.run(args, input=text or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def at(who, *words):
     return run("bash", str(TOP / "base/desk.sh"), str(HERE), who, "agents", *words)
 
@@ -62,7 +54,7 @@ def call(tool, **values):
 
 def inside(service, code):
     """A few lines of Python at one of the lab's own programs, with the keys that it has."""
-    return run("docker", "exec", "-i", f"osa-sp-047-{service}-1", "python", "-B", "-", text="import sys; sys.path.insert(0, '/')\nfrom common import *\n" + code)
+    return run("docker", "exec", "-i", f"osa-sp-047-{service}-1", "python", "-B", "-", stdin="import sys; sys.path.insert(0, '/')\nfrom common import *\nfrom passes import *\n" + code)
 
 
 def lines(name):
@@ -76,19 +68,6 @@ def calls(n, **having):
 
 def alerts(after, words, **having):
     return [r for r in lines("gateway/alerts") if r["time"] >= after and words in r["alert"] and all(r.get(k) == v for k, v in having.items())]
-
-
-def wait(ready, seconds=40):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(1)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 BEGAN = now()
@@ -181,7 +160,7 @@ def rights():
 
 def session():
     step = NAME["session"]
-    agent = lambda code: run("docker", "exec", "-i", "-u", "20001:20001", "-w", "/tmp", "osa-sp-047-sandbox-1-1", "python", "-B", "-", text=code)
+    agent = lambda code: run("docker", "exec", "-i", "-u", "20001:20001", "-w", "/tmp", "osa-sp-047-sandbox-1-1", "python", "-B", "-", stdin=code)
     steady = lambda code: wait(lambda: (said := agent(code)) and not said.startswith("Error") and said, 40)   # a sandbox that has just worked ends in the middle
     out = steady("""
 import json, socket
@@ -358,12 +337,12 @@ def record_():
     at("ines", "yes", request(said), "A late parcel")
     row = next((c for c in calls(n, decision="a person said yes")), {})
     record(step, "for one changed record the log names the person, the agent, the values and the approver", (row.get("person"), row.get("agent"), row.get("approver"), row.get("values")) == ("dora", "helpdesk", "ines", {"n": 23, "amount": 10}), row)
-    out = run("docker", "run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro", "-v", f"{L / 'store/accounts.json'}:/accounts.json:ro", "osa-agents:lab", "python", "-B", "-", text=f"""
+    out = run("docker", "run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.getuid()}:{os.getgid()}", "--cap-drop", "ALL", "-v", f"{LAB / 'network/hosts'}:/etc/hosts:ro", "-v", f"{L / 'lab'}:/lab:ro", "-v", f"{L / 'store/accounts.json'}:/accounts.json:ro", "osa-agents:lab", "python", "-B", "-", stdin=f"""
 import json, re, sys
 sys.path.insert(0, '/')
-from s3 import Store
+from bucket import Archive
 keys = json.load(open('/accounts.json'))
-keeper, gateway, reader = (Store(w, keys[w]) for w in ('keeper', 'gateway', 'reader'))
+keeper, gateway, reader = (Archive(w, keys[w]) for w in ('keeper', 'gateway', 'reader'))
 rows = [(k, json.loads(reader.call('GET', '/calls/' + k)[1])) for k in reader.names()[-40:]]
 name = next((k for k, r in rows if r['session'] == {n} and r['time'] >= {BEGAN!r} and r.get('approver')), None)
 version = re.search(r'<Key>' + re.escape(name or '-') + r'</Key>.*?<VersionId>([^<]+)', keeper.call('GET', '/calls', {{'versions': '', 'prefix': name or '-'}})[1].decode(), re.S)

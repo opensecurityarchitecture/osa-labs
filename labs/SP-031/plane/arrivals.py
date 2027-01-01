@@ -10,8 +10,9 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, keep_fresh, more, serve, stamp
-from s3 import Archive
+from common import No, keep, keep_fresh, serve, stamp
+from monitoring import more
+from bucket import Archive
 
 EVENTS, DIGESTS, SILENT = Path("/evidence/events.jsonl"), Path("/evidence/digests.json"), int(os.environ["SILENT_AFTER"])
 INVENTORY = json.loads(Path("/inventory.json").read_text())
@@ -67,4 +68,4 @@ keep_fresh()
 for job in (listen_for_silence, compare_archive):
     threading.Thread(target=job, daemon=True).start()
 print("arrivals is ready", flush=True)
-serve(answer)
+serve(answer, largest=20_000_000)   # after a break the collector sends a few megabytes at once

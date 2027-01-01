@@ -106,4 +106,4 @@ if __name__ == "__main__":
     keep_fresh()
     threading.Thread(target=rounds, daemon=True).start()
     print("decision-log is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None)

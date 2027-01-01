@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Tries the twelve steps of SP-056, each with the test the pattern gives for it. Run it with: lab test"""
 
+import functools
 import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -13,7 +13,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run  # noqa: E402
+
+run = functools.partial(run, timeout=300)   # a restore takes minutes
 
 STEPS = [
     ("copy", "Back up data and settings", ""),
@@ -36,14 +38,6 @@ MARK, ROGUE = "OSA-LABS-HARMLESS-MARK-FOR-A-SCAN", "svc-update"
 PLANTED = LAB / "sp-010/state/leave/holiday-calendar.txt"
 SHOTS, AWAY = L / "data/backup/repository/snapshots", L / "data/backup/snapshots-away"
 IMAGE, PEOPLE = "osa-recovery:lab", "osa-people:lab"
-
-
-def run(*args, stdin=None, timeout=300, env=None):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout, env={**os.environ, **(env or {})})
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def at(who, *cmd, room=False, **more):
@@ -106,10 +100,6 @@ def until(test, seconds=30, every=0.5):
         time.sleep(every)
 
 
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-
 def alerted(kind, since, seconds=25):
     """What Omar's phone shows, read as he reads it."""
     def look():
@@ -126,7 +116,7 @@ def times(**what):
 
 def store(code):
     """As the vault's own administrator, who holds the first account of the store."""
-    return python("osa-recovery", "import json, re, time\nfrom s3 import Archive\nkeeper = Archive('keeper', json.load(open('/accounts.json'))['keeper'])\n" + code, f"{L}/vault/accounts.json:/accounts.json:ro")
+    return python("osa-recovery", "import json, re, time\nfrom bucket import Archive\nkeeper = Archive('keeper', json.load(open('/accounts.json'))['keeper'])\n" + code, f"{L}/vault/accounts.json:/accounts.json:ro")
 
 
 def administrator(network, hosts, code):

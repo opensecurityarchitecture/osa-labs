@@ -42,7 +42,7 @@ def at_app(name, path, method="GET", body=None):
     if time.time() - silent.get(name, 0) < REST:
         raise Away([name], asked=False)
     try:
-        got = program_call(f"https://{name}.osa.test:8443{path}", method, body, timeout=4)
+        got = program_call(f"https://{name}.osa.test:8443{path}", method, body, {"Content-Type": "application/scim+json"}, wait=4)
     except OSError as error:
         silent[name] = time.time()
         raise Away([name]) from error
@@ -470,4 +470,4 @@ if __name__ == "__main__":
     keep_fresh()
     threading.Thread(target=daily, daemon=True).start()
     print("people is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None, forms=True)

@@ -3,7 +3,8 @@
 import os
 import time
 
-from common import No, call
+from common import No
+from sites import call
 from helpers import code
 
 ME, secret = os.environ["CHECK"], open("/codes/probe").read().split()

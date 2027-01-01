@@ -5,7 +5,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, note, serve, stamp
+from common import No, note, stamp
+from sites import serve
 
 LOG, guesses, alerts, lock = Path("/evidence"), collections.defaultdict(list), [], threading.Lock()
 

@@ -129,7 +129,7 @@ It plays a threat of the pattern: A token is used beyond its purpose. The event 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 1 of 1 proofs held (alert 4 s, contained 11 s, normal work 11 s) | 0 of 1 proofs held |
+| 2027-01-01 | 1 of 1 proofs held (alert 3 s, contained 10 s, normal work 11 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/scope-too-wide/event.json) and [`defence.json`](scenarios/scope-too-wide/defence.json).
 
@@ -157,7 +157,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 70 of 70 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 70 of 70 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

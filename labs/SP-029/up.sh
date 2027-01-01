@@ -2,7 +2,7 @@
 # Builds SP-029 on top of SP-032, whose sign-in service says who somebody is, and SP-058, whose code server holds the access policy. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-029; E=$LAB_HOME/evidence/sp-029; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,safe,managed,keys/{gateway/accounts,health},state/{gateway,decision,health,plans,office,data}} "$E/store"
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,build,safe,managed,keys/{gateway/accounts,health},state/{gateway,decision,health,plans,office,data}} "$E/store"
 cp "$C/ca.pem" "$C/identity-root.pem" "$LAB_HOME/sign-in/devices.pem" "$L/lab/"; cat "$C/ca.pem" "$C/identity-root.pem" > "$L/lab/trust.pem"; cp "$HERE/plans.json" "$L/lab/"
 for who in ana noor hana dora ines mei omar; do cert "$KEYS/people/$who" "$who" clientAuth "DNS:$who.people.osa.test"; done
 # A computer has one certificate, whichever lab brought it
@@ -16,7 +16,7 @@ key() { [ -f "$1.pem" ] || { openssl ecparam -name secp384r1 -genkey -noout -out
 for name in keys/gateway/key keys/gateway/emergency keys/health/events safe/emergency-1 safe/emergency-2; do key "$L/$name"; done
 cp "$L/keys/gateway/emergency.pub" "$L/lab/"; cp "$L"/safe/*.pub "$L/keys/gateway/accounts/"
 python3 -B "$HERE/inventory.py" "$ROOT/services/sign-in" "$L/managed" "$L/keys/health/inventory.json" "$L/keys/health/events.pem" "$L/lab/device-health.json"
-cp "$HERE"/plane/* "$L/build/"; out=$(docker build -q -t osa-zero:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image zero
 python3 "$ROOT/services/identity/register.py" SP-029
 docker run --rm --network container:osa-sp-058-code-1 -v "$HERE/policy:/policy:ro" -v "$HERE/repo.py:/repo.py:ro" -v "$ROOT/labs/SP-058:/sp-058:ro" -u "$LAB_UID:$LAB_GID" "$LAB_PYTHON" python -B /repo.py
 echo decision-point > "$LAB_HOME/sp-032/lab/may-revoke"   # SP-032 lets the programs on this list end a person's sessions

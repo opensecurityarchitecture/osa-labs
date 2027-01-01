@@ -1,6 +1,6 @@
 {
   "pattern": "SP-057",
-  "when": "2026-12-30",
+  "when": "2027-01-01",
   "openbao": "2.7.4",
   "spire": "1.17.0",
   "passed": 30,
@@ -74,8 +74,8 @@
     {
       "id": "grant",
       "step": "Give only the access needed",
-      "tested": "in full",
-      "waits": "",
+      "tested": "in part",
+      "waits": "A second person's approval of each new rule, which SP-071 adds",
       "checks": [
         {
           "test": "the orders service calls a method it doesn't need, and is refused and logged",

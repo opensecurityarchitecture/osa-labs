@@ -53,7 +53,7 @@ from pathlib import Path
 import oidc
 from device import Browser, Stopped, words
 from keycloak import Refused, plainly, unpacked
-from sso import CODE, CONFIG, mine, show
+from sso import CODE, CONFIG, mine, newest, show
 
 HOME, REPO, KEEPER, APP = "https://api.osa.test:8443", CODE.replace("identity/settings", "apis/orders"), "https://api.osa.test:8444", Path("/device/shop-app")
 
@@ -184,7 +184,7 @@ def propose(name, why):
 def checked(number):
     """What the build and the register say about a change. It waits for both."""
     if number == "last":
-        number = mine(f"{REPO}/pulls?state=open&sort=newest")[0]["number"]
+        number = newest(REPO)
     pull = mine(f"{REPO}/pulls/{number}")
     for _ in range(180):
         said = {s["context"]: s for s in reversed(mine(f"{REPO}/commits/{pull['head']['sha']}/status").get("statuses") or [])}

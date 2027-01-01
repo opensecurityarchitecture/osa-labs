@@ -2,21 +2,21 @@
   "certificate-not-renewed": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
         ],
         "seconds": {
-          "alert": 65,
-          "contained": 67,
-          "normal": 80
+          "alert": 202,
+          "contained": 203,
+          "normal": 212
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         1

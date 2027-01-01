@@ -2,21 +2,21 @@
   "card-in-a-log": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
         ],
         "seconds": {
           "alert": 1,
-          "contained": 25,
+          "contained": 23,
           "normal": 26
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         1

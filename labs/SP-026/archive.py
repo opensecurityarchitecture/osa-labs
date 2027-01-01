@@ -5,7 +5,7 @@ import sys
 import time
 
 sys.path.insert(0, "/")
-from s3 import Archive  # noqa: E402
+from bucket import Archive  # noqa: E402
 
 keys = json.load(open("/keys/accounts.json"))
 keeper = Archive("keeper", keys["keeper"])

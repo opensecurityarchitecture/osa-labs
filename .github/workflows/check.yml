@@ -36,6 +36,9 @@ jobs:
         env:
           RUFF: ghcr.io/astral-sh/ruff:0.17.8@sha256:49a800f3cfca89f992186078528dc5b8d331c25256b215b598dabcaa982f98fb
 
+      - name: The server that our programs share turns away what it should
+        run: python3 parts/check.py
+
       - name: No service opens the box
         run: |
           mkdir -p "$RUNNER_TEMP/open/labs/SP-000" && printf 'services:\n  a: {image: a, privileged: true}\n' > "$RUNNER_TEMP/open/labs/SP-000/compose.yaml"

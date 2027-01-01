@@ -115,7 +115,7 @@ It plays a threat of the pattern: Someone runs an agent that nobody registered. 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 17 s, contained 19 s, normal work 23 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 17 s, contained 19 s, normal work 22 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/nobody-registered/event.json) and [`defence.json`](scenarios/nobody-registered/defence.json).
 
@@ -154,7 +154,7 @@ It plays a threat of the pattern: Hidden instructions redirect the agent. The ev
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 2 s, contained 5 s, normal work 8 s) | 1 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 2 s, contained 6 s, normal work 9 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/orders-in-a-ticket/event.json) and [`defence.json`](scenarios/orders-in-a-ticket/defence.json).
 
@@ -193,7 +193,7 @@ It plays a threat of the pattern: A tool's description steers the agent. The eve
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 1 of 1 proofs held (alert 1 s, contained 3 s, normal work 6 s) | 0 of 1 proofs held |
+| 2027-01-01 | 1 of 1 proofs held (alert 1 s, contained 3 s, normal work 6 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/tool-changed/event.json) and [`defence.json`](scenarios/tool-changed/defence.json).
 
@@ -219,7 +219,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 58 of 58 checks passed. Of the pattern's 16 steps, 4 are tested in full and 12 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 58 of 58 checks passed. Of the pattern's 16 steps, 4 are tested in full and 12 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

@@ -7,7 +7,6 @@ import hashlib
 import json
 import os
 import ssl
-import subprocess
 import sys
 import tempfile
 import threading
@@ -17,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base"), str(TOP / "services/identity")]
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run  # noqa: E402
 import register  # noqa: E402
 
 STEPS = [
@@ -39,14 +38,6 @@ IMAGE = "osa-service:lab"
 CALLS, AUDIT = LAB / "evidence/sp-057/calls.jsonl", LAB / "evidence/keys/audit.log"
 CALL = ["python", "/service.py", "call"]
 GATED = (LAB / "sp-071").is_dir()  # with SP-071 beside this lab, no rule can be written by hand anywhere
-
-
-def run(*args, stdin=None, timeout=60):
-    try:
-        out = subprocess.run(args, input=stdin, capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def workload(label, *cmd, zone="apps", image=IMAGE, more=()):

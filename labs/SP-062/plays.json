@@ -3,7 +3,7 @@
     "with": [
       {
         "story": "to-finish-at-home",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
@@ -11,13 +11,13 @@
         "seconds": {
           "alert": 2,
           "contained": 2,
-          "normal": 9
+          "normal": 8
         },
         "as it should": true
       },
       {
         "story": "wrong-name",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
@@ -31,7 +31,7 @@
       },
       {
         "story": "next-job",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
@@ -45,7 +45,7 @@
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         1
@@ -57,7 +57,7 @@
     "with": [
       {
         "story": "handover",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
@@ -69,35 +69,35 @@
         "as it should": true
       },
       {
-        "story": "next-job",
-        "when": "2026-12-31",
-        "proofs": [
-          2,
-          2
-        ],
-        "seconds": {
-          "alert": 2,
-          "contained": 16,
-          "normal": 17
-        },
-        "as it should": true
-      },
-      {
         "story": "owner",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
         ],
         "seconds": {
-          "alert": 2,
-          "normal": 14
+          "alert": 3,
+          "normal": 15
+        },
+        "as it should": true
+      },
+      {
+        "story": "next-job",
+        "when": "2027-01-01",
+        "proofs": [
+          2,
+          2
+        ],
+        "seconds": {
+          "alert": 3,
+          "contained": 17,
+          "normal": 18
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         1
@@ -108,21 +108,21 @@
   "partner-link-still-open": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 60,
-          "contained": 63,
-          "normal": 66
+          "contained": 62,
+          "normal": 65
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         2
@@ -134,48 +134,48 @@
     "with": [
       {
         "story": "yearly-test",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           1,
           1
         ],
         "seconds": {
           "alert": 2,
-          "normal": 10
+          "normal": 9
         },
         "as it should": true
       },
       {
         "story": "favour",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 2,
-          "contained": 10,
-          "normal": 11
+          "contained": 9,
+          "normal": 10
         },
         "as it should": true
       },
       {
         "story": "own-investigation",
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
         ],
         "seconds": {
           "alert": 3,
-          "contained": 11,
-          "normal": 12
+          "contained": 10,
+          "normal": 11
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         1

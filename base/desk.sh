@@ -63,7 +63,7 @@ case $DESK in
       kit) Z=osa-outside; M=(-v "$L/served/trust.pem:/served/trust.pem:ro") ;;
     esac
     exec "${AT[@]}" --network "$Z" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --tmpfs /tmp:mode=1777 -v "$LAB/policy:/policy:ro" -v "$E/logs:/logs:ro" "${M[@]}" osa-crypto:lab "$@" ;;
-  access) L=$LAB_HOME/sp-037; Z=(--network osa-users); M=(-v "$KEYS/people/$WHO.pem:/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/me-key.pem:ro" -v "$KEYS/certs/identity-root.pem:/lab/identity-root.pem:ro")
+  access) L=$LAB_HOME/sp-037; Z=(--network osa-users); M=(-v "$KEYS/people/$WHO.pem:/keys/me.pem:ro" -v "$KEYS/people/$WHO-key.pem:/keys/me-key.pem:ro")
     case $WHO in
       mei) Z=(--network osa-admin) ;;
       omar) Z=(--network osa-security); M+=(-v "$LAB_HOME/evidence/sp-037/access:/alerts:ro") ;;
@@ -72,7 +72,7 @@ case $DESK in
     esac
     # Nothing on this disk can be changed, and nothing that is brought along can be started
     exec "${AT[@]}" "${Z[@]}" -u "$LAB_UID:$LAB_GID" --cap-drop ALL --security-opt no-new-privileges:true --read-only --tmpfs /tmp:mode=1777,noexec -e HOME=/tmp -v "$L/passwd:/etc/passwd:ro" \
-      -v "$KEYS/certs/ca.pem:/lab/ca.pem:ro" -v "$L/known/hosts:/lab/known_hosts:ro" "${M[@]}" osa-access:lab "$@" ;;
+      -v "$L/trust.pem:/lab/trust.pem:ro" -v "$L/known/hosts:/lab/known_hosts:ro" "${M[@]}" osa-access:lab "$@" ;;
   office) L=$LAB_HOME/sp-010; ZONE=osa-users; M=(); [ "$WHO" != idris ] || ZONE=osa-admin; [ "$WHO" != omar ] || M=(-v "$LAB_HOME/evidence/sp-010:/evidence:ro")
     case $WHO in
       vera) ZONE=osa-outside; M=(-e FIRM=1 -v "$KEYS/people/vera.pem:/me.pem:ro" -v "$KEYS/people/vera-key.pem:/me-key.pem:ro") ;;   # Vera works for the partner, which knows its people by a certificate

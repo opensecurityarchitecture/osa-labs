@@ -1,6 +1,6 @@
 # One image for the session manager, the gateway, the tool servers, the sandboxes and the desks.
-ARG BASE
-FROM ${BASE}
+ARG PYTHON
+FROM ${PYTHON}
 USER root
 RUN apk add --no-cache -q openssl
 COPY *.py /

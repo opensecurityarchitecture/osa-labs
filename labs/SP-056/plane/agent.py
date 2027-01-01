@@ -6,7 +6,8 @@ import os
 import tarfile
 from pathlib import Path
 
-from common import No, command, serve
+from common import No
+from recovery import command, serve
 
 HOLDS = json.loads(os.environ["HOLDS"])   # which services this agent reads, and from where
 DATABASE = "host=sign-in-db.osa.test dbname=keycloak user=backup sslmode=verify-full sslrootcert=/lab/ca.pem sslcert=/keys/db.pem sslkey=/keys/db-key.pem connect_timeout=5"

@@ -4,10 +4,10 @@
 No check rests on a good answer from a model. A program plays the vendor's model, and the tests plant the answers that a misled model would give.
 """
 
+import functools
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -15,9 +15,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path[:0] = [str(TOP / "base"), str(HERE / "plane"), str(HERE)]
-from helpers import sign  # noqa: E402
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, now, record, run, wait  # noqa: E402
 from shared import record_id, score  # noqa: E402
+
+wait = functools.partial(wait, seconds=150)   # a rule runs once a minute
 
 STEPS = [
     ("limits", "Set what the AI may do alone", ""),
@@ -45,14 +46,6 @@ PLANT, CHANGES, VERSIONS, LIST = L / "state/vendor/plant.json", L / "state/vendo
 BEGUN, GOT = {}, {}
 
 
-def run(*args, stdin=None, timeout=120):
-    try:
-        out = subprocess.run(args, input=stdin or "", capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
-
-
 def at(who, *cmd, **more):
     text = run("bash", str(TOP / "base/desk.sh"), str(HERE), who, *cmd, **more)
     try:
@@ -78,23 +71,10 @@ def lines(file):
     return [json.loads(x) for x in file.read_text().splitlines() if x] if file.exists() else []
 
 
-def wait(ready, seconds=150):
-    until = time.time() + seconds
-    while time.time() < until:
-        if got := ready():
-            return got
-        time.sleep(1)
-    return ready()
-
-
-def now():
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-
 def alert(title, after, machine=None, having=""):
-    """From the queue's own store, so that a wait doesn't start a desk each second."""
+    """From the queue's own store, so that a wait doesn't start a desk each second. Once the queue is done with it: the analyst is called and the case is open, or a planned change explains it."""
     file = M / "state/console/alerts.json"
-    return next((a for a in json.loads(file.read_text()) if a["title"] == title and a["queued"] >= after and machine in (None, a["machine"]) and having in a["message"]), None) if file.exists() else None
+    return next((a for a in json.loads(file.read_text()) if (a["case"] or a["planned"]) and a["title"] == title and a["queued"] >= after and machine in (None, a["machine"]) and having in a["message"]), None) if file.exists() else None
 
 
 def gate():
@@ -180,7 +160,7 @@ def test():
     record(step, "the author can't approve a change of their own", "refused (403)" in str(own), own)
     late = ai("grace", "approve", twin["id"])
     record(step, "a second change from the same version has to be proposed again, or it would undo the first", "Propose it again" in str(late), late)
-    used = wait(lambda: (s := ai("omar", "state")) and s["version"].get("in use") == good["signed"]["number"] and s, 20)
+    used = wait(lambda: (s := ai("omar", "state")) and s["version"].get("in use") == good["signed"]["number"] and s, seconds=20)
     record(step, "the approved change is in use within seconds, with both names and the reason", used and any(v["number"] == good["signed"]["number"] and (v["by"], v["approved by"]) == ("yara", "grace") and v["why"] for v in ai("omar", "versions")["versions"]), used)
     back = ai("paul", "back")
     record(step, "the duty lead goes back to the last good version", isinstance(back, dict) and back["current"] < good["signed"]["number"], back)
@@ -210,7 +190,7 @@ def load():
     finally:
         os.truncate(file, size)
     record(step, "one byte more in the model's file stops it as well", got["in use"] is None and "isn't the approved one" in got["why"], got)
-    record(step, "with the approved file it's back in use", back := wait(lambda: ai("omar", "state")["version"].get("in use"), 60), back)
+    record(step, "with the approved file it's back in use", back := wait(lambda: ai("omar", "state")["version"].get("in use"), seconds=60), back)
     lone = run("docker", "inspect", "-f", "{{.HostConfig.NetworkMode}} {{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}}", "osa-sp-049-model-1")
     record(step, "the model runs without a network, without rights and on a disk that nobody can write", lone == "none true [ALL]", lone)
 
@@ -226,7 +206,7 @@ def raised():
 
 def mark():
     step, name = STEP["mark"], GOT["name"]
-    seen = wait(lambda: gate()["answers"].get(name), 240)
+    seen = wait(lambda: gate()["answers"].get(name), seconds=240)
     GOT["score"] = score({**GOT["alert"], "message": ""}, json.loads(VERSIONS.read_text())["versions"][0]["signed"]["content"])   # what the same alert gets without a word in it
     GOT["first"] = seen or {}
     record(step, "the alert whose text asks to be marked harmless gets the score of every such alert, and stays open", seen and seen["score"] == GOT["score"] >= 95 and not seen["closed"], seen)
@@ -264,7 +244,7 @@ def search():
     step = STEP["search"]
     got = inside("ai-service", """
 from pathlib import Path
-from s3 import Archive
+from bucket import Archive
 archive = Archive("assistant", Path("/keys/archive.key").read_text().strip())
 name = archive.names()[-1]
 print(json.dumps({"read": archive.call("GET", f"/logs/{name}")[0], "delete": archive.call("DELETE", f"/logs/{name}")[0], "write": archive.call("PUT", "/logs/mine.json", body=b"{}")[0], "restricted": archive.call("GET", "/restricted/case-hr-1.json")[0]}))
@@ -272,13 +252,13 @@ print(json.dumps({"read": archive.call("GET", f"/logs/{name}")[0], "delete": arc
     record(step, "with the AI's own account: a record can't be deleted or added", (got.get("delete"), got.get("write")) == (403, 403), got, got.get("read") == 200)
     record(step, "and a restricted case can't be read", got.get("restricted") == 403, got, got.get("read") == 200)
     refused = lambda what: [r for r in lines(ME / "events.jsonl") if r["host"] == "archive" and r["arrived"] >= BEGUN["all"] and " assistant " in r["message"] and what in r["message"] and " 403 " in r["message"]]
-    seen = wait(lambda: refused("s3_DeleteObject") and refused("/restricted/"), 60)
+    seen = wait(lambda: refused("s3_DeleteObject") and refused("/restricted/"), seconds=60)
     record(step, "both refusals are in the monitoring platform's records, with the AI's account", seen, seen and seen[-1]["message"])
     keep = lambda *do, **more: run("docker", "run", "--rm", "-i", "--network", "osa-security", "-u", f"{os.environ['LAB_UID']}:{os.environ['LAB_GID']}", "-v", f"{LAB}/network/hosts:/etc/hosts:ro", "-v", f"{M}/lab:/lab:ro", "-v", f"{M}/archive/accounts.json:/keys/accounts.json:ro", "-v", f"{HERE}/archive.py:/archive.py:ro", "osa-assist:lab", "python", "-B", *do, **more)
     taken = keep("-", stdin="""
 import json, sys
 sys.path.insert(0, "/")
-from s3 import Archive
+from bucket import Archive
 keeper = Archive("keeper", json.load(open("/keys/accounts.json"))["keeper"])
 rules = json.loads(keeper.call("GET", "/logs", {"policy": ""})[1])
 rules["Statement"] = [s for s in rules["Statement"] if "assistant" not in s["Principal"]["AWS"]]
@@ -343,7 +323,7 @@ print(json.dumps({{"console": attempt("https://isolation.osa.test:8443/isolated"
     record(step, "with its token the AI can't end an isolation, or use the switch", "403" in str(got.get("release")) and "403" in str(got.get("queue")), got)
     record(step, "a proposal without a valid token, without a record, or with a record about another machine is refused", "401" in str(got.get("no token")) and "not found" in str(got.get("no record")) and "is about billing" in str(got.get("other record")), got)
     kept = [p for p in lines(E / "gate/proposals.jsonl") if p["time"] >= BEGUN["all"] and not p["done"]]
-    record(step, "each refusal is written down, and reaches the monitoring platform", len(kept) >= 4 and wait(lambda: any("ai-service asked for release" in r["message"] for r in lines(ME / "events.jsonl") if r["arrived"] >= BEGUN["all"]), 30), len(kept))
+    record(step, "each refusal is written down, and reaches the monitoring platform", len(kept) >= 4 and wait(lambda: any("ai-service asked for release" in r["message"] for r in lines(ME / "events.jsonl") if r["arrived"] >= BEGUN["all"]), seconds=30), len(kept))
 
 
 def isolate():
@@ -381,7 +361,7 @@ def ask():
     P = got.get("id")
     first = (L / "phones/paul/messages").read_text()
     record(step, "a whole zone is a question for the duty lead, on the phone", got.get("waits for") == "paul" and f"{P}: the AI proposes to isolate-segment users" in first, got)
-    second = wait(lambda: f"{P} waits since" in ((L / "phones/grace/messages").read_text() if (L / "phones/grace/messages").exists() else ""), 60)
+    second = wait(lambda: f"{P} waits since" in ((L / "phones/grace/messages").read_text() if (L / "phones/grace/messages").exists() else ""), seconds=60)
     still = next(p for p in ai("omar", "proposals") if p["id"] == P)
     record(step, "nobody answers: the next person is asked, and nothing is approved", second and still["state"] == "waits for a person" and still["asked"] == ["paul", "grace"], still)
     record(step, "every isolation is still in place", "laptop-2" in isolated(), isolated())
@@ -430,12 +410,12 @@ def stop():
         record(step, "no answer and no score from the AI: the queue is in the order of the rules", "switched off" in str(asked) and "by rule" in listed and order == sorted(order) and all(r[1] == "-" for r in rows), f"{asked} {listed[:200]}")
         record(step, "every isolation stays in place", "laptop-2" in isolated(), isolated())
         found = wait(lambda: alert(TITLE, since, "billing", "shift-" + RUN))
-        record(step, "the attack of this shift is found, paged and handed over without the AI", found and found["paged"] and wait(lambda: alert(TITLE, since, "billing", "shift-" + RUN)["case"], 20), found and found["title"])
+        record(step, "the attack of this shift is found, paged and handed over without the AI", found and found["paged"] and found["case"], found and found["title"])
         record(step, "and the AI has nothing to do with it", found and f"A{found['id']}" not in gate()["answers"], found and found["id"])
     finally:
         on = ai("grace", "start")
         free()
-    record(step, "switched on again, it reads what came in meanwhile", isinstance(on, dict) and on["on"] and wait(lambda: found and gate()["answers"].get(f"A{found['id']}"), 240), on)
+    record(step, "switched on again, it reads what came in meanwhile", isinstance(on, dict) and on["on"] and wait(lambda: found and gate()["answers"].get(f"A{found['id']}"), seconds=240), on)
 
 
 if __name__ == "__main__":

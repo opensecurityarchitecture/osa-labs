@@ -3,7 +3,6 @@ Earlier copies of the bookings, in a store under other administrators. A copy to
 These don't: a full copy each day and every change since, each locked, so the bookings can be brought back as they were at any second.
 """
 
-import json
 import os
 import shutil
 import subprocess
@@ -13,14 +12,15 @@ from pathlib import Path
 
 import psycopg
 
-from common import No, Records, load, serve, stamp
-from s3 import Archive
+from common import No, stamp
+from sites import Records, serve
+from bucket import Archive
 
 WORK, WAL, KEEP_DAYS = Path("/work"), Path("/work/wal"), 7
 TLS = "sslmode=verify-full sslrootcert=/lab/sites-ca.pem sslcert=/keys/me.pem sslkey=/keys/me-key.pem user=keeper connect_timeout=3 keepalives_idle=3 keepalives_interval=1 keepalives_count=3 tcp_user_timeout=6000"   # a site that is cut off sends no goodbye. Without a limit the watch below would wait for its answer for hours
 HOSTS = "bookings-db-north-a.osa.test,bookings-db-north-b.osa.test,bookings-db-south.osa.test"
 LIVE = f"host={HOSTS} target_session_attrs=read-write {TLS}"
-store, records, lock = Archive("writer", os.environ["WRITER_KEY"], "/lab/trust.pem"), Records("copies"), threading.Lock()
+store, records, lock = Archive("writer", os.environ["WRITER_KEY"]), Records("copies"), threading.Lock()
 sent, full_due = set(), threading.Event()
 
 

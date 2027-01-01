@@ -1,13 +1,13 @@
 {
   "pattern": "SP-031",
-  "when": "2026-12-30",
+  "when": "2027-01-01",
   "wazuh": "5.0.0",
   "fluent bit": "5.2.2",
   "versity s3 gateway": "1.12.0",
   "gitea": "28.5.0",
   "spire": "1.17.0",
-  "passed": 55,
-  "checks": 55,
+  "passed": 56,
+  "checks": 56,
   "complete": true,
   "steps": [
     {
@@ -142,7 +142,7 @@
       "waits": "An hour without the link. The lab waits under a minute",
       "checks": [
         {
-          "test": "ten records while the link was down all arrive afterwards, each with its original time",
+          "test": "ten records while the link was down and the collector started again all arrive afterwards, each with its original time",
           "pass": true,
           "control": true
         },
@@ -153,6 +153,11 @@
         },
         {
           "test": "a sender without a certificate",
+          "pass": true,
+          "control": true
+        },
+        {
+          "test": "20,000 records that pile up while the receiver is away all arrive afterwards",
           "pass": true,
           "control": true
         }

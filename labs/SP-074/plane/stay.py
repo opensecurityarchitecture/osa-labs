@@ -17,7 +17,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, call
+from common import No
+from sites import call
 from helpers import code
 
 SITE, DEVICE = "https://bookings.osa.test:8443", Path(os.environ.get("DEVICE", "/device"))
@@ -56,7 +57,7 @@ def book(nights, note=""):
                 raise
             last = no
         except OSError as error:
-            last = No(503, json.dumps({"why": f"no answer: {error}"}))
+            last = No(503, f"no answer: {error}")
         time.sleep(random.uniform(0.5, 1) * 2 ** turn / 2)
     raise last
 
@@ -124,10 +125,7 @@ if __name__ == "__main__":
         got = COMMANDS[name][0](*words)
         print(json.dumps({k: v for k, v in got.items() if k != "token"} if isinstance(got, dict) else got, indent=1, ensure_ascii=False))
     except No as no:
-        try:
-            print(f"refused ({no.code}):", json.loads(no.why)["why"])
-        except (ValueError, KeyError):
-            print("refused:", no.code, no.why)
+        print(f"refused ({no.code}): {no.why}")
         sys.exit(1)
     except OSError as error:
         sys.exit(f"no answer: {error}")

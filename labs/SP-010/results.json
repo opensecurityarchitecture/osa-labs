@@ -1,6 +1,6 @@
 {
   "pattern": "SP-010",
-  "when": "2026-12-31",
+  "when": "2027-01-01",
   "keycloak": "26.8.4",
   "postgresql": "18",
   "spire": "1.17.0",

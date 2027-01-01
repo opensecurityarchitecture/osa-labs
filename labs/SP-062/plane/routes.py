@@ -5,7 +5,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, Records, keep, prints, program_call, serve, stamp
+from common import No, keep, program_call, serve, stamp
+from records import Records, prints
 
 DATA, OUTSIDE, STATE, turn = "https://critical-data.osa.test:8443/", "https://mailboxes.labs.test:8443/", Path("/state/routes.json"), threading.RLock()
 state = json.loads(STATE.read_text()) if STATE.exists() else {"links": [], "folder": []}

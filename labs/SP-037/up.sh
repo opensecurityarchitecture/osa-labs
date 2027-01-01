@@ -2,7 +2,7 @@
 # Builds SP-037 on top of SP-057, whose key service signs the certificates. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-037; E=$LAB_HOME/evidence/sp-037; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{broker,suppliers,state,authorities,emergency,known,tom} "$E"/{access,recordings,systems}
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{broker,suppliers,state,authorities,emergency,known,tom} "$E"/{access,recordings,systems}; cat "$C/ca.pem" "$C/identity-root.pem" > "$L/trust.pem"
 sudo rmdir "$L/known/hosts" 2>/dev/null || true   # Docker makes a folder here when somebody opens a desk before this file is there
 cert "$KEYS/people/noor" noor clientAuth DNS:noor.people.osa.test
 key() { [ -f "$1" ] || ssh-keygen -q -t ecdsa -b 384 -N '' -C "$2" -f "$1"; }
@@ -23,8 +23,7 @@ done
 key "$L/broker/host" broker; cp "$L/authorities/broker.pub" "$L/broker/ca.pub"; { echo "broker.osa.test $(cut -d' ' -f1,2 "$L/broker/host.pub")"; cat "$L/broker/known_hosts"; } > "$L/known/hosts"
 key "$L/tom/key" tom; cp "$L/tom/key.pub" "$L/suppliers/tom.pub"; cat "$L"/suppliers/*.pub > "$L/broker/suppliers"
 printf 'root:x:0:0:root:/root:/sbin/nologin\nopen:x:%s:%s:open:/tmp:/bin/sh\n' "$LAB_UID" "$LAB_GID" > "$L/passwd"
-made() { local out; out=$(docker build -q "$@" 2>&1) || { echo "$out" | tail -5; exit 1; }; }
-made -t osa-access:lab "$HERE/plane"; made --build-arg "PYTHON=$LAB_PYTHON" -t osa-system:lab "$HERE/system"
+image access; built -t osa-system:lab "$HERE/system"
 python3 "$ROOT/services/identity/register.py" SP-037
 dc() { docker compose -f "$HERE/compose.yaml" "$@"; }
 out=$(dc up -d 2>&1) || { echo "$out" | tail -3; exit 1; }

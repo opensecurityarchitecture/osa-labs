@@ -5,7 +5,8 @@ import json
 import threading
 from pathlib import Path
 
-from common import No, Records, keep, prints, serve, stamp
+from common import No, keep, serve, stamp
+from records import Records, prints
 
 SETS, STATE, turn = json.loads(Path("/first/sets.json").read_text()), Path("/state/data.json"), threading.RLock()
 state = json.loads(STATE.read_text()) if STATE.exists() else {"staff": json.loads(Path("/first/staff.json").read_text()), "files": [], "waiting": [], "secrets": {"partner transfer": 1}}

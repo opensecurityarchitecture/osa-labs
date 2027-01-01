@@ -4,7 +4,6 @@
 import base64
 import json
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -12,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TOP = HERE.parent.parent
 sys.path.insert(0, str(TOP / "base"))
-from results import LAB, finish, guarded, record  # noqa: E402
+from results import finish, guarded, LAB, record, run  # noqa: E402
 
 STEPS = [
     ("rules", "Set rules for outside software", ""),
@@ -40,14 +39,6 @@ try:
 except Refused as error:
     print(json.dumps([error.code, error.text]))
 """
-
-
-def run(*args, stdin=None, timeout=60):
-    try:
-        out = subprocess.run(args, input=stdin, capture_output=True, text=True, timeout=timeout)
-        return (out.stdout + out.stderr).strip()
-    except subprocess.TimeoutExpired:
-        return "timed out"
 
 
 def person(who, *cmd, stdin=None):

@@ -11,12 +11,13 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from common import No, keep, note, program_call, read_pass, serve, stamp, still_connected
-from s3 import Store
+from common import No, keep, note, program_call, serve, stamp, still_connected
+from passes import read_pass
+from bucket import Archive
 
 SESSIONS, STATE, turn = "https://sessions.osa.test:8443/", Path("/state/gateway.json"), threading.RLock()
 state = {"sessions": {}, "tasks": {}, "waiting": [], "memory": {}, **(json.loads(STATE.read_text()) if STATE.exists() else {})}
-store, live, told = Store("gateway", Path("/keys/store.key").read_text().strip()), {}, set()
+store, live, told = Archive("gateway", Path("/keys/store.key").read_text().strip()), {}, set()
 APPROVERS, LASTS, LINE = ("ines", "noor"), 3600, re.compile(r"call (\S+) (\{.*\})")
 
 
@@ -176,16 +177,18 @@ def call_tool(call):
             return {"waits for a person": n}
     if verdict["do"] == "refuse":
         write(**line)
-        session["steps"].append(f"{step}  {verdict['why']}")
-        keep(STATE, state)
+        with turn:
+            session["steps"].append(f"{step}  {verdict['why']}")
+            keep(STATE, state)
         raise No(403, verdict["why"])
     write(**line)
     try:
         said = carry_out(name, values, says, tool, {"token": call.token}, wanted)
     except No as no:
         write_after(**who, decision="the tool refused", why=no.why, code=no.code)
-        session["steps"].append(f"the tool refused  {name}  {no.code} {no.why}"[:300])
-        keep(STATE, state)
+        with turn:
+            session["steps"].append(f"the tool refused  {name}  {no.code} {no.why}"[:300])
+            keep(STATE, state)
         raise
     with turn:
         write_after(**who, decision="done", records=said.get("records", 0) if isinstance(said, dict) else 0)

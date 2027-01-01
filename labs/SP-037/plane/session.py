@@ -5,14 +5,21 @@ The session ends when its time is over, when security operations say so, or when
 """
 
 import fcntl
+import os
 import pty
+import re
 import select
 import signal
+import subprocess
 import sys
+import tempfile
 import termios
+import time
 import tty
+from pathlib import Path
 
-from common import *
+from calls import ACCESS, Line, ask, identity, new_key
+from common import No, stamp
 
 
 def request_behind(me):
@@ -21,18 +28,18 @@ def request_behind(me):
     if "-cert-" in kind:
         said = subprocess.run(["ssh-keygen", "-L", "-f", "-"], input=f"{kind} {key}\n", capture_output=True, text=True, check=True).stdout
         return int(re.search(r'Key ID: "request (\d+) ', said)[1])
-    return ask(me, ACCESS + "supplier", {"key": f"{kind} {key}"})["request"]
+    return ask(ACCESS + "supplier", {"key": f"{kind} {key}"}, pair=me)["request"]
 
 
 def reason_to_close(me, number, line, start):
     try:
         line.send([round(time.time() - start, 3), "p", ""])
-    except (OSError, Refused, http_error):
+    except (OSError, No, http_error):
         return "the recording stopped"
     try:
-        now = ask(me, ACCESS + "still", {"request": number})
+        now = ask(ACCESS + "still", {"request": number}, pair=me)
         return "" if now["open"] else now["why"]
-    except (OSError, Refused):
+    except (OSError, No):
         return "the request service doesn't answer"
 
 
@@ -64,7 +71,7 @@ def between(me, number, granted, line, start, command):
                     break
                 try:
                     line.send([round(time.time() - start, 3), "o", data.decode(errors="replace")])
-                except (OSError, Refused, http_error):
+                except (OSError, No, http_error):
                     why = "the recording stopped"
                     break
                 os.write(1, data)
@@ -95,7 +102,7 @@ def main():
     number = request_behind(me)
     if not number:
         sys.exit("no case is open for you")
-    granted = ask(me, ACCESS + "session", {"request": number, "public_key": new_key(folder)})
+    granted = ask(ACCESS + "session", {"request": number, "public_key": new_key(folder)}, pair=me)
     Path(folder, "key-cert.pub").write_text(granted["certificate"] + "\n")
     start, command = time.time(), [os.environ["SSH_ORIGINAL_COMMAND"]] if os.environ.get("SSH_ORIGINAL_COMMAND") else []
     name = f"{number:04d}-{granted['system']}-{granted['who']}-{time.strftime('%H%M%S', time.gmtime(start))}-{os.getpid()}"
@@ -107,11 +114,11 @@ def main():
     why, code = between(me, number, granted, line, start, command)
     try:
         line.send([round(time.time() - start, 3), "x", why or "it was closed"])
-    except (OSError, Refused, http_error):
+    except (OSError, No, http_error):
         why = why or "the recording stopped"
     if why:
         print(f"\r\nthe session is closed: {why}\r", file=sys.stderr, flush=True)
-        ask(me, ACCESS + "alert", {"alert": "a session was closed", "why": why, "who": granted["who"], "system": granted["system"], "request": number, "recording": name})
+        ask(ACCESS + "alert", {"alert": "a session was closed", "why": why, "who": granted["who"], "system": granted["system"], "request": number, "recording": name}, pair=me)
         code = 1
     return code
 
@@ -122,7 +129,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir="/run/sessions") as folder:
         try:
             status = main()
-        except (Refused, OSError, http_error) as error:
-            print(f"refused: {getattr(error, 'text', error)}", file=sys.stderr)
+        except (No, OSError, http_error) as error:
+            print(f"refused: {getattr(error, 'why', error)}", file=sys.stderr)
             status = 1
     sys.exit(status)

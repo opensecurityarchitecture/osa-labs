@@ -12,12 +12,13 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, note, program_call, read_pass, serve, stamp, still_connected
-from s3 import Store
+from common import No, keep, note, program_call, serve, stamp
+from passes import read_pass
+from bucket import Archive
 
 PLAN, ADDRESSES = json.loads(Path("/plan.json").read_text()), json.loads(Path("/addresses.json").read_text())["machines"]
 CUT, CASES, turn = Path("/state/cut-off.json"), "https://incident-cases.osa.test:8443/cases", threading.RLock()
-held, store = json.loads(CUT.read_text()) if CUT.exists() else {}, Store("collector", Path("/keys/store.key").read_text().strip())
+held, store = json.loads(CUT.read_text()) if CUT.exists() else {}, Archive("collector", Path("/keys/store.key").read_text().strip())
 
 
 def address(server):

@@ -1,6 +1,6 @@
 {
   "pattern": "SP-026",
-  "when": "2026-12-30",
+  "when": "2027-01-01",
   "postgresql": "18.7",
   "openbao": "2.7.4",
   "versity s3 gateway": "1.12.0",

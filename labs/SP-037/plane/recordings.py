@@ -4,8 +4,14 @@ checksum of the ones before it. It also reads what the systems log about sign-in
 """
 
 import hashlib
+import json
+import os
+import re
+import threading
+import time
+from pathlib import Path
 
-from common import *
+from common import No, keep_fresh, note, serve
 
 STORE, ALERTS, LOGS = Path("/evidence/recordings"), "/evidence/alerts.jsonl", Path("/systems")
 open_now, LOCK = {}, threading.Lock()
@@ -13,14 +19,14 @@ open_now, LOCK = {}, threading.Lock()
 
 def append(name, what):
     if not re.fullmatch(r"[a-z0-9-]{1,80}", name):
-        raise Refused(400, "that isn't a name for a recording")
+        raise No(400, "that isn't a name for a recording")
     file = STORE / f"{name}.cast"
     with LOCK:
         if name in open_now and isinstance(what, list) and what[1] == "p":  # the broker asks each second whether the store is still there
             return {}
         if name not in open_now:
             if file.exists():
-                raise Refused(409, "this recording is finished, and nothing can be added")
+                raise No(409, "this recording is finished, and nothing can be added")
             open_now[name] = hashlib.sha256()
         chain = open_now[name]
         chain.update(json.dumps(what).encode())
@@ -36,22 +42,22 @@ def append(name, what):
 def view(person, body):
     """Security operations open a recording with a case number, and that is written down too."""
     if person != "omar" or not str(body.get("case", "")).isdigit():
-        raise Refused(403, "security operations watch recordings, with the number of a case")
+        raise No(403, "security operations watch recordings, with the number of a case")
     file = STORE / f"{body['name']}.cast" if re.fullmatch(r"[a-z0-9-]{1,80}", body["name"]) else None
     if not file or not file.exists():
-        raise Refused(404, "there is no such recording")
+        raise No(404, "there is no such recording")
     note("/evidence/viewed.jsonl", who=person, recording=body["name"], case=body["case"])
     return {"lines": file.read_text().splitlines()}
 
 
-def answer(kind, name, _, method, path, body):
-    if kind == "program" and name == "broker" and path.startswith("/append/"):
-        return append(path.removeprefix("/append/"), body)
-    if kind == "person" and path == "/watch":
-        return view(name, body)
-    if kind == "person" and path == "/recordings":
+def answer(call):
+    if call.program == "broker" and call.path.startswith("/append/"):
+        return append(call.path.removeprefix("/append/"), call.body)
+    if call.person and call.path == "/watch":
+        return view(call.person, call.body)
+    if call.person and call.path == "/recordings":
         return {"recordings": sorted(p.stem for p in STORE.glob("*.cast"))[-20:]}
-    raise Refused(403, "this isn't for you")
+    raise No(403, "this isn't for you")
 
 
 def follow():
@@ -106,7 +112,7 @@ def look(system, line):
 
 if __name__ == "__main__":
     STORE.mkdir(exist_ok=True)
-    me = keep_fresh()
+    keep_fresh()
     threading.Thread(target=follow, daemon=True).start()
     print("the recording store is ready", flush=True)
-    serve(me, answer)
+    serve(answer, stays=True)

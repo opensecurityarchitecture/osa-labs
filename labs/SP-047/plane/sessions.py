@@ -9,7 +9,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, make_pass, note, program_call, read_pass, serve, signed, stamp, still_connected
+from common import No, keep, note, program_call, serve, signed, stamp, still_connected
+from passes import make_pass, read_pass
 
 KEY, PUB, STATE, RELEASES, POLICY = "/keys/sign.pem", "/lab/sessions.pub", Path("/state/sessions.json"), Path("/releases"), Path("/policy/gateway.rego")
 BOXES, LASTS, turn = [f"sandbox-{n}.osa.test" for n in (1, 2, 3, 4)], 120, threading.RLock()

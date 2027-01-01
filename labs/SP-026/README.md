@@ -119,7 +119,7 @@ It plays a threat of the pattern: Card data is stored in unknown places. The eve
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 1 of 1 proofs held (alert 1 s, contained 25 s, normal work 26 s) | 0 of 1 proofs held |
+| 2027-01-01 | 1 of 1 proofs held (alert 1 s, contained 23 s, normal work 26 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/card-in-a-log/event.json) and [`defence.json`](scenarios/card-in-a-log/defence.json).
 
@@ -144,7 +144,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 35 of 35 checks passed. Of the pattern's 16 steps, 5 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 35 of 35 checks passed. Of the pattern's 16 steps, 5 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

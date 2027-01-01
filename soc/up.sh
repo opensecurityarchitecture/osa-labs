@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes the certificates and passwords on this machine, then starts the virtual SOC.
-set -euo pipefail
+set -euo pipefail; trap 'echo "the virtual SOC didn'"'"'t start: soc/up.sh stopped at line $LINENO" >&2' ERR
 export SOC=${LAB_HOME:?}/soc; C=$SOC/certs; P=$SOC/credentials; umask 077; mkdir -p "$C" "$P"
 if [ ! -f "$C/ca.pem" ]; then
   openssl req -x509 -newkey rsa:3072 -nodes -days 90 -keyout "$C/ca-key.pem" -out "$C/ca.pem" -subj "/C=US/L=California/O=Wazuh/OU=Wazuh/CN=osa-labs CA" \
@@ -34,8 +34,12 @@ dc up -d --wait --wait-timeout 600 --quiet-pull indexer manager dashboard 2>&1 |
 if in_manager grep -A1 '<vulnerability-detection>' /etc/wazuh-manager/wazuh-manager.conf | grep yes >/dev/null; then
   in_manager sed -i '/<vulnerability-detection>/,/<\/vulnerability-detection>/ s/<enabled>yes/<enabled>no/' /etc/wazuh-manager/wazuh-manager.conf; dc restart manager >/dev/null 2>&1; dc up -d --wait manager >/dev/null 2>&1
 fi
-if ! grep -q TOKEN "$P/collector.env"; then
-  T=$(in_manager /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address wazuh.manager --embed-ca --max-uses 1 --ttl 1h --description collector 2>/dev/null | tail -1)
+if ! grep -q 'TOKEN=.' "$P/collector.env"; then   # the manager counts as healthy a moment before it gives out tokens
+  for _ in $(seq 30); do
+    T=$(in_manager /var/wazuh-manager/bin/wazuh-manager-authd --create-enrollment-token --address wazuh.manager --embed-ca --max-uses 1 --ttl 1h --description collector 2>"$SOC/token.log" | tail -1) && [ -n "$T" ] && break
+    T=; sleep 2
+  done
+  [ -n "$T" ] || { echo "the manager gave out no token for the collector: $(tail -1 "$SOC/token.log")" >&2; exit 1; }
   echo "WAZUH_ENROLLMENT_TOKEN=$T" > "$P/collector.env"
 fi
 dc up -d --wait --quiet-pull collector 2>&1 | tail -2

@@ -40,9 +40,9 @@ git clone https://github.com/opensecurityarchitecture/osa-labs && cd osa-labs
 | [SP-017 Network Zones and Segmentation](labs/SP-017/) | nftables, Gitea, SPIRE, PostgreSQL | 53 of 53 | 1 | 4 GB |
 | [SP-026 PCI Full Environment](labs/SP-026/) | OpenBao, PostgreSQL, Versity S3 Gateway, SPIRE, nftables | 35 of 35 | 1 | 4 GB |
 | [SP-028 Secure DevOps Pipeline](labs/SP-028/) | Gitea, OpenBao, SPIRE, cosign, nginx | 53 of 53 | 2 | 4 GB |
-| [SP-029 Zero Trust Architecture](labs/SP-029/) | Keycloak, Gitea, SPIRE, nftables | 77 of 77 | 1 | 6 GB |
+| [SP-029 Zero Trust Architecture](labs/SP-029/) | Keycloak, Gitea, SPIRE, nftables | 78 of 78 | 1 | 6 GB |
 | [SP-030 API Security](labs/SP-030/) | nginx, Squid, PostgreSQL, Keycloak, Gitea, SPIRE | 71 of 71 | 1 | 6 GB |
-| [SP-031 Security Monitoring and Response](labs/SP-031/) | Wazuh, Fluent Bit, Versity S3 Gateway, Gitea, SPIRE, OpenSSH | 55 of 55 | 2 | 12 GB |
+| [SP-031 Security Monitoring and Response](labs/SP-031/) | Wazuh, Fluent Bit, Versity S3 Gateway, Gitea, SPIRE, OpenSSH | 56 of 56 | 2 | 12 GB |
 | [SP-032 Modern Authentication](labs/SP-032/) | Keycloak, Gitea, nginx, SPIRE | 70 of 70 | 1 | 6 GB |
 | [SP-036 Incident Response](labs/SP-036/) | The Sleuth Kit, Versity S3 Gateway, nftables | 37 of 37 | 3 | 2 GB |
 | [SP-037 Privileged User Management](labs/SP-037/) | OpenSSH, OpenBao, SPIRE | 52 of 52 | 1 | 4 GB |
@@ -56,7 +56,7 @@ git clone https://github.com/opensecurityarchitecture/osa-labs && cd osa-labs
 | [SP-059 Container Platform](labs/SP-059/) | Kubernetes, Calico, Istio, Kyverno, Flux, Falco, cosign, PostgreSQL | 38 of 38 | 1 | 8 GB |
 | [SP-062 Data Loss and Insider Risk](labs/SP-062/) | Versity S3 Gateway | 59 of 59 | 4 | 2 GB |
 | [SP-071 Critical Role Separation](labs/SP-071/) | Gitea, OpenBao, SPIRE, nginx | 36 of 36 | 1 | 4 GB |
-| [SP-074 High Availability and Disaster Recovery](labs/SP-074/) | PostgreSQL, Patroni, etcd, HAProxy, OpenBao, Versity S3 Gateway, nftables | 68 of 68 | 1 | 4 GB |
+| [SP-074 High Availability and Disaster Recovery](labs/SP-074/) | PostgreSQL, Patroni, etcd, HAProxy, OpenBao, Versity S3 Gateway, nftables | 71 of 71 | 1 | 4 GB |
 
 <!-- end -->
 

@@ -2,7 +2,7 @@
 # Builds SP-031 on top of SP-057 and SP-058, with the virtual SOC as its detection engine. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-031; E=$LAB_HOME/evidence/sp-031; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,list,people,ca,ssh,indexer,access/{laptop-2,billing},keys/case,archive/{keys,data/{buckets,versions,iam}},logs/{laptop-2,billing,archive},buffer/{laptop-2,billing,archive,collector},state/{laptop-2,billing,isolation,console,automation,pipeline,cases},phones/{omar,yara,mei}} "$E/state"
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,build,list,people,ca,ssh,indexer,access/{laptop-2,billing},keys/case,archive/{keys,data/{buckets,versions,iam}},logs/{laptop-2,billing,archive},buffer/{laptop-2,billing,archive,collector},state/{laptop-2,billing,isolation,console,automation,pipeline,cases},phones/{omar,yara,mei}} "$E/state"
 # The monitoring platform has a certificate authority of its own for its people. The company's opens nothing here
 authority "$L/ca/monitoring" "monitoring CA"
 for who in omar yara grace mei; do cert "$L/people/$who" "$who" clientAuth "DNS:$who.monitoring.osa.test" "$L/ca/monitoring"; done
@@ -27,12 +27,12 @@ if [ ! -f "$L/archive/accounts.json" ]; then
 fi
 : >> "$E/events.jsonl"; bash "$ROOT/soc/up.sh"
 cp "$LAB_HOME/soc/certs/ca.crt" "$L/lab/indexer-ca.pem"; python3 "$HERE/indexer.py"
-cp "$HERE"/plane/* "$L/build/"; out=$(docker build -q -t osa-monitor:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image monitor
 python3 "$ROOT/services/identity/register.py" SP-031
 dc() { docker compose -f "$HERE/compose.yaml" "$@"; }
 out=$(dc up -d --quiet-pull archive 2>&1) || { echo "$out" | tail -3; exit 1; }
 for who in collector reader hunter; do
-  dc exec -T archive sh -c 'versitygw admin --access "$ROOT_ACCESS_KEY" --secret "$ROOT_SECRET_KEY" --region lab --allow-insecure --endpoint-url https://127.0.0.1:8443 create-user --access "$1" --secret "$2" --role user' sh "$who" "$(sed -n "s/.*\"$who\": \"\([0-9a-f]*\)\".*/\1/p" "$L/archive/accounts.json")" </dev/null >/dev/null 2>&1 || true
+  account osa-sp-031-archive-1 "$who" "$(sed -n "s/.*\"$who\": \"\([0-9a-f]*\)\".*/\1/p" "$L/archive/accounts.json")"
 done
 docker run --rm --network osa-security -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/archive/accounts.json:/keys/accounts.json:ro" -v "$HERE/archive.py:/archive.py:ro" osa-monitor:lab python -B /archive.py
 docker run --rm --network container:osa-sp-058-code-1 -v "$HERE/detections:/detections:ro" -v "$HERE/rules_repo.py:/rules_repo.py:ro" -v "$ROOT/labs/SP-058:/sp-058:ro" "$LAB_PYTHON" python -B /rules_repo.py

@@ -9,7 +9,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import HOUR, No, keep, note, program_call, read_pass, serve, sign, signed, stamp, still_connected
+from common import No, keep, note, program_call, serve, sign, signed, stamp, still_connected
+from passes import HOUR, read_pass
 
 PLAN, DUTIES, STATE = json.loads(Path("/plan.json").read_text()), json.loads(Path("/duties.json").read_text()), Path("/state/cases.json")
 MAY, turn = PLAN["may"], threading.RLock()

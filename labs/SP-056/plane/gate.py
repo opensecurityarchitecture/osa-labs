@@ -6,7 +6,8 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, keep, load, serve
+from common import No, keep, load
+from recovery import serve
 
 NET, STATE = os.environ["LAB_NET"], Path("/state/open.json")
 VAULT, ROOM = f"{NET}.90.50", f"{NET}.170"

@@ -77,8 +77,8 @@ def account(said):
 
 def decide(call):
     """Every request, on its own: who asks, and whether one of their roles may do this."""
-    if call.bearer:
-        said = genuine(call.bearer, APP)
+    if call.token:
+        said = genuine(call.token, APP)
         who, roles = account(said), said.get("roles", [])
         with lock:
             if said["jti"] in used:
@@ -180,4 +180,4 @@ def answer(call):
 if __name__ == "__main__":
     keep_fresh()
     print(f"{APP} is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None, forms=True)   # a program shows a certificate, and a person what the sign-in service gave them

@@ -1,6 +1,6 @@
 {
   "pattern": "SP-062",
-  "when": "2026-12-31",
+  "when": "2027-01-01",
   "versitygw": "1.12.0",
   "passed": 59,
   "checks": 59,

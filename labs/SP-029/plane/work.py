@@ -30,7 +30,7 @@ from pathlib import Path
 
 from device import Browser, Stopped, words
 from keycloak import Refused, plainly, signed
-from sso import mine, show
+from sso import mine, newest, show
 
 HOME, PAIR = "https://access-gateway.osa.test:8443", ("/managed/device.pem", "/managed/device-key.pem")
 REPO, HEALTH, GATE = "https://code.osa.test:8443/api/v1/repos/access/policy", "https://device-health.osa.test:8443", "https://access-gateway.osa.test:8444"
@@ -167,7 +167,7 @@ def propose(name, why):
 def checked(number):
     """What the build and the decision point say about a change. It waits for both."""
     if number == "last":
-        number = mine(f"{REPO}/pulls?state=open&sort=newest")[0]["number"]
+        number = newest(REPO)
     pull = mine(f"{REPO}/pulls/{number}")
     for _ in range(180):
         said = {s["context"]: s for s in reversed(mine(f"{REPO}/commits/{pull['head']['sha']}/status").get("statuses") or [])}
@@ -204,7 +204,7 @@ def approve(number):
 
 def withdraw(number):
     if number == "last":
-        number = mine(f"{REPO}/pulls?state=open&sort=newest")[0]["number"]
+        number = newest(REPO)
     return show({"withdrawn": mine(f"{REPO}/pulls/{number}", "PATCH", {"state": "closed"})["number"]})
 
 

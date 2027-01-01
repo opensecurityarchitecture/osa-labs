@@ -59,7 +59,7 @@ The personas are shared across all labs. In this lab they have the following rig
 | `./lab as nils dmz published` | Four rules, each with an owner, a reason and an end date |
 | `./lab as ana dmz open https://supplier.test/; ./lab as ana dmz open https://supplier.test/ --direct` | The page comes through the proxy. The direct way ends at the inner firewall |
 | `./lab as ana dmz open https://unlisted.test/` | The proxy says no, and writes it down |
-| `./lab as ana dmz open https://broken.test/; ./lab as omar dmz alerts` | No page: the resolver checks the signature on the name (DNSSEC), and Omar has an alert |
+| `./lab as ana dmz open https://broken.test/; sleep 5; ./lab as omar dmz alerts` | No page: the resolver checks the signature on the name (DNSSEC), and Omar has an alert |
 | `./lab as omar dmz isolate mail-in an exercise; ./lab as omar dmz release mail-in` | Both firewalls answer within a second. Open sessions end, and the other servers keep running |
 | `./lab reach` | An unknown machine stands in each zone, the one between the firewalls included, and tries every port |
 | `./lab rebuild SP-016` | The application refuses the old certificate from that moment |
@@ -118,7 +118,7 @@ It plays a threat of the pattern: Records are erased on a compromised server. Th
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 22 s, contained 24 s, normal work 29 s) | 1 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 23 s, contained 25 s, normal work 29 s) | 1 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/resolver-stops/event.json) and [`defence.json`](scenarios/resolver-stops/defence.json).
 
@@ -146,7 +146,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 54 of 54 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 54 of 54 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

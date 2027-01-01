@@ -85,6 +85,12 @@ def mine(url, method="GET", body=None):
         raise Refused(error.code, error.read().decode(errors="replace")[:300]) from None
 
 
+def newest(repo):
+    """`last` stands for the change that somebody proposed last, while it's still open."""
+    waiting = mine(f"{repo}/pulls?state=open&sort=newest")
+    return waiting[0]["number"] if waiting else sys.exit("no change is waiting")
+
+
 def show(got):
     print(json.dumps(got, indent=1))
     return 0
@@ -146,7 +152,7 @@ def scope(app, what, name, why):
 
 def approve(number):
     if number == "last":
-        number = mine(f"{CODE}/pulls?state=open&sort=newest")[0]["number"]
+        number = newest(CODE)
     pull = mine(f"{CODE}/pulls/{number}")
     for _ in range(30):   # the program checks it first
         checks = mine(f"{CODE}/commits/{pull['head']['sha']}/status").get("statuses") or []

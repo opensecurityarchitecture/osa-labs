@@ -10,8 +10,9 @@ import threading
 import time
 from pathlib import Path
 
-from common import No, card_numbers, keep_fresh, note, serve, stamp
-from s3 import Archive
+from common import No, keep_fresh, note, serve, stamp
+from cards import card_numbers
+from bucket import Archive
 
 MAY_SEND = {"checkout", "counter", "card-payments", "vault", "page-watch"}
 ALERTS = {

@@ -2,7 +2,7 @@
 # Builds SP-056 beside SP-010: a backup of its systems, a vault that production can't reach, and a clean room with empty servers. Run again, it repairs what is missing.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-056; P=$LAB_HOME/sp-010; E=$LAB_HOME/evidence/sp-056; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,settings,build,build-server,first,vault,phones/omar,phones/nia,phones/sol,phones/mei,shares/nia,shares/sol,shares/safe,team} "$L"/production/{code,keys,images} \
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,settings,build,build-server,first,vault,phones/omar,phones/nia,phones/sol,phones/mei,shares/nia,shares/sol,shares/safe,team} "$L"/production/{code,keys,images} \
   "$L"/data/{backup,vault,store,store-log,vault-keys,rebuild,gate} "$L"/data/store/{buckets,versions,iam} "$L"/servers/{db,sign-in,login,leave,expenses}/{code,keys,state,conf,evidence} "$E"/vault-keys
 # The recovery has an authority of its own. Production's certificates open nothing here, and these open nothing in production
 authority "$L/recovery-ca" "recovery CA"; cp "$L/recovery-ca.pem" "$L/lab/"; cp "$C/ca.pem" "$C/identity-root.pem" "$L/lab/"; cp "$C/ca.pem" "$L/lab/trust.pem"
@@ -15,9 +15,9 @@ cp "$P"/build/*.py "$P/build/apps.json" "$ROOT/services/sign-in/door.conf" "$ROO
 docker ps --filter name=osa-sign-in --filter name=osa-sp-010 --format '{{.Names}} {{.Image}}' | sort > "$L/production/images/images.txt"
 python3 -B "$HERE/helpers.py" approve "$L/production/code" "$L/settings/approved-code.json"
 quiet() { local out; out=$("$@" 2>&1) || { grep -i "error\|failed" <<<"$out" || tail -5 <<<"$out"; exit 1; }; }
-cp "$HERE"/plane/* "$L/build/"; cp "$HERE"/server/{Dockerfile,boot.py,spire-agent} "$L/build-server/"
-quiet docker build -q --build-arg "BASE=$LAB_PYTHON" -t osa-recovery:lab "$L/build" & a=$!
-quiet docker build -q --build-arg "BASE=$LAB_PYTHON" -t osa-clean-server:lab "$L/build-server" & b=$!
+cp "$HERE"/server/{Dockerfile,boot.py,spire-agent} "$L/build-server/"
+image recovery & a=$!
+built -t osa-clean-server:lab "$L/build-server" & b=$!
 wait $a && wait $b || exit 1
 # In the clean room these names lead to the rebuilt servers. After a real attack, the company's DNS would lead there too
 python3 -B "$HERE/helpers.py" hosts "$LAB_HOME/network/hosts" "$L/room-hosts"
@@ -34,7 +34,7 @@ if [ ! -f "$L/keys-done" ]; then   # the key of the copies, and an authority for
     -v "$HERE/vaultkeys/first.sh:/first.sh:ro" --entrypoint sh "$(sed -n 's/^ *image: \(openbao.*\)/\1/p' "$HERE/compose.yaml")" /first.sh
   rm -f "$L"/first/*; touch "$L/keys-done"
 fi
-dc exec -T vault-store sh -c 'versitygw admin --access "$ROOT_ACCESS_KEY" --secret "$ROOT_SECRET_KEY" --region lab --allow-insecure --endpoint-url https://127.0.0.1:8443 create-user --access writer --secret "$1" --role user' sh "$(sed 's/^WRITER_KEY=//' "$L/vault/writer.env")" >/dev/null 2>&1 || true
+account osa-sp-056-vault-store-1 writer "$(sed 's/^WRITER_KEY=//' "$L/vault/writer.env")"
 docker run --rm --network osa-recovery -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L/lab:/lab:ro" -v "$L/vault/accounts.json:/accounts.json:ro" -v "$HERE/store.py:/store.py:ro" osa-recovery:lab python -B /store.py
 quiet dc up -d --quiet-pull
 for s in backup-agent:"the agent is ready" app-agent:"the agent is ready" backup-server:"the backup server is ready" vault:"the vault is ready" rebuild:"pipeline is ready" gate:"the clean room is closed" clean-leave:"empty, and waiting" clean-expenses:"empty, and waiting"; do

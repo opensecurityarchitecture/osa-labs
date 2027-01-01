@@ -166,7 +166,7 @@ It plays these threats of the pattern: Split brain: both sites accept writes. Co
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 4 of 4 proofs held (alert 11 s, contained 24 s, normal work 57 s) | 0 of 4 proofs held |
+| 2027-01-01 | 4 of 4 proofs held (alert 11 s, contained 29 s, normal work 82 s) | 0 of 4 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/site-cut-off/event.json) and [`defence.json`](scenarios/site-cut-off/defence.json).
 
@@ -204,7 +204,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-31: 68 of 68 checks passed. Of the pattern's 16 steps, 7 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 71 of 71 checks passed. Of the pattern's 16 steps, 7 are tested in full and 9 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

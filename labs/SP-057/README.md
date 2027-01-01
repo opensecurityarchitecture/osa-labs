@@ -122,7 +122,7 @@ It plays a threat of the pattern: A certificate expires and a service stops. The
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 1 of 1 proofs held (alert 65 s, contained 67 s, normal work 80 s) | 0 of 1 proofs held |
+| 2027-01-01 | 1 of 1 proofs held (alert 202 s, contained 203 s, normal work 212 s) | 0 of 1 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/certificate-not-renewed/event.json) and [`defence.json`](scenarios/certificate-not-renewed/defence.json).
 
@@ -148,14 +148,14 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 30 of 30 checks passed. Of the pattern's 13 steps, 8 are tested in full and 5 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 30 of 30 checks passed. Of the pattern's 13 steps, 7 are tested in full and 6 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |
 | Create the root key | in part | A hardware security module, and a witness or a video |
 | Protect the signing keys | in part | A FIPS 140-3 module, and a change of key on its schedule |
 | Register each workload | in full |  |
-| Give only the access needed | in full |  |
+| Give only the access needed | in part | A second person's approval of each new rule, which SP-071 adds |
 | Prove where the workload runs | in full |  |
 | Issue a short-lived credential | in full |  |
 | Fetch a stored secret | in full |  |

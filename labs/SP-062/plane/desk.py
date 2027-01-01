@@ -117,9 +117,9 @@ def number(word, kind):
 
 def store(what, who):
     """The store with an administrator's account. It names the records, and what they say stays shut."""
-    from s3 import Store
+    from bucket import Archive
     key = Path("/store.key")
-    keeper = Store("sam", key.read_text().strip()) if key.exists() else sys.exit("the account for the store is with Sam, on the computer for that work")
+    keeper = Archive("sam", key.read_text().strip()) if key.exists() else sys.exit("the account for the store is with Sam, on the computer for that work")
     code, _, _ = keeper.call("GET", "/activity", {"versions": "", "prefix": f"{who}/"})
     if code != 200:
         sys.exit(f"{code} the store doesn't let this account in")

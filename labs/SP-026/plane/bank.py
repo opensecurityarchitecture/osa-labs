@@ -3,7 +3,8 @@
 import itertools
 import time
 
-from common import No, card_numbers, note, serve, stamp
+from common import No, note, serve, stamp
+from cards import card_numbers
 
 numbers, LOG = itertools.count(1), "/log/bank.jsonl"
 

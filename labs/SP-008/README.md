@@ -132,7 +132,7 @@ It plays a threat of the pattern: An uploaded file runs as a program. The event 
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 3 of 3 proofs held (alert 2 s, contained 2 s, normal work 3 s) | 2 of 3 proofs held |
+| 2027-01-01 | 3 of 3 proofs held (alert 2 s, contained 2 s, normal work 3 s) | 2 of 3 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/odd-file/event.json) and [`defence.json`](scenarios/odd-file/defence.json).
 
@@ -159,7 +159,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 80 of 80 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 80 of 80 checks passed. Of the pattern's 16 steps, 8 are tested in full and 8 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

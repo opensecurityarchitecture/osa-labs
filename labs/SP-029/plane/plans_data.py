@@ -45,4 +45,4 @@ if __name__ == "__main__":
     keep_fresh()
     settings.follow()
     print("plans-data is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None)

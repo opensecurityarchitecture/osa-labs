@@ -7,7 +7,6 @@ import hashlib
 import http.client
 import json
 import os
-import re
 import secrets
 import socket
 import ssl
@@ -18,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from common import No, keep_fresh, note, program_call, serve, signed, stamp
-from s3 import Archive
+from bucket import Archive
 from shared import CVE, RECORD, SCHEMA, Masks, canonical, checked, closed, fits, marked, record_id, score
 
 GATE, REGISTER = "https://ai-gate.osa.test:8443", "https://ai-register.osa.test:8443"

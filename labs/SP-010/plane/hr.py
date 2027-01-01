@@ -69,4 +69,4 @@ if __name__ == "__main__":
     keep_fresh()
     threading.Thread(target=again, daemon=True).start()
     print("hr is ready", flush=True)
-    serve(app.answer)
+    serve(app.answer, callers="/lab/identity-root.pem", known=None, forms=True)

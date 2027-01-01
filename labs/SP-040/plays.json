@@ -2,7 +2,7 @@
   "signature-missing": {
     "with": [
       {
-        "when": "2026-12-31",
+        "when": "2027-01-01",
         "proofs": [
           2,
           2
@@ -10,13 +10,13 @@
         "seconds": {
           "alert": 2,
           "contained": 3,
-          "normal": 4
+          "normal": 5
         },
         "as it should": true
       }
     ],
     "without": {
-      "when": "2026-12-31",
+      "when": "2027-01-01",
       "proofs": [
         0,
         2

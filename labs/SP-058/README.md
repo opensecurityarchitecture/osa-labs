@@ -128,7 +128,7 @@ It plays a threat of the pattern: A new flaw can't be located. The event is a fa
 
 | Last played | With the response | Without it |
 | --- | --- | --- |
-| 2026-12-31 | 2 of 2 proofs held (alert 1 s, contained 4 s, normal work 21 s) | 0 of 2 proofs held |
+| 2027-01-01 | 2 of 2 proofs held (alert 1 s, contained 3 s, normal work 18 s) | 0 of 2 proofs held |
 
 Both sides are playbooks in [CACAO 2.0](https://docs.oasis-open.org/cacao/security-playbooks/v2.0/security-playbooks-v2.0.html), the open standard: [`event.json`](scenarios/component-flaw/event.json) and [`defence.json`](scenarios/component-flaw/defence.json).
 
@@ -161,7 +161,7 @@ Possible outcomes of the response:
 
 ## Test coverage
 
-The last run was on 2026-12-30: 33 of 33 checks passed. Of the pattern's 13 steps, 8 are tested in full and 4 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
+The last run was on 2027-01-01: 33 of 33 checks passed. Of the pattern's 13 steps, 8 are tested in full and 4 in part. "In full" means that every part of the step's test ran against real software. `results.json` lists every check.
 
 | Pattern step | Coverage | Outstanding |
 | --- | --- | --- |

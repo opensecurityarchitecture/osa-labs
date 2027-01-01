@@ -36,4 +36,4 @@ for name, about in registry["agents"].items():
     shutil.copy(HERE / "agents" / name / "prompt.txt", folder / "prompt.txt")
     text = json.dumps({"agent": name, "version": 3, "prompt": hashlib.sha256((folder / "prompt.txt").read_bytes()).hexdigest(), "policy": hashlib.sha256(policy).hexdigest(), "tools": about["tools"], "limits": about["limits"], "tested": "with orders hidden in tickets, pages and answers"}, indent=1).encode()
     (folder / "release.json").write_bytes(text)
-    (folder / "release.sig").write_text(base64.b64encode(subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(L / "keys/pipeline/release.pem")], input=text, capture_output=True, check=True).stdout).decode())
+    (folder / "release.sig").write_text(base64.b64encode(subprocess.run(["openssl", "dgst", "-sha384", "-sign", str(L / "keys/pipeline/release.pem")], input=text, capture_output=True, check=True).stdout).decode())

@@ -6,15 +6,15 @@ The time that counts is the one at which a file arrived here. Whoever holds the 
 """
 
 import hashlib
-import json
 import os
 import re
 import threading
 import time
 from pathlib import Path
 
-from common import No, alert, call, fetch, keep, load, note, serve, stamp
-from s3 import Archive
+from common import No, keep, load, note, stamp
+from recovery import alert, call, fetch, serve
+from bucket import Archive
 
 SOURCE, ROOM, KEYS = "https://backup-server.osa.test:8443", "https://rebuild.osa.test:8443", "https://vault-keys.osa.test:8200/v1"
 store, turn = Archive("writer", os.environ["WRITER_KEY"]), threading.RLock()

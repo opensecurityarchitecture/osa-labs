@@ -1,6 +1,6 @@
 {
   "pattern": "SP-036",
-  "when": "2026-12-30",
+  "when": "2027-01-01",
   "sleuthkit": "4.15.0",
   "e2fsprogs": "1.47.4",
   "versitygw": "1.12.0",

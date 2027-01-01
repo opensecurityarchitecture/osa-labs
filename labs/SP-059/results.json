@@ -1,6 +1,6 @@
 {
   "pattern": "SP-059",
-  "when": "2026-12-31",
+  "when": "2027-01-01",
   "kubernetes": "v1.36.4",
   "passed": 38,
   "checks": 38,

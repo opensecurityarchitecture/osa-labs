@@ -16,7 +16,8 @@ from pathlib import Path
 
 import database
 import keys
-from common import COPY, No, Records, SITE, call, load, serve, stamp, used
+from common import No, load, stamp
+from sites import COPY, Records, SITE, call, serve, used
 
 NAME, HERE = f"{SITE}-{COPY}", Path("/site")
 records = Records(NAME)
@@ -44,6 +45,8 @@ def helper(port, path, body):
 def sign_in(ask):
     """Password first, then the code. When the code can't be checked, nobody comes in."""
     name, limit = str(ask.body["name"]), settings()["wrong_passwords"]
+    if len(name) > 200:   # nobody here has such a name, and anybody can send one
+        raise No(400, "a name has at most 200 letters")
     try:   # the count of wrong passwords protects the service. Without it, people still get in
         if helper(8445, "/count", {"name": name, "limit": limit})["over"]:
             records.tell("sign-in refused", name=name, why="too many wrong passwords", **{"from": ask.client})
@@ -74,7 +77,7 @@ def sign_in(ask):
 
 def who(ask):
     """Either site can check a session that the other one began, since both hold the signing key."""
-    text, _, signature = ask.token.partition(".")
+    text, _, signature = (ask.token or "").partition(".")
     try:
         text = base64.urlsafe_b64decode(text).decode()
         said = json.loads(text)

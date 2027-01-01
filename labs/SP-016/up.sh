@@ -2,7 +2,7 @@
 # Builds SP-016 on top of SP-017's zones: a second firewall, a DMZ with one server for each job, and the two applications they serve.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); KEYS=${LAB_HOME:?}/keys-service; L=$LAB_HOME/sp-016; E=$LAB_HOME/evidence/sp-016; export KEYS
-. "$ROOT/services/certs.sh"; mkdir -p "$L"/{lab,build,lists,accept,zones/{ours,internet,work},keys/{front,mail-in,mail-out,web-proxy,resolver,mailbox,enquiries,shipper,dmz-logs,internet},log/{front,mail-in,mail-out,web-proxy,resolver,name-server,mailbox},buffer/{front,mail-in,mail-out,web-proxy,resolver,name-server},state/outer} "$E"/{outer,enquiries,records,alerts,internet}
+. "$ROOT/services/certs.sh"; . "$ROOT/parts/up.sh"; mkdir -p "$L"/{lab,build,lists,accept,zones/{ours,internet,work},keys/{front,mail-in,mail-out,web-proxy,resolver,mailbox,enquiries,shipper,dmz-logs,internet},log/{front,mail-in,mail-out,web-proxy,resolver,name-server,mailbox},buffer/{front,mail-in,mail-out,web-proxy,resolver,name-server},state/outer} "$E"/{outer,enquiries,records,alerts,internet}
 chmod 775 "$L/log/front"   # the firewall image has an account of its own, and writes here as a member of the group
 for who in lea ana mei omar noor nils; do cert "$KEYS/people/$who" "$who" clientAuth "DNS:$who.people.osa.test"; done
 for name in front mail-in mail-out mailbox enquiries; do cert "$L/keys/$name/$name" "$name.osa.test" serverAuth,clientAuth "DNS:$name.osa.test"; done
@@ -24,7 +24,7 @@ print() { openssl x509 -in "$1" -noout -fingerprint -sha256 | cut -d= -f2; }
 print "$L/keys/front/front.pem" | tr -d : | tr '[:upper:]' '[:lower:]' > "$L/accept/front"
 echo "$(print "$L/keys/mail-in/mail-in.pem") mail-in" > "$L/accept/relays"; echo "$(print "$L/keys/mailbox/mailbox.pem") mailbox" > "$L/accept/mailbox"
 printf 'supplier.test\nbroken.test\nexpired.test\n' > "$L/lists/office"; printf 'supplier.test\nexpired.test\n' > "$L/lists/server"
-cp "$HERE"/plane/* "$L/build/"; out=$(docker build -q -t osa-dmz:lab "$L/build" 2>&1) || { echo "$out" | tail -5; exit 1; }
+image dmz; for one in postfix squid unbound; do product "$one"; done
 python3 "$ROOT/services/identity/register.py" SP-016
 docker run --rm --network none -u "$LAB_UID:$LAB_GID" -v "$LAB_HOME/network/hosts:/etc/hosts:ro" -v "$L:/l" -v "$HERE/zones.sh:/zones.sh:ro" --tmpfs /tmp:mode=1777 osa-dmz:lab sh /zones.sh
 echo https://outer-firewall.osa.test:8445 > "$LAB_HOME/sp-017/walls/outer"

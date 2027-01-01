@@ -126,4 +126,4 @@ if __name__ == "__main__":
     keep_fresh()
     held.update(json.loads(CONTRACT.read_text()) if CONTRACT.exists() else {"paths": {}})
     print("orders-api is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None)

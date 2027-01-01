@@ -26,7 +26,7 @@ def main():
         # With --rename the page asks for a passkey of the copy's own address. Without it, the page asks for ours
         return status, page.replace(REAL, COPY) if "--rename" in sys.argv else page.replace(f"https://{REAL}", f"https://{COPY}"), {"Content-Type": "text/html"}
     print("the copy is ready", flush=True)
-    serve(answer, ("/keys/server.pem", "/keys/server-key.pem"), "/lab/ca.pem")
+    serve(answer, pair=("/keys/server.pem", "/keys/server-key.pem"), callers="/lab/ca.pem", known=None, forms=True)
 
 
 main()

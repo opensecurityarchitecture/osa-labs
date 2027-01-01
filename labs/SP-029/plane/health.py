@@ -98,4 +98,4 @@ def rounds():
 if __name__ == "__main__":
     keep_fresh()
     threading.Thread(target=rounds, daemon=True).start()
-    serve(answer, callers="/lab/trust.pem")
+    serve(answer, known=None)

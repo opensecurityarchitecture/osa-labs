@@ -18,18 +18,24 @@ The command `access`, on the desk of everybody in this lab.
   access emergency server-1 [command]  from the safe: straight to a system, when the broker is down. It raises an alert
 """
 
+import json
+import os
+import subprocess
 import sys
+import tempfile
+import time
+from pathlib import Path
 
-from common import *
+from calls import ACCESS, RECORDINGS, ask, new_key
+from common import No, stamp
 
-ME = ("/me.pem", "/me-key.pem")
 SSH = ["ssh", "-o", "IdentitiesOnly=yes", "-o", "UserKnownHostsFile=/lab/known_hosts", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=5"]
 
 
 def number(which):
     if which != "last":
         return int(which)
-    waiting = [r["id"] for r in ask(ME, ACCESS + "list", {})["requests"] if r["status"] == "waiting"]
+    waiting = [r["id"] for r in ask(ACCESS + "list", {})["requests"] if r["status"] == "waiting"]
     return waiting[-1] if waiting else sys.exit("nothing waits for an approval")
 
 
@@ -40,7 +46,7 @@ def connect(key, whom, command):
 def ssh(system, *command):
     """The key is made here for this one session. The certificate for it opens the broker, and no system."""
     with tempfile.TemporaryDirectory() as folder:
-        got = ask(ME, ACCESS + "enter", {"system": system, "public_key": new_key(folder)})
+        got = ask(ACCESS + "enter", {"system": system, "public_key": new_key(folder)})
         Path(folder, "key-cert.pub").write_text(got["certificate"] + "\n")
         return connect(f"{folder}/key", "open@broker.osa.test", command)
 
@@ -77,7 +83,7 @@ def alerts(option=None, *words):
 
 
 def show_list():
-    got = ask(ME, ACCESS + "list", {})
+    got = ask(ACCESS + "list", {})
     for r in got["requests"]:
         until = f", until {stamp(r['until'])}" if r["status"] == "open" else ""
         what = f"makes {r['new_owner']} an approver of {r['system']}" if r.get("new_owner") else f"{r['system']} (tier {r['tier']}), ticket {r['ticket']}"
@@ -87,7 +93,7 @@ def show_list():
 
 
 def watch(name, case):
-    for line in ask(ME, RECORDINGS + "watch", {"name": name, "case": case})["lines"]:
+    for line in ask(RECORDINGS + "watch", {"name": name, "case": case})["lines"]:
         piece = json.loads(line)
         if isinstance(piece, dict):
             print(f"{piece['title']}, request {piece['request']}, ticket {piece['ticket']}, approved by {' and '.join(piece['approved_by'])}\n{piece['command']}")
@@ -98,29 +104,29 @@ def watch(name, case):
 
 def main(what, *rest):
     if what == "ask":
-        got = ask(ME, ACCESS + "request", {"system": rest[0], "ticket": rest[1], "hours": rest[2] if rest[2:] else 1})
+        got = ask(ACCESS + "request", {"system": rest[0], "ticket": rest[1], "hours": rest[2] if rest[2:] else 1})
         need = {0: "It is open", 1: "It waits for one approval, from ", 2: "It waits for two approvals, from "}[got["needs"]]
         print(f"request {got['request']}. {need}" + (" or ".join(got["owners"]) if got["needs"] == 1 else " and ".join(got["owners"]) if got["needs"] else ""))
     elif what == "list":
         show_list()
     elif what == "approve":
-        got = ask(ME, ACCESS + "approve", {"request": number(rest[0])})
+        got = ask(ACCESS + "approve", {"request": number(rest[0])})
         print(f"request {got['request']}: " + ({"open": "access is open", "done": "done"}.get(got["status"]) or f"{got['missing']} more approval needed"))
     elif what == "ssh":
         return ssh(*rest)
     elif what == "invite":
-        got = ask(ME, ACCESS + "invite", {"who": rest[0], "system": rest[1], "ticket": rest[2], "hours": rest[3] if rest[3:] else 1})
+        got = ask(ACCESS + "invite", {"who": rest[0], "system": rest[1], "ticket": rest[2], "hours": rest[3] if rest[3:] else 1})
         print(f"request {got['request']}: {rest[0]} may open a session on {rest[1]}")
     elif what == "owner":
-        got = ask(ME, ACCESS + "owner", {"system": rest[0], "who": rest[1]})
+        got = ask(ACCESS + "owner", {"system": rest[0], "who": rest[1]})
         print(f"request {got['request']} waits for two approvals")
     elif what in ("end", "unlock"):
-        ask(ME, ACCESS + what, {"who": rest[0]})
+        ask(ACCESS + what, {"who": rest[0]})
         print(f"{rest[0]} is {'locked, and every session is closing' if what == 'end' else 'open again'}")
     elif what == "alerts":
         alerts(*rest)
     elif what == "recordings":
-        print("\n".join(ask(ME, RECORDINGS + "recordings", {})["recordings"]) or "nothing yet")
+        print("\n".join(ask(RECORDINGS + "recordings", {})["recordings"]) or "nothing yet")
     elif what == "watch":
         watch(*rest)
     elif what == "visit":
@@ -136,8 +142,8 @@ def main(what, *rest):
 if __name__ == "__main__":
     try:
         sys.exit(main(*(sys.argv[1:] or ["help"])))
-    except Refused as error:
-        sys.exit(f"refused: {error.text}")
+    except No as error:
+        sys.exit(f"refused: {error.why}")
     except (IndexError, TypeError, ValueError):
         sys.exit(__doc__.strip())
     except OSError as error:

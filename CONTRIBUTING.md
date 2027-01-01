@@ -20,6 +20,7 @@ A result is published after two runs, each from nothing: build, test, destroy, b
 | `lab` | The command, in bash and Python 3 as Ubuntu ships them |
 | `base/` | The network, the desks, the cluster, and the pinned downloads: `images.txt` by digest, `downloads.txt` by SHA-256 |
 | `services/` | What several labs share: the key service (OpenBao) and the identity service (SPIRE) |
+| `parts/` | What our own programs share: the server and the calls between programs (`common.py`), the client for the store (`s3.py`), and the build of an image. A lab's build puts them beside its programs in `plane/` |
 | `soc/` | The virtual SOC, which plugs into a lab |
 | `labs/SP-NNN/` | One lab: `up.sh`, `compose.yaml` or the cluster's manifests, its programs, and `tests.py` |
 | `labs/SP-NNN/uses.txt` | The labs that it requires, one a line, with what it takes from each |

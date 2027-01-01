@@ -109,7 +109,9 @@ class Settings:
 
 
 class Tell:
-    """Sends records to the store in the security zone, in order. They wait here while the store doesn't answer, and work goes on."""
+    """Sends records to the store in the security zone, in order. They wait here while the store doesn't answer, and work goes on.
+
+    The store takes a million bytes at once. So a long text is cut, and a batch ends at half of that. A batch that the store refuses would hold up every later record."""
 
     def __init__(self, file):
         self.file, self.waiting = file, queue.Queue(20000)
@@ -117,6 +119,7 @@ class Tell:
         threading.Thread(target=self.alive, daemon=True).start()
 
     def __call__(self, **what):
+        what = {k: v[:500] if isinstance(v, str) else v for k, v in what.items()}
         note(self.file, **what)
         try:
             self.waiting.put_nowait({"time": stamp(), **what})
@@ -130,9 +133,10 @@ class Tell:
 
     def rounds(self):
         while True:
-            batch = [self.waiting.get()]
-            while len(batch) < 200 and not self.waiting.empty():
+            batch, size = [self.waiting.get()], 0
+            while len(batch) < 200 and size < 500_000 and not self.waiting.empty():
                 batch.append(self.waiting.get())
+                size += len(json.dumps(batch[-1]))
             while True:
                 try:
                     program_call(LOGBOOK, "POST", {"records": batch})

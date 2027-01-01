@@ -12,7 +12,9 @@ import threading
 import time
 from pathlib import Path
 
-from common import Keys, No, keep, keep_fresh, luhn, program_call, send_records, serve, stamp, tell
+from common import No, keep, keep_fresh, program_call, serve, stamp
+from records import Keys, send_records, tell
+from cards import luhn
 
 SHOP, VAULT, BANK = "https://shopfront.osa.test:8444/orders/", "https://vault.osa.test:8443", "https://bank.osa.test:8443"
 STORE, COUNTS, TERMINALS = Path("/state/payments.json"), Path("/state/counts.json"), Path("/list/terminals.json")

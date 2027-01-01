@@ -46,4 +46,4 @@ def answer(call):
 if __name__ == "__main__":
     keep_fresh()
     print("legacy-gateway is ready", flush=True)
-    serve(answer)
+    serve(answer, callers="/lab/identity-root.pem", known=None, forms=True)
